@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/hadzicni/stratum/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* plan tasks with due dates and an upcoming view ([#8](https://github.com/hadzicni/stratum/issues/8)) ([e579806](https://github.com/hadzicni/stratum/commit/e579806714f6fdbc2f2bd736deb74f3352dff588))
+* show the version in the header ([#7](https://github.com/hadzicni/stratum/issues/7)) ([e8b8203](https://github.com/hadzicni/stratum/commit/e8b8203c52f778d5a943188f63228ca2d6e4a222))
+
 ## 0.1.0 (2026-12-23)
 
 
