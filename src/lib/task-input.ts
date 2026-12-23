@@ -1,18 +1,19 @@
 import { parseDueDate } from "./due-date";
 
 export const MAX_TITLE_LENGTH = 200;
+export const MAX_NOTES_LENGTH = 5000;
 export const MAX_LIST_NAME_LENGTH = 50;
 
 type TextResult = { text: string } | { error: string };
 
-/** Trims a required single-line text and checks that it can be stored. */
+/** Trims a text and checks that it can be stored. */
 function parseText(
   value: unknown,
   maxLength: number,
-  missingMessage: string,
+  missingMessage?: string,
 ): TextResult {
   const text = typeof value === "string" ? value.trim() : "";
-  if (!text) {
+  if (!text && missingMessage) {
     return { error: missingMessage };
   }
   // Counts code points, like char_length in PostgreSQL.
@@ -31,16 +32,21 @@ export function parseListName(value: unknown): TextResult {
 
 export type TaskInput = {
   title: string;
+  notes: string;
   dueDate: string;
   listId: string | null;
 };
 
 /** Validates the fields of a task sent by a client. */
 export function parseTask(input: unknown): TaskInput | { error: string } {
-  const { title, dueDate, listId = null } = Object(input);
+  const { title, notes = "", dueDate, listId = null } = Object(input);
   const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
   if ("error" in titleResult) {
     return titleResult;
+  }
+  const notesResult = parseText(notes, MAX_NOTES_LENGTH);
+  if ("error" in notesResult) {
+    return { error: `Notes: ${notesResult.error}` };
   }
   const date = parseDueDate(dueDate);
   if (!date) {
@@ -49,7 +55,12 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (listId !== null && !isId(listId)) {
     return { error: "Choose a valid list." };
   }
-  return { title: titleResult.text, dueDate: date, listId };
+  return {
+    title: titleResult.text,
+    notes: notesResult.text,
+    dueDate: date,
+    listId,
+  };
 }
 
 const UUID_PATTERN =

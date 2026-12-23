@@ -5,8 +5,9 @@ import { useActionState, useId, useState } from "react";
 import { updateTaskAction, type SaveResult } from "@/app/actions";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import type { List, Task } from "@/db/schema";
-import type { TaskInput } from "@/lib/task-input";
+import { MAX_NOTES_LENGTH, type TaskInput } from "@/lib/task-input";
 
 type TaskEditFormProps = {
   task: Task;
@@ -18,6 +19,7 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
   const errorId = useId();
   const [values, setValues] = useState<TaskInput>({
     title: task.title,
+    notes: task.notes,
     dueDate: task.dueDate,
     listId: task.listId,
   });
@@ -51,6 +53,21 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
           autoFocus
           errorId={errorId}
           invalid={state.error !== undefined}
+        />
+        <Textarea
+          className="basis-full"
+          aria-label="Notes"
+          placeholder="Notes"
+          maxLength={MAX_NOTES_LENGTH}
+          value={values.notes}
+          onChange={(event) =>
+            setValues({ ...values, notes: event.currentTarget.value })
+          }
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
         />
         <Button type="submit" disabled={pending}>
           Save

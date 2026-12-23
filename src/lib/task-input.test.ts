@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   isId,
   MAX_LIST_NAME_LENGTH,
+  MAX_NOTES_LENGTH,
   parseListName,
   parseTask,
 } from "./task-input";
@@ -34,7 +35,7 @@ describe("parseTask", () => {
   it("returns only the validated fields", () => {
     expect(
       parseTask({ title: " a ", dueDate: "2026-12-24", userId: "x" }),
-    ).toEqual({ title: "a", dueDate: "2026-12-24", listId: null });
+    ).toEqual({ title: "a", notes: "", dueDate: "2026-12-24", listId: null });
   });
 
   it.each([
@@ -49,6 +50,22 @@ describe("parseTask", () => {
     ["text", "Enter a task."],
   ])("rejects %j", (input, error) => {
     expect(parseTask(input)).toEqual({ error });
+  });
+});
+
+describe("notes", () => {
+  const parseNotes = (notes: string) =>
+    parseTask({ title: "a", dueDate: "2026-12-24", notes });
+
+  it("keeps line breaks and trims the ends", () => {
+    expect(parseNotes(" a\n\nb \n")).toMatchObject({ notes: "a\n\nb" });
+  });
+
+  it("limits the length", () => {
+    expect(parseNotes("a".repeat(MAX_NOTES_LENGTH))).toHaveProperty("notes");
+    expect(parseNotes("a".repeat(MAX_NOTES_LENGTH + 1))).toHaveProperty(
+      "error",
+    );
   });
 });
 
