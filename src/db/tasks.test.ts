@@ -6,7 +6,9 @@ import {
   createTask,
   deleteTask,
   listTodayTasks,
+  listUpcomingTasks,
   setTaskCompleted,
+  updateTask,
 } from "./tasks";
 
 const TODAY = "2026-12-24";
@@ -78,7 +80,43 @@ describe("listTodayTasks", () => {
   });
 });
 
+describe("listUpcomingTasks", () => {
+  it("includes only open tasks due after today, earliest first", async () => {
+    await createTask(userId, "next week", "2026-12-31");
+    await createTask(userId, "tomorrow", "2026-12-25");
+    await createTask(userId, "today", TODAY);
+    await createTask(userId, "overdue", "2026-12-20");
+    await getDb()
+      .insert(tasks)
+      .values({
+        userId,
+        title: "done early",
+        dueDate: "2026-12-26",
+        completedAt: new Date("2026-12-24T09:00:00Z"),
+      });
+
+    const upcoming = await listUpcomingTasks(userId, TODAY);
+    expect(upcoming.map((task) => task.title)).toEqual([
+      "tomorrow",
+      "next week",
+    ]);
+  });
+});
+
 describe("changing tasks", () => {
+  it("updates title and due date of only the given task", async () => {
+    await createTask(userId, "a", TODAY);
+    await createTask(userId, "b", TODAY);
+    const [a] = await listTodayTasks(userId, TODAY, ZURICH);
+
+    await updateTask(userId, a.id, { title: "a2", dueDate: "2026-12-25" });
+
+    expect(await listTitles()).toEqual(["b"]);
+    expect(await listUpcomingTasks(userId, TODAY)).toEqual([
+      { ...a, title: "a2", dueDate: "2026-12-25" },
+    ]);
+  });
+
   it("completes and reopens only the given task", async () => {
     await createTask(userId, "a", TODAY);
     await createTask(userId, "b", TODAY);
@@ -114,6 +152,8 @@ describe("access by another user", () => {
     const [task] = await listTodayTasks(userId, TODAY, ZURICH);
 
     expect(await listTodayTasks(otherUserId, TODAY, ZURICH)).toEqual([]);
+    expect(await listUpcomingTasks(otherUserId, "2026-12-01")).toEqual([]);
+    await updateTask(otherUserId, task.id, { title: "x", dueDate: TODAY });
     await setTaskCompleted(otherUserId, task.id, true);
     await deleteTask(otherUserId, task.id);
 

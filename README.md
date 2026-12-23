@@ -3,7 +3,7 @@
 A deliberately simple, professional task manager.
 
 The "Today" view lists open tasks due today or earlier, plus tasks completed
-today.
+today. The "Upcoming" view lists open tasks due later, grouped by day.
 
 Users create an account with email and password and only see their own tasks.
 

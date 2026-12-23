@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { isTaskId, MAX_TITLE_LENGTH, parseTitle } from "./task-input";
+import {
+  isTaskId,
+  MAX_TITLE_LENGTH,
+  parseTask,
+  parseTitle,
+} from "./task-input";
 
 describe("parseTitle", () => {
   it("trims the title", () => {
@@ -20,6 +25,24 @@ describe("parseTitle", () => {
 
   it("rejects null bytes, which PostgreSQL cannot store", () => {
     expect(parseTitle("a\0b")).toHaveProperty("error");
+  });
+});
+
+describe("parseTask", () => {
+  it("returns only the validated fields", () => {
+    expect(
+      parseTask({ title: " a ", dueDate: "2026-12-24", userId: "x" }),
+    ).toEqual({ title: "a", dueDate: "2026-12-24" });
+  });
+
+  it.each([
+    [{ title: "a", dueDate: "2026-02-30" }, "Enter a valid due date."],
+    [{ title: "a" }, "Enter a valid due date."],
+    [{ title: "", dueDate: "2026-12-24" }, "Enter a task."],
+    [null, "Enter a task."],
+    ["text", "Enter a task."],
+  ])("rejects %j", (input, error) => {
+    expect(parseTask(input)).toEqual({ error });
   });
 });
 

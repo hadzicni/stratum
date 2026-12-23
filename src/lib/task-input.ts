@@ -1,3 +1,5 @@
+import { parseDueDate } from "./due-date";
+
 export const MAX_TITLE_LENGTH = 200;
 
 type TitleResult = { title: string } | { error: string };
@@ -15,6 +17,22 @@ export function parseTitle(value: unknown): TitleResult {
     return { error: "The task contains invalid characters." };
   }
   return { title };
+}
+
+type TaskResult = { title: string; dueDate: string } | { error: string };
+
+/** Validates the title and due date sent by a client. */
+export function parseTask(input: unknown): TaskResult {
+  const { title, dueDate } = Object(input);
+  const titleResult = parseTitle(title);
+  if ("error" in titleResult) {
+    return titleResult;
+  }
+  const date = parseDueDate(dueDate);
+  if (!date) {
+    return { error: "Enter a valid due date." };
+  }
+  return { title: titleResult.title, dueDate: date };
 }
 
 const UUID_PATTERN =
