@@ -14,6 +14,7 @@ Deploy it and copy its **Internal Connection URL**. Do not set an external port.
 Create an application in the same project:
 
 - **Provider:** GitHub, repository `stratum`, branch `main`, **Build Path** `/`
+- **Trigger Type:** On Tag
 - **Build type:** Dockerfile
 - **Dockerfile Path:** `Dockerfile`
 - **Docker Context Path:** `.`
@@ -51,10 +52,11 @@ database. Run a manual backup and restore it once to make sure it works.
 
 ## Good to know
 
-- **Automatic deployments:** Dokploy deploys every push to `main` without waiting
-  for CI. Protect `main` on GitHub so that only checked changes are merged. If
-  GitHub cannot reach Dokploy, for example in a home network, deploy by hand. The
-  version at the bottom of the page shows what is running.
+- **Automatic deployments:** with the **On Tag** trigger, Dokploy deploys after
+  each release, which CI only publishes once all checks pass. Dokploy builds the
+  latest commit on `main`, not the tag, so deploy a release before merging the
+  next change. If GitHub cannot reach Dokploy, for example in a home network,
+  deploy by hand. The version at the bottom of the page shows what is running.
 - **Downtime:** by default, the old container stops before the new one starts. To
   avoid the gap, set this under **Advanced > Swarm Settings > Update Config**:
 

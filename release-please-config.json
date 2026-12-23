@@ -1,5 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "pull-request-title-pattern": "chore: release ${version}",
+  "pull-request-header": "Merge this pull request to publish the release below. Click **Approve workflows to run** first so that CI checks it.\n",
+  "pull-request-footer": "Updated automatically after every merge to `main`.",
   "packages": {
     ".": {
       "release-type": "node",
