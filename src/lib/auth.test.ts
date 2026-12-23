@@ -136,3 +136,63 @@ describe("sign-in", () => {
     expect(await getSession(cookie)).toBeNull();
   });
 });
+
+describe("change password", () => {
+  const newPassword = "a-new-test-password";
+  let cookie: string;
+
+  beforeEach(async () => {
+    cookie = toCookieHeader(await post("/sign-up/email", account));
+  });
+
+  const change = (body: object, headers: HeadersInit = { cookie }) =>
+    post("/change-password", { revokeOtherSessions: true, ...body }, headers);
+
+  const canSignInWith = async (password: string) =>
+    (await post("/sign-in/email", { ...account, password })).status === 200;
+
+  it("replaces the password and ends all other sessions", async () => {
+    const other = toCookieHeader(await post("/sign-in/email", account));
+
+    const response = await change({
+      currentPassword: account.password,
+      newPassword,
+    });
+
+    expect(response.status).toBe(200);
+    expect(await getSession(toCookieHeader(response))).not.toBeNull();
+    expect(await getSession(other)).toBeNull();
+    expect(await getSession(cookie)).toBeNull();
+    expect(await canSignInWith(account.password)).toBe(false);
+    expect(await canSignInWith(newPassword)).toBe(true);
+  });
+
+  it.each([
+    [
+      { currentPassword: "a-wrong-test-password", newPassword },
+      "INVALID_PASSWORD",
+    ],
+    [
+      { currentPassword: account.password, newPassword: "short" },
+      "PASSWORD_TOO_SHORT",
+    ],
+  ])(
+    "keeps the password and sessions on invalid input %#",
+    async (body, code) => {
+      const response = await change(body);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ code });
+      expect(await getSession(cookie)).not.toBeNull();
+      expect(await canSignInWith(account.password)).toBe(true);
+    },
+  );
+
+  it("requires a session", async () => {
+    const response = await change(
+      { currentPassword: account.password, newPassword },
+      {},
+    );
+    expect(response.status).toBe(401);
+    expect(await canSignInWith(account.password)).toBe(true);
+  });
+});
