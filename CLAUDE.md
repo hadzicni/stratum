@@ -12,6 +12,7 @@ that works.
 - shadcn/ui (`base-nova` style on Base UI, neutral base color)
 - `next-themes` for light and dark mode, following the system setting
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
+- Better Auth with email and password
 - Vitest
 - pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml`
 
@@ -51,6 +52,11 @@ finishing a change. CI runs the same checks.
 - Call `await io()` before reading the current time in a Server Component. The
   build does not catch a missing call; it fails at runtime.
 - Validate all Server Action arguments; they are public endpoints.
+- Call `requireUser()` in every Server Action and wherever user data is read, and
+  pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
+- Every query on user data filters by `userId`.
+- Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
+  Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
 - Ask before adding a dependency.
 - Use Conventional Commits, for example `feat: add task list`.

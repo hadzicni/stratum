@@ -4,10 +4,11 @@ import { getDb } from "@/db";
 import { tasks, type Task } from "@/db/schema";
 
 /**
- * Lists open tasks due today or earlier, followed by tasks completed today.
+ * Lists the user's open tasks due today or earlier, followed by tasks completed today.
  * `today` is the current calendar date in `timeZone`.
  */
 export async function listTodayTasks(
+  userId: string,
   today: string,
   timeZone: string,
 ): Promise<Task[]> {
@@ -16,9 +17,15 @@ export async function listTodayTasks(
     .select()
     .from(tasks)
     .where(
-      or(
-        and(isNull(tasks.completedAt), lte(tasks.dueDate, today)),
-        and(isNotNull(tasks.completedAt), sql`${completedOn} = ${today}::date`),
+      and(
+        eq(tasks.userId, userId),
+        or(
+          and(isNull(tasks.completedAt), lte(tasks.dueDate, today)),
+          and(
+            isNotNull(tasks.completedAt),
+            sql`${completedOn} = ${today}::date`,
+          ),
+        ),
       ),
     )
     .orderBy(
@@ -30,22 +37,26 @@ export async function listTodayTasks(
 }
 
 export async function createTask(
+  userId: string,
   title: string,
   dueDate: string,
 ): Promise<void> {
-  await getDb().insert(tasks).values({ title, dueDate });
+  await getDb().insert(tasks).values({ userId, title, dueDate });
 }
 
 export async function setTaskCompleted(
+  userId: string,
   id: string,
   completed: boolean,
 ): Promise<void> {
   await getDb()
     .update(tasks)
     .set({ completedAt: completed ? new Date() : null })
-    .where(eq(tasks.id, id));
+    .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
 }
 
-export async function deleteTask(id: string): Promise<void> {
-  await getDb().delete(tasks).where(eq(tasks.id, id));
+export async function deleteTask(userId: string, id: string): Promise<void> {
+  await getDb()
+    .delete(tasks)
+    .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
 }

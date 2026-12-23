@@ -11,6 +11,12 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     globalSetup: "./tests/global-setup.ts",
     // Tests only ever talk to the test database.
-    env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? "" },
+    env: {
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? "",
+      BETTER_AUTH_URL: "http://localhost:3000",
+      BETTER_AUTH_SECRET: "not-a-secret-only-used-by-the-test-suite",
+    },
+    // The test files share one database.
+    fileParallelism: false,
   },
 });
