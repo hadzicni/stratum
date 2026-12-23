@@ -49,7 +49,7 @@ finishing a change. CI runs the same checks.
 - Style with theme tokens such as `bg-background` and `text-muted-foreground`,
   not hard-coded colors, so both themes keep working.
 - Due dates are calendar dates without a time zone. Derive "today" from the
-  user's time zone (`src/lib/today.ts`), never from the server's.
+  user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The
   build does not catch a missing call; it fails at runtime.
 - The container applies migrations on start while the previous version may still

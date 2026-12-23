@@ -1,44 +1,68 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 
-import { addTaskAction, type AddTaskState } from "@/app/actions";
+import { addTaskAction, type SaveTaskResult } from "@/app/actions";
+import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { formatDueDate } from "@/lib/due-date";
 
-const initialState: AddTaskState = {};
+export function TaskForm({ today }: { today: string }) {
+  const messageId = useId();
+  const [title, setTitle] = useState("");
+  // Unset until the user picks a date, so the default follows `today`.
+  const [pickedDate, setPickedDate] = useState<string>();
+  const dueDate = pickedDate ?? today;
+  const [message, setMessage] = useState<string>();
 
-export function TaskForm() {
-  const [state, formAction, pending] = useActionState(
-    addTaskAction,
-    initialState,
+  // Next.js keeps the state of hidden pages, so clear the message when leaving.
+  useEffect(() => () => setMessage(undefined), []);
+
+  const [state, submit, pending] = useActionState(
+    async (): Promise<SaveTaskResult> => {
+      setMessage(undefined);
+      const result = await addTaskAction({ title, dueDate });
+      if (result.error) {
+        return result;
+      }
+      setTitle("");
+      setPickedDate(undefined);
+      if (dueDate > today) {
+        // The task does not show up in the list below.
+        setMessage(`Added for ${formatDueDate(dueDate, today)}.`);
+      }
+      return result;
+    },
+    {},
   );
 
   return (
-    <form action={formAction} className="space-y-2">
-      <div className="flex gap-2">
-        <Input
-          name="title"
-          aria-label="New task"
-          aria-describedby="task-form-error"
-          aria-invalid={state.error ? true : undefined}
+    <form action={submit} className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <TaskFields
+          values={{ title, dueDate }}
+          onChange={(values) => {
+            setTitle(values.title);
+            if (values.dueDate !== dueDate) {
+              setPickedDate(values.dueDate);
+            }
+          }}
+          titleLabel="New task"
           placeholder="Add a task"
-          autoComplete="off"
-          required
-          maxLength={MAX_TITLE_LENGTH}
-          defaultValue={state.title}
+          errorId={messageId}
+          invalid={state.error !== undefined}
         />
         <Button type="submit" disabled={pending}>
           Add
         </Button>
       </div>
       <p
-        id="task-form-error"
+        id={messageId}
         aria-live="polite"
-        className="text-sm text-destructive empty:hidden"
+        className="text-sm text-muted-foreground empty:hidden data-error:text-destructive"
+        data-error={state.error ? "" : undefined}
       >
-        {state.error}
+        {state.error ?? message}
       </p>
     </form>
   );

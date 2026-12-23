@@ -1,31 +1,45 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { cookies } from "next/headers";
 
-import { createTask, deleteTask, setTaskCompleted } from "@/db/tasks";
+import {
+  createTask,
+  deleteTask,
+  setTaskCompleted,
+  updateTask,
+} from "@/db/tasks";
 import { requireUser } from "@/lib/session";
-import { isTaskId, parseTitle } from "@/lib/task-input";
-import { resolveTimeZone, TIME_ZONE_COOKIE, toDateString } from "@/lib/today";
+import { isTaskId, parseTask } from "@/lib/task-input";
 
-export type AddTaskState = { error?: string; title?: string };
+export type SaveTaskResult = { error?: string };
 
-export async function addTaskAction(
-  _state: AddTaskState,
-  formData: FormData,
-): Promise<AddTaskState> {
+export async function addTaskAction(input: {
+  title: string;
+  dueDate: string;
+}): Promise<SaveTaskResult> {
   const user = await requireUser();
-  const value = formData.get("title");
-  const result = parseTitle(value);
+  const result = parseTask(input);
   if ("error" in result) {
-    return {
-      error: result.error,
-      title: typeof value === "string" ? value : "",
-    };
+    return result;
   }
-  const cookieStore = await cookies();
-  const timeZone = resolveTimeZone(cookieStore.get(TIME_ZONE_COOKIE)?.value);
-  await createTask(user.id, result.title, toDateString(new Date(), timeZone));
+  await createTask(user.id, result.title, result.dueDate);
+  refresh();
+  return {};
+}
+
+export async function updateTaskAction(
+  id: string,
+  input: { title: string; dueDate: string },
+): Promise<SaveTaskResult> {
+  const user = await requireUser();
+  if (!isTaskId(id)) {
+    throw new Error("Invalid task ID.");
+  }
+  const result = parseTask(input);
+  if ("error" in result) {
+    return result;
+  }
+  await updateTask(user.id, id, result);
   refresh();
   return {};
 }
