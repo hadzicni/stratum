@@ -1,0 +1,14 @@
+# Dokploy writes the environment variables to .env before building. They must
+# not end up in the image.
+.env*
+
+.git
+.github
+.claude
+.next
+node_modules
+docker
+tests
+*.md
+*.log
+.DS_Store
