@@ -14,24 +14,29 @@ import { deleteTaskAction, setTaskCompletedAction } from "@/app/actions";
 import { TaskEditForm } from "@/components/task-edit-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { List, Task } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { cn } from "@/lib/utils";
 
-type TaskItemProps = {
-  id: string;
-  title: string;
-  dueDate: string;
-  completed: boolean;
+export type TaskItemProps = {
+  task: Task;
+  lists: List[];
   today: string;
+  /** Hidden where the surrounding page already shows it. */
+  hideDueDate?: boolean;
+  hideList?: boolean;
 };
 
 export function TaskItem({
-  id,
-  title,
-  dueDate,
-  completed,
+  task,
+  lists,
   today,
+  hideDueDate,
+  hideList,
 }: TaskItemProps) {
+  const { id, title, dueDate } = task;
+  const completed = task.completedAt !== null;
+  const list = lists.find((list) => list.id === task.listId);
   const titleId = useId();
   const [optimisticCompleted, setOptimisticCompleted] =
     useOptimistic(completed);
@@ -66,9 +71,8 @@ export function TaskItem({
     return (
       <li className="py-3">
         <TaskEditForm
-          id={id}
-          title={title}
-          dueDate={dueDate}
+          task={task}
+          lists={lists}
           onClose={() => setEditing(false)}
         />
       </li>
@@ -95,11 +99,22 @@ export function TaskItem({
           >
             {title}
           </span>
-          {overdue && (
-            <span className="block text-xs text-destructive">
-              Overdue since {formatDueDate(dueDate, today)}
-            </span>
-          )}
+          <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+            {overdue ? (
+              <span className="text-destructive">
+                Overdue since {formatDueDate(dueDate, today)}
+              </span>
+            ) : (
+              !hideDueDate && (
+                <span>
+                  {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
+                </span>
+              )
+            )}
+            {list && !hideList && (
+              <span className="wrap-anywhere">{list.name}</span>
+            )}
+          </span>
         </span>
       </label>
       <Button

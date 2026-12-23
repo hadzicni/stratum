@@ -1,0 +1,37 @@
+import { notFound } from "next/navigation";
+
+import { DateSync } from "@/components/date-sync";
+import { ListHeader } from "@/components/list-header";
+import { TaskForm } from "@/components/task-form";
+import { TaskList } from "@/components/task-list";
+import { listLists } from "@/db/lists";
+import { listTasksInList } from "@/db/tasks";
+import { getToday } from "@/lib/request-date";
+import { requireUser } from "@/lib/session";
+import { isId } from "@/lib/task-input";
+
+export async function ListView({ id }: { id: string }) {
+  const user = await requireUser();
+  const lists = await listLists(user.id);
+  const list = lists.find((list) => list.id === id);
+  if (!isId(id) || !list) {
+    notFound();
+  }
+  const { today, timeZone, storedTimeZone } = await getToday();
+  const tasks = await listTasksInList(user.id, id, today, timeZone);
+
+  return (
+    <div className="space-y-6">
+      <DateSync today={today} timeZone={storedTimeZone} />
+      <ListHeader id={id} name={list.name} />
+      <TaskForm today={today} lists={lists} currentListId={id} />
+      {tasks.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No open tasks in this list.
+        </p>
+      ) : (
+        <TaskList tasks={tasks} lists={lists} today={today} hideList />
+      )}
+    </div>
+  );
+}

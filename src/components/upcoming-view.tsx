@@ -1,5 +1,6 @@
 import { DateSync } from "@/components/date-sync";
 import { TaskList } from "@/components/task-list";
+import { listLists } from "@/db/lists";
 import { listUpcomingTasks } from "@/db/tasks";
 import { formatDueDate, isTomorrow } from "@/lib/due-date";
 import { getToday } from "@/lib/request-date";
@@ -8,7 +9,10 @@ import { requireUser } from "@/lib/session";
 export async function UpcomingView() {
   const user = await requireUser();
   const { today, storedTimeZone } = await getToday();
-  const tasks = await listUpcomingTasks(user.id, today);
+  const [tasks, lists] = await Promise.all([
+    listUpcomingTasks(user.id, today),
+    listLists(user.id),
+  ]);
   const days = Map.groupBy(tasks, (task) => task.dueDate);
 
   return (
@@ -23,7 +27,7 @@ export async function UpcomingView() {
             {isTomorrow(date, today) && "Tomorrow · "}
             {formatDueDate(date, today)}
           </h2>
-          <TaskList tasks={dayTasks} today={today} />
+          <TaskList tasks={dayTasks} lists={lists} today={today} hideDueDate />
         </section>
       ))}
     </div>

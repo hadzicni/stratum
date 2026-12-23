@@ -9,8 +9,11 @@ const views = [
 ] as const;
 
 export function ViewNav() {
-  const pathname = usePathname();
+  return <ViewLinks pathname={usePathname()} />;
+}
 
+/** The links without a current page, for while the path is not known yet. */
+export function ViewLinks({ pathname }: { pathname?: string }) {
   return (
     <nav aria-label="Views" className="flex gap-5">
       {views.map(({ href, label }) => (

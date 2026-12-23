@@ -1,13 +1,17 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { MAX_TITLE_LENGTH } from "@/lib/task-input";
-
-export type TaskValues = { title: string; dueDate: string };
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import type { List } from "@/db/schema";
+import { MAX_TITLE_LENGTH, type TaskInput } from "@/lib/task-input";
 
 type TaskFieldsProps = {
-  values: TaskValues;
-  onChange: (values: TaskValues) => void;
+  values: TaskInput;
+  onChange: (values: TaskInput) => void;
+  lists: List[];
   titleLabel: string;
   placeholder?: string;
   autoFocus?: boolean;
@@ -18,6 +22,7 @@ type TaskFieldsProps = {
 export function TaskFields({
   values,
   onChange,
+  lists,
   titleLabel,
   placeholder,
   autoFocus,
@@ -27,7 +32,7 @@ export function TaskFields({
   return (
     <>
       <Input
-        className="basis-full sm:flex-1 sm:basis-0"
+        className="basis-full"
         aria-label={titleLabel}
         aria-describedby={errorId}
         aria-invalid={invalid || undefined}
@@ -42,7 +47,7 @@ export function TaskFields({
         }
       />
       <Input
-        className="w-auto flex-1 sm:flex-none"
+        className="w-auto"
         type="date"
         aria-label="Due date"
         required
@@ -53,6 +58,23 @@ export function TaskFields({
           onChange({ ...values, dueDate: event.currentTarget.value })
         }
       />
+      {lists.length > 0 && (
+        <NativeSelect
+          className="max-w-40"
+          aria-label="List"
+          value={values.listId ?? ""}
+          onChange={(event) =>
+            onChange({ ...values, listId: event.currentTarget.value || null })
+          }
+        >
+          <NativeSelectOption value="">No list</NativeSelectOption>
+          {lists.map((list) => (
+            <NativeSelectOption key={list.id} value={list.id}>
+              {list.name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      )}
     </>
   );
 }
