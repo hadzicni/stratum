@@ -1,5 +1,7 @@
 "use client";
 
+import type { Ref } from "react";
+
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
@@ -14,6 +16,7 @@ type TaskFieldsProps = {
   onChange: (values: TaskInput) => void;
   lists: List[];
   titleLabel: string;
+  titleRef?: Ref<HTMLInputElement>;
   placeholder?: string;
   autoFocus?: boolean;
   errorId: string;
@@ -25,6 +28,7 @@ export function TaskFields({
   onChange,
   lists,
   titleLabel,
+  titleRef,
   placeholder,
   autoFocus,
   errorId,
@@ -33,6 +37,7 @@ export function TaskFields({
   return (
     <>
       <Input
+        ref={titleRef}
         className="basis-full"
         aria-label={titleLabel}
         aria-describedby={errorId}
