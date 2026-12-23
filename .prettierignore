@@ -1,3 +1,7 @@
 # Generated files (.gitignore entries are ignored by default)
 pnpm-lock.yaml
 drizzle/
+
+# Written by release-please.
+.release-please-manifest.json
+CHANGELOG.md

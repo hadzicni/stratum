@@ -64,5 +64,7 @@ finishing a change. CI runs the same checks.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
 - Ask before adding a dependency.
 - Use Conventional Commits, for example `feat: add task list`.
+- release-please sets the version and writes `CHANGELOG.md` from the pull request
+  titles. Never edit either by hand, and never create tags.
 - Work on feature branches and merge through squashed pull requests.
 - This repository is public: never commit secrets, `.env` files or personal data.
