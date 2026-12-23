@@ -1,9 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
-import { session, user } from "@/db/schema";
+import { user } from "@/db/schema";
 
-import { createAccount, getAuth } from "./auth";
+import { getAuth } from "./auth";
 
 const ORIGIN = "http://localhost:3000";
 const account = {
@@ -44,35 +44,44 @@ afterAll(async () => {
 });
 
 describe("sign-up", () => {
-  it("is closed in the app", async () => {
+  it("creates an account and starts a session", async () => {
     const response = await post("/sign-up/email", account);
-    expect(response.status).toBe(400);
-    expect(await getDb().select().from(user)).toEqual([]);
-  });
-
-  it("creates an account without a session through the script", async () => {
-    await createAccount(account);
-    expect(await getDb().select().from(user)).toHaveLength(1);
-    expect(await getDb().select().from(session)).toEqual([]);
+    expect(response.status).toBe(200);
+    const current = await getSession(toCookieHeader(response));
+    expect(current?.user).toMatchObject({
+      name: account.name,
+      email: account.email,
+    });
   });
 
   it("rejects an email that is already in use, ignoring case", async () => {
-    await createAccount(account);
-    await expect(
-      createAccount({ ...account, email: "USER@example.com" }),
-    ).rejects.toThrow("already exists");
+    await post("/sign-up/email", account);
+    const response = await post("/sign-up/email", {
+      ...account,
+      email: "USER@example.com",
+      password: "another-test-password",
+    });
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+    });
+    expect(await getDb().select().from(user)).toHaveLength(1);
   });
 
-  it("rejects short passwords", async () => {
-    await expect(
-      createAccount({ ...account, password: "short" }),
-    ).rejects.toThrow();
+  it.each([
+    [{ ...account, password: "short" }, "PASSWORD_TOO_SHORT"],
+    [{ ...account, email: "not-an-email" }, "VALIDATION_ERROR"],
+  ])("rejects invalid input %#", async (input, code) => {
+    const response = await post("/sign-up/email", input);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code });
+    expect(await getDb().select().from(user)).toEqual([]);
   });
 });
 
 describe("sign-in", () => {
   beforeEach(async () => {
-    await createAccount(account);
+    await post("/sign-up/email", account);
   });
 
   it("starts a session that sign-out ends", async () => {

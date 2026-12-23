@@ -12,7 +12,7 @@ that works.
 - shadcn/ui (`base-nova` style on Base UI, neutral base color)
 - `next-themes` for light and dark mode, following the system setting
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
-- Better Auth with email and password; sign-up is closed
+- Better Auth with email and password
 - Vitest
 - pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml`
 
@@ -25,7 +25,6 @@ that works.
 - `pnpm test`: run the tests; needs `docker compose up -d --wait`
 - `pnpm db:generate`: create a migration after changing `src/db/schema.ts`
 - `pnpm db:migrate`: apply pending migrations
-- `pnpm user:create`: create an account interactively
 - `pnpm build`: production build, including type checking
 
 Run `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` before
@@ -56,10 +55,8 @@ finishing a change. CI runs the same checks.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
 - Every query on user data filters by `userId`.
-- Sign in through the `/api/auth` route, never through `auth.api` in a Server
+- Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
-- Files loaded by `scripts/` run directly in Node.js: use relative imports with
-  the `.ts` extension there instead of `@/*`.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
 - Ask before adding a dependency.
 - Use Conventional Commits, for example `feat: add task list`.
