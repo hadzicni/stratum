@@ -1,0 +1,45 @@
+# dependencies
+/node_modules
+.pnpm-store/
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# env files and secrets
+.env*
+!.env.example
+*.pem
+*.key
+
+# logs
+*.log
+
+# local tool settings
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+mise.local.toml
+mise.*.local.toml
+
+# editors
+.idea/
+.vscode/
+*.swp
+
+# misc
+.DS_Store
+Thumbs.db
+
+# vercel
+.vercel
