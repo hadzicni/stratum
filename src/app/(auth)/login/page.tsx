@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { LoginForm } from "@/components/auth-form";
+import { RegisterLink } from "@/components/register-link";
 
 export const metadata: Metadata = {
   title: "Sign in · Stratum",
@@ -15,15 +16,9 @@ export default function LoginPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
       </div>
       <LoginForm />
-      <p className="text-sm text-muted-foreground">
-        No account yet?{" "}
-        <Link
-          href="/register"
-          className="text-foreground underline underline-offset-4"
-        >
-          Create one
-        </Link>
-      </p>
+      <Suspense>
+        <RegisterLink />
+      </Suspense>
     </>
   );
 }

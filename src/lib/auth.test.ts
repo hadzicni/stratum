@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getDb } from "@/db";
 import { user } from "@/db/schema";
@@ -76,6 +76,32 @@ describe("sign-up", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ code });
     expect(await getDb().select().from(user)).toEqual([]);
+  });
+});
+
+describe("disabled sign-up", () => {
+  it("rejects new accounts but keeps sign-in working", async () => {
+    await post("/sign-up/email", account);
+    vi.stubEnv("DISABLE_SIGN_UP", "true");
+    vi.resetModules();
+    const { getAuth: getClosedAuth } = await import("./auth");
+    const send = (path: string, body: object) =>
+      getClosedAuth().handler(
+        new Request(`${ORIGIN}/api/auth${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: ORIGIN },
+          body: JSON.stringify(body),
+        }),
+      );
+
+    const signUp = await send("/sign-up/email", {
+      ...account,
+      email: "new@example.com",
+    });
+    expect(signUp.status).toBe(400);
+    expect(await getDb().select().from(user)).toHaveLength(1);
+    expect((await send("/sign-in/email", account)).status).toBe(200);
+    vi.unstubAllEnvs();
   });
 });
 

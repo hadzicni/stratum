@@ -1,0 +1,76 @@
+# Deploying with Dokploy
+
+The app runs as a single container built from the `Dockerfile`, next to a
+PostgreSQL database in the same Dokploy project. Pending migrations are applied
+when the container starts, before it accepts requests.
+
+## 1. Create the database
+
+In a Dokploy project, create a PostgreSQL database with the image `postgres:18`.
+Deploy it and copy its **Internal Connection URL**. Do not set an external port.
+
+## 2. Create the application
+
+Create an application in the same project:
+
+- **Provider:** GitHub, repository `stratum`, branch `main`
+- **Build type:** Dockerfile
+- **Dockerfile Path:** `Dockerfile`
+- **Docker Context Path:** `.`
+
+Set these variables in the **Environment** tab, not as build arguments:
+
+```dotenv
+DATABASE_URL=<internal connection URL of the database>
+BETTER_AUTH_URL=https://<your domain>
+BETTER_AUTH_SECRET=<output of: openssl rand -base64 32>
+DISABLE_SIGN_UP=false
+```
+
+Use a new secret instead of the one from local development. Changing it later
+signs everyone out.
+
+## 3. Add the domain
+
+Point the DNS record of the domain to the server. Then add it in the **Domains**
+tab with container port `3000`, HTTPS enabled and Let's Encrypt as the
+certificate provider. The host must match `BETTER_AUTH_URL`.
+
+## 4. Deploy and close registration
+
+1. Deploy the application and check the logs for
+   `Database migrations are up to date.`
+2. Open the domain and create your account.
+3. Set `DISABLE_SIGN_UP=true` and deploy again, unless anyone who can reach the
+   app may create an account.
+
+## 5. Set up backups
+
+Add an S3 destination in Dokploy and a schedule in the **Backups** tab of the
+database. Run a manual backup and restore it once to make sure it works.
+
+## Good to know
+
+- **Automatic deployments:** Dokploy deploys every push to `main` without waiting
+  for CI. Protect `main` on GitHub so that only checked changes are merged.
+- **Downtime:** by default, the old container stops before the new one starts. To
+  avoid the gap, set this under **Advanced > Swarm Settings > Update Config**:
+
+  ```json
+  {
+    "Parallelism": 1,
+    "Delay": 10000000000,
+    "FailureAction": "rollback",
+    "Order": "start-first"
+  }
+  ```
+
+  The old version then runs briefly against the migrated database, so migrations
+  must stay compatible with the previous version.
+
+- **One replica only:** the rate limit for sign-in and registration is kept in
+  memory, and migrations are not locked against running twice at once.
+- **Client IP addresses:** the rate limit relies on Traefik discarding
+  `X-Forwarded-For` headers sent by clients, which is its default. Do not enable
+  `forwardedHeaders.insecure`. With another proxy such as Cloudflare in front,
+  add its addresses to `forwardedHeaders.trustedIPs`.

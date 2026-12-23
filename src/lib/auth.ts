@@ -5,12 +5,14 @@ import { nextCookies } from "better-auth/next-js";
 import { getDb } from "@/db";
 import * as authSchema from "@/db/auth-schema";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { isSignUpEnabled } from "@/lib/sign-up";
 
 function createAuth() {
   return betterAuth({
     database: drizzleAdapter(getDb(), { provider: "pg", schema: authSchema }),
     emailAndPassword: {
       enabled: true,
+      disableSignUp: !isSignUpEnabled(),
       minPasswordLength: MIN_PASSWORD_LENGTH,
     },
     advanced: { database: { generateId: "uuid" } },

@@ -14,7 +14,8 @@ that works.
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
 - Better Auth with email and password
 - Vitest
-- pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml`
+- pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml` and `Dockerfile`
+- Docker image deployed with Dokploy, see `docs/deployment.md`
 
 ## Commands
 
@@ -51,6 +52,9 @@ finishing a change. CI runs the same checks.
   user's time zone (`src/lib/today.ts`), never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The
   build does not catch a missing call; it fails at runtime.
+- The container applies migrations on start while the previous version may still
+  be running, so keep them compatible with the previous version.
+- Read environment variables at request time; the image is built without them.
 - Validate all Server Action arguments; they are public endpoints.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.

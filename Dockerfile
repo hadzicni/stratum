@@ -1,0 +1,27 @@
+# Keep the Node.js version in sync with mise.toml.
+FROM node:26.15.1-alpine AS base
+WORKDIR /app
+
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# Installs the pnpm version from the packageManager field.
+RUN npm install --global "$(node -p "require('./package.json').packageManager")"
+RUN pnpm install --frozen-lockfile
+COPY . .
+ENV NEXT_OUTPUT=standalone
+RUN pnpm build
+
+FROM base AS runtime
+ENV NODE_ENV=production
+# Docker sets HOSTNAME to the container ID, which Next.js would listen on.
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
+ENV MIGRATE_ON_START=true
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/drizzle ./drizzle
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --start-interval=2s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1
+CMD ["node", "server.js"]
