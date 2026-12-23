@@ -1,3 +1,8 @@
+import { Suspense } from "react";
+
+import { TaskForm } from "@/components/task-form";
+import { TodayList } from "@/components/today-list";
+
 export default function Home() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-12 px-6 py-12">
@@ -12,9 +17,14 @@ export default function Home() {
           >
             Today
           </h2>
-          <p className="border-t pt-6 text-sm text-muted-foreground">
-            No tasks for today.
-          </p>
+          <TaskForm />
+          <Suspense
+            fallback={
+              <p className="text-sm text-muted-foreground">Loading tasks…</p>
+            }
+          >
+            <TodayList />
+          </Suspense>
         </section>
       </main>
     </div>

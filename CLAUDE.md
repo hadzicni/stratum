@@ -11,6 +11,8 @@ that works.
 - Tailwind CSS v4, configured in `src/app/globals.css` (no Tailwind config file)
 - shadcn/ui (`base-nova` style on Base UI, neutral base color)
 - `next-themes` for light and dark mode, following the system setting
+- PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
+- Vitest
 - pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml`
 
 ## Commands
@@ -19,10 +21,13 @@ that works.
 - `pnpm lint`: run ESLint
 - `pnpm format`: format all files with Prettier
 - `pnpm format:check`: check formatting
+- `pnpm test`: run the tests; needs `docker compose up -d --wait`
+- `pnpm db:generate`: create a migration after changing `src/db/schema.ts`
+- `pnpm db:migrate`: apply pending migrations
 - `pnpm build`: production build, including type checking
 
-Run `pnpm lint`, `pnpm format:check` and `pnpm build` before finishing a change.
-CI runs the same three checks.
+Run `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` before
+finishing a change. CI runs the same checks.
 
 ## Structure
 
@@ -31,6 +36,8 @@ CI runs the same three checks.
   `pnpm dlx shadcn@latest add <component>`
 - `src/components`: app components
 - `src/lib`: shared utilities
+- `src/db`: schema, database client and queries
+- `drizzle`: generated migrations; never edit one that has been applied
 
 ## Conventions
 
@@ -39,6 +46,12 @@ CI runs the same three checks.
 - Use Server Components by default; add `"use client"` only where needed.
 - Style with theme tokens such as `bg-background` and `text-muted-foreground`,
   not hard-coded colors, so both themes keep working.
+- Due dates are calendar dates without a time zone. Derive "today" from the
+  user's time zone (`src/lib/today.ts`), never from the server's.
+- Call `await io()` before reading the current time in a Server Component. The
+  build does not catch a missing call; it fails at runtime.
+- Validate all Server Action arguments; they are public endpoints.
+- Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
 - Ask before adding a dependency.
 - Use Conventional Commits, for example `feat: add task list`.
 - Work on feature branches and merge through squashed pull requests.
