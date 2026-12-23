@@ -1,16 +1,18 @@
 import { Suspense } from "react";
 
+import { AppVersion } from "@/components/app-version";
 import { TaskForm } from "@/components/task-form";
 import { TodayList } from "@/components/today-list";
 import { UserMenu } from "@/components/user-menu";
-
-import { version } from "../../package.json";
 
 export default function Home() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-12 px-6 py-12">
       <header className="flex min-h-7 items-center justify-between gap-4">
-        <h1 className="text-sm font-medium text-muted-foreground">Stratum</h1>
+        <div className="flex shrink-0 items-baseline gap-2">
+          <h1 className="text-sm font-medium text-muted-foreground">Stratum</h1>
+          <AppVersion />
+        </div>
         <Suspense>
           <UserMenu />
         </Suspense>
@@ -33,9 +35,6 @@ export default function Home() {
           </Suspense>
         </section>
       </main>
-      <footer className="mt-auto text-xs text-muted-foreground">
-        v{version}
-      </footer>
     </div>
   );
 }

@@ -60,7 +60,7 @@ version, `feat` the minor version and breaking changes the major version.
 3. Merge it to publish the tag and the
    [GitHub release](https://github.com/hadzicni/stratum/releases).
 
-The app shows its version at the bottom of the page.
+The app shows its version next to its name and links to the release notes.
 
 ## Deployment
 

@@ -56,7 +56,7 @@ database. Run a manual backup and restore it once to make sure it works.
   each release, which CI only publishes once all checks pass. Dokploy builds the
   latest commit on `main`, not the tag, so deploy a release before merging the
   next change. If GitHub cannot reach Dokploy, for example in a home network,
-  deploy by hand. The version at the bottom of the page shows what is running.
+  deploy by hand. The version at the top of the page shows what is running.
 - **Downtime:** by default, the old container stops before the new one starts. To
   avoid the gap, set this under **Advanced > Swarm Settings > Update Config**:
 
