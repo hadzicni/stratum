@@ -4,6 +4,8 @@ import { TaskForm } from "@/components/task-form";
 import { TodayList } from "@/components/today-list";
 import { UserMenu } from "@/components/user-menu";
 
+import { version } from "../../package.json";
+
 export default function Home() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-12 px-6 py-12">
@@ -31,6 +33,9 @@ export default function Home() {
           </Suspense>
         </section>
       </main>
+      <footer className="mt-auto text-xs text-muted-foreground">
+        v{version}
+      </footer>
     </div>
   );
 }

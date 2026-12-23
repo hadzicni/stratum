@@ -48,6 +48,20 @@ Then open <http://localhost:3000> and create an account.
 | `pnpm format`       | Format all files                       |
 | `pnpm format:check` | Check formatting                       |
 
+## Releases
+
+[release-please](https://github.com/googleapis/release-please) derives versions
+and the changelog from the commit messages on `main`: `fix` bumps the patch
+version, `feat` the minor version and breaking changes the major version.
+
+1. After each merge, it opens or updates a release pull request with the new
+   version and changelog.
+2. Approve the workflow run in that pull request so that CI checks it.
+3. Merge it to publish the tag and the
+   [GitHub release](https://github.com/hadzicni/stratum/releases).
+
+The app shows its version at the bottom of the page.
+
 ## Deployment
 
 The app runs as a Docker container. See
