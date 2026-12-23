@@ -5,8 +5,8 @@ A deliberately simple, professional task manager.
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today.
 
-> **Do not deploy this publicly yet.** There is no authentication, so anyone who
-> can reach the app can read and change all tasks.
+Every user signs in and only sees their own tasks. Sign-up is closed: accounts are
+created on the command line.
 
 ## Stack
 
@@ -15,6 +15,7 @@ today.
 - [shadcn/ui](https://ui.shadcn.com)
 - [PostgreSQL](https://www.postgresql.org) with
   [Drizzle ORM](https://orm.drizzle.team)
+- [Better Auth](https://www.better-auth.com)
 - [Vitest](https://vitest.dev)
 - [pnpm](https://pnpm.io)
 
@@ -26,9 +27,10 @@ pnpm and Docker.
 ```bash
 mise install
 pnpm install
-cp .env.example .env
+cp .env.example .env # then set BETTER_AUTH_SECRET
 docker compose up -d --wait
 pnpm db:migrate
+pnpm user:create
 pnpm dev
 ```
 
@@ -44,9 +46,19 @@ Then open <http://localhost:3000>.
 | `pnpm test`         | Run the tests (needs the database)     |
 | `pnpm db:generate`  | Create a migration from schema changes |
 | `pnpm db:migrate`   | Apply pending migrations               |
+| `pnpm user:create`  | Create an account                      |
 | `pnpm lint`         | Run ESLint                             |
 | `pnpm format`       | Format all files                       |
 | `pnpm format:check` | Check formatting                       |
+
+## Before deploying
+
+- Set `BETTER_AUTH_URL` to the public HTTPS URL and use a separate
+  `BETTER_AUTH_SECRET`.
+- Run the app behind a proxy that overwrites the `X-Forwarded-For` header.
+  Otherwise clients can bypass the sign-in rate limit by sending their own.
+- The rate limit is kept in memory, so it does not work across several instances
+  or on serverless platforms without changing its storage.
 
 ## License
 

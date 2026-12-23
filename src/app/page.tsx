@@ -2,12 +2,16 @@ import { Suspense } from "react";
 
 import { TaskForm } from "@/components/task-form";
 import { TodayList } from "@/components/today-list";
+import { UserMenu } from "@/components/user-menu";
 
 export default function Home() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-12 px-6 py-12">
-      <header>
+      <header className="flex min-h-7 items-center justify-between gap-4">
         <h1 className="text-sm font-medium text-muted-foreground">Stratum</h1>
+        <Suspense>
+          <UserMenu />
+        </Suspense>
       </header>
       <main>
         <section aria-labelledby="today-heading" className="space-y-6">
