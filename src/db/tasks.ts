@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { tasks, type Task } from "@/db/schema";
@@ -36,12 +36,41 @@ export async function listTodayTasks(
     );
 }
 
+/** Lists the user's open tasks due after `today`, earliest first. */
+export async function listUpcomingTasks(
+  userId: string,
+  today: string,
+): Promise<Task[]> {
+  return getDb()
+    .select()
+    .from(tasks)
+    .where(
+      and(
+        eq(tasks.userId, userId),
+        isNull(tasks.completedAt),
+        gt(tasks.dueDate, today),
+      ),
+    )
+    .orderBy(asc(tasks.dueDate), asc(tasks.createdAt), asc(tasks.id));
+}
+
 export async function createTask(
   userId: string,
   title: string,
   dueDate: string,
 ): Promise<void> {
   await getDb().insert(tasks).values({ userId, title, dueDate });
+}
+
+export async function updateTask(
+  userId: string,
+  id: string,
+  changes: { title: string; dueDate: string },
+): Promise<void> {
+  await getDb()
+    .update(tasks)
+    .set({ title: changes.title, dueDate: changes.dueDate })
+    .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
 }
 
 export async function setTaskCompleted(
