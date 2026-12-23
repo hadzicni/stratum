@@ -9,10 +9,12 @@ import {
   completeTask,
   createTask,
   deleteTask,
+  listCompletedTasks,
   listTasksInList,
   listTodayTasks,
   listUpcomingTasks,
   reopenTask,
+  restoreTask,
   updateTask,
 } from "./tasks";
 
@@ -123,6 +125,30 @@ describe("listUpcomingTasks", () => {
   });
 });
 
+describe("listCompletedTasks", () => {
+  it("lists the latest first with the day in the given time zone", async () => {
+    const done = (title: string, completedAt: string) => ({
+      ...input({ title }),
+      userId,
+      completedAt: new Date(completedAt),
+    });
+    await getDb()
+      .insert(tasks)
+      .values([
+        done("noon", "2026-12-23T11:00:00Z"),
+        done("after midnight", "2026-12-23T23:30:00Z"),
+      ]);
+    await addTask("open", TODAY);
+
+    expect(await listCompletedTasks(userId, ZURICH)).toMatchObject([
+      { title: "after midnight", completedOn: "2026-12-24" },
+      { title: "noon", completedOn: "2026-12-23" },
+    ]);
+    expect(await listCompletedTasks(userId, ZURICH, 1)).toHaveLength(1);
+    expect(await listCompletedTasks(otherUserId, ZURICH)).toEqual([]);
+  });
+});
+
 describe("changing tasks", () => {
   it("updates title and due date of only the given task", async () => {
     await addTask("a", TODAY);
@@ -175,6 +201,52 @@ describe("changing tasks", () => {
     const [a] = await listTodayTasks(userId, TODAY, ZURICH);
     await deleteTask(userId, a.id);
     expect(await listTitles()).toEqual(["b"]);
+  });
+
+  it("restores a deleted task unchanged", async () => {
+    await addTask("a", TODAY);
+    const before = await listTodayTasks(userId, TODAY, ZURICH);
+    await deleteTask(userId, before[0].id);
+    expect(await listTitles()).toEqual([]);
+
+    await restoreTask(otherUserId, before[0].id);
+    expect(await listTitles()).toEqual([]);
+
+    await restoreTask(userId, before[0].id);
+    expect(await listTodayTasks(userId, TODAY, ZURICH)).toEqual(before);
+  });
+
+  it("hides a deleted task everywhere", async () => {
+    const listId = await createList(userId, "Home");
+    await addTask("today", TODAY, listId);
+    await addTask("later", "2026-12-25", listId);
+    await addTask("done", TODAY, listId);
+    const [today, done] = await listTodayTasks(userId, TODAY, ZURICH);
+    const [later] = await listUpcomingTasks(userId, TODAY);
+    await completeTask(userId, done.id, TODAY);
+    for (const { id } of [today, later, done]) {
+      await deleteTask(userId, id);
+    }
+
+    expect(await listTitles()).toEqual([]);
+    expect(await listUpcomingTasks(userId, TODAY)).toEqual([]);
+    expect(await listTasksInList(userId, listId, TODAY, ZURICH)).toEqual([]);
+    expect(await listCompletedTasks(userId, ZURICH)).toEqual([]);
+  });
+
+  it("removes tasks for good a day after they were deleted", async () => {
+    await getDb()
+      .insert(tasks)
+      .values([
+        { ...input({ title: "old" }), userId, deletedAt: new Date(0) },
+        { ...input({ title: "recent" }), userId, deletedAt: new Date() },
+      ]);
+    await addTask("new", TODAY);
+    const [task] = await listTodayTasks(userId, TODAY, ZURICH);
+    await deleteTask(userId, task.id);
+
+    const left = await getDb().select().from(tasks);
+    expect(left.map(({ title }) => title).sort()).toEqual(["new", "recent"]);
   });
 
   it("rejects empty titles in the database", async () => {

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { AppVersion } from "@/components/app-version";
 import { UserMenu } from "@/components/user-menu";
+import { UndoDelete } from "@/components/undo-delete";
 import { UserLists } from "@/components/user-lists";
 import { ViewLinks, ViewNav } from "@/components/view-nav";
 
@@ -28,7 +29,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <UserLists />
           </Suspense>
         </div>
-        <main>{children}</main>
+        <UndoDelete>
+          <main>{children}</main>
+        </UndoDelete>
       </div>
     </div>
   );

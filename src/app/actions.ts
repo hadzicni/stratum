@@ -9,6 +9,7 @@ import {
   createTask,
   deleteTask,
   reopenTask,
+  restoreTask,
   updateTask,
 } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
@@ -73,6 +74,15 @@ export async function deleteTaskAction(id: string): Promise<void> {
     throw new Error("Invalid task ID.");
   }
   await deleteTask(user.id, id);
+  refresh();
+}
+
+export async function restoreTaskAction(id: string): Promise<void> {
+  const user = await requireUser();
+  if (!isId(id)) {
+    throw new Error("Invalid task ID.");
+  }
+  await restoreTask(user.id, id);
   refresh();
 }
 

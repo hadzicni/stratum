@@ -59,7 +59,8 @@ finishing a change. CI runs the same checks.
 - Validate all Server Action arguments; they are public endpoints.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
-- Every query on user data filters by `userId`.
+- Every query on user data filters by `userId`. Task queries use `visibleTo()`,
+  which also hides deleted tasks.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.

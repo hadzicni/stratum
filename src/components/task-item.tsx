@@ -13,6 +13,7 @@ import { PencilIcon, Trash2Icon } from "lucide-react";
 import { deleteTaskAction, setTaskCompletedAction } from "@/app/actions";
 import { TaskEditForm } from "@/components/task-edit-form";
 import { TaskNotes } from "@/components/task-notes";
+import { useOfferUndo } from "@/components/undo-delete";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
@@ -39,6 +40,7 @@ export function TaskItem({
   const { id, title, dueDate } = task;
   const completed = task.completedAt !== null;
   const list = lists.find((list) => list.id === task.listId);
+  const offerUndo = useOfferUndo();
   const titleId = useId();
   const [optimisticCompleted, setOptimisticCompleted] =
     useOptimistic(completed);
@@ -66,6 +68,7 @@ export function TaskItem({
   function handleDelete() {
     startDelete(async () => {
       await deleteTaskAction(id);
+      offerUndo({ id, title });
     });
   }
 

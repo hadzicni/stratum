@@ -63,6 +63,8 @@ export const tasks = pgTable(
       onDelete: "set null",
     }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    // Deleted tasks are kept for a while so that deleting can be undone.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
