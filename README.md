@@ -5,7 +5,8 @@ A deliberately simple, professional task manager.
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today. The "Upcoming" view lists open tasks due later, grouped by day.
 
-Users create an account with email and password and only see their own tasks.
+Users create an account with email and password and only see their own tasks. A
+click on the name opens the account page, where they can change the password.
 
 ## Stack
 
