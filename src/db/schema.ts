@@ -6,8 +6,12 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+
+import { REPEATS } from "@/lib/repeat";
 
 import { user } from "./auth-schema";
 
@@ -51,6 +55,13 @@ export const tasks = pgTable(
     }),
     // A calendar date without a time zone, so a task never shifts to another day.
     dueDate: date("due_date", { mode: "string" }).notNull(),
+    repeat: text("repeat", { enum: REPEATS }),
+    // The first due date of a repeating task, which sets the day of the others.
+    repeatStart: date("repeat_start", { mode: "string" }),
+    // The completed task that created this one, so that reopening can undo it.
+    repeatOf: uuid("repeat_of").references((): AnyPgColumn => tasks.id, {
+      onDelete: "set null",
+    }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -61,6 +72,12 @@ export const tasks = pgTable(
       "tasks_title_length",
       sql`char_length(${table.title}) between 1 and 200`,
     ),
+    check(
+      "tasks_repeat",
+      sql`${table.repeat} in ('daily', 'weekly', 'monthly', 'yearly')`,
+    ),
+    // Completing a task twice at the same time creates only one next task.
+    unique("tasks_repeat_of_key").on(table.repeatOf),
     check("tasks_notes_length", sql`char_length(${table.notes}) <= 5000`),
     index("tasks_user_id_due_date_idx").on(table.userId, table.dueDate),
     index("tasks_list_id_idx").on(table.listId),

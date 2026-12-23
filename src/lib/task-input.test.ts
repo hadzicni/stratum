@@ -35,7 +35,13 @@ describe("parseTask", () => {
   it("returns only the validated fields", () => {
     expect(
       parseTask({ title: " a ", dueDate: "2026-12-24", userId: "x" }),
-    ).toEqual({ title: "a", notes: "", dueDate: "2026-12-24", listId: null });
+    ).toEqual({
+      title: "a",
+      notes: "",
+      dueDate: "2026-12-24",
+      repeat: null,
+      listId: null,
+    });
   });
 
   it.each([
@@ -45,6 +51,10 @@ describe("parseTask", () => {
     [
       { title: "a", dueDate: "2026-12-24", listId: "1" },
       "Choose a valid list.",
+    ],
+    [
+      { title: "a", dueDate: "2026-12-24", repeat: "hourly" },
+      "Choose a valid repetition.",
     ],
     [null, "Enter a task."],
     ["text", "Enter a task."],

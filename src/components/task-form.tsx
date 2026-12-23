@@ -7,6 +7,7 @@ import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
 import type { List } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
+import type { Repeat } from "@/lib/repeat";
 
 type TaskFormProps = {
   today: string;
@@ -25,6 +26,7 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   // The picked list may have been deleted in the meantime.
   const list = lists.find(({ id }) => id === pickedListId);
   const listId = list?.id ?? null;
+  const [repeat, setRepeat] = useState<Repeat | null>(null);
   const [message, setMessage] = useState<string>();
 
   // Next.js keeps the state of hidden pages, so clear the message when leaving.
@@ -37,6 +39,7 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
         title,
         notes: "",
         dueDate,
+        repeat,
         listId,
       });
       if (result.error) {
@@ -44,6 +47,7 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
       }
       setTitle("");
       setPickedDate(undefined);
+      setRepeat(null);
       // Confirm tasks that do not show up below the form.
       if (currentListId && listId !== currentListId) {
         setMessage(list ? `Added to ${list.name}.` : "Added without a list.");
@@ -60,13 +64,14 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
       <div className="flex flex-wrap gap-2">
         <TaskFields
           lists={lists}
-          values={{ title, notes: "", dueDate, listId }}
+          values={{ title, notes: "", dueDate, repeat, listId }}
           onChange={(values) => {
             setTitle(values.title);
             if (values.dueDate !== dueDate) {
               setPickedDate(values.dueDate);
             }
             setPickedListId(values.listId);
+            setRepeat(values.repeat);
           }}
           titleLabel="New task"
           placeholder="Add a task"
