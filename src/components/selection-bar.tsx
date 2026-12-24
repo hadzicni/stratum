@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Popover } from "@/components/ui/popover";
 import type { List } from "@/db/schema";
-import { COLUMNS } from "@/lib/board";
+import type { Column } from "@/lib/board";
 import type { TasksChange } from "@/lib/task-changes";
 import { cn } from "@/lib/utils";
 
@@ -30,12 +30,14 @@ const actionClass =
 export function SelectionBar({
   count,
   lists,
+  columns,
   today,
   onChange,
   onClear,
 }: {
   count: number;
   lists: List[];
+  columns: Column[];
   today: string;
   onChange: (change: TasksChange) => void;
   onClear: () => void;
@@ -67,7 +69,7 @@ export function SelectionBar({
         </span>
       </p>
       <Action icon={<SquareKanbanIcon />} label="Status">
-        {COLUMNS.map(({ id, title }) => (
+        {columns.map(({ id, title }) => (
           <MenuItem key={id} onClick={() => onChange({ column: id })}>
             {title}
           </MenuItem>

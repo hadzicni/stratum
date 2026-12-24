@@ -6,7 +6,7 @@ import type { TaskInput } from "@/lib/task-input";
 import { addDays } from "@/lib/week";
 
 import { createList, deleteList, listLists, renameList } from "./lists";
-import { tasks, user } from "./schema";
+import { statuses, tasks, user } from "./schema";
 import {
   changeTasks,
   completeTask,
@@ -32,6 +32,7 @@ import {
 
 const TODAY = "2026-12-24";
 const ZURICH = "Europe/Zurich";
+const DOING = "d0000000-0000-4000-8000-000000000001";
 
 let userId: string;
 let otherUserId: string;
@@ -77,6 +78,9 @@ beforeEach(async () => {
     ])
     .returning({ id: user.id });
   [userId, otherUserId] = users.map(({ id }) => id);
+  await getDb()
+    .insert(statuses)
+    .values({ id: DOING, userId, title: "Doing", position: 1 });
 });
 
 afterAll(async () => {
@@ -392,7 +396,7 @@ describe("duplicateTask", () => {
       listId,
       steps: [{ id: "a", title: "One", done: false }],
       completedAt: null,
-      doing: false,
+      statusId: null,
       blockId: null,
     });
     const order = await listBoardTasks(userId, null, "2026-01-01", ZURICH);
@@ -620,7 +624,7 @@ describe("access by another user", () => {
     await moveTasks(otherUserId, [{ id: task.id, dueDate: "2026-12-25" }]);
     await placeTask(otherUserId, {
       id: task.id,
-      column: "doing",
+      column: DOING,
       beforeId: null,
     });
     await deleteTasks(otherUserId, [task.id]);
@@ -632,10 +636,10 @@ describe("access by another user", () => {
 describe("the board", () => {
   const show = async () =>
     (await listBoardTasks(userId, null, "2026-12-18", ZURICH)).map(
-      ({ title, doing, completedOn }) =>
-        `${title} ${completedOn ?? (doing ? "doing" : "todo")}`,
+      ({ title, statusId, completedOn }) =>
+        `${title} ${completedOn ?? (statusId === DOING ? "doing" : "todo")}`,
     );
-  const place = (id: string, column: "todo" | "doing", beforeId?: string) =>
+  const place = (id: string, column: string, beforeId?: string) =>
     placeTask(userId, { id, column, beforeId: beforeId ?? null });
 
   it("sorts by date until a task is moved, and puts new ones first", async () => {
@@ -646,7 +650,7 @@ describe("the board", () => {
 
     await place(c.id, "todo", b.id);
     expect(await show()).toEqual(["a todo", "c todo", "b todo"]);
-    await place(a.id, "doing");
+    await place(a.id, DOING);
     await addTask("new", "2027-01-31");
     expect(await show()).toEqual(["new todo", "a doing", "c todo", "b todo"]);
   });
@@ -678,12 +682,74 @@ describe("the board", () => {
     expect(await show()).toEqual(["a todo", "b todo"]);
   });
 
+  it("orders each status on its own", async () => {
+    const waiting = "d0000000-0000-4000-8000-000000000002";
+    await getDb()
+      .insert(statuses)
+      .values({ id: waiting, userId, title: "Waiting", position: 2 });
+    const [a, b, c] = [
+      await addTask("a", TODAY),
+      await addTask("b", TODAY),
+      await addTask("c", TODAY),
+    ];
+    await place(a.id, DOING);
+    await place(b.id, waiting);
+    await place(c.id, waiting, b.id);
+    const rows = await getDb().select().from(tasks).orderBy(tasks.title);
+    expect(rows.map(({ statusId, position }) => [statusId, position])).toEqual([
+      [DOING, 1],
+      [waiting, 2],
+      [waiting, 1],
+    ]);
+  });
+
+  it("gives a reopened task back its status", async () => {
+    const { id } = await addTask("a", TODAY);
+    await place(id, DOING);
+    await completeTask(userId, id, TODAY);
+    await reopenTask(userId, id);
+    expect(await show()).toEqual(["a doing"]);
+  });
+
+  it("leaves the tasks of a deleted status to do", async () => {
+    const { id } = await addTask("a", TODAY);
+    await place(id, DOING);
+    const states = await changeTasks(userId, [id], { column: "done" }, TODAY);
+    await getDb().delete(statuses);
+    await restoreTasks(userId, states, TODAY);
+    expect(await show()).toEqual(["a todo"]);
+    await place(id, DOING);
+    expect(await show()).toEqual(["a todo"]);
+  });
+
+  it("does not take the status of someone else", async () => {
+    const [{ id }] = await getDb()
+      .insert(tasks)
+      .values({ userId: otherUserId, title: "x" })
+      .returning();
+    await placeTask(otherUserId, { id, column: DOING });
+    await changeTasks(otherUserId, [id], { column: DOING }, TODAY);
+    expect(await getDb().select().from(tasks)).toMatchObject([
+      { statusId: null },
+    ]);
+  });
+
+  it("tells the version before what is being done", async () => {
+    const { id } = await addTask("a", TODAY);
+    const getDoing = async () =>
+      (await getDb().select().from(tasks)).map(({ doing }) => doing);
+    await place(id, DOING);
+    expect(await getDoing()).toEqual([true]);
+    await place(id, "todo");
+    expect(await getDoing()).toEqual([false]);
+  });
+
   it("keeps every task when two are moved at once", async () => {
     const added = [];
     for (const title of ["a", "b", "c", "d"]) {
       added.push(await addTask(title, TODAY));
     }
-    await Promise.all(added.map(({ id }) => place(id, "doing")));
+    await Promise.all(added.map(({ id }) => place(id, DOING)));
     const rows = await getDb().select().from(tasks).orderBy(tasks.position);
     expect(rows.map(({ position }) => position)).toEqual([1, 2, 3, 4]);
   });
@@ -983,7 +1049,7 @@ describe("changing several tasks", () => {
       input({ title: "b", dueDate: TODAY, repeat: "weekly" }),
     );
     const c = await createTask(userId, input({ title: "c", dueDate: null }));
-    await placeTask(userId, { id: c.id, column: "doing", beforeId: null });
+    await placeTask(userId, { id: c.id, column: DOING, beforeId: null });
     const d = await createTask(
       userId,
       input({ title: "d", dueDate: TODAY, repeat: "daily" }),
@@ -994,7 +1060,7 @@ describe("changing several tasks", () => {
 
   it.each([
     { column: "todo" },
-    { column: "doing" },
+    { column: DOING },
     { column: "done" },
     { dueDate: "2027-01-05" },
     { dueDate: null },
@@ -1033,23 +1099,18 @@ describe("changing several tasks", () => {
       ids.push((await createTask(userId, input({ title }))).id);
     }
     const [a, b, c, d] = ids;
-    await placeTask(userId, { id: d, column: "doing", beforeId: null });
+    await placeTask(userId, { id: d, column: DOING, beforeId: null });
     // Not the order in which they were created.
     await placeTask(userId, { id: c, column: "todo", beforeId: a });
-    const getOrder = async (column: boolean) =>
+    const getOrder = async (column: string | null) =>
       (await listBoardTasks(userId, null, TODAY, ZURICH))
-        .filter(({ doing }) => doing === column)
+        .filter(({ statusId }) => statusId === column)
         .map(({ title }) => title);
-    const states = await changeTasks(
-      userId,
-      [c, b],
-      { column: "doing" },
-      TODAY,
-    );
-    expect(await getOrder(true)).toEqual(["c", "b", "d"]);
+    const states = await changeTasks(userId, [c, b], { column: DOING }, TODAY);
+    expect(await getOrder(DOING)).toEqual(["c", "b", "d"]);
     await restoreTasks(userId, states, TODAY);
-    expect(await getOrder(true)).toEqual(["d"]);
-    expect(await getOrder(false)).toEqual(["c", "a", "b"]);
+    expect(await getOrder(DOING)).toEqual(["d"]);
+    expect(await getOrder(null)).toEqual(["c", "a", "b"]);
   });
 
   it("changes and returns only those that differ", async () => {

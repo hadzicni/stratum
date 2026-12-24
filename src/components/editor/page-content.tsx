@@ -19,6 +19,7 @@ export function PageContent({
   content,
   tasks,
   lists,
+  columns,
   today,
   className,
   renderTask,
@@ -71,6 +72,7 @@ export function PageContent({
                         as="div"
                         task={task}
                         lists={lists}
+                        columns={columns}
                         today={today}
                         readOnly
                       />

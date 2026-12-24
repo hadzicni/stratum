@@ -6,7 +6,7 @@ import { useChangeTasks } from "@/lib/use-change-tasks";
  * undo it.
  */
 export function useMoveTasks(today: string) {
-  const changeTasks = useChangeTasks({ today, lists: [] });
+  const changeTasks = useChangeTasks({ today, lists: [], columns: [] });
   return (tasks: Task[], date: string | null) =>
     changeTasks(tasks, { dueDate: date });
 }

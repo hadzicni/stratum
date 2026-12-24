@@ -7,7 +7,7 @@ export const toFoundTask = ({
   title,
   dueDate,
   repeat,
-  doing,
+  statusId,
   completedAt,
   page,
 }: ListedTask): FoundTask => ({
@@ -15,7 +15,7 @@ export const toFoundTask = ({
   title,
   dueDate,
   repeat,
-  doing,
+  statusId,
   completedAt,
   page,
 });

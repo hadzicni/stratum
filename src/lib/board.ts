@@ -1,14 +1,21 @@
 import type { TasksChange } from "@/lib/task-changes";
 import { isId } from "@/lib/task-input";
 
-/** The columns of the board, from left to right. */
-export const COLUMNS = [
-  { id: "todo", title: "To do" },
-  { id: "doing", title: "Doing" },
-  { id: "done", title: "Done" },
-] as const;
+/** "todo", "done" or the ID of a status. */
+export type ColumnId = string;
 
-export type ColumnId = (typeof COLUMNS)[number]["id"];
+export type Column = { id: ColumnId; title: string };
+
+/** The columns of the board, from left to right. The ends are always there. */
+export const getColumns = (statuses: Column[]): Column[] => [
+  { id: "todo", title: "To do" },
+  ...statuses,
+  { id: "done", title: "Done" },
+];
+
+/** Whether a task in this column has been started and is not done yet. */
+export const isInProgress = (column: ColumnId) =>
+  column !== "todo" && column !== "done";
 
 /** How many days "Done" goes back, including today. */
 export const DONE_DAYS = 7;
@@ -23,21 +30,26 @@ export type BoardMove = {
   beforeId?: string | null;
 };
 
-type BoardTask = { id: string; doing: boolean; completedAt: Date | null };
+type BoardTask = {
+  id: string;
+  statusId: string | null;
+  completedAt: Date | null;
+};
 
 export function getColumn({
-  doing,
+  statusId,
   completedAt,
-}: Pick<BoardTask, "doing" | "completedAt">): ColumnId {
-  return completedAt ? "done" : doing ? "doing" : "todo";
+}: Pick<BoardTask, "statusId" | "completedAt">): ColumnId {
+  return completedAt ? "done" : (statusId ?? "todo");
 }
+
+export const isColumnId = (value: unknown): value is ColumnId =>
+  value === "todo" || value === "done" || isId(value);
 
 /** Validates a move sent by a client. */
 export function parseBoardMove(input: unknown): BoardMove | null {
   const { id, column, beforeId } = Object(input);
-  return isId(id) &&
-    COLUMNS.some((known) => known.id === column) &&
-    (beforeId == null || isId(beforeId))
+  return isId(id) && isColumnId(column) && (beforeId == null || isId(beforeId))
     ? { id, column, beforeId }
     : null;
 }
@@ -97,7 +109,7 @@ export function applyBoardChange<
   const done = column === "done";
   const moved = {
     ...task,
-    doing: done ? task.doing : column === "doing",
+    statusId: done ? task.statusId : column === "todo" ? null : column,
     completedAt: done ? (task.completedAt ?? new Date()) : null,
     completedOn: done ? (task.completedOn ?? today) : null,
   };

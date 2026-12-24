@@ -27,7 +27,7 @@ import {
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import { getColumn, type ColumnId } from "@/lib/board";
+import { getColumn, type Column, type ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import { describeFailure } from "@/lib/failure";
 import { growFrom, shrinkInto } from "@/lib/grow";
@@ -39,6 +39,7 @@ import { useServerChange } from "@/lib/use-server-change";
 type TaskDialogProps = {
   task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
   lists: List[];
+  columns: Column[];
   today: string;
   onColumn: (column: ColumnId) => void;
   onDelete: () => void;
@@ -123,6 +124,7 @@ export function TaskDialog({
 function TaskForm({
   task,
   lists,
+  columns,
   today,
   titleRef,
   onChanged,
@@ -217,6 +219,7 @@ function TaskForm({
         today={today}
         values={values}
         onChange={change}
+        columns={columns}
         column={column}
         onColumnChange={(column) => change({ column })}
         onStepCheck={checkStep}

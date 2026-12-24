@@ -16,6 +16,7 @@ import {
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
+import { listColumns } from "@/db/statuses";
 import { listTasks } from "@/db/tasks";
 import { getUserPage, getUserPages } from "@/lib/pages";
 import { getToday } from "@/lib/request-date";
@@ -27,12 +28,14 @@ export async function PageView({ id }: { id: string }) {
   if (!isId(id)) {
     notFound();
   }
-  const [page, pages, lists, { today, storedTimeZone }] = await Promise.all([
-    getUserPage(user.id, id),
-    getUserPages(user.id),
-    listLists(user.id),
-    getToday(),
-  ]);
+  const [page, pages, lists, columns, { today, storedTimeZone }] =
+    await Promise.all([
+      getUserPage(user.id, id),
+      getUserPages(user.id),
+      listLists(user.id),
+      listColumns(user.id),
+      getToday(),
+    ]);
   if (!page) {
     notFound();
   }
@@ -56,7 +59,7 @@ export async function PageView({ id }: { id: string }) {
     })),
     ...trashed,
   ];
-  const taskProps = { tasks, lists, today };
+  const taskProps = { tasks, lists, columns, today };
   const inside = pages.filter(({ parentId }) => parentId === id);
 
   return (
@@ -74,6 +77,7 @@ export async function PageView({ id }: { id: string }) {
         pages={linkedPages}
         linkedTasks={linkedTasks}
         lists={lists}
+        columns={columns}
         today={today}
       >
         {deletedAt ? (

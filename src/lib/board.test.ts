@@ -4,21 +4,24 @@ import {
   applyBoardChange,
   countDue,
   getColumn,
+  getColumns,
   getNeighbor,
   getNextCard,
   getRange,
   getStep,
   insertBefore,
+  isInProgress,
   parseBoardMove,
 } from "./board";
 
 const TODAY = "2026-12-24";
+const DOING = "d0000000-0000-4000-8000-000000000001";
 
 import type { TasksChange } from "./task-changes";
 
 describe("parseBoardMove", () => {
   const id = "3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b";
-  const move = { id, column: "doing", beforeId: null };
+  const move = { id, column: DOING, beforeId: null };
 
   it("keeps only the known fields", () => {
     expect(parseBoardMove({ ...move, userId: "x" })).toEqual(move);
@@ -39,6 +42,22 @@ describe("parseBoardMove", () => {
   });
 });
 
+describe("getColumns", () => {
+  it("puts the statuses between the ends", () => {
+    const columns = getColumns([{ id: DOING, title: "Doing" }]);
+    expect(columns.map(({ title }) => title)).toEqual([
+      "To do",
+      "Doing",
+      "Done",
+    ]);
+    expect(columns.map(({ id }) => isInProgress(id))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+  });
+});
+
 describe("insertBefore", () => {
   it.each([
     ["c", "a", ["c", "a", "b"]],
@@ -54,27 +73,29 @@ describe("insertBefore", () => {
 });
 
 describe("applyBoardChange", () => {
-  const task = (id: string, doing = false) => ({
+  const task = (id: string, statusId: string | null = null) => ({
     id,
-    doing,
+    statusId,
     completedAt: null as Date | null,
     completedOn: null as string | null,
     dueDate: null as string | null,
     listId: null as string | null,
     repeat: null as string | null,
   });
-  const tasks = [task("a"), task("b", true), task("c")];
+  const tasks = [task("a"), task("b", DOING), task("c")];
   const show = (tasks: ReturnType<typeof task>[]) =>
-    tasks.map((task) => `${task.id} ${getColumn(task)}`);
+    tasks.map(
+      (task) => `${task.id} ${getColumn(task).replace(DOING, "doing")}`,
+    );
 
   it("moves between columns and within one", () => {
-    const doing = { id: "a", column: "doing", beforeId: "b" } as const;
+    const doing = { id: "a", column: DOING, beforeId: "b" };
     expect(show(applyBoardChange(tasks, { ...doing, today: TODAY }))).toEqual([
       "a doing",
       "b doing",
       "c todo",
     ]);
-    const up = { id: "c", column: "todo", beforeId: "a" } as const;
+    const up = { id: "c", column: "todo", beforeId: "a" };
     expect(show(applyBoardChange(tasks, { ...up, today: TODAY }))).toEqual([
       "c todo",
       "a todo",
@@ -101,6 +122,15 @@ describe("applyBoardChange", () => {
     expect(open[2].completedOn).toBeNull();
   });
 
+  it("gives a reopened task back the status it had", () => {
+    const [done] = applyBoardChange(tasks, {
+      id: "b",
+      column: "done",
+      today: TODAY,
+    });
+    expect(getColumn({ ...done, completedAt: null })).toBe(DOING);
+  });
+
   it("deletes", () => {
     expect(show(applyBoardChange(tasks, { id: "a", deleted: true }))).toEqual([
       "b doing",
@@ -111,7 +141,7 @@ describe("applyBoardChange", () => {
   it("changes several at once", () => {
     const change = (change: TasksChange, from = tasks) =>
       applyBoardChange(from, { ids: ["a", "c"], change, today: TODAY });
-    expect(show(change({ column: "doing" }))).toEqual([
+    expect(show(change({ column: DOING }))).toEqual([
       "a doing",
       "c doing",
       "b doing",
@@ -143,7 +173,7 @@ describe("getRange", () => {
 describe("countDue", () => {
   const task = (dueDate: string | null, completedOn: string | null = null) => ({
     id: "1",
-    doing: false,
+    statusId: null,
     dueDate,
     completedOn,
     completedAt: completedOn ? new Date(`${completedOn}T12:00:00Z`) : null,

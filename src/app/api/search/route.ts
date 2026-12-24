@@ -14,7 +14,7 @@ const TASK_CANDIDATES = 50;
 
 export type FoundTask = Pick<
   ListedTask,
-  "id" | "title" | "dueDate" | "repeat" | "doing" | "completedAt" | "page"
+  "id" | "title" | "dueDate" | "repeat" | "statusId" | "completedAt" | "page"
 >;
 
 export type SearchResponse = { pages: FoundPage[]; tasks: FoundTask[] };

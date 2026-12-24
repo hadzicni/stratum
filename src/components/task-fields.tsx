@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { List } from "@/db/schema";
-import { COLUMNS, type ColumnId } from "@/lib/board";
+import { isInProgress, type Column, type ColumnId } from "@/lib/board";
 import { REPEAT_LABELS, REPEATS, type Repeat } from "@/lib/repeat";
 import {
   MAX_NOTES_LENGTH,
@@ -35,16 +35,13 @@ const REPEAT_ITEMS: { value: Repeat | null; label: string }[] = [
   ...REPEATS.map((value) => ({ value, label: REPEAT_LABELS[value] })),
 ];
 
-const COLUMN_ITEMS = COLUMNS.map(({ id, title }) => ({
-  value: id,
-  label: title,
-}));
-
 type TaskFieldsProps = {
   values: TaskInput;
   onChange: (values: TaskInput) => void;
   lists: List[];
   today: string;
+  /** The statuses to choose from. */
+  columns?: Column[];
   /** The status. A new task has none yet. */
   column?: ColumnId;
   onColumnChange?: (column: ColumnId) => void;
@@ -61,6 +58,7 @@ export function TaskFields({
   onChange,
   lists,
   today,
+  columns = [],
   column,
   onColumnChange,
   onStepCheck,
@@ -72,6 +70,11 @@ export function TaskFields({
     { value: null, label: "No list" },
     ...lists.map(({ id, name }) => ({ value: id, label: name })),
   ];
+
+  const columnItems = columns.map(({ id, title }) => ({
+    value: id,
+    label: title,
+  }));
 
   const steps = values.steps ?? [];
   const changeSteps = (steps: Step[]) => onChange({ ...values, steps });
@@ -91,7 +94,7 @@ export function TaskFields({
         {column ? (
           <Checkbox
             data-weekday={weekday}
-            data-doing={column === "doing" ? "" : undefined}
+            data-doing={isInProgress(column) ? "" : undefined}
             className="absolute top-5.5 left-5"
             aria-label="Done"
             checked={column === "done"}
@@ -165,13 +168,13 @@ export function TaskFields({
       <div className="flex flex-wrap items-center gap-1.5 px-5 pt-1 pb-5 sm:pl-13">
         {column && (
           <Select
-            items={COLUMN_ITEMS}
+            items={columnItems}
             value={column}
             onValueChange={(column) => column && onColumnChange?.(column)}
           >
             <SelectTrigger icon={<SquareKanbanIcon />} aria-label="Status" />
             <SelectContent>
-              {COLUMN_ITEMS.map(({ value, label }) => (
+              {columnItems.map(({ value, label }) => (
                 <SelectItem key={value} value={value}>
                   {label}
                 </SelectItem>

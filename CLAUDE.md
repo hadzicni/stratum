@@ -194,7 +194,10 @@ with all of their days.
 - Every shortcut is listed in `src/lib/shortcuts.ts`, which `?` shows. Change it there
   together with the code. Show a key with `Keys`.
 - The status of a task is its column on the board: `getColumn()` derives it from
-  `completedAt` and `doing`. Change it with `moveOnBoardAction()`; `placeTask()` keeps
+  `completedAt` and `statusId`. The user's own `statuses` are between "To do" (`null`) and
+  "Done", which are always there. Pass on what `listColumns()` returns, and ask
+  `isInProgress()` instead of comparing with one of them. `tasks.doing` is only written, for
+  the version before. Change it with `moveOnBoardAction()`; `placeTask()` keeps
   the order. A list is the same board with only its tasks.
 - The filter of the board is in the address, read by `parseFilter()`. The board has all of
   its tasks and filters them in the browser.

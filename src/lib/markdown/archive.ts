@@ -1,5 +1,5 @@
 import type { Page, Task } from "@/db/schema";
-import { COLUMNS, getColumn } from "@/lib/board";
+import { getColumn, type Column } from "@/lib/board";
 import { createNames, getRelativeLink, toFileName } from "@/lib/markdown/paths";
 import {
   pageToMarkdown,
@@ -24,6 +24,7 @@ export type ExportedData = {
   /** The task that each block shows, by the ID of the block. */
   shownTasks: ReadonlyMap<string, Task>;
   lists: { id: string; name: string }[];
+  columns: Column[];
   templates: Pick<Template, "title" | "icon" | "content">[];
   timeZone: string;
 };
@@ -72,6 +73,7 @@ export function createArchive({
   tasks,
   shownTasks,
   lists,
+  columns,
   templates,
   timeZone,
 }: ExportedData): Record<string, string> {
@@ -79,6 +81,7 @@ export function createArchive({
   const paths = getPaths(pages);
   const pagesById = new Map(pages.map((page) => [page.id, page]));
   const listNames = new Map(lists.map(({ id, name }) => [id, name]));
+  const columnTitles = new Map(columns.map(({ id, title }) => [id, title]));
   const taskTitles = new Map(tasks.map(({ id, title }) => [id, title]));
   const getListName = ({ listId }: Task) =>
     listId ? listNames.get(listId) : undefined;
@@ -124,7 +127,7 @@ export function createArchive({
   if (tasks.length > 0) {
     files["tasks.md"] = tasksToMarkdown(
       "Tasks",
-      COLUMNS.map(({ id, title }) => ({
+      columns.map(({ id, title }) => ({
         title,
         tasks: tasks
           .filter((task) => getColumn(task) === id)
@@ -141,7 +144,7 @@ export function createArchive({
     files["tasks.json"] = `${JSON.stringify(
       tasks.map((task) => ({
         title: task.title,
-        status: getColumn(task),
+        status: columnTitles.get(getColumn(task)),
         dueDate: task.dueDate,
         repeat: task.repeat,
         list: getListName(task) ?? null,

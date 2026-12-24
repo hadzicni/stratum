@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { DayGroup } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
+import { listColumns } from "@/db/statuses";
 import { countCompletedByDay, listCompletedTasks } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
@@ -12,9 +13,10 @@ import { addDays } from "@/lib/week";
 export async function CompletedView() {
   const user = await requireUser();
   const { today, timeZone, storedTimeZone } = await getToday();
-  const [tasks, lists, counts] = await Promise.all([
+  const [tasks, lists, columns, counts] = await Promise.all([
     listCompletedTasks(user.id, timeZone),
     listLists(user.id),
+    listColumns(user.id),
     countCompletedByDay(user.id, addDays(today, 1 - STRIP_DAYS), timeZone),
   ]);
   const days = Map.groupBy(tasks, (task) => task.completedOn);
@@ -41,7 +43,13 @@ export async function CompletedView() {
           today={today} // The list ends at some point, maybe in the middle of a day.
           count={counts.get(date) ?? dayTasks.length}
         >
-          <TaskList tasks={dayTasks} lists={lists} today={today} hideDueDate />
+          <TaskList
+            tasks={dayTasks}
+            lists={lists}
+            columns={columns}
+            today={today}
+            hideDueDate
+          />
         </DayGroup>
       ))}
     </div>

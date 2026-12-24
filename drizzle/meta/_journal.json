@@ -134,6 +134,13 @@
       "when": 1798123569559,
       "tag": "0018_add_recent_items",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798124288219,
+      "tag": "0019_add_statuses",
+      "breakpoints": true
     }
   ]
 }

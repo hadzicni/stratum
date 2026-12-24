@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/menu";
 import { Popover } from "@/components/ui/popover";
 import type { Task } from "@/db/schema";
-import { COLUMNS, type ColumnId } from "@/lib/board";
+import type { Column, ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import { addDays } from "@/lib/week";
 
@@ -96,6 +96,7 @@ export function TaskMenu({
   today,
   className,
   disabled,
+  columns,
   column,
   onColumn,
   board,
@@ -108,6 +109,7 @@ export function TaskMenu({
   today: string;
   className?: string;
   disabled?: boolean;
+  columns: Column[];
   column: ColumnId;
   onColumn: (column: ColumnId) => void;
   board?: BoardActions;
@@ -160,12 +162,14 @@ export function TaskMenu({
               Select
             </MenuItem>
           )}
-          {COLUMNS.filter(({ id }) => id !== column).map(({ id, title }) => (
-            <MenuItem key={id} onClick={() => onColumn(id)}>
-              <ArrowRightIcon />
-              Move to &ldquo;{title}&rdquo;
-            </MenuItem>
-          ))}
+          {columns
+            .filter(({ id }) => id !== column)
+            .map(({ id, title }) => (
+              <MenuItem key={id} onClick={() => onColumn(id)}>
+                <ArrowRightIcon />
+                Move to &ldquo;{title}&rdquo;
+              </MenuItem>
+            ))}
           {board && !completedAt && (
             <>
               <MenuItem disabled={!board.onUp} onClick={board.onUp}>

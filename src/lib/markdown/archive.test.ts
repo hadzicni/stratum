@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Task } from "@/db/schema";
+import { getColumns } from "@/lib/board";
 
 import { createArchive, type ExportedPage } from "./archive";
 
@@ -29,7 +30,7 @@ const task = (values: Partial<Task>): Task =>
     blockId: null,
     dueDate: null,
     repeat: null,
-    doing: false,
+    statusId: null,
     completedAt: null,
     createdAt: new Date("2026-12-23T23:30:00Z"),
     ...values,
@@ -50,6 +51,7 @@ const empty = {
   tasks: [],
   shownTasks: new Map(),
   lists: [],
+  columns: getColumns([{ id: "w", title: "Waiting" }]),
   templates: [],
   timeZone: "Europe/Zurich",
 };
@@ -101,6 +103,7 @@ describe("createArchive", () => {
           pageId: "a",
           steps: [{ id: "s", title: "Balcony", done: true }],
         }),
+        task({ title: "Answer", statusId: "w" }),
         task({ title: "Rest", completedAt: new Date("2026-12-24T10:00:00Z") }),
       ],
     });
@@ -114,6 +117,10 @@ describe("createArchive", () => {
         '- [ ] Water the plants (2026-12-24, every week, Home, in "Trip")',
         "  - [x] Balcony",
         "",
+        "## Waiting",
+        "",
+        "- [ ] Answer",
+        "",
         "## Done",
         "",
         "- [x] Rest",
@@ -122,7 +129,7 @@ describe("createArchive", () => {
     );
     expect(JSON.parse(files["tasks.json"])[0]).toEqual({
       title: "Water the plants",
-      status: "todo",
+      status: "To do",
       dueDate: "2026-12-24",
       repeat: "weekly",
       list: "Home",
@@ -132,5 +139,10 @@ describe("createArchive", () => {
       createdOn: "2026-12-24",
       completedOn: null,
     });
+    expect(
+      JSON.parse(files["tasks.json"]).map(
+        ({ status }: { status: string }) => status,
+      ),
+    ).toEqual(["To do", "Waiting", "Done"]);
   });
 });

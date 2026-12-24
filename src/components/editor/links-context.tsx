@@ -6,6 +6,7 @@ import type { FoundTask } from "@/app/api/search/route";
 import type { LinkedPage } from "@/db/pages";
 import type { List } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import type { Column } from "@/lib/board";
 
 type Links = {
   /** All pages of the user, and those in the trash that the text links to. */
@@ -13,6 +14,7 @@ type Links = {
   /** The tasks that the text links to. */
   linkedTasks: ListedTask[];
   lists: List[];
+  columns: Column[];
   today: string;
 };
 

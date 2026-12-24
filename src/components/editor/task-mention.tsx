@@ -18,7 +18,7 @@ import { useLinkedTask, useLinks } from "@/components/editor/links-context";
 import { TaskDialog } from "@/components/task-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ListedTask } from "@/db/tasks";
-import { getColumn, type ColumnId } from "@/lib/board";
+import { getColumn, isInProgress, type ColumnId } from "@/lib/board";
 import { TaskMention } from "@/lib/editor/extensions";
 import { useDeleteTask } from "@/lib/use-delete-task";
 import { getWeekday } from "@/lib/week";
@@ -56,7 +56,7 @@ export function TaskMentionLink({
         <Checkbox
           className={circleClass}
           data-weekday={shown.dueDate && getWeekday(shown.dueDate)}
-          data-doing={column === "doing" ? "" : undefined}
+          data-doing={isInProgress(column) ? "" : undefined}
           checked={column === "done"}
           aria-label={shown.title}
           disabled
@@ -68,7 +68,7 @@ export function TaskMentionLink({
 }
 
 function LinkedTask({ task }: { task: ListedTask }) {
-  const { lists, today } = useLinks();
+  const { lists, columns, today } = useLinks();
   const titleId = useId();
   const root = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
@@ -111,7 +111,7 @@ function LinkedTask({ task }: { task: ListedTask }) {
           className={circleClass}
           aria-labelledby={titleId}
           data-weekday={task.dueDate && getWeekday(task.dueDate)}
-          data-doing={column === "doing" ? "" : undefined}
+          data-doing={isInProgress(column) ? "" : undefined}
           checked={done}
           onCheckedChange={handleToggle}
         />
@@ -138,6 +138,7 @@ function LinkedTask({ task }: { task: ListedTask }) {
         card={root}
         task={task}
         lists={lists}
+        columns={columns}
         today={today}
         onColumn={handleColumn}
         onDelete={() => startChange(() => deleteTask(task))}

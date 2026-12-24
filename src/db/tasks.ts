@@ -21,6 +21,7 @@ import {
 
 import { getDb } from "@/db";
 import { lists, pages, tasks, user, type Page, type Task } from "@/db/schema";
+import { findStatusId } from "@/db/statuses";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
@@ -53,7 +54,7 @@ const listedTask = {
 
 const taskState = {
   id: tasks.id,
-  doing: tasks.doing,
+  statusId: tasks.statusId,
   position: tasks.position,
   completedAt: tasks.completedAt,
   dueDate: tasks.dueDate,
@@ -68,6 +69,14 @@ const ownTask = (userId: string, id: string) =>
 const toOwnList = (userId: string, listId: string | null) =>
   listId &&
   sql<string>`(select ${lists.id} from ${lists} where ${lists.id} = ${listId} and ${lists.userId} = ${userId})`;
+
+const inStatus = (statusId: string | null) =>
+  statusId ? eq(tasks.statusId, statusId) : isNull(tasks.statusId);
+
+const toStatus = (statusId: string | null) => ({
+  statusId,
+  doing: statusId !== null,
+});
 
 const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
   ...input,
@@ -453,7 +462,7 @@ export async function completeTask(
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
-    const { doing, position, steps } = task;
+    const { statusId, position, steps } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -469,7 +478,7 @@ export async function completeTask(
         repeatStart,
         repeatOf: id,
         // Takes the place of this one in "To do".
-        position: doing ? 0 : position,
+        position: statusId ? 0 : position,
         // Skips dates that have already passed.
         dueDate: nextDueDate(
           repeat,
@@ -494,14 +503,13 @@ const lockOrder = (
     .for("no key update");
 
 /**
- * Puts a task at a place in "To do" or "Doing", and reopens it if it was
+ * Puts a task at a place in any column but "Done", and reopens it if it was
  * completed.
  */
 export async function placeTask(
   userId: string,
-  { id, column, beforeId }: BoardMove & { column: "todo" | "doing" },
+  { id, column, beforeId }: BoardMove,
 ): Promise<void> {
-  const doing = column === "doing";
   await getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
     const [task] = await tx.select().from(tasks).where(ownTask(userId, id));
@@ -511,15 +519,12 @@ export async function placeTask(
     if (task.completedAt) {
       await reopenTask(userId, id, tx);
     }
+    const statusId = await findStatusId(tx, userId, column);
     const others = await tx
       .select({ id: tasks.id })
       .from(tasks)
       .where(
-        and(
-          visibleTo(userId),
-          isNull(tasks.completedAt),
-          eq(tasks.doing, doing),
-        ),
+        and(visibleTo(userId), isNull(tasks.completedAt), inStatus(statusId)),
       )
       .orderBy(...boardOrder);
     const order = insertBefore(
@@ -527,7 +532,7 @@ export async function placeTask(
       id,
       beforeId,
     );
-    await tx.update(tasks).set({ doing }).where(ownTask(userId, id));
+    await tx.update(tasks).set(toStatus(statusId)).where(ownTask(userId, id));
     await saveOrder(tx, userId, order);
   });
 }
@@ -581,7 +586,7 @@ export async function duplicateTask(
           and(
             visibleTo(userId),
             isNull(tasks.completedAt),
-            eq(tasks.doing, false),
+            inStatus(null),
             ne(tasks.id, copy.id),
           ),
         )
@@ -658,6 +663,10 @@ export async function changeTasks(
 ): Promise<TaskState[]> {
   return getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
+    const statusId =
+      "column" in change && change.column !== "done"
+        ? await findStatusId(tx, userId, change.column)
+        : null;
     const found = await tx
       .select({ ...taskState, repeat: tasks.repeat })
       .from(tasks)
@@ -666,7 +675,10 @@ export async function changeTasks(
       .for("update");
     const changed = found.filter((task) => {
       if ("column" in change) {
-        return getColumn(task) !== change.column;
+        return (
+          getColumn(task) !==
+          (change.column === "done" ? "done" : (statusId ?? "todo"))
+        );
       }
       if ("dueDate" in change) {
         return (
@@ -704,23 +716,18 @@ export async function changeTasks(
           await reopenTask(userId, id, tx);
         }
       }
-      const doing = change.column === "doing";
       const [{ first }] = await tx
         .select({ first: min(tasks.position) })
         .from(tasks)
         .where(
-          and(
-            visibleTo(userId),
-            isNull(tasks.completedAt),
-            eq(tasks.doing, doing),
-          ),
+          and(visibleTo(userId), isNull(tasks.completedAt), inStatus(statusId)),
         );
       // Above the others, which keep their places so that this can be undone, and in
       // the order in which the board had them.
       const top = Math.min(first ?? 0, 0) - changedIds.length;
       await tx
         .update(tasks)
-        .set({ doing })
+        .set(toStatus(statusId))
         .where(inArray(tasks.id, changedIds));
       await saveOrder(
         tx,
@@ -731,9 +738,9 @@ export async function changeTasks(
     }
     return found
       .filter(({ id }) => changedIds.includes(id))
-      .map(({ id, doing, position, completedAt, ...task }) => ({
+      .map(({ id, statusId, position, completedAt, ...task }) => ({
         id,
-        doing,
+        statusId,
         position,
         completedAt,
         dueDate: task.dueDate,
@@ -751,13 +758,16 @@ export async function restoreTasks(
 ): Promise<void> {
   await getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
-    for (const { id, listId, dueDate, ...state } of states) {
-      const { doing, position } = state;
+    for (const { id, listId, dueDate, statusId, ...state } of states) {
+      const { position } = state;
+      const status = toStatus(
+        await findStatusId(tx, userId, statusId ?? "todo"),
+      );
       const own = and(eq(tasks.id, id), eq(tasks.userId, userId));
       const [task] = await tx
         .update(tasks)
         // The place is what a next task takes over.
-        .set({ deletedAt: null, doing, position })
+        .set({ deletedAt: null, ...status, position })
         .where(own)
         .returning();
       if (task?.completedAt && !state.completedAt) {

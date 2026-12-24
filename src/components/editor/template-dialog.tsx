@@ -130,6 +130,7 @@ function TemplateGroup({
                   content={template.content}
                   tasks={[]}
                   lists={[]}
+                  columns={[]}
                   today=""
                 />
               </div>
