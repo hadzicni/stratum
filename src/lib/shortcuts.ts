@@ -1,3 +1,5 @@
+import { MAX_STATUSES } from "@/lib/board";
+
 /** The letters after "g", and the views they open. "p" opens the last page. */
 export const VIEW_KEYS = [
   { key: "b", name: "Board", href: "/board" },
@@ -64,7 +66,10 @@ const GROUPS: ShortcutGroup[] = [
     shortcuts: [
       { does: "Go from card to card", keys: ["↑", "↓", "←", "→"] },
       { does: "Open the card", keys: ["Enter"] },
-      { does: "Move to the 1st, 2nd or 3rd column", keys: ["1", "2", "3"] },
+      {
+        does: `Move to column 1 to ${MAX_STATUSES + 2}`,
+        keys: [`1–${MAX_STATUSES + 2}`],
+      },
       { does: "Move the card up or down", keys: ["Alt+↑", "Alt+↓"] },
       { does: "Duplicate", keys: ["d"] },
       { does: "Select", keys: ["x"] },
