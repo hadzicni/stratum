@@ -5,9 +5,11 @@ import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 import { getToggledTheme } from "@/lib/theme";
+import { useSetTheme } from "@/lib/use-set-theme";
 
 export function ThemeToggle() {
-  const { resolvedTheme, systemTheme, setTheme } = useTheme();
+  const { resolvedTheme, systemTheme } = useTheme();
+  const setTheme = useSetTheme();
 
   return (
     <Button

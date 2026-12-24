@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
-  // Where the week and the view it replaced used to be, for bookmarks.
+  // Where views used to be, for bookmarks.
   redirects: async () => [
+    { source: "/account", destination: "/settings", permanent: false },
     { source: "/upcoming", destination: "/week", permanent: false },
     {
       source: "/",

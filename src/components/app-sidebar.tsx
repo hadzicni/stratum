@@ -16,7 +16,7 @@ export function AppSidebar() {
     <>
       <div className="flex h-13 shrink-0 items-center px-4 md:h-16">
         <ViewLink
-          href="/"
+          href="/board"
           className="flex items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight text-foreground"
         >
           <Logo className="size-5.5" />

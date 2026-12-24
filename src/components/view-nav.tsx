@@ -18,7 +18,7 @@ import { useShortcut } from "@/lib/use-shortcut";
 
 const views = [
   { href: "/search", label: "Search", icon: SearchIcon },
-  { href: "/", label: "Board", icon: SquareKanbanIcon },
+  { href: "/board", label: "Board", icon: SquareKanbanIcon },
   { href: "/week", label: "Week", icon: CalendarRangeIcon },
   { href: "/completed", label: "Completed", icon: CheckCheckIcon },
 ] as const;

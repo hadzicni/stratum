@@ -10,8 +10,8 @@ export async function UserMenu() {
   return (
     <>
       <ViewLink
-        href="/account"
-        aria-label={`${user.name}, account`}
+        href="/settings"
+        aria-label={`${user.name}, settings`}
         className={cn(sidebarItemClass, "w-auto flex-1")}
       >
         <span

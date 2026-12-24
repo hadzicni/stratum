@@ -56,11 +56,11 @@ export function PhoneBarLinks({
       className="phone-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] isolate z-20 mx-auto grid max-w-md grid-cols-5 items-center gap-0.5 rounded-[1.25rem] bg-popover p-1.5 shadow-raised ring-1 ring-foreground/8 transition-[translate,opacity,visibility] duration-calm ease-settle [view-transition-name:bar] md:hidden"
     >
       <ViewLink
-        href="/"
+        href="/board"
         className={itemClass}
-        aria-current={pathname === "/" ? "page" : undefined}
+        aria-current={pathname === "/board" ? "page" : undefined}
       >
-        {mark(pathname === "/")}
+        {mark(pathname === "/board")}
         <SquareKanbanIcon aria-hidden="true" />
         Board
       </ViewLink>

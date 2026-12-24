@@ -72,5 +72,5 @@ export function getTaskHref(
   if (task.completedAt) {
     return "/completed";
   }
-  return task.dueDate ? getDayHref(task.dueDate, today) : "/";
+  return task.dueDate ? getDayHref(task.dueDate, today) : "/board";
 }
