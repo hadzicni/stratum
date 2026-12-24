@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { BirthDateField } from "@/components/birth-date-field";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { DeleteAccount } from "@/components/delete-account";
 import { Devices } from "@/components/devices";
@@ -7,7 +8,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { UserData } from "@/components/user-data";
 import { UserNameField } from "@/components/user-name-field";
 import { ViewSection } from "@/components/view-section";
-import { listDevices } from "@/db/account";
+import { getBirthDate, listDevices } from "@/db/account";
 import { countExported } from "@/db/export";
 import { getPictureId } from "@/db/picture";
 import { describeDevice } from "@/lib/device";
@@ -19,12 +20,14 @@ import { toDateString } from "@/lib/today";
 /** What belongs to the user, on every device. */
 export async function ProfileView(): Promise<ReactNode> {
   const { id, name, email, sessionId } = await requireUser();
-  const [{ today, timeZone }, counts, devices, pictureId] = await Promise.all([
-    getToday(),
-    countExported(id),
-    listDevices(id),
-    getPictureId(id),
-  ]);
+  const [{ today, timeZone }, counts, devices, pictureId, birthDate] =
+    await Promise.all([
+      getToday(),
+      countExported(id),
+      listDevices(id),
+      getPictureId(id),
+      getBirthDate(id),
+    ]);
   const listedDevices = devices.map((device) => {
     const usedOn = toDateString(device.usedAt, timeZone);
     return {
@@ -43,6 +46,12 @@ export async function ProfileView(): Promise<ReactNode> {
         <SignOutButton />
       </header>
       <div className="divide-y *:py-8 *:first:pt-0">
+        <ViewSection
+          title="Date of birth"
+          description="Optional, and only shown to you."
+        >
+          <BirthDateField birthDate={birthDate} today={today} />
+        </ViewSection>
         <ViewSection
           title="Password"
           description="Changing it signs out all your other devices."

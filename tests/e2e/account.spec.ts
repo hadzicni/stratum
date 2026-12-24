@@ -1,4 +1,4 @@
-import { createUser, expect, test } from "./fixtures";
+import { createUser, expect, test, userTest, waitForSave } from "./fixtures";
 
 test("registers, signs out and signs in again", async ({ page }) => {
   const user = createUser();
@@ -29,4 +29,31 @@ test("shows nothing to someone who is not signed in", async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL("/login");
   }
+});
+
+userTest("saves, corrects and removes a date of birth", async ({ page }) => {
+  await page.goto("/profile");
+  const field = page.getByRole("textbox", { name: "Date of birth" });
+  const alert = page.getByRole("alert").filter({ hasText: "full date" });
+
+  let saved = waitForSave(page);
+  await field.fill("1990-05-17");
+  await saved;
+  await page.reload();
+  await expect(field).toHaveValue("1990-05-17");
+
+  // A day that was deleted alone is no date, and leaves what was saved.
+  await field.click({ position: { x: 45, y: 20 } });
+  await page.keyboard.press("Backspace");
+  await field.blur();
+  await expect(alert).toBeVisible();
+  await page.reload();
+  await expect(field).toHaveValue("1990-05-17");
+
+  saved = waitForSave(page);
+  await field.fill("");
+  await saved;
+  await expect(alert).toBeHidden();
+  await page.reload();
+  await expect(field).toHaveValue("");
 });

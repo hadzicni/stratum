@@ -7,7 +7,7 @@ The sidebar leads to every view. On a phone, a bar at the bottom leads to the bo
 the week, a new task, the search and the sidebar.
 
 The profile, behind the name in the sidebar, is about the user: a picture, the name, the
-password, the devices that are signed in and all data to take along. The account can be
+date of birth if they want to say it, the password, the devices that are signed in and all data to take along. The account can be
 deleted there with everything in it. The settings next to it belong to the device: the
 theme, how dense the cards are and which view opens first. "About" at their end has the
 version with what is new in it, the source code and the shortcuts.
@@ -27,7 +27,7 @@ the trash until they are restored or deleted for good.
 
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
 the profile saves an archive with all pages in folders, the templates, and the tasks as
-Markdown and JSON, together with the picture of the user. In Markdown, the icon of a page is
+Markdown and JSON, together with the picture and the date of birth of the user. In Markdown, the icon of a page is
 a value above its title, which an import reads again. "Import" next to it makes pages of Markdown files, folders and archives,
 such as those of other apps, which can also be dropped into the profile.
 
