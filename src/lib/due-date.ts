@@ -39,17 +39,19 @@ export function fromLocalDate(date: Date): string {
   ].join("-");
 }
 
-/** Splits a calendar date for an agenda, such as "24" and "Thu, Dec". */
+/** Splits a calendar date, such as "24", "Thursday", "December", "Thu, Dec". */
 export function getDayParts(date: string, today: string) {
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(
       new Date(`${date}T00:00:00Z`),
     );
   const year = date.slice(0, 4);
-  const month = format({ month: "short" });
+  const yearSuffix = year === today.slice(0, 4) ? "" : ` ${year}`;
   return {
     day: format({ day: "numeric" }),
-    rest: `${format({ weekday: "short" })}, ${month}${year === today.slice(0, 4) ? "" : ` ${year}`}`,
+    weekday: format({ weekday: "long" }),
+    month: `${format({ month: "long" })}${yearSuffix}`,
+    rest: `${format({ weekday: "short" })}, ${format({ month: "short" })}${yearSuffix}`,
   };
 }
 

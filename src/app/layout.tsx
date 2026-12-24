@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Anybody, Schibsted_Grotesk } from "next/font/google";
 
 import { ThemeColor } from "@/components/theme-color";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -12,13 +12,20 @@ const schibstedGrotesk = Schibsted_Grotesk({
   variable: "--font-sans",
 });
 
+// Only for the numbers of days, which become wider when a day opens.
+const anybody = Anybody({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-date",
+});
+
 export const metadata: Metadata = {
   title: "Stratum",
   description: "A calm workspace for pages and tasks.",
 };
 
 // The background of each theme.
-const themeColors = { light: "#ffffff", dark: "#171b28" };
+const themeColors = { light: "#ffffff", dark: "#151618" };
 
 export const viewport: Viewport = {
   themeColor: [
@@ -32,7 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // next-themes sets the theme class on <html> before hydration.
     <html
       lang="en"
-      className={cn("font-sans antialiased", schibstedGrotesk.variable)}
+      className={cn(
+        "font-sans antialiased",
+        schibstedGrotesk.variable,
+        anybody.variable,
+      )}
       suppressHydrationWarning
     >
       <body>

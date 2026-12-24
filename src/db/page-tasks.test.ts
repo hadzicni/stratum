@@ -18,7 +18,7 @@ import {
   completeTask,
   deleteTask,
   listCompletedTasks,
-  listTodayTasks,
+  listTasksOfDays,
   reopenTask,
   searchTasks,
 } from "./tasks";
@@ -67,6 +67,10 @@ async function write(pageId: string, ...blocks: string[]) {
     text: "",
   });
 }
+
+// The open tasks up to a day, and those completed on it.
+const listTodayTasks = (userId: string, today: string, timeZone: string) =>
+  listTasksOfDays(userId, { from: today, to: today }, today, timeZone);
 
 const today = async () =>
   (await listTodayTasks(userId, TODAY, "UTC")).map(({ title }) => title);

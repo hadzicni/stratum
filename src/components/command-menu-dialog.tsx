@@ -12,7 +12,6 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  CalendarCheckIcon,
   CalendarRangeIcon,
   CheckCheckIcon,
   CircleCheckIcon,
@@ -52,8 +51,7 @@ const MAX_RECENT = 5;
 const MAX_NAMES = 6;
 
 const VIEWS = [
-  { href: "/", name: "Today", icon: CalendarCheckIcon },
-  { href: "/upcoming", name: "Upcoming", icon: CalendarRangeIcon },
+  { href: "/", name: "Week", icon: CalendarRangeIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
 ] as const;

@@ -46,10 +46,14 @@ describe("getDayParts", () => {
   it("splits off the day and shows the year only if it differs", () => {
     expect(getDayParts("2026-12-05", "2026-12-04")).toEqual({
       day: "5",
+      weekday: "Saturday",
+      month: "December",
       rest: "Sat, Dec",
     });
     expect(getDayParts("2027-01-01", "2026-12-24")).toEqual({
       day: "1",
+      weekday: "Friday",
+      month: "January 2027",
       rest: "Fri, Jan 2027",
     });
   });

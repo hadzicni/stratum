@@ -1,6 +1,6 @@
 # Stratum
 
-A calm workspace for pages and tasks. Tasks are arranged by day, and pages
+A calm workspace for pages and tasks. Tasks are arranged by week, and pages
 nest inside each other.
 
 The sidebar leads to every view. On a phone it opens with the menu button.
@@ -23,15 +23,18 @@ A task in a page is a full task with a due date. It also appears in the views
 below, with a link to its page. Removing it from the page deletes it, and undoing
 that brings it back. A checklist is for things that need no date.
 
-The "Today" view lists open tasks due today or earlier, plus tasks completed
-today. The "Upcoming" view lists open tasks due later, grouped by day.
+The "Week" view shows seven days, each weekday in its own color. One day is open
+and lists its tasks; the others are strips with a circle for each open task, and
+a click opens them. It starts with today, which also lists what is left over from
+earlier weeks. The arrows lead to other weeks. Completed tasks stay on the day
+they were completed.
 The "Completed" view lists the last 100 completed tasks.
 Lists such as "Home" or "Work" keep related tasks together, and each task can have notes with links.
 Completing a repeating task creates it again for its next date.
 
 A date at the end of a new task sets its due date, for example "Call Anna
 tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday". Press `n` to
-start typing a new task.
+start typing a new task. It is for the open day unless you choose another one.
 
 `Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
 and text, tasks by their title and notes, and lists by their name, and jumps to

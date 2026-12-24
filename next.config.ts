@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
+  // The views that the week replaced, for bookmarks.
+  redirects: async () => [
+    { source: "/upcoming", destination: "/", permanent: false },
+  ],
   turbopack: {
     rules: {
       "*.css": {

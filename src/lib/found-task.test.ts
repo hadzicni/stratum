@@ -8,8 +8,8 @@ describe("getTaskHref", () => {
 
   it.each([
     ["/", task],
-    ["/", { ...task, dueDate: "2026-12-01" }],
-    ["/upcoming", { ...task, dueDate: "2026-12-25" }],
+    ["/?day=2026-12-01", { ...task, dueDate: "2026-12-01" }],
+    ["/?day=2026-12-25", { ...task, dueDate: "2026-12-25" }],
     ["/completed", { ...task, completedAt: "2026-12-24T10:00:00Z" }],
     ["/pages/1", { ...task, dueDate: "2026-12-25", page: { id: "1" } }],
   ])("leads to %s", (href, task) => {

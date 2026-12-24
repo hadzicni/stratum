@@ -2,17 +2,18 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "./index";
 import type { TaskInput } from "@/lib/task-input";
+import { addDays } from "@/lib/week";
 
 import { createList, deleteList, listLists, renameList } from "./lists";
 import { tasks, user } from "./schema";
 import {
   completeTask,
+  countTasksAfter,
   createTask,
   deleteTask,
   listCompletedTasks,
   listTasksInList,
-  listTodayTasks,
-  listUpcomingTasks,
+  listTasksOfDays,
   reopenTask,
   restoreTask,
   searchTasks,
@@ -40,6 +41,18 @@ const addTask = (
   listId: string | null = null,
 ) => createTask(userId, input({ title, dueDate, listId }));
 
+// The open tasks up to a day, and those completed on it.
+const listTodayTasks = (userId: string, today: string, timeZone: string) =>
+  listTasksOfDays(userId, { from: today, to: today }, today, timeZone);
+
+const listUpcomingTasks = (userId: string, today: string) =>
+  listTasksOfDays(
+    userId,
+    { from: addDays(today, 1), to: "9999-12-31" },
+    today,
+    ZURICH,
+  );
+
 const listTitles = async (timeZone = ZURICH) =>
   (await listTodayTasks(userId, TODAY, timeZone)).map((task) => task.title);
 
@@ -60,8 +73,8 @@ afterAll(async () => {
   await getDb().$client.end();
 });
 
-describe("listTodayTasks", () => {
-  it("includes open tasks due today or earlier, but not later", async () => {
+describe("listTasksOfDays", () => {
+  it("includes earlier open tasks if today is one of the days", async () => {
     await addTask("tomorrow", "2026-12-25");
     await addTask("today", TODAY);
     await addTask("overdue", "2026-12-20");
@@ -103,26 +116,51 @@ describe("listTodayTasks", () => {
   });
 });
 
-describe("listUpcomingTasks", () => {
-  it("includes only open tasks due after today, earliest first", async () => {
+describe("listTasksOfDays in another week", () => {
+  const list = async (from: string, to: string) =>
+    (await listTasksOfDays(userId, { from, to }, TODAY, ZURICH)).map(
+      ({ title, completedOn }) => [title, completedOn],
+    );
+
+  it("includes only what was due or completed on these days", async () => {
     await addTask("next week", "2026-12-31");
-    await addTask("tomorrow", "2026-12-25");
+    await addTask("after next week", "2027-01-04");
     await addTask("today", TODAY);
-    await addTask("overdue", "2026-12-20");
+    await addTask("last week", "2026-12-18");
+    await addTask("long ago", "2026-12-01");
     await getDb()
       .insert(tasks)
       .values({
         userId,
-        title: "done early",
-        dueDate: "2026-12-26",
-        completedAt: new Date("2026-12-24T09:00:00Z"),
+        title: "done last week",
+        dueDate: "2026-12-31",
+        completedAt: new Date("2026-12-20T22:30:00Z"),
       });
 
-    const upcoming = await listUpcomingTasks(userId, TODAY);
-    expect(upcoming.map((task) => task.title)).toEqual([
-      "tomorrow",
-      "next week",
+    expect(await list("2026-12-28", "2027-01-03")).toEqual([
+      ["next week", null],
     ]);
+    expect(await list("2026-12-14", "2026-12-20")).toEqual([
+      ["last week", null],
+      ["done last week", "2026-12-20"],
+    ]);
+  });
+});
+
+describe("countTasksAfter", () => {
+  it("counts open tasks and finds the first date", async () => {
+    expect(await countTasksAfter(userId, TODAY)).toEqual({
+      count: 0,
+      next: null,
+    });
+    await addTask("today", TODAY);
+    await addTask("later", "2027-01-04");
+    await addTask("next", "2026-12-28");
+    await createTask(otherUserId, input({ dueDate: "2026-12-25" }));
+    expect(await countTasksAfter(userId, TODAY)).toEqual({
+      count: 2,
+      next: "2026-12-28",
+    });
   });
 });
 

@@ -1,29 +1,17 @@
 import { Suspense } from "react";
 
-import { LoadingTasks } from "@/components/loading";
-import { NewTaskButton } from "@/components/new-task";
-import { TodayDate } from "@/components/today-date";
-import { TodayView } from "@/components/today-view";
-import { ViewTitle } from "@/components/view-title";
+import { LoadingWeek } from "@/components/loading";
+import { WeekView } from "@/components/week-view";
 
-export default function TodayPage() {
+export default function WeekPage({ searchParams }: PageProps<"/">) {
   return (
-    <>
-      <ViewTitle
-        action={<NewTaskButton />}
-        detail={
-          <p className="min-h-[1.35em] text-lg font-bold text-muted-foreground/80 sm:min-h-[1.1em] sm:text-title">
-            <Suspense>
-              <TodayDate />
-            </Suspense>
-          </p>
-        }
-      >
-        Today
-      </ViewTitle>
-      <Suspense fallback={<LoadingTasks />}>
-        <TodayView />
+    // The layout gives the week all the room there is.
+    <div data-week="" className="lg:flex lg:h-full lg:flex-col">
+      <Suspense fallback={<LoadingWeek />}>
+        {searchParams.then(({ day }) => (
+          <WeekView day={day} />
+        ))}
       </Suspense>
-    </>
+    </div>
   );
 }

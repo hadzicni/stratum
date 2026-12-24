@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId, useRef, useState, type Ref } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import {
   addTaskAction,
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import type { List } from "@/db/schema";
-import { formatDueDate } from "@/lib/due-date";
+import { formatDueDate, parseDueDate } from "@/lib/due-date";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
 
@@ -29,7 +29,14 @@ export function NewTaskDialog(props: NewTaskProps) {
   const { open, setOpen } = useNewTask();
   const titleRef = useRef<HTMLInputElement>(null);
   // A task added from the page of a list belongs to it.
-  const currentListId = /^\/lists\/([^/]+)/.exec(usePathname())?.[1];
+  const pathname = usePathname();
+  const currentListId = /^\/lists\/([^/]+)/.exec(pathname)?.[1];
+  // One added from the week is for the open day, unless that has passed.
+  const openDay = parseDueDate(useSearchParams().get("day"));
+  const defaultDate =
+    pathname === "/" && openDay && openDay > props.today
+      ? openDay
+      : props.today;
 
   return (
     <Dialog
@@ -52,6 +59,7 @@ export function NewTaskDialog(props: NewTaskProps) {
         <NewTaskForm
           {...props}
           currentListId={currentListId}
+          defaultDate={defaultDate}
           titleRef={titleRef}
           onClose={() => setOpen(false)}
         />
@@ -64,10 +72,12 @@ function NewTaskForm({
   today,
   lists,
   currentListId,
+  defaultDate,
   titleRef,
   onClose,
 }: NewTaskProps & {
   currentListId?: string;
+  defaultDate: string;
   titleRef: Ref<HTMLInputElement>;
   onClose: () => void;
 }) {
@@ -75,7 +85,7 @@ function NewTaskForm({
   const offerUndo = useOfferUndo();
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
-  // Unset until the user picks a date, so the default follows `today`.
+  // Unset until the user picks a date, so the default follows the day.
   const [pickedDate, setPickedDate] = useState<string>();
   const [pickedListId, setPickedListId] = useState(currentListId ?? null);
   // The picked list may have been deleted in the meantime.
@@ -83,7 +93,7 @@ function NewTaskForm({
   const [pickedRepeat, setPickedRepeat] = useState<Repeat | null>();
   // A picked date turns this off, so a title may also end with a date.
   const quickAdd = pickedDate ? null : parseQuickAdd(title, today);
-  const dueDate = pickedDate ?? quickAdd?.dueDate ?? today;
+  const dueDate = pickedDate ?? quickAdd?.dueDate ?? defaultDate;
   // Null is a choice too: the user picked "Does not repeat".
   const repeat =
     pickedRepeat !== undefined ? pickedRepeat : (quickAdd?.repeat ?? null);
