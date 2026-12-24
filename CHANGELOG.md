@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/hadzicni/stratum/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* remember what was used last on all devices ([#95](https://github.com/hadzicni/stratum/issues/95)) ([860ad02](https://github.com/hadzicni/stratum/commit/860ad02f0d937efe60214e12d15ebc33af95c6be))
+* show what is new after an update ([#92](https://github.com/hadzicni/stratum/issues/92)) ([4ff52bd](https://github.com/hadzicni/stratum/commit/4ff52bdb3df2c70dd41161909ae6eae0fd4b9d39))
+* show what is new once per user instead of per browser ([#94](https://github.com/hadzicni/stratum/issues/94)) ([2101947](https://github.com/hadzicni/stratum/commit/21019473d679d189ec05e465dc262f6f2e885155))
+
+
+### Bug Fixes
+
+* keep the text readable while the mark of the current view moves ([#96](https://github.com/hadzicni/stratum/issues/96)) ([fc850aa](https://github.com/hadzicni/stratum/commit/fc850aab6542ac0ad9919b2bdb16e1ebec4c69b3))
+
 ## [0.7.0](https://github.com/hadzicni/stratum/compare/v0.6.0...v0.7.0) (2026-12-24)
 
 
