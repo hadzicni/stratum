@@ -16,6 +16,7 @@ import {
   restoreTaskAction,
   setTaskCompletedAction,
 } from "@/app/actions";
+import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { TaskEditForm } from "@/components/task-edit-form";
 import { TaskNotes } from "@/components/task-notes";
@@ -29,6 +30,7 @@ import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { cn } from "@/lib/utils";
+import { getWeekday } from "@/lib/week";
 
 export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
@@ -77,6 +79,9 @@ export function TaskItem({
   const row = useRef<HTMLDivElement & HTMLLIElement>(null);
   const found = useIsFoundTask(id, row);
   const overdue = !optimisticCompleted && dueDate < today;
+  const completedOn = optimisticCompleted ? task.completedOn : null;
+  const date = completedOn ?? dueDate;
+  const day = date === today ? "Today" : formatDueDate(date, today);
 
   useEffect(() => {
     if (wasEditing.current && !editing) {
@@ -136,6 +141,7 @@ export function TaskItem({
         <label className="flex items-start gap-3">
           <Checkbox
             className="mt-0.5"
+            data-weekday={getWeekday(date)}
             aria-labelledby={titleId}
             checked={optimisticCompleted}
             onCheckedChange={handleToggle}
@@ -159,13 +165,11 @@ export function TaskItem({
                 </span>
               ) : (
                 !hideDueDate && (
-                  <span>
-                    {optimisticCompleted && task.completedOn
-                      ? `Completed ${task.completedOn === today ? "today" : formatDueDate(task.completedOn, today)}`
-                      : dueDate === today
-                        ? "Today"
-                        : formatDueDate(dueDate, today)}
-                  </span>
+                  <DayTag date={date}>
+                    {completedOn
+                      ? `Completed ${date === today ? "today" : day}`
+                      : day}
+                  </DayTag>
                 )
               )}
               {task.repeat && <span>{REPEAT_LABELS[task.repeat]}</span>}

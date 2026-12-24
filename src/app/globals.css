@@ -106,7 +106,7 @@
   --sheet:
     0 0 0 1px rgb(20 22 28 / 0.06), 0 8px 28px -12px rgb(20 22 28 / 0.14);
   /* How light and how colorful the day colors are. */
-  --day-shade: 0.5 0.125;
+  --day-shade: 0.485 0.125;
   --day-tint-shade: 0.95 0.022;
   --day-line-shade: 0.92 0.03;
   --day-open-shade: 0.985 0.007;
@@ -173,7 +173,10 @@
 }
 
 @layer components {
-  /* The color of a weekday, for everything inside. Sunday is 0. */
+  /*
+   * The color of a weekday, for everything inside. Sunday is 0. The hues stay
+   * away from the rust of overdue tasks, which is around 38.
+   */
   [data-weekday] {
     --day: oklch(var(--day-shade) var(--day-hue));
     --day-tint: oklch(var(--day-tint-shade) var(--day-hue));
@@ -184,7 +187,7 @@
     --day-hue: 255;
   }
   [data-weekday="2"] {
-    --day-hue: 25;
+    --day-hue: 2;
   }
   [data-weekday="3"] {
     --day-hue: 82;
@@ -193,10 +196,10 @@
     --day-hue: 155;
   }
   [data-weekday="5"] {
-    --day-hue: 350;
+    --day-hue: 326;
   }
   [data-weekday="6"] {
-    --day-hue: 298;
+    --day-hue: 292;
   }
   [data-weekday="0"] {
     --day-hue: 215;

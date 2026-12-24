@@ -16,7 +16,7 @@ import {
   isTomorrow,
   toLocalDate,
 } from "@/lib/due-date";
-import { FIRST_DAY_OF_WEEK } from "@/lib/week";
+import { FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/week";
 
 // The dates that parseDueDate() accepts.
 const FIRST_DAY = new Date(2000, 0, 1);
@@ -48,15 +48,16 @@ export function DatePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={`${label}: ${text}`}
+        data-weekday={getWeekday(value)}
         render={
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="font-normal text-foreground hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_25%)] hover:bg-card hover:text-foreground data-popup-open:border-ring"
+            className="bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
           />
         }
       >
-        <CalendarIcon className="text-muted-foreground" />
+        <CalendarIcon />
         {text}
       </PopoverTrigger>
       <PopoverContent

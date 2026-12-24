@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 
 import { formatDueDate, getDayParts, isTomorrow } from "@/lib/due-date";
 import { cn } from "@/lib/utils";
+import { getWeekday } from "@/lib/week";
 
 /** Tasks under a title, with their number. */
 export function TaskGroup({
@@ -59,16 +60,14 @@ export function DayGroup({
   return (
     <section
       aria-labelledby={headingId}
+      data-weekday={getWeekday(date)}
       className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-3 border-t py-5 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
     >
       <h2 id={headingId}>
         <span className="sr-only">
           {[name, formatDueDate(date, today)].filter(Boolean).join(", ")}
         </span>
-        <span
-          aria-hidden="true"
-          className="block text-title font-bold tabular-nums"
-        >
+        <span aria-hidden="true" className="date-number block text-title">
           {day}
         </span>
         <span

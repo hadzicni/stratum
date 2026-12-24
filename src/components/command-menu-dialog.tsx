@@ -26,6 +26,7 @@ import {
 import { addTaskAction, deleteTaskAction } from "@/app/actions";
 import type { SearchResponse } from "@/app/api/search/route";
 import { useCommandMenu } from "@/components/command-menu";
+import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
 import { useCreatePage } from "@/components/new-page";
 import { useNewTask } from "@/components/new-task";
@@ -45,6 +46,7 @@ import {
   getSearchWords,
   SEARCH_MAX_LENGTH,
 } from "@/lib/search";
+import { getWeekday } from "@/lib/week";
 
 const SEARCH_AFTER_MS = 120;
 const MAX_RECENT = 5;
@@ -63,6 +65,8 @@ type Option = {
   /** A second line, or a detail at the end of the first one. */
   excerpt?: ReactNode;
   detail?: ReactNode;
+  /** Follows the detail, and is never cut off. */
+  tag?: ReactNode;
   run: () => void;
 };
 
@@ -167,11 +171,15 @@ function Menu({
     const day = dueDate === today ? "Today" : formatDueDate(dueDate, today);
     return {
       id: "add-task",
-      icon: <CirclePlusIcon />,
+      icon: (
+        <CirclePlusIcon
+          data-weekday={getWeekday(dueDate)}
+          className="text-day!"
+        />
+      ),
       label: <>Add task &ldquo;{title}&rdquo;</>,
-      detail: [day, repeat && REPEAT_LABELS[repeat].toLowerCase()]
-        .filter(Boolean)
-        .join(", "),
+      detail: repeat && REPEAT_LABELS[repeat],
+      tag: <DayTag date={dueDate}>{day}</DayTag>,
       run() {
         close();
         startTransition(async () => {
@@ -241,31 +249,39 @@ function Menu({
       },
       {
         title: "Tasks",
-        options: foundTasks.map((task) => ({
-          id: `task-${task.id}`,
-          icon: task.completedAt ? <CircleCheckIcon /> : <CircleIcon />,
-          label: (
-            <span
-              className={
-                task.completedAt ? "text-muted-foreground line-through" : ""
-              }
-            >
-              <HighlightedText text={task.title} words={words} />
-            </span>
-          ),
-          detail: [
-            task.page && getPageTitle(task.page),
-            task.dueDate === today
-              ? "Today"
-              : formatDueDate(task.dueDate, today),
-          ]
-            .filter(Boolean)
-            .join(", "),
-          run() {
-            setFoundTask(task.id);
-            goTo(getTaskHref(task, today));
-          },
-        })),
+        options: foundTasks.map((task) => {
+          const TaskIcon = task.completedAt ? CircleCheckIcon : CircleIcon;
+          return {
+            id: `task-${task.id}`,
+            icon: (
+              <TaskIcon
+                data-weekday={getWeekday(task.dueDate)}
+                className="text-day!"
+              />
+            ),
+            label: (
+              <span
+                className={
+                  task.completedAt ? "text-muted-foreground line-through" : ""
+                }
+              >
+                <HighlightedText text={task.title} words={words} />
+              </span>
+            ),
+            detail: task.page && getPageTitle(task.page),
+            tag: (
+              <DayTag date={task.dueDate}>
+                {task.dueDate === today
+                  ? "Today"
+                  : formatDueDate(task.dueDate, today)}
+              </DayTag>
+            ),
+            run() {
+              setFoundTask(task.id);
+              goTo(getTaskHref(task, today));
+            },
+          };
+        }),
       },
       {
         title: "Text in pages",
@@ -482,6 +498,9 @@ function Menu({
                       <span className="max-w-2/5 shrink-0 truncate text-sm text-muted-foreground">
                         {option.detail}
                       </span>
+                    )}
+                    {option.tag && (
+                      <span className="shrink-0 text-sm">{option.tag}</span>
                     )}
                   </span>
                   {option.excerpt && (
