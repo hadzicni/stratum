@@ -15,6 +15,9 @@ start typing a new task.
 Users create an account with email and password and only see their own tasks. A
 click on the name opens the account page, where they can change the password.
 
+The app follows the light or dark mode of the system. The button in the header
+switches between the two.
+
 ## Stack
 
 - [Next.js](https://nextjs.org) (App Router) with TypeScript in strict mode

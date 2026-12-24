@@ -11,6 +11,7 @@ that works.
 - Tailwind CSS v4, configured in `src/app/globals.css` (no Tailwind config file)
 - shadcn/ui (`base-nova` style on Base UI, neutral base color)
 - `next-themes` for light and dark mode, following the system setting
+  until the user switches
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
 - Better Auth with email and password
 - Vitest
