@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/hadzicni/stratum/compare/v0.4.0...v0.5.0) (2026-12-24)
+
+
+### Features
+
+* add tasks in a dialog that opens from anywhere ([#31](https://github.com/hadzicni/stratum/issues/31)) ([c8df374](https://github.com/hadzicni/stratum/commit/c8df374c7181a8ed0260118b2ff3162951f5ea7a))
+* pick dates from a calendar and options from a styled select ([#30](https://github.com/hadzicni/stratum/issues/30)) ([bd7253f](https://github.com/hadzicni/stratum/commit/bd7253f24729ac85d133ba7b73caeae6f02759c4))
+* redesign the app around the day ([#28](https://github.com/hadzicni/stratum/issues/28)) ([5b42135](https://github.com/hadzicni/stratum/commit/5b42135dfa76705a766f2fc060e977244ccb7fbe))
+* redraw the app icon as an open day of the week ([#34](https://github.com/hadzicni/stratum/issues/34)) ([121abf2](https://github.com/hadzicni/stratum/commit/121abf29a897beb3674c0f9c5ba35973a63dbdcc))
+* replace today and upcoming with a week in day colors ([#32](https://github.com/hadzicni/stratum/issues/32)) ([d732826](https://github.com/hadzicni/stratum/commit/d7328261477b69d59ecad406953c197a7a1ee661))
+* show every date in the color of its weekday ([#33](https://github.com/hadzicni/stratum/issues/33)) ([e6b6660](https://github.com/hadzicni/stratum/commit/e6b6660dff00db9290eb85fe8b294106ead98dbb))
+
 ## [0.4.0](https://github.com/hadzicni/stratum/compare/v0.3.0...v0.4.0) (2026-12-24)
 
 
