@@ -1,0 +1,191 @@
+# Roadmap
+
+What comes next, in the order to build it. Each item says when it is done.
+
+## Start
+
+The computer needs the setup from the `README.md`, a running Docker and a `gh` that is
+signed in. Then paste this into Claude Code, in the folder of the repository:
+
+```text
+/goal Every item in docs/roadmap.md is built, ticked and merged into main, or skipped with a reason. Follow "How to work" in that file and CLAUDE.md, and read both again at the start of each phase and after the conversation was summarized. If the round was interrupted, continue with the first open item.
+
+Quality: Stratum should feel refined, calm and its own, never like a template. Motion is clearly noticeable and smooth, but never loud. Look at every visible change in the browser and improve it until it looks really good. An item is not done just because it works.
+
+You may do this without asking me: push feature branches, open pull requests with the template of the repository, and squash-merge your own pull requests into main once CI passed. You may wait for CI with gh. Never push to main directly, never force-push, never bypass a check, and never merge the release pull request or create a tag. No new packages. Do not delete or weaken tests to make them pass. Leave other accounts in the database and pull requests that are not yours alone. If a question comes up, do not wait for me: choose the simplest solution that fits and write it under "Decisions".
+
+Show in the conversation, for each item: the output of the checks, what was tried in the browser, and the merged pull request. At the end show: the open items of docs/roadmap.md (only skipped ones with a reason), the output of pnpm lint, pnpm format:check, pnpm test and pnpm build on an up-to-date main, a successful CI run of the latest commit on main, no open pull request except the release, and a clean git status.
+
+Otherwise stop after 300 turns and report what is done and what is missing.
+```
+
+## How to work
+
+- Build one item at a time, in this order. Small items of the same kind may share a
+  pull request.
+- For each item:
+  1. Start a feature branch from a freshly fetched `origin/main`.
+  2. Build it and tick it here in the same pull request.
+  3. Read the whole diff once more, as a reviewer would, and fix what you find.
+  4. Push, and open a pull request that follows the template. Its title becomes the
+     line in the changelog, so it says what is new for the user. Tick only the checks
+     that were really done.
+  5. Wait until CI passed, then squash-merge it. If CI fails, fix the cause.
+- At the end of each phase, check that CI also passed on `main` before going on.
+- The pull request of release-please stays open. Merging it is the release, which is
+  not part of this round.
+- `CLAUDE.md` applies, above all its rules for design, queries and migrations. All
+  migrations of the round must work with the last released version, since they are
+  deployed together.
+- No new packages. If an item cannot be built well without one, skip it, leave it
+  unticked and write the reason below it.
+- Where something is left open, choose the simplest solution that fits the app, and
+  write it down under "Decisions".
+- An item is done when:
+  - its logic has tests,
+  - `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` pass,
+  - it was tried in the browser in light and dark mode, at 320 px and by keyboard,
+  - `README.md` and `CLAUDE.md` describe it where they need to.
+- If no development server is running, start one. For the browser, create a demo
+  account with a random password on the local database, and delete it at the end of
+  each phase. Leave all other accounts alone.
+
+## 1. Motion
+
+Motion shows where something came from and where it went. It answers an action, is
+short, never blocks the next click, and is gone with reduced motion. Nothing moves on
+its own, and nothing bounces for show.
+
+- [ ] **Foundation:** durations and easings are theme tokens, and everything that moves
+      uses them. The rule for reduced motion also covers `::view-transition-*`.
+- [ ] **Between views:** the content changes with a short transition while the sidebar
+      stays still. The mark of the current view in the sidebar glides to the next one.
+- [ ] **Cards on the board:** a card glides to its new place when it is moved, by menu,
+      keyboard or drag, and the others make room. Adding, deleting and undoing are
+      shown the same way.
+- [ ] **Dragging:** the column opens a gap where the card will land, and the card
+      settles into it.
+- [ ] **Checking off:** the circle fills, the check mark is drawn and a line runs
+      through the title. Then the card leaves. It feels good, but takes no longer than
+      half a second.
+- [ ] **Opening a task:** the card grows into the dialog, and the dialog returns to the
+      card, also after the task moved to another column.
+- [ ] **The week:** another week slides in from its direction. A task moved to another
+      day travels to that strip, whose circle appears when it arrives.
+- [ ] **Small things:** dialogs, menus, popovers and the undo message share one way to
+      appear and to leave. The page tree unfolds, and counts roll to their new number.
+- [ ] **Pages:** a block that was moved settles into its place, a new one opens its
+      room, and a checked item draws its line.
+
+## 2. Look
+
+Calm, precise and its own. Weekday colors keep their meaning, and everything else
+stays neutral. Depth, type and spacing do the work.
+
+- [ ] **Cards:** a clear order of title, date and details, with less weight on what
+      matters less. Long titles, notes and many details still look tidy.
+- [ ] **Head of the board:** the date of today and one line that says what is due and
+      what is overdue. The board starts with the day, not with a label.
+- [ ] **Columns:** "Doing" stands out quietly as the place of attention, and "Done"
+      steps back. Empty columns say what belongs there.
+- [ ] **Pages:** better rhythm of headings, lists, quotes, callouts and code. The icon
+      and the title form one head.
+- [ ] **Outline:** a long page shows its headings at the side on wide screens, marks the
+      current one and jumps to a click.
+- [ ] **Completed:** a timeline by day with the number of tasks, in the color of the
+      day.
+- [ ] **Empty views:** each has its own small drawing, made of the strips and sheets of
+      the app, which works in both themes.
+- [ ] **On a phone:** a bar at the bottom leads to board, week, search and new task.
+      Dialogs come from the bottom and close with a swipe.
+- [ ] **Sign-in and registration:** the first look is as good as the app itself.
+- [ ] **Settings:** one view for the theme, the density of cards (comfortable or
+      compact), the view to start with and the account.
+
+## 3. Tasks
+
+- [ ] **Subtasks:** a task has steps, which are added, checked, sorted and removed in
+      its dialog. The card shows "2 of 5". The next task of a repeating one starts with
+      all steps open.
+- [ ] **Board by keyboard:** arrow keys go from card to card, `1`, `2` and `3` set the
+      status, Enter opens a card, and a shortcut moves it up and down.
+- [ ] **Lists in quick add:** "Call Anna tomorrow #Work" sets the date and the list, in
+      the dialog, in the command menu and in pages. "no date" leaves out the date.
+- [ ] **Several tasks at once:** select cards with a modifier key or in a mode on
+      phones, then change status, date or list, or delete them. One undo takes all of
+      it back.
+- [ ] **Filter:** the board shows only certain lists, only what is due or only what is
+      overdue. The filter is in the address.
+- [ ] **Month:** a third view with one cell per day. A task can be dragged to another
+      day, and a day leads to its week. Tasks without a date do not appear.
+- [ ] **Review of the week:** what got done on each day, what was left over and what
+      comes next, with one click to move the rest.
+- [ ] **Duplicate a task:** from its menu, with notes, list and steps.
+
+## 4. Pages
+
+- [ ] **Links between pages:** `[[` finds a page and links to it. The link shows the
+      current icon and title, also after renaming, and says so if the page is in the
+      trash.
+- [ ] **Linked from:** a page lists the pages that link to it.
+- [ ] **Links to tasks:** a page can mention a task that exists. It shows the status and
+      opens the task dialog.
+- [ ] **Toggle block:** a line that folds and unfolds the blocks inside it. It is found
+      with `/` and by the search.
+- [ ] **Duplicate a page:** with the pages inside it. Its tasks become new, open tasks.
+- [ ] **Templates:** a page can be saved as a template, and a new page can start from
+      one. Three simple ones are there from the start.
+- [ ] **Note of the day:** each day of the week can have one page, opened from its
+      strip.
+- [ ] **Earlier versions:** a page keeps earlier versions, limited in number and age.
+      They can be viewed and restored, and restoring can be undone.
+
+## 5. Navigation
+
+- [ ] **Command menu:** it also changes the status and the date of a found task, moves
+      pages and switches the theme. Recent things come first.
+- [ ] **All shortcuts:** `?` shows them, grouped by view, and only those that exist.
+- [ ] **Go to a view:** `g` followed by a letter opens board, week, month and pages.
+- [ ] **Preview of links:** resting on a link to a page shows its beginning. It also
+      works by keyboard focus.
+
+## 6. Data and account
+
+- [ ] **Export:** one page as Markdown, and everything as an archive with the pages in
+      folders and the tasks as Markdown and JSON.
+- [ ] **Import:** Markdown files become pages. Only blocks that exist are used, checked
+      by `parsePageContent()`.
+- [ ] **Calendar feed:** tasks with a date as an iCalendar feed at a secret address. Only
+      a hash of the secret is stored, it can be renewed and turned off, and the feed is
+      off at first.
+- [ ] **Account:** change the name, see and sign out other devices, and delete the
+      account with all its data after entering the password.
+- [ ] **Install as an app:** a web app manifest with icons, the right colors in both
+      themes, and shortcuts to a new task and the week.
+
+## 7. Finish
+
+- [ ] **Accessibility:** every view and dialog is checked for names, order, focus,
+      contrast and announcements, and what was found is fixed.
+- [ ] **Speed:** no view loads code or data it does not show, and slow queries have an
+      index. Measured before and after with a large demo account.
+- [ ] **One look:** all views next to each other in both themes and at 320 px, with the
+      differences in spacing, type and motion removed.
+- [ ] **Review:** all changes since the start of the round are read once more for bugs,
+      missing `userId` filters, unchecked input and duplicated code, and what was found
+      is fixed.
+- [ ] **Ready to release:** the migrations run on a database of the last released
+      version with data in it, and the pull request of release-please lists everything
+      that is new.
+
+## Not in this round
+
+- Images and files, databases with properties, sharing and editing together: not
+  planned for now, see `CLAUDE.md`.
+- A forgotten password and reminders: they need an email or push service to be chosen
+  first.
+- Tables in pages and colored code: they need new packages.
+
+## Decisions
+
+None yet.
