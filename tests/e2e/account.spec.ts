@@ -2,6 +2,7 @@ import {
   createUser,
   expect,
   insist,
+  signUp,
   test,
   userTest,
   waitForSave,
@@ -38,16 +39,13 @@ test("shows nothing to someone who is not signed in", async ({ page }) => {
   }
 });
 
-test("changes the email, which signs in from then on", async ({ page }) => {
+test("changes the email, which signs in from then on", async ({
+  page,
+  baseURL,
+}) => {
   const user = createUser();
   const newEmail = createUser().email;
-  await page.goto("/register");
-  await page.getByLabel("Name").fill(user.name);
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password", { exact: true }).fill(user.password);
-  await page.getByLabel("Repeat password").fill(user.password);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL("/board");
+  await signUp(page, baseURL!, user);
 
   await page.goto("/profile");
   const dialog = page.getByRole("dialog", { name: "Change your email" });
@@ -69,6 +67,46 @@ test("changes the email, which signs in from then on", async ({ page }) => {
   await page.waitForURL("/login");
   await page.getByLabel("Email").fill(newEmail);
   await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("/board");
+});
+
+test("changes the password, which signs in from then on", async ({
+  page,
+  baseURL,
+}) => {
+  const user = createUser();
+  const newPassword = createUser().password;
+  await signUp(page, baseURL!, user);
+
+  await page.goto("/profile");
+  const dialog = page.getByRole("dialog", { name: "Change your password" });
+  const current = dialog.getByLabel("Current password");
+  await insist(
+    () => page.getByRole("button", { name: "Change password" }).click(),
+    () => expect(dialog).toBeVisible({ timeout: 2000 }),
+  );
+  await current.fill(user.password);
+  await dialog.getByLabel("New password", { exact: true }).fill(newPassword);
+  await dialog.getByLabel("Repeat new password").fill("something else");
+
+  // A click next to the dialog may only have missed it.
+  await page.mouse.click(5, 5);
+  await expect(current).toBeFocused();
+  await expect(current).toHaveValue(user.password);
+
+  await dialog.getByRole("button", { name: "Change password" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(/do not match/);
+
+  await dialog.getByLabel("Repeat new password").fill(newPassword);
+  await dialog.getByRole("button", { name: "Change password" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(/^Password changed/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.waitForURL("/login");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill(newPassword);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("/board");
 });

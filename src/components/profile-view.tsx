@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { BirthDateField } from "@/components/birth-date-field";
 import { ChangeEmail } from "@/components/change-email";
-import { ChangePasswordForm } from "@/components/change-password-form";
+import { ChangePassword } from "@/components/change-password";
 import { DeleteAccount } from "@/components/delete-account";
 import { Devices } from "@/components/devices";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -60,7 +60,7 @@ export async function ProfileView(): Promise<ReactNode> {
           title="Password"
           description="Changing it signs out all your other devices."
         >
-          <ChangePasswordForm email={email} />
+          <ChangePassword email={email} />
         </ViewSection>
         <ViewSection title="Devices" description="Where you are signed in.">
           <Devices
