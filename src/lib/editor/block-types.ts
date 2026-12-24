@@ -9,6 +9,7 @@ import {
   Heading3Icon,
   LightbulbIcon,
   ListChecksIcon,
+  ListCollapseIcon,
   ListIcon,
   ListOrderedIcon,
   MinusIcon,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { LINK_OPENING } from "@/lib/editor/link-menu";
+import { TOGGLE_SHORTCUT } from "@/lib/editor/toggle";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 export type BlockType = {
@@ -35,10 +37,10 @@ export type BlockType = {
 };
 
 /**
- * Turns the current block into plain text first, so that a list item does not
+ * Takes the current block out of lists and quotes, so that a list item does not
  * end up as a heading within the list. A box around it stays.
  */
-function leaveBlock({ commands, tr }: CommandProps): boolean {
+function leaveLists({ commands, tr }: CommandProps): boolean {
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const { $from } = tr.selection;
     const around = $from.depth > 1 ? $from.node(-1).type.name : "";
@@ -54,7 +56,24 @@ function leaveBlock({ commands, tr }: CommandProps): boolean {
       break;
     }
   }
-  return commands.setParagraph();
+  return true;
+}
+
+/** Turns the current block into plain text first. */
+const leaveBlock = (props: CommandProps): boolean =>
+  leaveLists(props) && props.commands.setParagraph();
+
+/** Folds what follows under the current line, which stays a heading. */
+function setToggle(props: CommandProps): boolean {
+  const { commands, tr } = props;
+  const { $from } = tr.selection;
+  if ($from.depth > 1 && $from.node(-1).type.name === "toggle") {
+    if ($from.index(-1) === 0) {
+      return commands.unsetToggle();
+    }
+  }
+  const leave = $from.parent.type.name === "heading" ? leaveLists : leaveBlock;
+  return leave(props) && commands.setToggle();
 }
 
 /** Puts a new task in the place of the current line and takes its text along. */
@@ -150,6 +169,16 @@ export const BLOCK_TYPES: BlockType[] = [
     shortcut: "1.",
     isActive: (editor) => editor.isActive("orderedList"),
     apply: (chain) => chain.command(leaveBlock).toggleOrderedList(),
+  },
+  {
+    id: "toggle",
+    name: "Toggle",
+    group: "Blocks",
+    icon: ListCollapseIcon,
+    keywords: "fold unfold collapse details hide section",
+    shortcut: TOGGLE_SHORTCUT,
+    isActive: (editor) => editor.isActive("toggle"),
+    apply: (chain) => chain.command(setToggle),
   },
   {
     id: "callout",

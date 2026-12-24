@@ -93,6 +93,14 @@ describe("parsePageContent", () => {
         attrs: { icon: "⚠️" },
         content: [paragraph(text("Careful"))],
       },
+      {
+        type: "toggle",
+        attrs: { open: false },
+        content: [
+          { type: "heading", attrs: { level: 2 }, content: [text("More")] },
+          paragraph(text("Hidden")),
+        ],
+      },
       paragraph(text("See "), {
         type: "pageMention",
         attrs: { id: ID, title: "Budget" },
@@ -102,7 +110,7 @@ describe("parsePageContent", () => {
     ];
     expect(parse(...content)).toEqual({
       content: { type: "doc", content },
-      text: "Plan\nboldlink\none\ntwo\ndone\nquote\nlet a = 1;\nCareful\nSee ",
+      text: "Plan\nboldlink\none\ntwo\ndone\nquote\nlet a = 1;\nCareful\nMore\nHidden\nSee ",
     });
   });
 

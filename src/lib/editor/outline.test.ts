@@ -13,6 +13,20 @@ const heading = (level: number, value: string) => ({
 });
 
 describe("getOutline", () => {
+  it("leaves out what a toggle hides, but not its title", () => {
+    const toggle = (open: boolean) => ({
+      type: "toggle",
+      attrs: { open },
+      content: [heading(1, "Title"), heading(2, "Inside")],
+    });
+    const list = (open: boolean) =>
+      getOutline(
+        schema.nodeFromJSON({ type: "doc", content: [toggle(open)] }),
+      ).map(({ text }) => text);
+    expect(list(true)).toEqual(["Title", "Inside"]);
+    expect(list(false)).toEqual(["Title"]);
+  });
+
   it("lists all headings in order, also inside other blocks", () => {
     const doc = schema.nodeFromJSON({
       type: "doc",

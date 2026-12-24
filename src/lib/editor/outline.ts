@@ -6,10 +6,16 @@ export type OutlineEntry = { level: number; text: string };
 /** From how many headings on a page has an outline. */
 export const MIN_HEADINGS = 3;
 
-/** Lists the headings of a page from top to bottom, also those without text. */
+/**
+ * Lists the headings of a page from top to bottom, also those without text, but
+ * not those that a toggle hides.
+ */
 export function getOutline(doc: Node): OutlineEntry[] {
   const entries: OutlineEntry[] = [];
-  doc.descendants((node) => {
+  doc.descendants((node, _, parent, index) => {
+    if (parent?.type.name === "toggle" && !parent.attrs.open && index > 0) {
+      return false;
+    }
     if (node.type.name === "heading") {
       entries.push({ level: node.attrs.level, text: node.textContent.trim() });
     }

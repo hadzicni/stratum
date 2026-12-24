@@ -89,8 +89,8 @@ export function BlockHandle({ editor }: { editor: Editor }) {
       setHandle(undefined);
       return;
     }
-    const line = element.matches("li")
-      ? (element.querySelector("p") ?? element)
+    const line = element.matches("li, [data-toggle]")
+      ? (element.querySelector("p, [data-heading]") ?? element)
       : (element.querySelector("[data-task-row]") ?? element);
     const box = line.getBoundingClientRect();
     const { lineHeight, paddingTop } = getComputedStyle(line);
@@ -311,7 +311,11 @@ export function BlockHandle({ editor }: { editor: Editor }) {
       return;
     }
     const isEmpty = node.type.name === "paragraph" && node.content.size === 0;
-    const end = handle.pos + node.nodeSize;
+    const end =
+      node.type.name === "toggle" && node.attrs.open
+        ? // The line below the title.
+          handle.pos + 1 + node.firstChild!.nodeSize
+        : handle.pos + node.nodeSize;
     const chain = editor.chain();
     if (isEmpty) {
       chain.setTextSelection(handle.pos + 1);

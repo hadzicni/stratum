@@ -6,6 +6,7 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
 import { isSafeLink, parseLink } from "@/lib/editor/links";
+import { Toggle } from "@/lib/editor/toggle";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 export const CALLOUT_ICON = "💡";
@@ -232,6 +233,7 @@ export const contentExtensions: Extensions = [
   TaskList,
   TaskItem.configure({ nested: true }),
   Callout,
+  Toggle,
   TaskBlock,
   PageMention,
   TaskMention,

@@ -14,6 +14,12 @@ import { cn } from "@/lib/utils";
 /** How far down the window a heading is when its part counts as being read. */
 const READING_LINE_PX = 140;
 
+/** The headings that a toggle does not hide. */
+const getHeadings = (editor: Editor) =>
+  [...editor.view.dom.querySelectorAll<HTMLElement>("[data-heading]")].filter(
+    (heading) => heading.checkVisibility(),
+  );
+
 const STRIPS = ["w-4", "w-2.5", "w-1.5"];
 
 /** The headings next to a long page, if there is room. Each has a strip. */
@@ -27,10 +33,6 @@ export function PageOutline({ editor }: { editor: Editor }) {
   // the page is too short to bring it up.
   const picked = useRef<number>(undefined);
   const shown = entries.length >= MIN_HEADINGS;
-
-  const getHeadings = () => [
-    ...editor.view.dom.querySelectorAll<HTMLElement>("[data-heading]"),
-  ];
 
   useEffect(() => {
     if (!shown) {
@@ -47,7 +49,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
       setCurrent(
         picked.current ??
           getCurrentHeading(
-            [...editor.view.dom.querySelectorAll("[data-heading]")].map(
+            getHeadings(editor).map(
               (heading) => heading.getBoundingClientRect().top,
             ),
             READING_LINE_PX,
@@ -89,7 +91,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
               onClick={() => {
                 picked.current = index;
                 setCurrent(index);
-                getHeadings()[index]?.scrollIntoView({
+                getHeadings(editor)[index]?.scrollIntoView({
                   behavior: prefersLessMotion() ? "auto" : "smooth",
                   block: "start",
                 });

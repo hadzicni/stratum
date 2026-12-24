@@ -145,6 +145,8 @@ with all of their days.
   `LinksProvider` has what it shows. `pages.linkedPageIds` is written with the text, for "Linked from".
 - Menus that open while typing, such as `/` and `[[`, are a `createTypedQuery()` with a
   `SuggestionMenu`.
+- What a toggle hides must never have the cursor in it: `reveal()` unfolds it then.
+  `getBlocks()` and the outline leave hidden blocks out.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else
   is in the task. Saving the page deletes or restores tasks to match its blocks.
 - The command menu (`CommandMenu`) finds names in the browser and asks `/api/search` for
