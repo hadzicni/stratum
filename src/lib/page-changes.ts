@@ -18,13 +18,17 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-/** The time of the last edit, given the one that the page was loaded with. */
-export function useLastEdit(id: string, loaded: Date): Date {
-  const saved = useSyncExternalStore(
+/** When this tab last saved the text or title of a page, if it did. */
+export const useLastSave = (id: string): Date | undefined =>
+  useSyncExternalStore(
     subscribe,
     () => saves.get(id),
     () => undefined,
   );
+
+/** The time of the last edit, given the one that the page was loaded with. */
+export function useLastEdit(id: string, loaded: Date): Date {
+  const saved = useLastSave(id);
   return saved && saved > loaded ? saved : loaded;
 }
 

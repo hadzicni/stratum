@@ -149,6 +149,17 @@ test("says next to a page what there is to know about it", async ({ page }) => {
   await expect(about.getByRole("link", { name: "Untitled" })).toBeVisible();
 });
 
+test("says for a moment when a page was saved", async ({ page }) => {
+  await page.goto("/board");
+  await createPage(page, "Notes");
+  await page.keyboard.type("Something new");
+  const note = page.getByText(/^Saved at \d\d:\d\d$/);
+  await expect(note).toBeVisible();
+  await expect(note).toBeHidden({ timeout: 10_000 });
+  await page.getByRole("textbox", { name: "Title" }).fill("Better notes");
+  await expect(note).toBeVisible();
+});
+
 test("says when a page was created", async ({ page }) => {
   await page.goto("/board");
   await createPage(page, "Notes");

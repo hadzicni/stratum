@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageContent } from "@/components/editor/page-content";
 import { PageEditor } from "@/components/editor/page-editor";
 import { LinksProvider } from "@/components/editor/links-context";
+import { SaveStatus } from "@/components/editor/save-status";
 import { PageHistoryLines } from "@/components/history-lines";
 import { PageHeader } from "@/components/page-header";
 import { PageLayout } from "@/components/page-layout";
@@ -69,11 +70,14 @@ export async function PageView({ id }: { id: string }) {
           readOnly={!!deletedAt}
         />
         {!deletedAt && (
-          <FolderContents
-            id={id}
-            pages={inside}
-            edits={{ byId: edits, today, timeZone }}
-          />
+          <>
+            <FolderContents
+              id={id}
+              pages={inside}
+              edits={{ byId: edits, today, timeZone }}
+            />
+            <SaveStatus id={id} />
+          </>
         )}
       </PageLayout>
     );
