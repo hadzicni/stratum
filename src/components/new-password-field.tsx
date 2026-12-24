@@ -7,12 +7,7 @@ import { FormField } from "@/components/form-field";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { cn } from "@/lib/utils";
 
-const PIECES = Array.from({ length: MIN_PASSWORD_LENGTH }, (_, index) => index);
-
-/**
- * A password that is chosen. Each character fills a piece of the strip below it, and the
- * pieces become one once it is long enough.
- */
+/** A password that is chosen. The line below it fills until it is long enough. */
 export function NewPasswordField({
   label,
   name,
@@ -21,19 +16,16 @@ export function NewPasswordField({
   name: string;
 }) {
   const field = useRef<HTMLInputElement>(null);
-  const [{ length, before }, setTyped] = useState({ length: 0, before: 0 });
+  const [length, setLength] = useState(0);
   const enough = length >= MIN_PASSWORD_LENGTH;
 
-  function measure() {
-    const { length } = field.current!.value;
-    setTyped((typed) => ({ length, before: typed.length }));
-  }
+  const measure = () => setLength(field.current!.value.length);
 
   useEffect(() => {
     // Something may have been typed before this was ready.
     measure();
     // The form clears its passwords when Next.js hides the page.
-    return () => setTyped({ length: 0, before: 0 });
+    return () => setLength(0);
   }, []);
 
   return (
@@ -49,25 +41,14 @@ export function NewPasswordField({
         <>
           <span
             aria-hidden="true"
-            className={cn(
-              "mt-2.5 mb-2 flex h-1.5 overflow-hidden rounded-full transition-[gap] duration-travel ease-settle",
-              enough ? "gap-0" : "gap-1",
-            )}
+            className="mt-2.5 mb-2 block h-1 overflow-hidden rounded-full bg-secondary"
           >
-            {PIECES.map((index) => (
-              <span key={index} className="flex-1 bg-secondary">
-                <span
-                  className={cn(
-                    "block h-full origin-left bg-primary transition-[scale] duration-calm ease-settle",
-                    index >= length && "scale-x-0",
-                  )}
-                  // One after another when a whole password was pasted.
-                  style={{
-                    transitionDelay: `${Math.max(0, index - before) * 20}ms`,
-                  }}
-                />
-              </span>
-            ))}
+            <span
+              className="block h-full rounded-full bg-primary transition-[translate] duration-calm ease-settle"
+              style={{
+                translate: `${(Math.min(length / MIN_PASSWORD_LENGTH, 1) - 1) * 100}%`,
+              }}
+            />
           </span>
           <span
             className={cn(
