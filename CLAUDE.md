@@ -144,6 +144,8 @@ the tasks with a date, as seven strips, one of them open.
 - The status of a task is its column on the board: `getColumn()` derives it from
   `completedAt` and `doing`. Change it with `moveOnBoardAction()`; `placeTask()` keeps
   the order. A list is the same board with only its tasks.
+- The filter of the board is in the address, read by `parseFilter()`. The board has all of
+  its tasks and filters them in the browser.
 - The steps of a task are in `tasks.steps`, which `parseSteps()` checks. Only
   `setStepDone()` changes one of them alone.
 - Change several tasks with `changeTasksAction()`. It returns how they were, which

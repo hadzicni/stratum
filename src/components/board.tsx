@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 import { PlusIcon } from "lucide-react";
 
@@ -19,6 +20,7 @@ import {
   moveOnBoardAction,
   restoreTasksAction,
 } from "@/app/actions";
+import { FilterButton } from "@/components/board-filter";
 import { DueSummary, TodayHead } from "@/components/board-head";
 import { Count } from "@/components/count";
 import { EmptyState } from "@/components/empty-state";
@@ -42,6 +44,13 @@ import {
   getStep,
   type ColumnId,
 } from "@/lib/board";
+import {
+  isFiltering,
+  matchesFilter,
+  parseFilter,
+  toFilterQuery,
+  type BoardFilter,
+} from "@/lib/board-filter";
 import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
 import type { Box } from "@/lib/glide";
@@ -135,13 +144,35 @@ export function Board({
   list?: List;
   today: string;
 }) {
-  const [tasks, showChange] = useOptimistic(
+  const [allTasks, showChange] = useOptimistic(
     savedTasks,
     applyBoardChange<BoardTask>,
   );
+  const searchParams = useSearchParams();
+  // On the board of a list, all tasks are in it.
+  const filterLists = useMemo(() => (list ? [] : lists), [list, lists]);
+  const filter = useMemo(
+    () => parseFilter(searchParams, filterLists),
+    [searchParams, filterLists],
+  );
+  const tasks = useMemo(
+    () => allTasks.filter((task) => matchesFilter(task, filter, today)),
+    [allTasks, filter, today],
+  );
   const [, startMove] = useTransition();
   const { setOpen: setNewTaskOpen } = useNewTask();
-  const [shown, setShown] = useState<ColumnId>("todo");
+  /** Of a filtered board, small screens show the first column that has something. */
+  const getFirstColumn = (filter: BoardFilter) => {
+    const found = COLUMNS.find(({ id }) =>
+      allTasks.some(
+        (task) => getColumn(task) === id && matchesFilter(task, filter, today),
+      ),
+    );
+    return found?.id ?? "todo";
+  };
+  const [shown, setShown] = useState<ColumnId>(() =>
+    isFiltering(filter) ? getFirstColumn(filter) : "todo",
+  );
   const foundId = useFoundTaskId();
   const [lastFoundId, setLastFoundId] = useState<string>();
   const [drag, setDrag] = useState<{ id: string; place?: Place }>();
@@ -385,14 +416,41 @@ export function Board({
     });
   }
 
+  function setFilter(filter: BoardFilter) {
+    // The tasks are all here already, so only the address changes.
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + toFilterQuery(filter),
+    );
+    const isShown = (task: BoardTask) =>
+      getColumn(task) === shown && matchesFilter(task, filter, today);
+    if (isFiltering(filter) && !allTasks.some(isShown)) {
+      setShown(getFirstColumn(filter));
+    }
+  }
+
+  const summary = {
+    // Counts what could be due, whether or not the rest is shown.
+    tasks: allTasks.filter((task) =>
+      matchesFilter(task, { ...filter, due: [] }, today),
+    ),
+    today,
+    filter,
+    onFilter: setFilter,
+  };
+  const filterButton = (
+    <FilterButton filter={filter} onChange={setFilter} lists={filterLists} />
+  );
+
   return (
     <>
       {list ? (
-        <ListHeader id={list.id} name={list.name}>
-          <DueSummary tasks={tasks} today={today} />
+        <ListHeader id={list.id} name={list.name} action={filterButton}>
+          <DueSummary {...summary} />
         </ListHeader>
       ) : (
-        <TodayHead tasks={tasks} today={today} />
+        <TodayHead {...summary}>{filterButton}</TodayHead>
       )}
       <div
         ref={board}
@@ -486,7 +544,7 @@ export function Board({
                       />
                     );
                   })}
-                  {column === "todo" && shownTasks.length === 0 ? (
+                  {column === "todo" && allTasks.length === 0 ? (
                     <li className="px-2 pt-3 pb-6">
                       <EmptyState drawing="board" title="Room for your tasks">
                         Add the first one here, or write it inside a page.
@@ -505,7 +563,9 @@ export function Board({
                   ) : (
                     tasks.length === 0 && (
                       <li className="px-2 py-1 text-sm text-muted-foreground">
-                        {EMPTY[column]}
+                        {isFiltering(filter)
+                          ? "Nothing here with this filter."
+                          : EMPTY[column]}
                       </li>
                     )
                   )}

@@ -118,7 +118,7 @@ stays neutral. Depth, type and spacing do the work.
 - [x] **Several tasks at once:** select cards with a modifier key or in a mode on
       phones, then change status, date or list, or delete them. One undo takes all of
       it back.
-- [ ] **Filter:** the board shows only certain lists, only what is due or only what is
+- [x] **Filter:** the board shows only certain lists, only what is due or only what is
       overdue. The filter is in the address.
 - [ ] **Month:** a third view with one cell per day. A task can be dragged to another
       day, and a day leads to its week. Tasks without a date do not appear.
@@ -163,13 +163,8 @@ stays neutral. Depth, type and spacing do the work.
       folders and the tasks as Markdown and JSON.
 - [ ] **Import:** Markdown files become pages. Only blocks that exist are used, checked
       by `parsePageContent()`.
-- [ ] **Calendar feed:** tasks with a date as an iCalendar feed at a secret address. Only
-      a hash of the secret is stored, it can be renewed and turned off, and the feed is
-      off at first.
 - [ ] **Account:** change the name, see and sign out other devices, and delete the
       account with all its data after entering the password.
-- [ ] **Install as an app:** a web app manifest with icons, the right colors in both
-      themes, and shortcuts to a new task and the week.
 
 ## 7. Finish
 
@@ -190,6 +185,8 @@ stays neutral. Depth, type and spacing do the work.
 
 - Images and files, databases with properties, sharing and editing together: not
   planned for now, see `CLAUDE.md`.
+- Installing Stratum as an app, and tasks as a calendar feed: dropped during the round,
+  because they are not wanted.
 - A forgotten password and reminders: they need an email or push service to be chosen
   first.
 
@@ -219,3 +216,5 @@ stays neutral. Depth, type and spacing do the work.
 - While cards are selected, every click selects, their circles show it instead of the
   status, and they cannot be dragged. Several tasks moved to another column come first in
   it, so undoing it does not have to touch the others.
+- The filter of the board is not kept when the user leaves it, since a board that hides
+  something should never be a surprise. "Due" leaves out what is done.

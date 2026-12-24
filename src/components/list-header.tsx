@@ -14,10 +14,13 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 export function ListHeader({
   id,
   name,
+  action,
   children,
 }: {
   id: string;
   name: string;
+  /** Next to "New task". */
+  action: ReactNode;
   /** A line below the name. */
   children: ReactNode;
 }) {
@@ -78,6 +81,7 @@ export function ListHeader({
         </div>
         {children}
       </div>
+      {action}
       <NewTaskButton />
       <ConfirmDialog
         open={deleting}

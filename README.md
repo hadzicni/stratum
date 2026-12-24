@@ -50,6 +50,10 @@ The board also works by keyboard. The arrow keys go from card to card, `1`, `2` 
 move a card to "To do", "Doing" and "Done", `Alt+↑/↓` moves it up and down, and `Enter`
 opens it.
 
+"Filter" (`f`) shows only certain lists, only what is due today or only what is overdue. A
+click on "2 due today" or "1 overdue" above the board does the same. The filter is in the
+address, so it can be a bookmark.
+
 To change several tasks at once, select their cards: with `Cmd` (`Ctrl`) and a click, with
 `x`, or with "Select" in the menu of a card. `Shift` selects everything in between, with a
 click or `↑/↓`. While something is selected, a click on any other card adds it, and a bar
