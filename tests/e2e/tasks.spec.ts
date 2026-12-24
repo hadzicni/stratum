@@ -47,6 +47,36 @@ test("brings a deleted task back", async ({ page }) => {
   await expect(card).toBeVisible();
 });
 
+test("keeps a deleted task in the trash until it is restored or gone", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  for (const title of ["Call Anna", "Buy milk"]) {
+    await addTask(page, title);
+    await page.getByRole("button", { name: `Actions for "${title}"` }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await expect(page.getByText(`Deleted "${title}"`)).toBeVisible();
+  }
+
+  await page.goto("/trash");
+  const trash = page.getByRole("region", { name: "Tasks" });
+  await page.getByRole("button", { name: 'Restore "Call Anna"' }).click();
+  await expect(trash.getByText("Call Anna", { exact: true })).toBeHidden();
+  await expect(trash.getByText("Buy milk", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Empty trash" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Empty trash" })
+    .click();
+  await expect(page.getByText("The trash is empty")).toBeVisible();
+
+  await page.goto("/board");
+  const todo = getColumn(page, "To do");
+  await expect(todo.getByText("Call Anna", { exact: true })).toBeVisible();
+  await expect(todo.getByText("Buy milk", { exact: true })).toBeHidden();
+});
+
 test("never undoes what was done before the last change", async ({ page }) => {
   await page.goto("/board");
   await addTask(page, "Call Anna");

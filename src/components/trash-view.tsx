@@ -1,6 +1,9 @@
 import { EmptyState } from "@/components/empty-state";
+import { EmptyTrash } from "@/components/empty-trash";
 import { TrashItem } from "@/components/trash-item";
+import { TrashedTasks } from "@/components/trashed-tasks";
 import { listTrash } from "@/db/pages";
+import { listTrashedTasks } from "@/db/trash";
 import { formatDueDate } from "@/lib/due-date";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
@@ -8,29 +11,73 @@ import { requireUser } from "@/lib/session";
 export async function TrashView() {
   const user = await requireUser();
   const { today, timeZone } = await getToday();
-  const pages = await listTrash(user.id, timeZone);
+  const [pages, tasks] = await Promise.all([
+    listTrash(user.id, timeZone),
+    listTrashedTasks(user.id, timeZone),
+  ]);
+  const getDay = (date: string) =>
+    date === today ? "today" : formatDueDate(date, today);
 
-  if (pages.length === 0) {
+  if (pages.length + tasks.length === 0) {
     return (
       <EmptyState drawing="trash" title="The trash is empty">
         A page you delete waits here, together with its tasks and the pages
-        inside it.
+        inside it. So does a task.
       </EmptyState>
     );
   }
+  const folders = pages.filter(({ isFolder }) => isFolder).length;
+  const summary = [
+    count(folders, "folder"),
+    count(pages.length - folders, "page"),
+    count(tasks.length, "task"),
+  ].filter(Boolean);
+
   return (
-    <ul className="-mx-2 max-sm:space-y-2">
-      {pages.map((page) => (
-        <TrashItem
-          key={page.id}
-          page={page}
-          deletedDay={
-            page.deletedOn === today
-              ? "today"
-              : formatDueDate(page.deletedOn, today)
-          }
-        />
-      ))}
-    </ul>
+    <>
+      <EmptyTrash
+        summary={summary.join(", ").replace(/, (?=[^,]*$)/, " and ")}
+      />
+      <div className="space-y-8">
+        {pages.length > 0 && (
+          <section aria-labelledby="trashed-pages">
+            <h2
+              id="trashed-pages"
+              className="mb-2 text-lg font-semibold tracking-tight"
+            >
+              Pages
+            </h2>
+            <ul className="-mx-2 max-sm:space-y-2">
+              {pages.map((page) => (
+                <TrashItem
+                  key={page.id}
+                  page={page}
+                  deletedDay={getDay(page.deletedOn)}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+        {tasks.length > 0 && (
+          <section aria-labelledby="trashed-tasks">
+            <h2
+              id="trashed-tasks"
+              className="mb-2 text-lg font-semibold tracking-tight"
+            >
+              Tasks
+            </h2>
+            <TrashedTasks
+              tasks={tasks.map((task) => ({
+                ...task,
+                deletedDay: getDay(task.deletedOn),
+              }))}
+            />
+          </section>
+        )}
+      </div>
+    </>
   );
 }
+
+const count = (number: number, name: string) =>
+  number > 0 && `${number} ${name}${number === 1 ? "" : "s"}`;

@@ -13,7 +13,7 @@ export default function TrashPage() {
       <ViewTitle
         detail={
           <p className="mt-1 text-muted-foreground">
-            Pages stay here until you delete them for good.
+            Pages and tasks stay here until you delete them for good.
           </p>
         }
       >
