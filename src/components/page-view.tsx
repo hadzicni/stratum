@@ -60,7 +60,7 @@ export async function PageView({ id }: { id: string }) {
   const inside = pages.filter(({ parentId }) => parentId === id);
 
   return (
-    <article className="mx-auto max-w-2xl">
+    <article className="max-w-2xl">
       <DateSync today={today} timeZone={storedTimeZone} />
       {deletedAt && <TrashedPageNotice id={id} />}
       <PageHeader

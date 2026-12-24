@@ -170,7 +170,7 @@ stays neutral. Depth, type and spacing do the work.
       contrast and announcements, and what was found is fixed.
 - [x] **Speed:** no view loads code or data it does not show, and slow queries have an
       index. Measured before and after with a large demo account.
-- [ ] **One look:** all views next to each other in both themes and at 320 px, with the
+- [x] **One look:** all views next to each other in both themes and at 320 px, with the
       differences in spacing, type and motion removed.
 - [ ] **Review:** all changes since the start of the round are read once more for bugs,
       missing `userId` filters, unchecked input and duplicated code, and what was found
@@ -280,3 +280,5 @@ stays neutral. Depth, type and spacing do the work.
 - The search reads the text of all pages of a user, which takes about 50 ms for 1500 long
   ones. An index for parts of words would need an extension of PostgreSQL, which not every
   server allows, so there is none.
+- A page starts at the same line as every other view, and the room of the scrollbar is
+  always kept, so that nothing jumps to the side from one view to the next.
