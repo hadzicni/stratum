@@ -152,7 +152,8 @@ with all of their days.
   opened, `buildPageTree()` leaves it out, and a small sheet (`DayNoteMark`) marks its day.
 - `src/lib/markdown` writes a page as Markdown and reads it again. A new block or mark needs
   both directions and an entry in `markdown.test.ts`. `createArchive()` puts everything a
-  user has into files; what is new in the schema belongs there too.
+  user has into files; what is new in the schema belongs there too. `planImport()` makes a
+  page tree of files, and what it returns has passed `parsePageContent()`.
 - `mapContent()` changes the blocks of a page one by one, for copies and templates. A
   template (`src/lib/templates.ts`) has tasks without an ID, which are only text.
 - A table is changed only by the pure functions in `src/lib/editor/table.ts`, which say

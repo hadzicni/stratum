@@ -205,10 +205,8 @@ describe("a page as Markdown and back", () => {
     expect(markdown).toBe("See [Budget](Trip/Budget.md).\n");
     expect(
       read(markdown, {
-        getPage: (url: string) =>
-          url === "Trip/Budget.md"
-            ? { id: PAGE_ID, title: "Budget" }
-            : undefined,
+        getPageId: (url: string) =>
+          url === "Trip/Budget.md" ? PAGE_ID : undefined,
       }),
     ).toEqual(content);
     // Without the other page, only the text of the link is left.

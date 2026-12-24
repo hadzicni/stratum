@@ -104,7 +104,10 @@ const DRAWINGS = {
       ))}
     </>
   ),
-  /** Sheets in a box. They come out of it a little when what is around is used. */
+  /**
+   * Sheets in a box. They come out of it a little when what is around is used, and
+   * make room for another one while files are held above it (`data-files`).
+   */
   archive: (
     <>
       <rect
@@ -122,7 +125,14 @@ const DRAWINGS = {
       ].map(({ x, y, angle, lines }, index) => (
         <g
           key={x}
-          className="transition-transform duration-travel ease-travel group-focus-within/drawing:-translate-y-2 group-hover/drawing:-translate-y-2 motion-reduce:transition-none"
+          className={cn(
+            "transition-transform duration-travel ease-travel group-focus-within/drawing:-translate-y-2 group-hover/drawing:-translate-y-2 motion-reduce:transition-none",
+            [
+              "group-data-files/drawing:-translate-x-1.5 group-data-files/drawing:translate-y-0",
+              "group-data-files/drawing:translate-x-1.5 group-data-files/drawing:translate-y-0",
+              "group-data-files/drawing:translate-y-2.5",
+            ][index],
+          )}
           style={{ transitionDelay: `${index * 40}ms` }}
         >
           <g transform={`translate(${x} ${y}) rotate(${angle} 28 34)`}>
@@ -133,6 +143,14 @@ const DRAWINGS = {
           </g>
         </g>
       ))}
+      <g className="-translate-y-9 opacity-0 group-data-files/drawing:opacity-100 group-data-files/drawing:transition-[translate,opacity] group-data-files/drawing:duration-travel group-data-files/drawing:ease-travel group-data-[files=above]/drawing:-translate-y-4 group-data-[files=inside]/drawing:translate-y-0 motion-reduce:transition-none">
+        <g transform="translate(50 16)">
+          <Sheet>
+            <Line y={15} to={36} strong />
+            <Line y={26} to={45} />
+          </Sheet>
+        </g>
+      </g>
       <rect
         x={16}
         y={62}

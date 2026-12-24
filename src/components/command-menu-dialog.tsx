@@ -9,6 +9,7 @@ import {
   CirclePlusIcon,
   FilePlusIcon,
   FolderDownIcon,
+  FolderUpIcon,
   KeyboardIcon,
   LayersIcon,
   ListIcon,
@@ -58,6 +59,7 @@ import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import { getToggledTheme } from "@/lib/theme";
+import { useImport } from "@/lib/use-import";
 import { useSearch } from "@/lib/use-search";
 import { useSetTheme } from "@/lib/use-set-theme";
 import { cn } from "@/lib/utils";
@@ -153,6 +155,7 @@ function Menu({
   const { createPage } = useCreatePage();
   const newTask = useNewTask();
   const shortcuts = useShortcuts();
+  const { chooseFiles } = useImport();
   const { openDayNote } = useOpenDayNote();
   const { resolvedTheme, systemTheme, theme } = useTheme();
   const setTheme = useSetTheme();
@@ -413,6 +416,14 @@ function Menu({
       run() {
         close();
         setTheme(getToggledTheme(resolvedTheme, systemTheme));
+      },
+    },
+    {
+      name: "Import files",
+      icon: FolderUpIcon,
+      run() {
+        close();
+        chooseFiles();
       },
     },
     {
