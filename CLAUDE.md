@@ -19,7 +19,7 @@ editing together.
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
 - Better Auth with email and password
 - Tiptap (only its MIT packages) for the block editor
-- Vitest
+- Vitest, and Playwright for tests in a browser
 - pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml` and `Dockerfile`
 - Docker image deployed with Dokploy, see `docs/deployment.md`
 
@@ -31,12 +31,14 @@ editing together.
 - `pnpm format`: format all files with Prettier
 - `pnpm format:check`: check formatting
 - `pnpm test`: run the tests; needs `docker compose up -d --wait`
+- `pnpm test:e2e`: build the app and run the end-to-end tests; needs the database too, and
+  once `pnpm exec playwright install chromium`
 - `pnpm db:generate`: create a migration after changing `src/db/schema.ts`
 - `pnpm db:migrate`: apply pending migrations
 - `pnpm build`: production build, including type checking
 
-Run `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` before
-finishing a change. CI runs the same checks.
+Run `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm test:e2e`, which includes the
+build, before finishing a change. CI runs the same checks.
 
 ## Structure
 
@@ -49,6 +51,7 @@ finishing a change. CI runs the same checks.
 - `src/lib/editor`: the blocks of a page, their rules and the server-side check
 - `src/db`: schema, database client and queries
 - `drizzle`: generated migrations; never edit one that has been applied
+- `tests/e2e`: the end-to-end tests, with a server and a database of their own
 
 ## Design
 
@@ -234,6 +237,9 @@ with all of their days.
   Action, because only the route is rate limited. The same goes for whatever else takes a
   password. The token of a session never leaves the server: `listDevices()` gives its ID.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
+- An end-to-end test is for what only shows in a browser, such as dragging, focus and saving.
+  `userTest` starts each one with a new user. Find things by their role and name, and wait
+  for what the user would see, never for a time.
 - Add a dependency only when it makes the result clearly better. It must be maintained
   and have a free license such as MIT, and the pull request says why it is needed.
 - Use Conventional Commits, for example `feat: add task list`.
