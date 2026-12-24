@@ -155,6 +155,10 @@ with all of their days.
 - The container applies migrations on start while the previous version may still
   be running, so keep them compatible with the previous version.
 - Read environment variables at request time; the image is built without them.
+- Whatever the server prints goes through `installLog()`, which makes one line of it, also while
+  developing. Write `console.info()`, `console.warn()` or `console.error()` with a text and
+  the error itself. Never put what the user wrote into the text; objects are left out in
+  production.
 - Validate all Server Action arguments; they are public endpoints.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.

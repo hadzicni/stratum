@@ -1,6 +1,16 @@
+import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 import { getDb } from "@/db";
+
+/** How many migrations the database has, which is none before the first one. */
+async function countMigrations(): Promise<number> {
+  const table = sql`drizzle.__drizzle_migrations`;
+  const { rows: found } = await getDb().execute<{ exists: boolean }>(
+    sql`select to_regclass('drizzle.__drizzle_migrations') is not null as exists`,
+  );
+  return found[0].exists ? getDb().$count(table) : 0;
+}
 
 /**
  * Applies pending migrations from the drizzle folder in the working directory.
@@ -9,10 +19,14 @@ import { getDb } from "@/db";
  */
 export async function runMigrations(): Promise<void> {
   try {
+    const before = await countMigrations();
     await migrate(getDb(), { migrationsFolder: "drizzle" });
-    console.log("Database migrations are up to date.");
+    const applied = (await countMigrations()) - before;
+    console.info(
+      `Database is up to date, applied ${applied} ${applied === 1 ? "migration" : "migrations"}`,
+    );
   } catch (error) {
-    console.error("Database migrations failed.", error);
+    console.error("Database migrations failed", error);
     process.exit(1);
   }
 }
