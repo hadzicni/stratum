@@ -17,6 +17,7 @@ import { gfm } from "micromark-extension-gfm";
 import { schema } from "@/lib/editor/content";
 import { CALLOUT_ICON, HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
+import { findPageIcon } from "@/lib/page-icons";
 import {
   MAX_PAGE_TITLE_LENGTH,
   normalizeTitle,
@@ -55,6 +56,8 @@ export function pageFromMarkdown(
   const hasTitle = first?.type === "heading" && first.depth === 1;
   const { icon, rest } = splitIcon(
     normalizeTitle(hasTitle ? getPlainText(first) : name),
+    // Any other emoji would no longer be seen, so it stays in the title.
+    (emoji) => findPageIcon(emoji) !== undefined,
   );
   const content = toBlocks(hasTitle ? children.slice(1) : children, {
     ...context,
@@ -82,9 +85,13 @@ const withoutFrontMatter = (source: string) =>
     .replace(/^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/, "");
 
 /** Finds an emoji and a space at the start of a text. */
-function splitIcon(value: string): { icon: string | null; rest: string } {
+function splitIcon(
+  value: string,
+  accepts: (emoji: string) => boolean = () => true,
+): { icon: string | null; rest: string } {
   const [start] = value.split(" ", 1);
-  const icon = parseEmoji(start);
+  const emoji = parseEmoji(start);
+  const icon = emoji && accepts(emoji) ? emoji : null;
   return { icon, rest: icon ? value.slice(start.length).trimStart() : value };
 }
 

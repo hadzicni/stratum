@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import type { Editor } from "@tiptap/core";
 
-import { EmojiPicker } from "@/components/emoji-picker";
+import { IconPicker } from "@/components/icon-picker";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { CALLOUT_ICON } from "@/lib/editor/extensions";
 
-/** Lets the user change the emoji of a callout by clicking on it. */
+/** Lets the user change the icon of a callout by clicking on it. */
 export function CalloutIconPicker({ editor }: { editor: Editor }) {
   const [button, setButton] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -60,9 +60,11 @@ export function CalloutIconPicker({ editor }: { editor: Editor }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverContent label="Choose an icon" anchor={button} finalFocus={false}>
-        <EmojiPicker
-          current={button?.textContent ?? null}
-          onSelect={(emoji) => setIcon(emoji ?? CALLOUT_ICON)}
+        <IconPicker
+          current={
+            button?.closest<HTMLElement>("[data-callout]")?.dataset.icon ?? null
+          }
+          onSelect={(icon) => setIcon(icon ?? CALLOUT_ICON)}
         />
       </PopoverContent>
     </Popover>

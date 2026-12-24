@@ -148,7 +148,7 @@ declare module "@tiptap/core" {
 }
 
 /** A box that sets a note apart from the text around it. */
-const Callout = Node.create({
+export const Callout = Node.create({
   name: "callout",
   group: "block",
   content: "block+",

@@ -183,7 +183,7 @@ export async function addPageTaskAction(
   return task ? { task } : { error: "This page was deleted." };
 }
 
-/** Sets the emoji of a page, or removes it. */
+/** Sets the icon of a page, which is saved as an emoji, or removes it. */
 export async function setPageIconAction(
   id: string,
   icon: string | null,
@@ -192,7 +192,7 @@ export async function setPageIconAction(
   requireId(id);
   const emoji = icon === null ? null : parseEmoji(icon);
   if (icon !== null && !emoji) {
-    return { error: "Enter a single emoji." };
+    return { error: "Choose one of the icons." };
   }
   await setPageIcon(user.id, id, emoji);
   refresh();

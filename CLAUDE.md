@@ -151,8 +151,12 @@ with all of their days.
   which also hides deleted tasks, and page queries `visiblePages()`.
 - A folder is a page with `isFolder`, so everything about the tree works for it too. It never
   has text or tasks: whatever writes those to a page must refuse a folder. Pass `isFolder` to
-  `PageIcon`. In an export it is only a folder, without its emoji, and a folder without a
+  `PageIcon`. In an export it is only a folder, without its icon, and a folder without a
   page next to it becomes one in an import.
+- The app never shows an emoji as an icon. The icon of a page or callout is saved as one,
+  which `findPageIcon()` turns into an icon of Lucide, so that Markdown and other apps have it
+  too. Add an icon in `PAGE_ICONS`, and never take one away. In the editor, `CalloutWithView`
+  draws it.
 - Changes to the page tree lock the user's row first, so two moves at once cannot
   create a loop. Save text with `useAutosave()`, and pass what the user started
   from so that another tab is never overwritten unnoticed.

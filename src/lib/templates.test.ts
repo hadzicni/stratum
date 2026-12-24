@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getTaskIds } from "./editor/block-ids";
 import { parsePageContent } from "./editor/content";
-import { parseEmoji } from "./page-input";
+import { findPageIcon } from "./page-icons";
 import {
   BUILT_IN_TEMPLATES,
   fromTemplateContent,
@@ -29,7 +29,7 @@ describe("BUILT_IN_TEMPLATES", () => {
     expect(parsePageContent(JSON.stringify(content))).toMatchObject({
       content,
     });
-    expect(parseEmoji(icon)).toBe(icon);
+    expect(findPageIcon(icon)).toBeDefined();
   });
 });
 

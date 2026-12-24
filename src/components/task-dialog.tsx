@@ -234,7 +234,7 @@ function TaskForm({
               href={`/pages/${page.id}`}
               className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5"
             >
-              <PageIcon icon={page.icon} className="text-sm" />
+              <PageIcon icon={page.icon} />
               <span className="truncate underline decoration-foreground/30 underline-offset-3">
                 {getPageTitle(page)}
               </span>

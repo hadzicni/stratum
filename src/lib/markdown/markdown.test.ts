@@ -309,6 +309,13 @@ describe("pageFromMarkdown", () => {
     expect(pageFromMarkdown("", "Empty").content).toBeNull();
   });
 
+  it("leaves an emoji without an icon in the title", () => {
+    expect(pageFromMarkdown("# 🪬 Luck", "file")).toMatchObject({
+      title: "🪬 Luck",
+      icon: null,
+    });
+  });
+
   it("leaves out the values of other apps at the start", () => {
     expect(
       pageFromMarkdown("---\ntags: [a]\ntitle: x\n---\n# Real\n", "file"),

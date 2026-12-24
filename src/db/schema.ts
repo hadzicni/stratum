@@ -128,7 +128,7 @@ export const pages = pgTable(
     /** Whether it only holds pages and other folders, and has no text. */
     isFolder: boolean("is_folder").notNull().default(false),
     title: text("title").notNull().default(""),
-    /** An emoji. */
+    /** The emoji that stands for its icon, see `PAGE_ICONS`. */
     icon: text("icon"),
     // The order among the pages with the same parent.
     position: integer("position").notNull().default(0),
@@ -178,7 +178,7 @@ export const templates = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    /** An emoji. */
+    /** The emoji that stands for its icon, see `PAGE_ICONS`. */
     icon: text("icon"),
     /** As in a page, but its tasks are only text. */
     content: jsonb("content").$type<JSONContent>().notNull(),

@@ -142,7 +142,10 @@ function TemplateGroup({
               className="mt-2 flex w-full items-center gap-1.5 text-left text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
               onClick={() => onChoose(template)}
             >
-              <PageIcon icon={template.icon} />
+              <PageIcon
+                icon={template.icon}
+                className="[&_svg]:size-4 [&_svg]:text-muted-foreground"
+              />
               <span className="truncate">{getPageTitle(template)}</span>
             </button>
             {onDelete && (

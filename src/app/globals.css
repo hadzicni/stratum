@@ -968,7 +968,10 @@
         var(--resting);
     }
     & [data-callout-icon] {
-      @apply grid size-7 shrink-0 place-items-center self-start rounded-md text-[1.125rem] leading-none select-none;
+      @apply grid size-7 shrink-0 place-items-center self-start rounded-md text-muted-foreground select-none;
+    }
+    & [data-callout-icon] svg {
+      @apply size-4.5;
     }
     & button[data-callout-icon] {
       @apply transition-colors hover:bg-foreground/10;

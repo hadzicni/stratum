@@ -1,8 +1,9 @@
 import { FileTextIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 
+import { findPageIcon } from "@/lib/page-icons";
 import { cn } from "@/lib/utils";
 
-/** The emoji of a page or folder, or a sheet or folder if it has none. */
+/** The icon that was chosen for a page or folder, or a sheet or folder. */
 export function PageIcon({
   icon,
   isFolder,
@@ -15,16 +16,15 @@ export function PageIcon({
   open?: boolean;
   className?: string;
 }) {
-  const Icon = !isFolder ? FileTextIcon : open ? FolderOpenIcon : FolderIcon;
+  const Icon =
+    findPageIcon(icon)?.Icon ??
+    (!isFolder ? FileTextIcon : open ? FolderOpenIcon : FolderIcon);
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "grid size-5 shrink-0 place-items-center text-[1rem] leading-none",
-        className,
-      )}
+      className={cn("grid size-5 shrink-0 place-items-center", className)}
     >
-      {icon ?? <Icon />}
+      <Icon />
     </span>
   );
 }
