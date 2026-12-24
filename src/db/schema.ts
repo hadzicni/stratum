@@ -9,6 +9,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -45,6 +46,27 @@ export const userPictures = pgTable(
   },
   (table) => [
     check("user_pictures_size", sql`octet_length(${table.data}) <= 512000`),
+  ],
+);
+
+/** What a user opened or chose, for the order in the menus. */
+export const recentItems = pgTable(
+  "recent_items",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // The ID of a page, list or task, or the name of a view or command. What is gone
+    // is never shown, and makes room for others in time.
+    item: text("item").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.item] }),
+    check(
+      "recent_items_item_length",
+      sql`char_length(${table.item}) between 1 and 100`,
+    ),
   ],
 );
 

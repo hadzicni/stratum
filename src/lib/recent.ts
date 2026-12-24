@@ -1,22 +1,66 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-import { createStoredIds, parseIds } from "@/lib/stored-ids";
+import { MAX_RECENT } from "@/lib/recent-item";
 
-const MAX_RECENT = 40;
-const store = createStoredIds("recent-pages");
+const NONE: string[] = [];
+
+// The server has the list, and this is what the tab knows of it.
+let recent = NONE;
+/** What the server may not have yet, the latest first. */
+let unsaved = NONE;
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function show(ids: string[]) {
+  recent = [...new Set(ids)].slice(0, MAX_RECENT);
+  listeners.forEach((listener) => listener());
+}
 
 /**
- * Remembers in this browser what the user opened or chose: the ID of a page, list or
+ * Remembers what the user opened or chose, on all devices: the ID of a page, list or
  * task, or the name of a view or command.
  */
 export function rememberRecent(id: string) {
-  const others = parseIds(store.read()).filter((other) => other !== id);
-  store.write([id, ...others].slice(0, MAX_RECENT));
+  if (recent[0] === id) {
+    return;
+  }
+  unsaved = [id, ...unsaved.filter((other) => other !== id)];
+  show([id, ...recent]);
+  void save(id);
+}
+
+async function save(id: string) {
+  try {
+    await fetch("/api/recent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(id),
+      // Also arrives if the page is left right away.
+      keepalive: true,
+    });
+  } catch {
+    // Not worth a message: only the order in the menus depends on it.
+  }
+  unsaved = unsaved.filter((other) => other !== id);
+}
+
+/** What is recent, the latest first. */
+export const getRecent = () => recent;
+
+/** Takes over the list of the server. */
+export function receiveRecent(ids: string[]) {
+  show([...unsaved, ...ids]);
 }
 
 /** Remembers what is open now, and returns everything recent, the latest first. */
 export function useRecent(currentId: string | undefined): string[] {
-  const stored = useSyncExternalStore(store.subscribe, store.read, () => "");
+  const ids = useSyncExternalStore(subscribe, getRecent, () => NONE);
 
   useEffect(() => {
     if (currentId) {
@@ -24,7 +68,7 @@ export function useRecent(currentId: string | undefined): string[] {
     }
   }, [currentId]);
 
-  return useMemo(() => parseIds(stored), [stored]);
+  return ids;
 }
 
 /** Puts what is recent first, and leaves the order of the rest as it is. */
