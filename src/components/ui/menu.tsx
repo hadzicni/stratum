@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { ChevronRightIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -61,6 +61,24 @@ function MenuItem({
   return <MenuPrimitive.Item className={cn(itemClass, className)} {...props} />;
 }
 
+/** Can be on or off. The menu stays open for the next one. */
+function MenuCheckboxItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof MenuPrimitive.CheckboxItem>) {
+  return (
+    <MenuPrimitive.CheckboxItem
+      closeOnClick={false}
+      className={cn(itemClass, "group/item", className)}
+      {...props}
+    >
+      <CheckIcon className="scale-60 text-foreground! opacity-0 transition-[scale,opacity] duration-quick group-data-checked/item:scale-100 group-data-checked/item:opacity-100" />
+      {children}
+    </MenuPrimitive.CheckboxItem>
+  );
+}
+
 /** A menu inside a menu. */
 function Submenu({
   label,
@@ -89,4 +107,12 @@ function MenuSeparator() {
   return <MenuPrimitive.Separator className="mx-1 my-1 h-px bg-border" />;
 }
 
-export { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Submenu };
+export {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Submenu,
+};
