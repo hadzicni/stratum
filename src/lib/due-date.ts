@@ -22,25 +22,63 @@ export function parseDueDate(value: unknown): string | null {
   return date && date >= "2000-01-01" && date < "9000-01-01" ? date : null;
 }
 
-/** Formats a calendar date, with the year only if it differs from today's. */
-export function formatDueDate(date: string, today: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
+/** Names a part of a calendar date, such as its month. */
+const namePart = (
+  date: string,
+  part: "weekday" | "month",
+  width: "short" | "long",
+): string =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", [part]: width }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
 
-/** Formats a calendar date without its weekday, such as "Dec 24". */
-export function formatShortDate(date: string, today: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-  }).format(new Date(`${date}T00:00:00Z`));
+/**
+ * Writes a calendar date as everyone understands it: the day first, and the month as a
+ * word. Put together here, since browsers do not agree on commas and short names.
+ */
+const writeDate = (
+  date: string,
+  width: "short" | "long",
+  withYear: boolean,
+): string =>
+  [
+    Number(date.slice(8)),
+    namePart(date, "month", width),
+    ...(withYear ? [date.slice(0, 4)] : []),
+  ].join(" ");
+
+const isSameYear = (date: string, other: string) =>
+  date.slice(0, 4) === other.slice(0, 4);
+
+/** Such as "Thu, 24 Dec", with the year only if it differs from today's. */
+export const formatDueDate = (date: string, today: string): string =>
+  `${namePart(date, "weekday", "short")}, ${formatShortDate(date, today)}`;
+
+/** Such as "24 Dec", with the year only if it differs from today's. */
+export const formatShortDate = (date: string, today: string): string =>
+  writeDate(date, "short", !isSameYear(date, today));
+
+/** Such as "Thursday, 24 December". */
+export const formatLongDate = (date: string): string =>
+  `${namePart(date, "weekday", "long")}, ${writeDate(date, "long", false)}`;
+
+/** Such as "24 December 2026". */
+export const formatFullDate = (date: string): string =>
+  writeDate(date, "long", true);
+
+/** Such as "4 – 10 Jan" or "30 Nov – 6 Dec", with what both have in common once. */
+export function formatDateRange(
+  first: string,
+  last: string,
+  today: string,
+): string {
+  const start =
+    first.slice(0, 7) === last.slice(0, 7)
+      ? Number(first.slice(8))
+      : writeDate(first, "short", !isSameYear(first, last));
+  // Next to a year, the other one is needed too.
+  const withYear = !isSameYear(first, last) || !isSameYear(last, today);
+  return `${start} – ${writeDate(last, "short", withYear)}`;
 }
 
 /** Turns a calendar date into midnight of that day, for a date picker. */
@@ -60,32 +98,17 @@ export function fromLocalDate(date: Date): string {
 
 /** Splits a calendar date, such as "24", "Thursday", "December", "Thu, Dec". */
 export function getDayParts(date: string, today: string) {
-  const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(
-      new Date(`${date}T00:00:00Z`),
-    );
-  const year = date.slice(0, 4);
-  const yearSuffix = year === today.slice(0, 4) ? "" : ` ${year}`;
+  const year = isSameYear(date, today) ? "" : ` ${date.slice(0, 4)}`;
   return {
-    day: format({ day: "numeric" }),
-    weekday: format({ weekday: "long" }),
-    month: `${format({ month: "long" })}${yearSuffix}`,
-    rest: `${format({ weekday: "short" })}, ${format({ month: "short" })}${yearSuffix}`,
+    day: String(Number(date.slice(8))),
+    weekday: namePart(date, "weekday", "long"),
+    month: `${namePart(date, "month", "long")}${year}`,
+    rest: `${namePart(date, "weekday", "short")}, ${namePart(date, "month", "short")}${year}`,
   };
 }
 
 export function isTomorrow(date: string, today: string): boolean {
   return Date.parse(date) - Date.parse(today) === DAY_IN_MS;
-}
-
-/** Formats a calendar date in full, such as "Thursday, December 24". */
-export function formatLongDate(date: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 export function getAddedMessage(

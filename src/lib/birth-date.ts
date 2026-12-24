@@ -10,13 +10,6 @@ export function parseBirthDate(value: unknown, today: string): string | null {
   return date && date >= FIRST_BIRTH_DATE && date <= today ? date : null;
 }
 
-/** Formats a date of birth, such as "May 17, 1990". */
-export const formatBirthDate = (date: string): string =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    dateStyle: "long",
-  }).format(new Date(`${date}T00:00:00Z`));
-
 /** Checks what Better Auth is sent, which does not know the time zone of the user. */
 export const birthDateSchema = {
   "~standard": {

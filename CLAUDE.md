@@ -138,7 +138,10 @@ with all of their days.
 - The picture of the user is in `user_pictures`, not with the user, who is read with every
   request. The browser cuts it out as a small JPEG (`cutOut()`), and the server only takes
   what `isPicture()` accepts. Show it with `Avatar`.
-- A date is picked from the calendar (`DatePopoverContent`), never typed.
+- A date is picked from the calendar (`DatePopoverContent`), never typed into a field. Only
+  the text of a new task may name one (`parseQuickAdd()`).
+- Write dates and times for everyone, such as "24 Dec 2026" and "19:16", with the functions in
+  `src/lib/due-date.ts` and `formatTime()`. Never put a date together from numbers only.
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The

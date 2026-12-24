@@ -47,7 +47,7 @@ describe("openDayNote", () => {
     expect((await openDayNote(otherUserId, DAY)).id).not.toBe(first.id);
     expect(await getPage(userId, first.id)).toMatchObject({
       day: DAY,
-      title: "December 24, 2026",
+      title: "24 December 2026",
     });
   });
 

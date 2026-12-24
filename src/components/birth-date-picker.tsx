@@ -6,7 +6,8 @@ import { CalendarIcon } from "lucide-react";
 import { DatePopoverContent } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
-import { FIRST_BIRTH_DATE, formatBirthDate } from "@/lib/birth-date";
+import { FIRST_BIRTH_DATE } from "@/lib/birth-date";
+import { formatFullDate } from "@/lib/due-date";
 import { cn } from "@/lib/utils";
 
 /** Looks like a field, and opens the calendar to pick a date of birth, or none. */
@@ -23,7 +24,7 @@ export function BirthDatePicker({
   onChange: (date: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const text = value ? formatBirthDate(value) : "No date";
+  const text = value ? formatFullDate(value) : "No date";
 
   function pick(date: string | null) {
     onChange(date);

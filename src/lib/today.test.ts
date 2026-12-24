@@ -32,7 +32,7 @@ describe("toDateString", () => {
 
 it("formats a time in the time zone", () => {
   const instant = new Date("2026-12-24T18:16:00Z");
-  // The space before PM is a narrow one.
-  expect(formatTime(instant, "Europe/Zurich")).toMatch(/^7:16\sPM$/);
-  expect(formatTime(instant, "UTC")).toMatch(/^6:16\sPM$/);
+  expect(formatTime(instant, "Europe/Zurich")).toBe("19:16");
+  expect(formatTime(instant, "Asia/Tokyo")).toBe("03:16");
+  expect(formatTime(new Date("2026-12-24T00:05:00Z"), "UTC")).toBe("00:05");
 });

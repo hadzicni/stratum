@@ -1,4 +1,4 @@
-import { parseDueDate } from "@/lib/due-date";
+import { formatDateRange, parseDueDate } from "@/lib/due-date";
 import type { TaskMove } from "@/lib/task-input";
 
 /** Monday, counted from 0 for Sunday. */
@@ -52,7 +52,7 @@ export function getDayHref(
   return date === today ? "/week" : `/week?day=${date}`;
 }
 
-/** Names a week, such as "This week" or "Dec 28 – Jan 3". */
+/** Names a week, such as "This week" or "30 Nov – 6 Dec". */
 export function getWeekTitle(days: string[], today: string): string {
   const titles = [
     ["This week", today],
@@ -63,21 +63,7 @@ export function getWeekTitle(days: string[], today: string): string {
   if (title) {
     return title[0];
   }
-  const last = days[days.length - 1];
-  return (
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "UTC",
-      month: "short",
-      day: "numeric",
-      year: last.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-    })
-      .formatRange(
-        new Date(`${days[0]}T00:00:00Z`),
-        new Date(`${last}T00:00:00Z`),
-      )
-      // Browsers do not agree on the width of the spaces around the dash.
-      .replace(/\u2009/g, " ")
-  );
+  return formatDateRange(days[0], days[days.length - 1], today);
 }
 
 /** Moves tasks before the server has, in the order it will return them. */

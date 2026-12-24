@@ -129,7 +129,7 @@ keeps the dates of the others: a task for every Monday stays on Mondays. Changin
 date in the form starts a new series instead.
 
 A date at the end of a new task sets its due date, for example "Call Anna
-tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday", and so
+tomorrow", "Pay rent on 31 Jan" or "Water the plants every Monday", and so
 do "every 2 weeks on Mon and Thu", "every weekday" and "every month on the last day"; "no
 date" leaves it out. `#`
 and the name of a list puts the task there, as in "Call Anna tomorrow #Work", and `Tab`
