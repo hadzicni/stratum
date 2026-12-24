@@ -111,6 +111,39 @@ test("changes the password, which signs in from then on", async ({
   await page.waitForURL("/board");
 });
 
+test("signs out all devices, also this one", async ({
+  page,
+  baseURL,
+  browser,
+}) => {
+  const user = createUser();
+  await signUp(page, baseURL!, user);
+  const otherDevice = await browser.newContext({ baseURL });
+  const otherPage = await otherDevice.newPage();
+  const signedIn = await otherPage.request.post("/api/auth/sign-in/email", {
+    data: { email: user.email, password: user.password },
+    headers: { origin: baseURL! },
+  });
+  expect(signedIn.ok(), await signedIn.text()).toBe(true);
+  await otherPage.goto("/profile");
+  await expect(otherPage).toHaveURL("/profile");
+
+  await page.goto("/profile");
+  await insist(
+    () =>
+      page
+        .getByRole("button", { name: "Sign out all devices" })
+        .click({ timeout: 1000 }),
+    () => page.waitForURL("/login", { timeout: 5000 }),
+  );
+
+  for (const device of [page, otherPage]) {
+    await device.goto("/profile");
+    await expect(device).toHaveURL("/login");
+  }
+  await otherDevice.close();
+});
+
 userTest("saves, corrects and removes a date of birth", async ({ page }) => {
   await page.goto("/profile");
   const field = page.getByRole("textbox", { name: "Date of birth" });

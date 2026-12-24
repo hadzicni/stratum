@@ -11,6 +11,7 @@ import {
 import { signOutDeviceAction } from "@/app/account-actions";
 import { DayTag } from "@/components/day-tag";
 import { Glide } from "@/components/glide";
+import { SignOutButton } from "@/components/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { useOfferUndo } from "@/components/undo";
 import type { DeviceKind } from "@/lib/device";
@@ -103,15 +104,14 @@ export function Devices({ devices }: { devices: ListedDevice[] }) {
           })}
         </ul>
       </Glide>
-      {others.length > 1 && (
-        <Button
-          variant="outline"
-          className="mt-5"
-          onClick={() => signOut(undefined)}
-        >
-          Sign out all others
-        </Button>
-      )}
+      <div className="mt-5 flex flex-wrap gap-2">
+        {others.length > 1 && (
+          <Button variant="outline" onClick={() => signOut(undefined)}>
+            Sign out all others
+          </Button>
+        )}
+        <SignOutButton everywhere />
+      </div>
     </div>
   );
 }

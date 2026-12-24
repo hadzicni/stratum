@@ -147,7 +147,7 @@ adds a link instead. `/` opens the search too.
 `p` to the last page. `?` shows all shortcuts, those of the current view first.
 
 Users create an account with email and password and only see their own tasks. A
-click on the name opens the profile, where they can change both.
+click on the name opens the profile, where they can change both and sign out all devices.
 
 The app follows the light or dark mode of the system. The button at the bottom of
 the sidebar switches between the two, and the settings go back to the system.

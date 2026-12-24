@@ -3,20 +3,36 @@
 import { useState } from "react";
 import { LogOutIcon } from "lucide-react";
 
+import { signOutDeviceAction } from "@/app/account-actions";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton() {
+async function signOut(everywhere: boolean): Promise<boolean> {
+  try {
+    if (everywhere) {
+      // This device comes last, since nothing could be asked for after it.
+      await signOutDeviceAction();
+    }
+    const { error } = await authClient.signOut();
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** Signs out this device, or all of them, and leads to the sign-in. */
+export function SignOutButton({
+  everywhere = false,
+}: {
+  everywhere?: boolean;
+}) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
   async function handleSignOut() {
     setPending(true);
     setFailed(false);
-    const result = await authClient
-      .signOut()
-      .catch(() => ({ error: { status: 0 } }));
-    if (result.error) {
+    if (!(await signOut(everywhere))) {
       setFailed(true);
       setPending(false);
       return;
@@ -29,8 +45,14 @@ export function SignOutButton() {
   return (
     <div className="flex items-center gap-3">
       <Button variant="outline" onClick={handleSignOut} disabled={pending}>
-        <LogOutIcon />
-        Sign out
+        {everywhere ? (
+          "Sign out all devices"
+        ) : (
+          <>
+            <LogOutIcon />
+            Sign out
+          </>
+        )}
       </Button>
       <span role="alert" className="text-sm text-destructive empty:hidden">
         {failed ? "Could not sign out." : null}
