@@ -10,5 +10,7 @@ node_modules
 docker
 tests
 *.md
+# The app shows what is new.
+!CHANGELOG.md
 *.log
 .DS_Store

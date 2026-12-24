@@ -15,6 +15,7 @@ import {
   LayersIcon,
   ListIcon,
   MoonIcon,
+  NewspaperIcon,
   NotebookPenIcon,
   SearchIcon,
   SettingsIcon,
@@ -49,6 +50,7 @@ import { TaskIcon } from "@/components/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
+import { useWhatsNew } from "@/components/whats-new";
 import type { PageSummary } from "@/db/pages";
 import type { List } from "@/db/schema";
 import { downloadEverything } from "@/lib/download";
@@ -166,6 +168,7 @@ function Menu({
   const { createPage } = useCreatePage();
   const newTask = useNewTask();
   const shortcuts = useShortcuts();
+  const whatsNew = useWhatsNew();
   const { chooseFiles } = useImport();
   const { openDayNote } = useOpenDayNote();
   const { resolvedTheme, systemTheme, theme } = useTheme();
@@ -452,6 +455,14 @@ function Menu({
       run() {
         close();
         shortcuts.setOpen(true);
+      },
+    },
+    {
+      name: "What's new",
+      icon: NewspaperIcon,
+      run() {
+        close();
+        whatsNew.setOpen(true);
       },
     },
     ...(theme === "system"

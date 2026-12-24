@@ -10,7 +10,10 @@ The profile, behind the name in the sidebar, is about the user: a picture, the n
 password, the devices that are signed in and all data to take along. The account can be
 deleted there with everything in it. The settings next to it belong to the device: the
 theme, how dense the cards are and which view opens first. "About" at their end has the
-version with its release notes, the source code and the shortcuts.
+version with what is new in it, the source code and the shortcuts.
+
+After an update, a small card says so once and opens the list of what is new. A tab that was
+open during the update offers to reload.
 
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another

@@ -14,6 +14,9 @@ export function rememberRecent(id: string) {
   store.write([id, ...others].slice(0, MAX_RECENT));
 }
 
+/** Whether this browser remembers anything, so the app has been used in it. */
+export const hasRecent = () => store.read() !== "";
+
 /** Remembers what is open now, and returns everything recent, the latest first. */
 export function useRecent(currentId: string | undefined): string[] {
   const stored = useSyncExternalStore(store.subscribe, store.read, () => "");
