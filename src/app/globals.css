@@ -58,6 +58,7 @@
   --shadow-sheet: var(--sheet);
   --shadow-card: var(--card-shadow);
   --color-column: var(--column);
+  --color-gap: var(--gap);
 }
 
 @theme {
@@ -199,6 +200,8 @@
     0 0 0 1px rgb(20 22 28 / 0.06), 0 8px 28px -12px rgb(20 22 28 / 0.14);
   /* The columns of the board, and the cards that lie on them. */
   --column: oklch(0.948 0.004 260);
+  /* The room in a column where a card will land. */
+  --gap: rgb(20 22 28 / 0.06);
   --card-shadow: 0 1px 2px rgb(20 22 28 / 0.09);
   /* How light and how colorful the day colors are. */
   --day-shade: 0.485 0.125;
@@ -233,6 +236,7 @@
   --resting: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
   --sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 28px -10px rgb(0 0 0 / 0.6);
   --column: oklch(0.205 0.006 260);
+  --gap: rgb(0 0 0 / 0.3);
   --card-shadow: none;
   --day-shade: 0.8 0.1;
   --day-tint-shade: 0.25 0.024;
@@ -415,6 +419,27 @@
     to {
       opacity: 0;
       translate: 0 calc(var(--count-way, 1) * -80%);
+    }
+  }
+
+  /* A card at the pointer, lifted off the board. */
+  [data-lifted] {
+    background: var(--popover) !important;
+    box-shadow: var(--raised) !important;
+    scale: 1.02;
+    transition:
+      scale var(--transition-duration-calm) var(--ease-settle),
+      box-shadow var(--transition-duration-calm) var(--ease-settle);
+    @starting-style {
+      box-shadow: none !important;
+      scale: 1;
+    }
+  }
+  [data-dragging] {
+    &,
+    & * {
+      cursor: grabbing !important;
+      user-select: none;
     }
   }
 

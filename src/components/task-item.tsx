@@ -6,9 +6,9 @@ import {
   useRef,
   useState,
   useTransition,
-  type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
 } from "react";
 
 import {
@@ -56,8 +56,10 @@ export type TaskItemProps = {
   onMove?: (task: Task, date: string | null) => void;
   /** Shows the task as a card on the board. */
   board?: BoardActions;
-  /** Makes the task draggable. Called without a task when the drag ends. */
-  onDrag?: (task?: Task) => void;
+  /** Makes the task draggable. Called when a pointer goes down on it. */
+  onPointerDown?: (event: PointerEvent<HTMLElement>, task: Task) => void;
+  /** While it is dragged, it only holds its place. */
+  dragged?: boolean;
 };
 
 /** How long a task stays after it was checked, to see the mark being drawn. */
@@ -82,7 +84,8 @@ export function TaskItem({
   onRemove,
   onMove,
   board,
-  onDrag,
+  onPointerDown,
+  dragged,
 }: TaskItemProps) {
   const { id, title, dueDate, page } = task;
   const list = lists.find((list) => list.id === task.listId);
@@ -93,7 +96,6 @@ export function TaskItem({
   const [, startToggle] = useTransition();
   const [deleting, startDelete] = useTransition();
   const [moving, startMove] = useTransition();
-  const [dragging, setDragging] = useState(false);
   const busy = deleting || moving;
   const [open, setOpen] = useState(false);
   const titleRef = useRef<HTMLSpanElement>(null);
@@ -153,21 +155,16 @@ export function TaskItem({
     }
   }
 
-  function handleDragStart(event: DragEvent<HTMLElement>) {
-    // Not for a link in the notes.
-    if (!onDrag || event.target !== event.currentTarget) {
-      return;
+  function handlePointerDown(event: PointerEvent<HTMLElement>) {
+    const target = event.target as Element;
+    if (
+      !busy &&
+      // Pointers in the menu and the dialog also arrive here.
+      event.currentTarget.contains(target) &&
+      !target.closest("a, button, input, [role=checkbox]")
+    ) {
+      onPointerDown?.(event, task);
     }
-    event.dataTransfer.effectAllowed = "move";
-    // Firefox only starts dragging with some data.
-    event.dataTransfer.setData("application/x-stratum-task", id);
-    // A whole row would cover the days.
-    const name = board ? null : document.getElementById(titleId);
-    if (name) {
-      event.dataTransfer.setDragImage(name, 0, 0);
-    }
-    setDragging(true);
-    onDrag(task);
   }
 
   function handleTitleKey(event: KeyboardEvent) {
@@ -196,13 +193,9 @@ export function TaskItem({
       data-task-row=""
       data-task-id={id}
       data-glide={`task-${id}`}
-      draggable={onDrag && !busy ? true : undefined}
+      data-dragged={dragged ? "" : undefined}
       onClick={handleClick}
-      onDragStart={handleDragStart}
-      onDragEnd={() => {
-        setDragging(false);
-        onDrag?.();
-      }}
+      onPointerDown={onPointerDown && handlePointerDown}
       className={cn(
         "group/task @container/task flex items-start gap-0.5 rounded-lg",
         board
@@ -211,8 +204,10 @@ export function TaskItem({
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
         found && "bg-accent",
-        (busy || dragging) && "opacity-50",
+        busy && "opacity-50",
         readOnly ? "hover:bg-transparent" : "cursor-pointer",
+        // On the board only the room where it will land.
+        dragged && (board ? "bg-gap shadow-none *:invisible" : "opacity-40"),
       )}
     >
       <div className="mr-1 min-w-0 flex-1 space-y-0.5">
@@ -230,7 +225,7 @@ export function TaskItem({
             <span
               ref={titleRef}
               id={titleId}
-              // Firefox does not drag a task by a real button.
+              // Not a real button, so that a task can also be dragged by its title.
               {...(!readOnly && {
                 role: "button",
                 tabIndex: 0,

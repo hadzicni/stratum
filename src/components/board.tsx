@@ -1,15 +1,16 @@
 "use client";
 
 import {
-  Fragment,
   useEffect,
   useId,
+  useMemo,
   useOptimistic,
   useRef,
   useState,
   useTransition,
-  type DragEvent,
+  type PointerEvent,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { moveOnBoardAction } from "@/app/actions";
 import { Count } from "@/components/count";
@@ -26,17 +27,74 @@ import {
   getStep,
   type ColumnId,
 } from "@/lib/board";
+import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
+import type { Box } from "@/lib/glide";
 import { cn } from "@/lib/utils";
 
 type BoardTask = ListedTask & { completedOn: string | null };
-type Drop = { column: ColumnId; beforeId: string | null };
+/** Where the card would land. */
+type Place = { column: ColumnId; beforeId: string | null };
+
+/** How far next to the board a card is let go to stay where it was. */
+const LEAVE_PX = 40;
 
 const EMPTY: Record<ColumnId, string> = {
   todo: "Nothing to do. Add a task, or write one inside a page.",
   doing: "What you are working on right now.",
   done: "What you finished in the last seven days.",
 };
+
+/** Finds the column at the pointer, and the card that the dragged one lies above. */
+function findPlace(
+  board: HTMLElement,
+  id: string,
+  pointer: Point,
+  box: Box,
+  showColumn: (column: ColumnId) => void,
+): Place | undefined {
+  const { left, right, top } = board.getBoundingClientRect();
+  if (
+    pointer.x < left - LEAVE_PX ||
+    pointer.x > right + LEAVE_PX ||
+    pointer.y < top - LEAVE_PX
+  ) {
+    return undefined;
+  }
+  // On small screens, the buttons lead to the other columns.
+  const button = document
+    .elementFromPoint(pointer.x, pointer.y)
+    ?.closest<HTMLElement>("[data-shows]");
+  if (button) {
+    showColumn(button.dataset.shows as ColumnId);
+  }
+  const sections = [
+    ...board.querySelectorAll<HTMLElement>("[data-column]"),
+  ].filter((section) => section.checkVisibility());
+  const section =
+    sections.findLast(
+      (section) => section.getBoundingClientRect().left <= pointer.x,
+    ) ?? sections[0];
+  const column = section.dataset.column as ColumnId;
+  if (column === "done") {
+    return { column, beforeId: null };
+  }
+  const list = section.querySelector("ul")!;
+  const cards = [
+    ...list.querySelectorAll<HTMLElement>("[data-task-id]"),
+  ].filter((card) => card.dataset.taskId !== id);
+  const { paddingTop, rowGap } = getComputedStyle(list);
+  const start =
+    list.getBoundingClientRect().top +
+    Number.parseFloat(paddingTop) -
+    list.scrollTop;
+  const index = getDropIndex(
+    cards.map((card) => card.offsetHeight),
+    Number.parseFloat(rowGap),
+    box.top + box.height / 2 - start,
+  );
+  return { column, beforeId: cards[index]?.dataset.taskId ?? null };
+}
 
 /** The tasks in columns. Small screens show one column at a time. */
 export function Board({
@@ -58,8 +116,7 @@ export function Board({
   const [shown, setShown] = useState<ColumnId>("todo");
   const foundId = useFoundTaskId();
   const [lastFoundId, setLastFoundId] = useState<string>();
-  const [dragged, setDragged] = useState<Task>();
-  const [drop, setDrop] = useState<Drop>();
+  const [drag, setDrag] = useState<{ id: string; place?: Place }>();
   const board = useRef<HTMLDivElement>(null);
   const focusId = useRef<string>(undefined);
   const headingId = useId();
@@ -73,9 +130,17 @@ export function Board({
     }
   }
 
+  // A card that is dragged already holds the place where it would land.
+  const shownTasks = useMemo(
+    () =>
+      drag?.place
+        ? applyBoardChange(tasks, { id: drag.id, ...drag.place, today })
+        : tasks,
+    [tasks, drag, today],
+  );
   const columns = COLUMNS.map((column) => ({
     ...column,
-    tasks: tasks.filter((task) => getColumn(task) === column.id),
+    tasks: shownTasks.filter((task) => getColumn(task) === column.id),
   }));
 
   // The focus follows a card moved with its menu or dialog. If its column is not
@@ -108,63 +173,31 @@ export function Board({
     move(...args);
   }
 
-  function handleDrag(task?: Task) {
-    setDragged(task);
-    setDrop(undefined);
-  }
+  function handlePointerDown(event: PointerEvent<HTMLElement>, task: Task) {
+    const { id } = task;
+    const from = getColumn(task);
+    const ids = columns
+      .find((column) => column.id === from)!
+      .tasks.map(({ id }) => id);
+    const home = ids[ids.indexOf(id) + 1] ?? null;
 
-  /** Finds the card that the dragged one would lie above. */
-  function getDrop(event: DragEvent, column: ColumnId): Drop {
-    const cards = [
-      ...event.currentTarget.querySelectorAll<HTMLElement>("[data-task-id]"),
-    ].filter((card) => card.dataset.taskId !== dragged?.id);
-    const next =
-      column !== "done" &&
-      cards.find((card) => {
-        const { top, height } = card.getBoundingClientRect();
-        return event.clientY < top + height / 2;
-      });
-    return { column, beforeId: (next && next.dataset.taskId) || null };
-  }
-
-  function getDropProps(column: ColumnId) {
-    if (!dragged || (column === "done" && dragged.completedAt)) {
-      return;
-    }
-    const accept = (event: DragEvent) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
-      const next = getDrop(event, column);
-      setDrop((current) =>
-        current?.column === next.column && current.beforeId === next.beforeId
-          ? current
-          : next,
-      );
-    };
-    return {
-      onDragEnter: accept,
-      onDragOver: accept,
-      onDragLeave: (event: DragEvent) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setDrop((current) =>
-            current?.column === column ? undefined : current,
-          );
-        }
+    startDrag<Place>(event.nativeEvent, event.currentTarget, {
+      name: `task-${id}`,
+      root: board.current!,
+      findTarget: (pointer, box) => {
+        const place = findPlace(board.current!, id, pointer, box, setShown);
+        // Tasks in "Done" have the order in which they were completed.
+        return place?.column === "done" && from === "done" ? undefined : place;
       },
-      onDrop: (event: DragEvent) => {
-        event.preventDefault();
-        const { beforeId } = getDrop(event, column);
-        // The card leaves its column, and with it the end of the drag.
-        handleDrag();
-        const ids = columns
-          .find(({ id }) => id === column)!
-          .tasks.map(({ id }) => id);
-        const index = ids.indexOf(dragged.id);
-        if (index === -1 || (ids[index + 1] ?? null) !== beforeId) {
-          move(dragged.id, column, beforeId);
-        }
-      },
-    };
+      onTarget: (place) => setDrag({ id, place }),
+      onEnd: (place) =>
+        flushSync(() => {
+          setDrag(undefined);
+          if (place && (place.column !== from || place.beforeId !== home)) {
+            move(id, place.column, place.beforeId);
+          }
+        }),
+    });
   }
 
   return (
@@ -197,21 +230,13 @@ export function Board({
       <div className="grid gap-2 lg:min-h-0 lg:flex-1 @2xl/board:grid-cols-3">
         {columns.map(({ id: column, title, tasks }) => {
           const ids = tasks.map(({ id }) => id);
-          const line = drop?.column === column && column !== "done" && (
-            <li
-              aria-hidden="true"
-              className="pointer-events-none -my-[5px] h-0.5 shrink-0 rounded-full bg-primary"
-            />
-          );
           return (
             <section
               key={column}
               aria-labelledby={`${headingId}-${column}`}
               data-column={column}
-              data-drop={drop?.column === column ? "" : undefined}
-              {...getDropProps(column)}
               className={cn(
-                "min-h-48 min-w-0 flex-col rounded-xl bg-column transition-shadow data-drop:inset-ring data-drop:inset-ring-input lg:min-h-0 @2xl/board:flex",
+                "min-h-48 min-w-0 flex-col rounded-xl bg-column lg:min-h-0 @2xl/board:flex",
                 column === shown ? "flex" : "hidden",
               )}
             >
@@ -233,33 +258,30 @@ export function Board({
                   const up = getStep(ids, task.id, "up");
                   const down = getStep(ids, task.id, "down");
                   return (
-                    <Fragment key={task.id}>
-                      {drop?.beforeId === task.id && line}
-                      <TaskItem
-                        task={task}
-                        lists={lists}
-                        today={today}
-                        hideList={hideList}
-                        onDrag={handleDrag}
-                        onRemove={() => {
-                          focusId.current = getNeighbor(ids, task.id);
-                          showChange({ id: task.id, deleted: true });
-                        }}
-                        board={{
-                          onColumn: (to) => moveFromMenu(task.id, to),
-                          onUp:
-                            up &&
-                            (() => moveFromMenu(task.id, column, up.beforeId)),
-                          onDown:
-                            down &&
-                            (() =>
-                              moveFromMenu(task.id, column, down.beforeId)),
-                        }}
-                      />
-                    </Fragment>
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      lists={lists}
+                      today={today}
+                      hideList={hideList}
+                      onPointerDown={handlePointerDown}
+                      dragged={drag?.id === task.id}
+                      onRemove={() => {
+                        focusId.current = getNeighbor(ids, task.id);
+                        showChange({ id: task.id, deleted: true });
+                      }}
+                      board={{
+                        onColumn: (to) => moveFromMenu(task.id, to),
+                        onUp:
+                          up &&
+                          (() => moveFromMenu(task.id, column, up.beforeId)),
+                        onDown:
+                          down &&
+                          (() => moveFromMenu(task.id, column, down.beforeId)),
+                      }}
+                    />
                   );
                 })}
-                {!drop?.beforeId && line}
                 {tasks.length === 0 && (
                   <li className="px-2 py-1 text-sm text-muted-foreground">
                     {EMPTY[column]}
@@ -280,7 +302,12 @@ export function Board({
           );
         })}
       </div>
-      <Glide within={board} on={tasks} />
+      <Glide
+        within={board}
+        // The one that is dragged follows the pointer instead.
+        selector="[data-glide]:not([data-dragged])"
+        on={shownTasks}
+      />
     </div>
   );
 }
