@@ -1,0 +1,160 @@
+import type { Page, Task } from "@/db/schema";
+import { COLUMNS, getColumn } from "@/lib/board";
+import { createNames, getRelativeLink, toFileName } from "@/lib/markdown/paths";
+import {
+  pageToMarkdown,
+  tasksToMarkdown,
+  type MarkdownContext,
+  type TaskText,
+} from "@/lib/markdown/to-markdown";
+import { getPageTitle } from "@/lib/page-tree";
+import { REPEAT_LABELS } from "@/lib/repeat";
+import type { Template } from "@/lib/templates";
+import { toDateString } from "@/lib/today";
+
+export type ExportedPage = Pick<
+  Page,
+  "id" | "parentId" | "title" | "icon" | "content" | "day"
+>;
+
+export type ExportedData = {
+  /** In the order of the tree. */
+  pages: ExportedPage[];
+  tasks: Task[];
+  /** The task that each block shows, by the ID of the block. */
+  shownTasks: ReadonlyMap<string, Task>;
+  lists: { id: string; name: string }[];
+  templates: Pick<Template, "title" | "icon" | "content">[];
+  timeZone: string;
+};
+
+const DAYS = "Days";
+
+/** Puts a task into words. The names say where else it belongs. */
+export const toTaskText = (
+  task: Task,
+  ...names: (string | undefined)[]
+): TaskText => ({
+  title: task.title,
+  notes: task.notes,
+  steps: task.steps,
+  done: task.completedAt !== null,
+  details: [
+    task.dueDate,
+    task.repeat && REPEAT_LABELS[task.repeat].toLowerCase(),
+    ...names,
+  ].filter((detail) => !!detail) as string[],
+});
+
+/** Finds a file for each page. The pages inside it are in a folder next to it. */
+function getPaths(pages: ExportedPage[]): Map<string, string> {
+  const getName = createNames();
+  const inside = Map.groupBy(pages, ({ parentId }) => parentId);
+  const paths = new Map<string, string>();
+  const visit = (parentId: string | null, folder: string) => {
+    for (const page of inside.get(parentId) ?? []) {
+      const path = page.day
+        ? getName(`pages/${DAYS}/`, page.day)
+        : getName(folder, toFileName(page.title));
+      paths.set(page.id, path);
+      visit(page.id, `${path}/`);
+    }
+  };
+  // No page takes the name of the folder for the notes of days.
+  getName("pages/", DAYS);
+  visit(null, "pages/");
+  return paths;
+}
+
+/** Everything a user has written, as the text of files by their path. */
+export function createArchive({
+  pages,
+  tasks,
+  shownTasks,
+  lists,
+  templates,
+  timeZone,
+}: ExportedData): Record<string, string> {
+  const files: Record<string, string> = {};
+  const paths = getPaths(pages);
+  const pagesById = new Map(pages.map((page) => [page.id, page]));
+  const listNames = new Map(lists.map(({ id, name }) => [id, name]));
+  const taskTitles = new Map(tasks.map(({ id, title }) => [id, title]));
+  const getListName = ({ listId }: Task) =>
+    listId ? listNames.get(listId) : undefined;
+  const getPath = (id: string | null) => {
+    const path = id && paths.get(id);
+    return path ? `${path}.md` : undefined;
+  };
+
+  const getContext = (from: string): MarkdownContext => ({
+    getTask(blockId) {
+      const task = shownTasks.get(blockId);
+      return task && toTaskText(task, getListName(task));
+    },
+    getPage(id) {
+      const page = pagesById.get(id);
+      const path = getPath(id);
+      return page && path
+        ? { title: getPageTitle(page), url: getRelativeLink(from, path) }
+        : undefined;
+    },
+    getTaskTitle: (id) => taskTitles.get(id),
+  });
+
+  for (const page of pages) {
+    const path = getPath(page.id);
+    if (path) {
+      files[path] = pageToMarkdown(
+        { ...page, title: getPageTitle(page) },
+        getContext(path),
+      );
+    }
+  }
+
+  const getName = createNames();
+  for (const template of templates) {
+    const path = `${getName("templates/", toFileName(template.title))}.md`;
+    files[path] = pageToMarkdown(
+      { ...template, title: getPageTitle(template) },
+      getContext(path),
+    );
+  }
+
+  if (tasks.length > 0) {
+    files["tasks.md"] = tasksToMarkdown(
+      "Tasks",
+      COLUMNS.map(({ id, title }) => ({
+        title,
+        tasks: tasks
+          .filter((task) => getColumn(task) === id)
+          .map((task) => {
+            const page = task.pageId ? pagesById.get(task.pageId) : undefined;
+            return toTaskText(
+              task,
+              getListName(task),
+              page && `in "${getPageTitle(page)}"`,
+            );
+          }),
+      })),
+    );
+    files["tasks.json"] = `${JSON.stringify(
+      tasks.map((task) => ({
+        title: task.title,
+        status: getColumn(task),
+        dueDate: task.dueDate,
+        repeat: task.repeat,
+        list: getListName(task) ?? null,
+        notes: task.notes,
+        steps: task.steps.map(({ title, done }) => ({ title, done })),
+        page: getPath(task.pageId) ?? null,
+        createdOn: toDateString(task.createdAt, timeZone),
+        completedOn:
+          task.completedAt && toDateString(task.completedAt, timeZone),
+      })),
+      null,
+      2,
+    )}\n`;
+  }
+  return files;
+}

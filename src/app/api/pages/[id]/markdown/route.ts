@@ -1,0 +1,68 @@
+import { listLists } from "@/db/lists";
+import { listPageTasks } from "@/db/page-tasks";
+import { getPage, listLinkedPages } from "@/db/pages";
+import { listTasks } from "@/db/tasks";
+import {
+  getLinkedPageIds,
+  getLinkedTaskIds,
+  getTaskIds,
+} from "@/lib/editor/block-ids";
+import { toTaskText } from "@/lib/markdown/archive";
+import { toAttachment, toFileName } from "@/lib/markdown/paths";
+import { pageToMarkdown } from "@/lib/markdown/to-markdown";
+import { getPageTitle } from "@/lib/page-tree";
+import { getUser } from "@/lib/session";
+import { isId } from "@/lib/task-input";
+
+/** One page as a file of Markdown. */
+export async function GET(
+  _request: Request,
+  { params }: RouteContext<"/api/pages/[id]/markdown">,
+): Promise<Response> {
+  const user = await getUser();
+  if (!user) {
+    return Response.json({ error: "Not signed in." }, { status: 401 });
+  }
+  const { id } = await params;
+  const page = isId(id) ? await getPage(user.id, id) : undefined;
+  if (!page) {
+    return Response.json({ error: "Not found." }, { status: 404 });
+  }
+  const { content } = page;
+  const [lists, tasks, linkedPages, linkedTasks] = await Promise.all([
+    listLists(user.id),
+    listPageTasks(user.id, id, getTaskIds(content)),
+    listLinkedPages(user.id, getLinkedPageIds(content)),
+    listTasks(user.id, getLinkedTaskIds(content)),
+  ]);
+  const title = getPageTitle(page);
+  const markdown = pageToMarkdown(
+    { ...page, title },
+    {
+      getTask(blockId) {
+        const task = tasks.find(
+          (task) => task.blockId === blockId && !task.deletedAt,
+        );
+        return (
+          task &&
+          toTaskText(task, lists.find(({ id }) => id === task.listId)?.name)
+        );
+      },
+      // The other pages are not in the file, so only their titles are.
+      getPage(linkedId) {
+        const linked = linkedPages.find(({ id }) => id === linkedId);
+        return linked && { title: getPageTitle(linked) };
+      },
+      getTaskTitle: (linkedId) =>
+        linkedTasks.find(({ id }) => id === linkedId)?.title,
+    },
+  );
+  return new Response(markdown, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": toAttachment(`${toFileName(title)}.md`),
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}

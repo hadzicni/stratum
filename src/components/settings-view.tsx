@@ -2,14 +2,19 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 
 import { ChangePasswordForm } from "@/components/change-password-form";
+import { DataSettings } from "@/components/data-settings";
 import { DeviceSettings, ThemeSetting } from "@/components/device-settings";
 import { SettingsSection } from "@/components/settings-section";
+import { countExported } from "@/db/export";
 import { requireUser } from "@/lib/session";
 import { DENSITY_COOKIE, parseSettings, START_COOKIE } from "@/lib/settings";
 
 export async function SettingsView(): Promise<ReactNode> {
   const user = await requireUser();
-  const cookieStore = await cookies();
+  const [cookieStore, counts] = await Promise.all([
+    cookies(),
+    countExported(user.id),
+  ]);
   const settings = parseSettings({
     density: cookieStore.get(DENSITY_COOKIE)?.value,
     start: cookieStore.get(START_COOKIE)?.value,
@@ -19,6 +24,7 @@ export async function SettingsView(): Promise<ReactNode> {
     <div className="divide-y *:py-8 *:first:pt-0">
       <ThemeSetting />
       <DeviceSettings settings={settings} />
+      <DataSettings {...counts} />
       <SettingsSection title="Account">
         <div className="flex items-center gap-4">
           <span

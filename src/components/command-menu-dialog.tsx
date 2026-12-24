@@ -8,6 +8,7 @@ import {
   CheckCheckIcon,
   CirclePlusIcon,
   FilePlusIcon,
+  FolderDownIcon,
   KeyboardIcon,
   LayersIcon,
   ListIcon,
@@ -48,6 +49,7 @@ import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import type { List } from "@/db/schema";
+import { downloadEverything } from "@/lib/download";
 import { formatDueDate, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
@@ -411,6 +413,14 @@ function Menu({
       run() {
         close();
         setTheme(getToggledTheme(resolvedTheme, systemTheme));
+      },
+    },
+    {
+      name: "Download everything",
+      icon: FolderDownIcon,
+      run() {
+        close();
+        downloadEverything();
       },
     },
     {

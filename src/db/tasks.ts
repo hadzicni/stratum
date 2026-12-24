@@ -162,6 +162,19 @@ export async function listTasks(
         .where(and(visibleTo(userId), inArray(tasks.id, ids)));
 }
 
+/** Lists all tasks, in the order of the board. */
+export async function listAllTasks(userId: string): Promise<Task[]> {
+  return getDb()
+    .select()
+    .from(tasks)
+    .where(visibleTo(userId))
+    .orderBy(...boardOrder);
+}
+
+export async function countTasks(userId: string): Promise<number> {
+  return getDb().$count(tasks, visibleTo(userId));
+}
+
 /** Lists the open tasks due until a date, also those from long ago. */
 export async function listOpenTasksUntil(
   userId: string,
