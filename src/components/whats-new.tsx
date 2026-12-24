@@ -11,17 +11,15 @@ import {
 } from "react";
 import { XIcon } from "lucide-react";
 
+import type { SeenReleaseResponse } from "@/app/api/release/seen/route";
+import { saveSeenReleaseAction } from "@/app/account-actions";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { getNotice, summarize, type Notice, type Release } from "@/lib/release";
 import { getReleaseHref } from "@/lib/repository";
-import { createStoredIds } from "@/lib/stored-ids";
-import { hasRecent } from "@/lib/recent";
 
 const CHECK_EVERY_MS = 10 * 60 * 1000;
-
-const seenRelease = createStoredIds("seen-release");
 
 type State = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -48,12 +46,25 @@ export function WhatsNewButton() {
   );
 }
 
-/** Asks the server for its version, which may be newer than the one of this tab. */
-async function loadRelease(): Promise<Release | undefined> {
+async function load<T>(path: string): Promise<T> {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`${path} answered with ${response.status}.`);
+  }
+  return response.json();
+}
+
+/**
+ * Asks the server for its version, which may be newer than the one of this tab, and
+ * for the one the user has seen, maybe on another device.
+ */
+async function loadRelease() {
   try {
-    const response = await fetch("/api/release", { cache: "no-store" });
-    const release: Release = await response.json();
-    return Array.isArray(release.sections) ? release : undefined;
+    const [release, { seen }] = await Promise.all([
+      load<Release>("/api/release"),
+      load<SeenReleaseResponse>("/api/release/seen"),
+    ]);
+    return { release, seen };
   } catch {
     // Offline, signed out, or the server is just starting again.
     return undefined;
@@ -73,31 +84,22 @@ export function WhatsNew({ version }: { version: string }) {
   const [release, setRelease] = useState<Release>();
   const [notice, setNotice] = useState<Notice>();
   const [leaving, setLeaving] = useState(false);
-  /** The newer version that the user does not want to load yet. */
-  const [postponed, setPostponed] = useState<string>();
+  /** The version whose card the user has closed in this tab. */
+  const [dismissed, setDismissed] = useState<string>();
 
   const check = useEffectEvent(async () => {
-    const latest = await loadRelease();
-    if (!latest) {
+    const loaded = await loadRelease();
+    if (!loaded) {
       return;
     }
-    const seen = seenRelease.read();
-    const usedBefore = hasRecent();
-    const next = getNotice({
-      running: version,
-      latest: latest.version,
-      seen,
-      usedBefore,
-    });
-    if (!seen && !usedBefore) {
-      seenRelease.write([version]);
-    }
+    const { release: latest, seen } = loaded;
+    const next = getNotice({ running: version, latest: latest.version, seen });
     setRelease(latest);
-    if (next && !(next === "outdated" && latest.version === postponed)) {
+    if (next && latest.version !== dismissed) {
       setNotice(next);
       setLeaving(false);
     } else {
-      // Seen in another tab.
+      // Seen in another tab or on another device.
       setLeaving(true);
     }
   });
@@ -118,12 +120,12 @@ export function WhatsNew({ version }: { version: string }) {
   }, []);
 
   function dismiss() {
-    if (notice === "outdated") {
-      setPostponed(release?.version);
-    } else {
-      seenRelease.write([version]);
-    }
+    setDismissed(release?.version);
     setLeaving(true);
+    if (notice === "new") {
+      // If this fails, the card comes back with the next visit.
+      saveSeenReleaseAction().catch(() => {});
+    }
   }
 
   return (

@@ -7,6 +7,25 @@ export async function renameUser(userId: string, name: string): Promise<void> {
   await getDb().update(user).set({ name }).where(eq(user.id, userId));
 }
 
+/** The last version whose news a user has seen, or null for none. */
+export async function getSeenRelease(userId: string): Promise<string | null> {
+  const [found] = await getDb()
+    .select({ seenRelease: user.seenRelease })
+    .from(user)
+    .where(eq(user.id, userId));
+  return found?.seenRelease ?? null;
+}
+
+export async function saveSeenRelease(
+  userId: string,
+  version: string,
+): Promise<void> {
+  await getDb()
+    .update(user)
+    .set({ seenRelease: version })
+    .where(eq(user.id, userId));
+}
+
 export type SignedInDevice = {
   /** The ID of its session, which gives no access unlike the token. */
   id: string;

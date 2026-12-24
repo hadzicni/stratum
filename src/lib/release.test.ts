@@ -80,7 +80,7 @@ describe("summarize", () => {
 });
 
 describe("getNotice", () => {
-  const same = { running: "0.8.0", latest: "0.8.0", usedBefore: true };
+  const same = { running: "0.8.0", latest: "0.8.0" };
 
   it("asks a tab with an older version to reload", () => {
     expect(getNotice({ ...same, latest: "0.9.0", seen: "0.8.0" })).toBe(
@@ -93,12 +93,8 @@ describe("getNotice", () => {
     expect(getNotice({ ...same, seen: "0.8.0" })).toBeUndefined();
   });
 
-  it("shows it to those who used a version that did not remember this", () => {
-    expect(getNotice({ ...same, seen: "" })).toBe("new");
-  });
-
-  it("leaves new users alone", () => {
-    expect(getNotice({ ...same, seen: "", usedBefore: false })).toBeUndefined();
+  it("shows it to users from before this was stored", () => {
+    expect(getNotice({ ...same, seen: null })).toBe("new");
   });
 
   it("says nothing after going back to an older version", () => {

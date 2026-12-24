@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 
 import { getAuth } from "./auth";
+import { version } from "./repository";
 
 const ORIGIN = "http://localhost:3000";
 const account = {
@@ -60,6 +61,13 @@ describe("sign-up", () => {
       name: account.name,
       email: account.email,
     });
+  });
+
+  it("does not show new users what is new", async () => {
+    await post("/sign-up/email", account);
+    expect(await getDb().select().from(user)).toMatchObject([
+      { seenRelease: version },
+    ]);
   });
 
   it("rejects an email that is already in use, ignoring case", async () => {

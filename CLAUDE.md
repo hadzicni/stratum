@@ -188,8 +188,9 @@ with all of their days.
   with a task or page is one level deeper, in `command-actions.tsx`. What the user opened
   or chose is kept in the browser with `rememberRecent()`.
 - After an update, `WhatsNew` shows what the changelog says about the version, once per
-  browser. The titles of pull requests are what the user reads there, so write them for the
-  user. `/api/release` is fixed by the build and also tells an old tab to reload.
+  user (`user.seenRelease`). The titles of pull requests are what the user reads there, so
+  write them for the user. `/api/release` is fixed by the build and also tells an old tab
+  to reload.
 - Every shortcut is listed in `src/lib/shortcuts.ts`, which `?` shows. Change it there
   together with the code. Show a key with `Keys`.
 - The status of a task is its column on the board: `getColumn()` derives it from

@@ -2,9 +2,15 @@
 
 import { refresh } from "next/cache";
 
-import { renameUser, signOutDevice, signOutOtherDevices } from "@/db/account";
+import {
+  renameUser,
+  saveSeenRelease,
+  signOutDevice,
+  signOutOtherDevices,
+} from "@/db/account";
 import { deletePicture, savePicture } from "@/db/picture";
 import { isPicture, MAX_PICTURE_BYTES } from "@/lib/picture";
+import { version } from "@/lib/repository";
 import { requireUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
 import { parseUserName } from "@/lib/user-name";
@@ -35,6 +41,12 @@ export async function savePictureAction(picture: Blob | null): Promise<void> {
     await savePicture(user.id, bytes);
   }
   refresh();
+}
+
+/** Remembers that the user has seen what is new in the running version. */
+export async function saveSeenReleaseAction(): Promise<void> {
+  const user = await requireUser();
+  await saveSeenRelease(user.id, version);
 }
 
 /** Ends the session of another device, or of all others if none is given. */
