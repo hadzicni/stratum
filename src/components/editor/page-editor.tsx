@@ -15,6 +15,7 @@ import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 import { savePageContentAction } from "@/app/page-actions";
 import { BlockHandle } from "@/components/editor/block-handle";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
+import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
 import { FormatToolbar } from "@/components/editor/format-toolbar";
 import {
   PageTasksProvider,
@@ -225,7 +226,10 @@ export function PageEditor({
             today={today}
             unsaved={status !== "saved"}
           >
-            <EditorContent editor={editor} />
+            <div className="relative">
+              <EditorContent editor={editor} />
+              <EmptyPageStarters editor={editor} />
+            </div>
           </PageTasksProvider>
           <SlashMenu editor={editor} />
           <FormatToolbar editor={editor} />
