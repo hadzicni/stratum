@@ -1,5 +1,13 @@
 import { eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { getDb } from "./index";
 import { NO_LIST } from "@/lib/board-filter";
@@ -69,6 +77,11 @@ const listUpcomingTasks = (userId: string, today: string) =>
 const listTitles = async (timeZone = ZURICH) =>
   (await listTodayTasks(userId, TODAY, timeZone)).map((task) => task.title);
 
+// What gets completed is completed now, which has to be on `TODAY`.
+beforeAll(() => {
+  vi.setSystemTime(new Date(`${TODAY}T12:00:00Z`));
+});
+
 beforeEach(async () => {
   // Also deletes the tasks of all users.
   await getDb().delete(user);
@@ -86,6 +99,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  vi.useRealTimers();
   await getDb().$client.end();
 });
 
