@@ -33,7 +33,12 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
       setMessage(undefined);
-      const result = await addTaskAction({ title, dueDate, listId });
+      const result = await addTaskAction({
+        title,
+        notes: "",
+        dueDate,
+        listId,
+      });
       if (result.error) {
         return result;
       }
@@ -55,7 +60,7 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
       <div className="flex flex-wrap gap-2">
         <TaskFields
           lists={lists}
-          values={{ title, dueDate, listId }}
+          values={{ title, notes: "", dueDate, listId }}
           onChange={(values) => {
             setTitle(values.title);
             if (values.dueDate !== dueDate) {

@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "./index";
+import type { TaskInput } from "@/lib/task-input";
+
 import { createList, deleteList, listLists, renameList } from "./lists";
 import { tasks, user } from "./schema";
 import {
@@ -19,11 +21,19 @@ const ZURICH = "Europe/Zurich";
 let userId: string;
 let otherUserId: string;
 
+const input = (values: Partial<TaskInput>): TaskInput => ({
+  title: "a",
+  notes: "",
+  dueDate: TODAY,
+  listId: null,
+  ...values,
+});
+
 const addTask = (
   title: string,
   dueDate: string,
   listId: string | null = null,
-) => createTask(userId, { title, dueDate, listId });
+) => createTask(userId, input({ title, dueDate, listId }));
 
 const listTitles = async (timeZone = ZURICH) =>
   (await listTodayTasks(userId, TODAY, timeZone)).map((task) => task.title);
@@ -117,15 +127,27 @@ describe("changing tasks", () => {
     await addTask("b", TODAY);
     const [a] = await listTodayTasks(userId, TODAY, ZURICH);
 
-    await updateTask(userId, a.id, {
-      title: "a2",
-      dueDate: "2026-12-25",
-      listId: null,
-    });
+    await updateTask(
+      userId,
+      a.id,
+      input({
+        title: "a2",
+        dueDate: "2026-12-25",
+        listId: null,
+      }),
+    );
 
     expect(await listTitles()).toEqual(["b"]);
     expect(await listUpcomingTasks(userId, TODAY)).toEqual([
       { ...a, title: "a2", dueDate: "2026-12-25" },
+    ]);
+  });
+
+  it("stores notes with line breaks", async () => {
+    const notes = "first\nsecond";
+    await createTask(userId, input({ notes }));
+    expect(await listTodayTasks(userId, TODAY, ZURICH)).toMatchObject([
+      { notes },
     ]);
   });
 
@@ -165,11 +187,15 @@ describe("access by another user", () => {
 
     expect(await listTodayTasks(otherUserId, TODAY, ZURICH)).toEqual([]);
     expect(await listUpcomingTasks(otherUserId, "2026-12-01")).toEqual([]);
-    await updateTask(otherUserId, task.id, {
-      title: "x",
-      dueDate: TODAY,
-      listId: null,
-    });
+    await updateTask(
+      otherUserId,
+      task.id,
+      input({
+        title: "x",
+        dueDate: TODAY,
+        listId: null,
+      }),
+    );
     await setTaskCompleted(otherUserId, task.id, true);
     await deleteTask(otherUserId, task.id);
 
@@ -234,11 +260,15 @@ describe("lists", () => {
     const home = await createList(userId, "Home");
     await addTask("a", TODAY);
     const [task] = await listTodayTasks(userId, TODAY, ZURICH);
-    await updateTask(userId, task.id, {
-      title: "a",
-      dueDate: TODAY,
-      listId: home,
-    });
+    await updateTask(
+      userId,
+      task.id,
+      input({
+        title: "a",
+        dueDate: TODAY,
+        listId: home,
+      }),
+    );
     expect(await listTasksInList(userId, home, TODAY, ZURICH)).toHaveLength(1);
   });
 
@@ -250,11 +280,14 @@ describe("lists", () => {
     expect(await listTasksInList(otherUserId, home, TODAY, ZURICH)).toEqual([]);
     await renameList(otherUserId, home, "x");
     await deleteList(otherUserId, home);
-    await createTask(otherUserId, {
-      title: "intruder",
-      dueDate: TODAY,
-      listId: home,
-    });
+    await createTask(
+      otherUserId,
+      input({
+        title: "intruder",
+        dueDate: TODAY,
+        listId: home,
+      }),
+    );
 
     expect(await listLists(userId)).toMatchObject([{ name: "Home" }]);
     expect(await listTodayTasks(otherUserId, TODAY, ZURICH)).toMatchObject([

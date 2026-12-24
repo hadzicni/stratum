@@ -44,6 +44,7 @@ export const tasks = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    notes: text("notes").notNull().default(""),
     // Deleting a list keeps its tasks.
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "set null",
@@ -60,6 +61,7 @@ export const tasks = pgTable(
       "tasks_title_length",
       sql`char_length(${table.title}) between 1 and 200`,
     ),
+    check("tasks_notes_length", sql`char_length(${table.notes}) <= 5000`),
     index("tasks_user_id_due_date_idx").on(table.userId, table.dueDate),
     index("tasks_list_id_idx").on(table.listId),
   ],

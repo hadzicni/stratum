@@ -12,6 +12,7 @@ import { PencilIcon, Trash2Icon } from "lucide-react";
 
 import { deleteTaskAction, setTaskCompletedAction } from "@/app/actions";
 import { TaskEditForm } from "@/components/task-edit-form";
+import { TaskNotes } from "@/components/task-notes";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
@@ -81,42 +82,47 @@ export function TaskItem({
 
   return (
     <li className={cn("flex items-start gap-1 py-3", deleting && "opacity-50")}>
-      <label className="mr-2 flex min-w-0 flex-1 items-start gap-3 text-sm">
-        <Checkbox
-          className="mt-0.5"
-          aria-labelledby={titleId}
-          checked={optimisticCompleted}
-          onCheckedChange={handleToggle}
-          disabled={deleting}
-        />
-        <span className="min-w-0">
-          <span
-            id={titleId}
-            className={cn(
-              "wrap-anywhere",
-              optimisticCompleted && "text-muted-foreground line-through",
-            )}
-          >
-            {title}
-          </span>
-          <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-            {overdue ? (
-              <span className="text-destructive">
-                Overdue since {formatDueDate(dueDate, today)}
-              </span>
-            ) : (
-              !hideDueDate && (
-                <span>
-                  {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
+      <div className="mr-2 min-w-0 flex-1 space-y-1">
+        <label className="flex items-start gap-3 text-sm">
+          <Checkbox
+            className="mt-0.5"
+            aria-labelledby={titleId}
+            checked={optimisticCompleted}
+            onCheckedChange={handleToggle}
+            disabled={deleting}
+          />
+          <span className="min-w-0">
+            <span
+              id={titleId}
+              className={cn(
+                "wrap-anywhere",
+                optimisticCompleted && "text-muted-foreground line-through",
+              )}
+            >
+              {title}
+            </span>
+            <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+              {overdue ? (
+                <span className="text-destructive">
+                  Overdue since {formatDueDate(dueDate, today)}
                 </span>
-              )
-            )}
-            {list && !hideList && (
-              <span className="wrap-anywhere">{list.name}</span>
-            )}
+              ) : (
+                !hideDueDate && (
+                  <span>
+                    {dueDate === today
+                      ? "Today"
+                      : formatDueDate(dueDate, today)}
+                  </span>
+                )
+              )}
+              {list && !hideList && (
+                <span className="wrap-anywhere">{list.name}</span>
+              )}
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+        {task.notes && <TaskNotes notes={task.notes} />}
+      </div>
       <Button
         ref={editButton}
         variant="ghost"
