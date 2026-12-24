@@ -125,7 +125,7 @@ export function Week({
         </h1>
         {openDate !== today && (
           <Link
-            href="/"
+            href="/week"
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "max-sm:hidden",

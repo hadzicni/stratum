@@ -1,46 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 import { formatDueDate, getDayParts, isTomorrow } from "@/lib/due-date";
-import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
-
-/** Tasks under a title, with their number. */
-export function TaskGroup({
-  title,
-  count,
-  overdue,
-  children,
-}: {
-  title: string;
-  count: number;
-  overdue?: boolean;
-  children: ReactNode;
-}) {
-  const headingId = useId();
-
-  return (
-    <section aria-labelledby={headingId}>
-      <h2
-        id={headingId}
-        className={cn(
-          "mb-1.5 flex items-baseline gap-2 text-lg font-semibold tracking-tight",
-          overdue && "text-overdue",
-        )}
-      >
-        {title}{" "}
-        <span
-          className={cn(
-            "text-base font-normal tabular-nums",
-            !overdue && "text-muted-foreground",
-          )}
-        >
-          {count}
-        </span>
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 /** The tasks of one day next to its date, as in an agenda. */
 export function DayGroup({

@@ -5,9 +5,15 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
-  // The views that the week replaced, for bookmarks.
+  // Where the week and the view it replaced used to be, for bookmarks.
   redirects: async () => [
-    { source: "/upcoming", destination: "/", permanent: false },
+    { source: "/upcoming", destination: "/week", permanent: false },
+    {
+      source: "/",
+      has: [{ type: "query", key: "day" }],
+      destination: "/week",
+      permanent: false,
+    },
   ],
   turbopack: {
     rules: {

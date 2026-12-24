@@ -1,6 +1,6 @@
 # Stratum
 
-A calm workspace for pages and tasks. Tasks are arranged by week, and pages
+A calm workspace for pages and tasks. Tasks move across a board, and pages
 nest inside each other.
 
 The sidebar leads to every view. On a phone it opens with the menu button.
@@ -23,25 +23,36 @@ A task in a page is a full task with a due date. It also appears in the views
 below, with a link to its page. Removing it from the page deletes it, and undoing
 that brings it back. A checklist is for things that need no date.
 
-The "Week" view shows seven days, each weekday in its own color. One day is open
-and lists its tasks; the others are strips with a circle for each open task, and
-a click opens them. It starts with today, which also lists what is left over from
-earlier weeks. The arrows lead to other weeks. Completed tasks stay on the day
-they were completed.
+The app opens with the board. Its columns show the status of each task: "To do",
+"Doing" and "Done". Drag a task to another column, or up and down to put what
+matters most at the top. "Done" goes back seven days. On a phone, the board
+shows one column at a time. A list such as "Home" or "Work" is a board with only
+its tasks.
 
-Drag a task onto another day to move it, or use the menu next to it, which also
-works by keyboard, on a phone and in every other view. "Left over" moves everything
-from earlier days to today at once. Each move can be undone.
+Every other view shows the status too: a task in "Doing" has a dot in its circle.
+The menu next to a task changes its status everywhere, also by keyboard and on a
+phone. Checking a task off moves it to "Done".
+
+The "Week" view shows the same tasks by date: seven days, each weekday in its
+own color. One day is open and lists its tasks; the others are strips with a
+circle for each open task, and a click opens them. It starts with today, which
+also lists what is left over from earlier weeks. The arrows lead to other weeks.
+Completed tasks stay on the day they were completed.
+
+In the week, drag a task onto another day to move it, or use its menu in any
+view. "Left over" moves everything from earlier days to today at once. Each move
+to another day can be undone.
 
 The "Completed" view lists the last 100 completed tasks.
-Lists such as "Home" or "Work" keep related tasks together, and each task can have notes with links.
+Each task can have notes with links.
 Completing a repeating task creates it again for its next date. Moving one
 keeps the dates of the others: a task for every Monday stays on Mondays. Changing its
 date in the form starts a new series instead.
 
 A date at the end of a new task sets its due date, for example "Call Anna
 tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday". Press `n` to
-start typing a new task. It is for the open day unless you choose another one.
+start typing a new task. It is for today, or in the week for the open day,
+unless you choose another one.
 
 `Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
 and text, tasks by their title and notes, and lists by their name, and jumps to

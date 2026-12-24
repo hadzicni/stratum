@@ -34,7 +34,7 @@ export function NewTaskDialog(props: NewTaskProps) {
   // One added from the week is for the open day, unless that has passed.
   const openDay = parseDueDate(useSearchParams().get("day"));
   const defaultDate =
-    pathname === "/" && openDay && openDay > props.today
+    pathname === "/week" && openDay && openDay > props.today
       ? openDay
       : props.today;
 

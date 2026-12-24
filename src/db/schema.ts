@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -118,6 +119,10 @@ export const tasks = pgTable(
     repeatOf: uuid("repeat_of").references((): AnyPgColumn => tasks.id, {
       onDelete: "set null",
     }),
+    // Whether an open task is in the column "Doing" of the board.
+    doing: boolean("doing").notNull().default(false),
+    // The place in its column. New tasks have 0 and come first, by due date.
+    position: integer("position").notNull().default(0),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     // Deleted tasks are kept for a while so that deleting can be undone.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

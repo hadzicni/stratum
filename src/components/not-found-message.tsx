@@ -16,7 +16,7 @@ export function NotFoundMessage({
       <h1 className="text-title font-bold">{title}</h1>
       <p className="max-w-md text-muted-foreground">{children}</p>
       <Link href="/" className={buttonVariants()}>
-        Go to your week
+        Go to your board
       </Link>
     </div>
   );

@@ -1,3 +1,4 @@
+import { COLUMNS } from "@/lib/board";
 import { cn } from "@/lib/utils";
 
 const Bar = ({ className }: { className?: string }) => (
@@ -7,17 +8,11 @@ const Bar = ({ className }: { className?: string }) => (
 const GROUPS = [["w-3/5", "w-2/5", "w-1/2"], ["w-1/2", "w-2/3"], ["w-2/5"]];
 
 /** The outline of a view with tasks. */
-export function LoadingTasks({
-  title,
-}: {
-  /** With room for a title above the tasks. */
-  title?: boolean;
-}) {
+export function LoadingTasks() {
   return (
     <div role="status" className="loading">
       <span className="sr-only">Loading tasks…</span>
       <div aria-hidden="true">
-        {title && <Bar className="mb-7 h-9 w-48 rounded-md" />}
         {GROUPS.map((rows, index) => (
           <div key={index} className="space-y-5 pt-1 pb-8">
             <Bar className="w-20" />
@@ -29,6 +24,31 @@ export function LoadingTasks({
             ))}
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** The outline of the board. */
+export function LoadingBoard() {
+  return (
+    <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
+      <span className="sr-only">Loading board…</span>
+      <div aria-hidden="true" className="mb-3 flex h-8 items-center md:mb-2.5">
+        <Bar className="w-28" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="@container/board lg:flex lg:flex-1 lg:flex-col"
+      >
+        <div className="grid gap-2 lg:flex-1 @2xl/board:grid-cols-3">
+          {COLUMNS.map(({ id }) => (
+            <div
+              key={id}
+              className="h-72 rounded-xl bg-column lg:h-auto not-first:@max-2xl/board:hidden"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

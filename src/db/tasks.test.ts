@@ -11,10 +11,11 @@ import {
   countTasksAfter,
   createTask,
   deleteTask,
+  listBoardTasks,
   listCompletedTasks,
-  listTasksInList,
   listTasksOfDays,
   moveTasks,
+  placeTask,
   reopenTask,
   restoreTask,
   searchTasks,
@@ -349,7 +350,7 @@ describe("changing tasks", () => {
 
     expect(await listTitles()).toEqual([]);
     expect(await listUpcomingTasks(userId, TODAY)).toEqual([]);
-    expect(await listTasksInList(userId, listId, TODAY, ZURICH)).toEqual([]);
+    expect(await listBoardTasks(userId, listId, TODAY, ZURICH)).toEqual([]);
     expect(await listCompletedTasks(userId, ZURICH)).toEqual([]);
   });
 
@@ -392,9 +393,74 @@ describe("access by another user", () => {
     await completeTask(otherUserId, task.id, TODAY);
     await reopenTask(otherUserId, task.id);
     await moveTasks(otherUserId, [{ id: task.id, dueDate: "2026-12-25" }]);
+    await placeTask(otherUserId, {
+      id: task.id,
+      column: "doing",
+      beforeId: null,
+    });
     await deleteTask(otherUserId, task.id);
 
     expect(await listTodayTasks(userId, TODAY, ZURICH)).toEqual([task]);
+  });
+});
+
+describe("the board", () => {
+  const show = async () =>
+    (await listBoardTasks(userId, null, "2026-12-18", ZURICH)).map(
+      ({ title, doing, completedOn }) =>
+        `${title} ${completedOn ?? (doing ? "doing" : "todo")}`,
+    );
+  const place = (id: string, column: "todo" | "doing", beforeId?: string) =>
+    placeTask(userId, { id, column, beforeId: beforeId ?? null });
+
+  it("sorts by date until a task is moved, and puts new ones first", async () => {
+    const b = await addTask("b", "2026-12-26");
+    const a = await addTask("a", "2026-12-25");
+    const c = await addTask("c", "2026-12-27");
+    expect(await show()).toEqual(["a todo", "b todo", "c todo"]);
+
+    await place(c.id, "todo", b.id);
+    expect(await show()).toEqual(["a todo", "c todo", "b todo"]);
+    await place(a.id, "doing");
+    await addTask("new", "2027-01-31");
+    expect(await show()).toEqual(["new todo", "a doing", "c todo", "b todo"]);
+  });
+
+  it("shows what was completed since a day, latest first", async () => {
+    const done = { userId, dueDate: TODAY };
+    await getDb()
+      .insert(tasks)
+      .values([
+        { ...done, title: "old", completedAt: new Date("2026-12-17T12:00Z") },
+        { ...done, title: "first", completedAt: new Date("2026-12-18T12:00Z") },
+        { ...done, title: "last", completedAt: new Date("2026-12-23T12:00Z") },
+      ]);
+    await addTask("open", TODAY);
+    expect(await show()).toEqual([
+      "last 2026-12-23",
+      "first 2026-12-18",
+      "open todo",
+    ]);
+  });
+
+  it("reopens a completed task where it is put", async () => {
+    const a = await addTask("a", TODAY);
+    const b = await addTask("b", TODAY);
+    await completeTask(userId, b.id, TODAY);
+    await place(b.id, "todo", a.id);
+    expect(await show()).toEqual(["b todo", "a todo"]);
+    await placeTask(userId, { id: a.id, column: "todo" });
+    expect(await show()).toEqual(["a todo", "b todo"]);
+  });
+
+  it("keeps every task when two are moved at once", async () => {
+    const added = [];
+    for (const title of ["a", "b", "c", "d"]) {
+      added.push(await addTask(title, TODAY));
+    }
+    await Promise.all(added.map(({ id }) => place(id, "doing")));
+    const rows = await getDb().select().from(tasks).orderBy(tasks.position);
+    expect(rows.map(({ position }) => position)).toEqual([1, 2, 3, 4]);
   });
 });
 
@@ -433,11 +499,11 @@ describe("lists", () => {
         },
       ]);
 
-    const found = await listTasksInList(userId, home, TODAY, ZURICH);
+    const found = await listBoardTasks(userId, home, TODAY, ZURICH);
     expect(found.map(({ title }) => title)).toEqual([
+      "done today",
       "today",
       "later",
-      "done today",
     ]);
   });
 
@@ -464,7 +530,7 @@ describe("lists", () => {
         listId: home,
       }),
     );
-    expect(await listTasksInList(userId, home, TODAY, ZURICH)).toHaveLength(1);
+    expect(await listBoardTasks(userId, home, TODAY, ZURICH)).toHaveLength(1);
   });
 
   it("does not let another user see, use or change a list", async () => {
@@ -472,7 +538,7 @@ describe("lists", () => {
     await addTask("private", TODAY, home);
 
     expect(await listLists(otherUserId)).toEqual([]);
-    expect(await listTasksInList(otherUserId, home, TODAY, ZURICH)).toEqual([]);
+    expect(await listBoardTasks(otherUserId, home, TODAY, ZURICH)).toEqual([]);
     await renameList(otherUserId, home, "x");
     await deleteList(otherUserId, home);
     await createTask(
@@ -517,6 +583,18 @@ describe("repeating tasks", () => {
         repeat: "weekly",
         dueDate: "2026-12-31",
       },
+    ]);
+  });
+
+  it("puts the next task in the place of the completed one", async () => {
+    const other = await addTask("other", "2026-12-01");
+    const { id } = await createTask(userId, input({ repeat: "weekly" }));
+    await placeTask(userId, { id, column: "todo", beforeId: null });
+    await completeTask(userId, id, TODAY);
+    const board = await listBoardTasks(userId, null, "2026-12-25", ZURICH);
+    expect(board).toMatchObject([
+      { id: other.id },
+      { repeatOf: id, dueDate: "2026-12-31" },
     ]);
   });
 

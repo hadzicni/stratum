@@ -44,12 +44,12 @@ export function getOpenDay(
   return [day, today].find((day) => day && days.includes(day)) ?? days[0];
 }
 
-/** The address that opens a day. Today is where the app starts. */
+/** The address that opens a day. The week starts with today. */
 export function getDayHref(
   date: string,
   today: string,
-): "/" | `/?day=${string}` {
-  return date === today ? "/" : `/?day=${date}`;
+): "/week" | `/week?day=${string}` {
+  return date === today ? "/week" : `/week?day=${date}`;
 }
 
 /** Names a week, such as "This week" or "Dec 28 – Jan 3". */

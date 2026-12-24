@@ -71,9 +71,9 @@ describe("getOpenDay", () => {
 });
 
 describe("getDayHref", () => {
-  it("leads to the start for today", () => {
-    expect(getDayHref(TODAY, TODAY)).toBe("/");
-    expect(getDayHref("2026-12-25", TODAY)).toBe("/?day=2026-12-25");
+  it("needs no date for today", () => {
+    expect(getDayHref(TODAY, TODAY)).toBe("/week");
+    expect(getDayHref("2026-12-25", TODAY)).toBe("/week?day=2026-12-25");
   });
 });
 

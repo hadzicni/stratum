@@ -98,7 +98,7 @@ export function AppShell({
         {sidebar}
       </aside>
       <div
-        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet md:has-data-week:bg-transparent md:has-data-week:shadow-none"
+        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet md:has-data-wide:bg-transparent md:has-data-wide:shadow-none"
         inert={open}
       >
         <header className="sticky top-0 z-20 flex h-13 items-center gap-1 border-b bg-background px-2 md:hidden">

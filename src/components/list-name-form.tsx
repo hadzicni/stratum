@@ -62,22 +62,31 @@ export function ListNameForm({
       <div
         className={cn(
           "flex flex-wrap gap-1.5",
-          asTitle && "items-start gap-3 sm:flex-nowrap",
+          asTitle && "flex-nowrap items-center gap-1",
         )}
       >
         {asTitle ? (
           // Only a line below it, so that the title stays in its place.
           <input
             {...field}
-            className="min-w-0 flex-1 bg-transparent text-title font-bold shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)] max-sm:basis-full"
+            className="ml-1 h-8 min-w-0 flex-1 bg-transparent text-lg font-semibold tracking-tight shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)]"
           />
         ) : (
           <Input {...field} className="h-9 min-w-40 flex-1" />
         )}
-        <Button type="submit" disabled={pending}>
+        <Button
+          type="submit"
+          size={asTitle ? "sm" : undefined}
+          disabled={pending}
+        >
           {submitLabel}
         </Button>
-        <Button variant="ghost" onClick={onClose} disabled={pending}>
+        <Button
+          variant="ghost"
+          size={asTitle ? "sm" : undefined}
+          onClick={onClose}
+          disabled={pending}
+        >
           Cancel
         </Button>
       </div>

@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  applyBoardMove,
+  getColumn,
+  getStep,
+  insertBefore,
+  parseBoardMove,
+} from "./board";
+
+const TODAY = "2026-12-24";
+
+describe("parseBoardMove", () => {
+  const id = "3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b";
+  const move = { id, column: "doing", beforeId: null };
+
+  it("keeps only the known fields", () => {
+    expect(parseBoardMove({ ...move, userId: "x" })).toEqual(move);
+    expect(parseBoardMove({ ...move, beforeId: id })).toEqual({
+      ...move,
+      beforeId: id,
+    });
+  });
+
+  it.each([
+    [null],
+    [{ ...move, id: "1" }],
+    [{ ...move, column: "later" }],
+    [{ ...move, beforeId: "1" }],
+    [{ ...move, beforeId: 1 }],
+  ])("rejects %j", (input) => {
+    expect(parseBoardMove(input)).toBeNull();
+  });
+});
+
+describe("insertBefore", () => {
+  it.each([
+    ["c", "a", ["c", "a", "b"]],
+    ["a", "c", ["b", "a", "c"]],
+    ["a", null, ["b", "c", "a"]],
+    ["c", undefined, ["c", "a", "b"]],
+    ["new", "b", ["a", "new", "b", "c"]],
+    // Someone else removed that one in the meantime.
+    ["a", "gone", ["b", "c", "a"]],
+  ])("puts %s before %s", (id, beforeId, expected) => {
+    expect(insertBefore(["a", "b", "c"], id, beforeId)).toEqual(expected);
+  });
+});
+
+describe("applyBoardMove", () => {
+  const task = (id: string, doing = false) => ({
+    id,
+    doing,
+    completedAt: null as Date | null,
+    completedOn: null as string | null,
+  });
+  const tasks = [task("a"), task("b", true), task("c")];
+  const show = (tasks: ReturnType<typeof task>[]) =>
+    tasks.map((task) => `${task.id} ${getColumn(task)}`);
+
+  it("moves between columns and within one", () => {
+    const doing = { id: "a", column: "doing", beforeId: "b" } as const;
+    expect(show(applyBoardMove(tasks, { ...doing, today: TODAY }))).toEqual([
+      "a doing",
+      "b doing",
+      "c todo",
+    ]);
+    const up = { id: "c", column: "todo", beforeId: "a" } as const;
+    expect(show(applyBoardMove(tasks, { ...up, today: TODAY }))).toEqual([
+      "c todo",
+      "a todo",
+      "b doing",
+    ]);
+  });
+
+  it("completes and reopens", () => {
+    const done = applyBoardMove(tasks, {
+      id: "b",
+      column: "done",
+      beforeId: null,
+      today: TODAY,
+    });
+    expect(done[0]).toMatchObject({ id: "b", completedOn: TODAY });
+    expect(getColumn(done[0])).toBe("done");
+    const open = applyBoardMove(done, {
+      id: "b",
+      column: "todo",
+      beforeId: null,
+      today: TODAY,
+    });
+    expect(show(open)).toEqual(["a todo", "c todo", "b todo"]);
+    expect(open[2].completedOn).toBeNull();
+  });
+});
+
+describe("getStep", () => {
+  const ids = ["a", "b", "c"];
+
+  it("moves by one place and stops at the ends", () => {
+    expect(getStep(ids, "b", "up")).toEqual({ beforeId: "a" });
+    expect(getStep(ids, "a", "down")).toEqual({ beforeId: "c" });
+    expect(getStep(ids, "b", "down")).toEqual({ beforeId: null });
+    expect(getStep(ids, "a", "up")).toBeUndefined();
+    expect(getStep(ids, "c", "down")).toBeUndefined();
+  });
+});
