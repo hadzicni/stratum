@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useEditorState, type Editor } from "@tiptap/react";
 
+import { useOutlineSlot } from "@/components/page-layout";
 import {
   getCurrentHeading,
   getOutline,
@@ -22,7 +24,7 @@ const getHeadings = (editor: Editor) =>
 
 const STRIPS = ["w-4", "w-2.5", "w-1.5"];
 
-/** The headings next to a long page, if there is room. Each has a strip. */
+/** The headings of a long page, in the column next to it. Each has a strip. */
 export function PageOutline({ editor }: { editor: Editor }) {
   const entries = useEditorState({
     editor,
@@ -32,6 +34,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
   // The heading that was clicked stays current until the user scrolls on, also if
   // the page is too short to bring it up.
   const picked = useRef<number>(undefined);
+  const slot = useOutlineSlot();
   const shown = entries.length >= MIN_HEADINGS;
 
   useEffect(() => {
@@ -73,15 +76,13 @@ export function PageOutline({ editor }: { editor: Editor }) {
     };
   }, [editor, shown, entries]);
 
-  if (!shown) {
+  if (!shown || !slot) {
     return null;
   }
-  return (
-    <nav
-      aria-label="On this page"
-      className="absolute inset-y-0 left-full ml-7 hidden w-[min(14rem,(100vw-16.5rem-42rem)/2-2.75rem)] animate-in fade-in xl:block"
-    >
-      <ul className="sticky top-16 max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain py-1 text-xs">
+  return createPortal(
+    <nav aria-label="On this page" className="animate-in fade-in">
+      <h2 className="mb-1 text-sm font-medium">On this page</h2>
+      <ul className="text-sm">
         {entries.map(({ level, text }, index) => (
           <li key={index}>
             <button
@@ -115,6 +116,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
           </li>
         ))}
       </ul>
-    </nav>
+    </nav>,
+    slot,
   );
 }

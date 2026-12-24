@@ -2,21 +2,27 @@ import { DayTag } from "@/components/day-tag";
 import type { Task } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { summarizeTasks } from "@/lib/task-summary";
+import { cn } from "@/lib/utils";
 
 /** Says what is left to do on a page, and on which day it goes on. */
 export function PageTasksSummary({
   tasks,
   today,
+  className,
 }: {
   tasks: Task[];
   today: string;
+  className?: string;
 }) {
   const { total, open, overdue, next } = summarizeTasks(tasks, today);
 
   return (
-    // Keeps its room without tasks, so that the text stays where it is when the
-    // first one is added.
-    <p className="flex min-h-11 flex-wrap items-baseline gap-x-2.5 gap-y-1 pt-2 pb-3 text-sm text-muted-foreground">
+    <p
+      className={cn(
+        "flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm text-muted-foreground empty:hidden",
+        className,
+      )}
+    >
       {total > 0 && (
         <span>
           {open === 0

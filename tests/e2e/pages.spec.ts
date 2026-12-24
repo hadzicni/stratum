@@ -117,6 +117,38 @@ test("finds a page by its text", async ({ page }) => {
   );
 });
 
+test("says next to a page what there is to know about it", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/board");
+  await createPage(page, "Notes");
+  const about = page.getByRole("complementary", { name: "About this page" });
+  await expect(about.getByText("Created today at")).toBeVisible();
+  const outline = about.getByRole("navigation", { name: "On this page" });
+  await expect(outline).toBeHidden();
+  for (const heading of ["Morning", "Noon", "Evening"]) {
+    await page.keyboard.type(`# ${heading}`);
+    await page.keyboard.press("Enter");
+  }
+  await expect(outline.getByRole("button")).toHaveText([
+    "Morning",
+    "Noon",
+    "Evening",
+  ]);
+
+  await about.getByRole("button", { name: "Add page" }).click();
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("");
+  await page.goBack();
+  await expect(
+    about
+      .getByRole("navigation", { name: "Pages inside" })
+      .getByRole("link", { name: "Untitled" }),
+  ).toBeVisible();
+  // Without room next to the text, the pages are below it and the rest is in the menu.
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(outline).toBeHidden();
+  await expect(about.getByRole("link", { name: "Untitled" })).toBeVisible();
+});
+
 test("says when a page was created", async ({ page }) => {
   await page.goto("/board");
   await createPage(page, "Notes");

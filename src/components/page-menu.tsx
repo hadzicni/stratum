@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 import { setPageFavoriteAction } from "@/app/page-actions";
-import { HistoryLines } from "@/components/history-lines";
+import { PageHistoryLines } from "@/components/history-lines";
 import { MovePageDialog } from "@/components/move-page-dialog";
 import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/menu";
 import type { PageSummary } from "@/db/pages";
 import { downloadPage } from "@/lib/download";
-import { getLastEdit } from "@/lib/page-changes";
 import { getStepTarget, type MoveTarget } from "@/lib/page-tree";
 import { useCopyLink } from "@/lib/use-copy-link";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
@@ -60,7 +59,7 @@ export function PageMenu({
   /** Opens a folder, where a click on it only unfolds it. */
   onOpen?: () => void;
   /** Says when the page was created and last edited. */
-  history?: ComponentProps<typeof HistoryLines>;
+  history?: Omit<ComponentProps<typeof PageHistoryLines>, "id">;
 }) {
   const historyId = useId();
   const [dialog, setDialog] = useState<"move" | "rename">();
@@ -148,7 +147,15 @@ export function PageMenu({
             Move to trash
           </MenuItem>
           {history && (
-            <PageHistory id={historyId} pageId={page.id} {...history} />
+            <>
+              <MenuSeparator />
+              <p
+                id={historyId}
+                className="grid px-2 py-1.5 text-sm text-muted-foreground"
+              >
+                <PageHistoryLines id={page.id} {...history} />
+              </p>
+            </>
           )}
         </MenuContent>
       </Menu>
@@ -164,23 +171,6 @@ export function PageMenu({
         open={dialog === "rename"}
         onOpenChange={() => setDialog(undefined)}
       />
-    </>
-  );
-}
-
-/** The last edit is only looked up while the menu is open, because typing changes it. */
-function PageHistory({
-  id,
-  pageId,
-  editedAt,
-  ...history
-}: ComponentProps<typeof HistoryLines> & { id: string; pageId: string }) {
-  return (
-    <>
-      <MenuSeparator />
-      <p id={id} className="grid px-2 py-1.5 text-sm text-muted-foreground">
-        <HistoryLines {...history} editedAt={getLastEdit(pageId, editedAt)} />
-      </p>
     </>
   );
 }

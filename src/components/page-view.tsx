@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { PageContent } from "@/components/editor/page-content";
 import { PageEditor } from "@/components/editor/page-editor";
 import { LinksProvider } from "@/components/editor/links-context";
+import { PageHistoryLines } from "@/components/history-lines";
 import { PageHeader } from "@/components/page-header";
+import { PageLayout } from "@/components/page-layout";
 import { DateSync } from "@/components/date-sync";
 import { PageTasksSummary } from "@/components/page-tasks-summary";
 import {
@@ -45,13 +47,19 @@ export async function PageView({ id }: { id: string }) {
   }
   const { content, revision, deletedAt } = page;
   const inside = pages.filter(({ parentId }) => parentId === id);
+  const { createdAt, editedAt } = page;
+  const history = { id, createdAt, editedAt, today, timeZone };
   if (page.isFolder) {
     const [backlinks, edits] = await Promise.all([
       listBacklinks(user.id, id),
       listEditsInside(user.id, id),
     ]);
     return (
-      <article className="max-w-2xl">
+      <PageLayout
+        label="About this folder"
+        details={<PageHistoryLines {...history} />}
+        related={backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
+      >
         <DateSync today={today} timeZone={storedTimeZone} />
         {deletedAt && <TrashedPageNotice id={id} isFolder />}
         <PageHeader
@@ -67,8 +75,7 @@ export async function PageView({ id }: { id: string }) {
             edits={{ byId: edits, today, timeZone }}
           />
         )}
-        {backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
-      </article>
+      </PageLayout>
     );
   }
 
@@ -95,7 +102,21 @@ export async function PageView({ id }: { id: string }) {
   const taskProps = { tasks, lists, columns, today };
 
   return (
-    <article className="max-w-2xl">
+    <PageLayout
+      label="About this page"
+      details={
+        <>
+          <PageHistoryLines {...history} />
+          <PageTasksSummary tasks={tasks} today={today} />
+        </>
+      }
+      related={
+        <>
+          {!deletedAt && <PagesInside id={id} pages={inside} />}
+          {backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
+        </>
+      }
+    >
       <DateSync today={today} timeZone={storedTimeZone} />
       {deletedAt && <TrashedPageNotice id={id} isFolder={false} />}
       <PageHeader
@@ -104,7 +125,11 @@ export async function PageView({ id }: { id: string }) {
         today={today}
         readOnly={!!deletedAt}
       />
-      <PageTasksSummary tasks={tasks} today={today} />
+      {/* Keeps its room without tasks, so that the text stays where it is when the first
+          one is added. */}
+      <div className="min-h-11 pt-2 pb-3">
+        <PageTasksSummary tasks={tasks} today={today} className="xl:hidden" />
+      </div>
       <LinksProvider
         pages={linkedPages}
         linkedTasks={linkedTasks}
@@ -125,8 +150,6 @@ export async function PageView({ id }: { id: string }) {
           </PageEditor>
         )}
       </LinksProvider>
-      {inside.length > 0 && <PagesInside id={id} pages={inside} />}
-      {backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
-    </article>
+    </PageLayout>
   );
 }
