@@ -31,6 +31,7 @@ import { getColumn, type ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
+import { pause } from "@/lib/motion";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,8 @@ export type TaskItemProps = {
   readOnly?: boolean;
   /** Replaces deleting the task right away. */
   onDelete?: () => void;
+  /** Called when the task is being deleted, to hide it at once. */
+  onRemove?: () => void;
   /** Replaces moving the task, to show it on its new date at once. */
   onMove?: (task: Task, date: string | null) => void;
   /** Shows the task as a card on the board. */
@@ -56,6 +59,9 @@ export type TaskItemProps = {
   /** Makes the task draggable. Called without a task when the drag ends. */
   onDrag?: (task?: Task) => void;
 };
+
+/** How long a task stays after it was checked, to see the mark being drawn. */
+const CHECK_OFF_MS = 440;
 
 // What a task belongs to, set apart from its title.
 const tagClass = "rounded-md bg-secondary/70 px-1.5";
@@ -73,6 +79,7 @@ export function TaskItem({
   as: Element = "li",
   readOnly,
   onDelete,
+  onRemove,
   onMove,
   board,
   onDrag,
@@ -94,14 +101,21 @@ export function TaskItem({
   const found = useIsFoundTask(id, row);
   const completed = column === "done";
   const overdue = !completed && dueDate !== null && dueDate < today;
-  const completedOn = completed ? task.completedOn : null;
+  // Known before the server has answered, where it is shown at all.
+  const completedOn = completed
+    ? (task.completedOn ?? (task.completedOn === null ? today : null))
+    : null;
   const date = completedOn ?? dueDate;
   const day = date === today ? "Today" : date && formatDueDate(date, today);
 
   function handleToggle(next: boolean) {
     startToggle(async () => {
       showColumn(getColumn({ ...task, completedAt: next ? new Date() : null }));
-      await setTaskCompletedAction(id, next);
+      // It leaves once it was seen how it got done, not before.
+      await Promise.all([
+        setTaskCompletedAction(id, next),
+        pause(next ? CHECK_OFF_MS : 0),
+      ]);
     });
   }
 
@@ -122,6 +136,7 @@ export function TaskItem({
       return;
     }
     startDelete(async () => {
+      onRemove?.();
       await deleteTaskAction(id);
       offerUndo({
         message: `Deleted "${title}"`,
@@ -180,6 +195,7 @@ export function TaskItem({
       ref={row}
       data-task-row=""
       data-task-id={id}
+      data-glide={`task-${id}`}
       draggable={onDrag && !busy ? true : undefined}
       onClick={handleClick}
       onDragStart={handleDragStart}
@@ -223,10 +239,12 @@ export function TaskItem({
               })}
               className={cn(
                 "min-w-0 rounded-sm wrap-anywhere transition-colors",
-                completed && "text-muted-foreground line-through",
+                completed && "text-muted-foreground",
               )}
             >
-              {title}
+              <span className="crossed-out" data-done={completed || undefined}>
+                {title}
+              </span>
             </span>
             <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground @md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end">
               {overdue ? (

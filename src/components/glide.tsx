@@ -24,7 +24,10 @@ export class Glide extends Component<{
     if (on !== undefined && on === this.props.on) {
       return null;
     }
-    return within.current && findSpots(within.current, selector);
+    // Nothing was seen while Next.js hid the view.
+    return within.current?.checkVisibility()
+      ? findSpots(within.current, selector)
+      : null;
   }
 
   componentDidUpdate(_props: unknown, _state: unknown, before: Spots | null) {

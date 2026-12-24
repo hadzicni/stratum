@@ -64,12 +64,12 @@ its own, and nothing bounces for show.
       uses them. The rule for reduced motion also covers `::view-transition-*`.
 - [x] **Between views:** the content changes with a short transition while the sidebar
       stays still. The mark of the current view in the sidebar glides to the next one.
-- [ ] **Cards on the board:** a card glides to its new place when it is moved, by menu,
+- [x] **Cards on the board:** a card glides to its new place when it is moved, by menu,
       keyboard or drag, and the others make room. Adding, deleting and undoing are
       shown the same way.
 - [ ] **Dragging:** the column opens a gap where the card will land, and the card
       settles into it.
-- [ ] **Checking off:** the circle fills, the check mark is drawn and a line runs
+- [x] **Checking off:** the circle fills, the check mark is drawn and a line runs
       through the title. Then the card leaves. It feels good, but takes no longer than
       half a second.
 - [ ] **Opening a task:** the card grows into the dialog, and the dialog returns to the

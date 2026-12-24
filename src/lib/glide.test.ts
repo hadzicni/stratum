@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getInset, getOffset, type Box } from "./glide";
+import { getInset, getLead, getOffset, type Box } from "./glide";
 
 const box = (left: number, top: number, width = 100, height = 40): Box => ({
   left,
@@ -46,5 +46,24 @@ describe("getInset", () => {
   it("returns null for what is out of sight", () => {
     expect(getInset(box(10, 20), frame)).toBeNull();
     expect(getInset(box(400, 120), frame)).toBeNull();
+  });
+});
+
+describe("getLead", () => {
+  const slide = (y: number, x = 0) => ({ x, y });
+
+  it("is the one that moves furthest", () => {
+    const moved = slide(-180);
+    expect(getLead([slide(60), moved, slide(60)])).toBe(moved);
+  });
+
+  it("is the one that goes up when two change places", () => {
+    const up = slide(60);
+    expect(getLead([slide(-60), up])).toBe(up);
+    expect(getLead([up, slide(-60)])).toBe(up);
+  });
+
+  it("is missing when nothing moves", () => {
+    expect(getLead([])).toBeUndefined();
   });
 });
