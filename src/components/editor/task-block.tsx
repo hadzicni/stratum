@@ -12,7 +12,6 @@ import {
 
 import { restoreTaskAction } from "@/app/actions";
 import { addPageTaskAction } from "@/app/page-actions";
-import { DayTag } from "@/components/day-tag";
 import { usePageTasks } from "@/components/editor/page-tasks";
 import { focusEditor } from "@/components/editor/position";
 import { TaskItem } from "@/components/task-item";
@@ -24,7 +23,6 @@ import { getTaskIds } from "@/lib/editor/block-ids";
 import { parseListTag } from "@/lib/list-tag";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
-import { getWeekday } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
 
 /**
@@ -143,7 +141,7 @@ function insertNewTask(editor: Editor, pos: number) {
 
 /** A line to type a new task into. */
 function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
-  const { pageId, today, lists, onAdded } = usePageTasks();
+  const { pageId, lists, onAdded } = usePageTasks();
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState<string>(node.attrs.text);
@@ -188,7 +186,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
       const result = await addPageTaskAction(pageId, blockId, {
         title: tag?.title ?? title,
         notes: "",
-        dueDate: today,
+        dueDate: null,
         repeat: null,
         listId: list?.id ?? null,
       });
@@ -238,7 +236,6 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
       <div className="flex items-baseline gap-x-3 gap-y-0.5 @max-md/task:flex-wrap">
         <span
           aria-hidden="true"
-          data-weekday={getWeekday(today)}
           className="mt-0.5 size-5 shrink-0 self-start rounded-full border-[1.5px] border-dashed border-day/75"
         />
         <input
@@ -257,10 +254,9 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           onKeyDown={handleKeyDown}
           onBlur={add}
         />
-        {title.trim() && (
+        {title.trim() && list && (
           <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground @max-md/task:ml-8 @md/task:mr-7.5">
-            <DayTag date={today}>Today</DayTag>
-            {list && <span className="max-w-32 truncate">{list.name}</span>}
+            <span className="max-w-32 truncate">{list.name}</span>
           </span>
         )}
       </div>

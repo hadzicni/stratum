@@ -52,7 +52,7 @@ test("never undoes what was done before the last change", async ({ page }) => {
   await addTask(page, "Call Anna");
   await addTask(page, "Buy milk");
   const todo = getColumn(page, "To do");
-  await expect(page.getByText('Added "Buy milk" for today')).toBeVisible();
+  await expect(page.getByText('Added "Buy milk"')).toBeVisible();
 
   // The server takes its time to delete the other task.
   let answer = () => {};
@@ -115,6 +115,19 @@ test("repeats a task on the last day of every other month", async ({
   // The next one is there already.
   await expect(todo.getByText("Send the invoice")).toBeVisible();
   await expect(todo.getByTitle("Every 2 months on the last day")).toBeVisible();
+});
+
+test("gives a new task a date only in the week", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Read a book");
+  const card = getColumn(page, "To do").getByRole("listitem");
+  await expect(card).toContainText("Read a book");
+  await expect(card).not.toContainText("Today");
+
+  await page.goto("/week");
+  await expect(page.getByText("Nothing planned.")).toBeVisible();
+  await addTask(page, "Buy milk");
+  await expect(page.getByText('Added "Buy milk" for today')).toBeVisible();
 });
 
 test("sorts the tasks of a day by their time", async ({ page }) => {
