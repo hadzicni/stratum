@@ -55,11 +55,11 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/login");
 
   await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill("not the password");
+  await page.getByLabel("Password", { exact: true }).fill("not the password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert").filter({ hasText: /./ })).toBeVisible();
 
-  await page.getByLabel("Password").fill(user.password);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("/board");
 });
@@ -71,7 +71,7 @@ test("stays signed in only if that is wanted", async ({ page, baseURL }) => {
     await page.context().clearCookies();
     await page.goto("/login");
     await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill(user.password);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
     const checkbox = page.getByRole("checkbox", { name: /^Stay signed in/ });
     await expect(checkbox).toBeChecked();
     await checkbox.setChecked(stay);
@@ -82,6 +82,29 @@ test("stays signed in only if that is wanted", async ({ page, baseURL }) => {
     // Without a date, it is gone once the browser is closed.
     expect(session?.expires === -1).toBe(!stay);
   }
+});
+
+test("shows the password and hides it again", async ({ page }) => {
+  await page.goto("/login");
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("wrong password");
+  await insist(
+    () =>
+      page
+        .getByRole("button", { name: "Show password" })
+        .click({ timeout: 1000 }),
+    () => expect(password).toHaveAttribute("type", "text", { timeout: 2000 }),
+  );
+  await expect(password).toHaveValue("wrong password");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+
+  // Sending it hides it too.
+  await page.getByRole("button", { name: "Show password" }).click();
+  await page.getByLabel("Email").fill("nobody@example.com");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toBeVisible();
 });
 
 test("says when a new password is long enough", async ({ page }) => {
@@ -158,11 +181,11 @@ test("changes the email, which signs in from then on", async ({
     () => expect(dialog).toBeVisible({ timeout: 2000 }),
   );
   await dialog.getByLabel("New email").fill(newEmail);
-  await dialog.getByLabel("Password").fill("not the password");
+  await dialog.getByLabel("Password", { exact: true }).fill("not the password");
   await dialog.getByRole("button", { name: "Change email" }).click();
   await expect(dialog.getByRole("alert")).toHaveText(/incorrect/);
 
-  await dialog.getByLabel("Password").fill(user.password);
+  await dialog.getByLabel("Password", { exact: true }).fill(user.password);
   await dialog.getByRole("button", { name: "Change email" }).click();
   await expect(dialog).toBeHidden();
   await expect(
@@ -174,7 +197,7 @@ test("changes the email, which signs in from then on", async ({
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
   await page.getByLabel("Email").fill(newEmail);
-  await page.getByLabel("Password").fill(user.password);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("/board");
 });
@@ -215,7 +238,7 @@ test("changes the password, which signs in from then on", async ({
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
   await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(newPassword);
+  await page.getByLabel("Password", { exact: true }).fill(newPassword);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("/board");
 });

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { FormField } from "@/components/form-field";
+import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -91,10 +92,9 @@ export function ChangeEmail({ email }: { email: string }) {
               type="email"
               autoComplete="email"
             />
-            <FormField
+            <PasswordField
               label="Password"
               name="password"
-              type="password"
               autoComplete="current-password"
             />
             <p role="alert" className="text-sm text-destructive empty:hidden">

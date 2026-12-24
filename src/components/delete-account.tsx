@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-import { FormField } from "@/components/form-field";
+import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -78,10 +78,9 @@ export function DeleteAccount({
               hidden
               readOnly
             />
-            <FormField
+            <PasswordField
               label="Password"
               name="password"
-              type="password"
               autoComplete="current-password"
             />
             <p role="alert" className="text-sm text-destructive empty:hidden">

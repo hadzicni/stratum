@@ -14,6 +14,7 @@ import { CheckIcon } from "lucide-react";
 import { BirthDatePicker } from "@/components/birth-date-picker";
 import { FormField } from "@/components/form-field";
 import { NewPasswordField } from "@/components/new-password-field";
+import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-error";
@@ -40,9 +41,8 @@ function AuthForm({
   // Next.js keeps hidden pages in the document, so clear the passwords when
   // leaving.
   useEffect(() => {
-    const fields = form.current!.querySelectorAll<HTMLInputElement>(
-      "input[type=password]",
-    );
+    const fields =
+      form.current!.querySelectorAll<HTMLInputElement>("[data-password]");
     return () => {
       fields.forEach((field) => {
         field.value = "";
@@ -134,10 +134,9 @@ export function LoginForm() {
         type="email"
         autoComplete="username"
       />
-      <FormField
+      <PasswordField
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
       />
       <label className="flex w-fit cursor-pointer items-center gap-2.5 py-1 text-sm">
@@ -208,10 +207,9 @@ export function RegisterForm() {
         autoComplete="username"
       />
       <NewPasswordField label="Password" name="password" />
-      <FormField
+      <PasswordField
         label="Repeat password"
         name="repeated-password"
-        type="password"
         autoComplete="new-password"
       />
     </AuthForm>
