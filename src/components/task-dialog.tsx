@@ -1,6 +1,13 @@
 "use client";
 
-import { useActionState, useId, useRef, useState, type RefObject } from "react";
+import {
+  useActionState,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { Trash2Icon } from "lucide-react";
 
 import { updateTaskAction, type SaveResult } from "@/app/actions";
@@ -13,6 +20,7 @@ import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
+import { growFrom, shrinkInto } from "@/lib/grow";
 import { getPageTitle } from "@/lib/page-tree";
 import type { TaskInput } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
@@ -30,11 +38,14 @@ export function TaskDialog({
   open,
   onOpenChange,
   finalFocus,
+  card,
   ...props
 }: TaskDialogProps & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   finalFocus: RefObject<HTMLElement | null>;
+  /** The dialog grows out of it, and returns to the one with the same name. */
+  card: RefObject<HTMLElement | null>;
 }) {
   const popupRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -42,6 +53,17 @@ export function TaskDialog({
 
   function close() {
     changed.current = false;
+    const name = card.current?.dataset.glide;
+    if (popupRef.current && name) {
+      // The task may be in another column by then.
+      shrinkInto(
+        () =>
+          [
+            ...document.querySelectorAll<HTMLElement>(`[data-glide="${name}"]`),
+          ].find((card) => card.checkVisibility()),
+        popupRef.current,
+      );
+    }
     onOpenChange(false);
   }
 
@@ -75,6 +97,7 @@ export function TaskDialog({
       >
         <TaskForm
           {...props}
+          card={card}
           titleRef={titleRef}
           onChanged={(value) => {
             changed.current = value;
@@ -95,13 +118,24 @@ function TaskForm({
   onColumn,
   onDelete,
   onClose,
+  card,
 }: TaskDialogProps & {
+  card: RefObject<HTMLElement | null>;
   titleRef: RefObject<HTMLTextAreaElement | null>;
   /** Says whether something differs from what is saved. */
   onChanged: (changed: boolean) => void;
   onClose: () => void;
 }) {
   const messageId = useId();
+  const form = useRef<HTMLFormElement>(null);
+
+  // Before it is seen for the first time.
+  useLayoutEffect(() => {
+    const dialog = form.current!.closest<HTMLElement>("[role=dialog]");
+    if (dialog && card.current) {
+      return growFrom(card.current, dialog);
+    }
+  }, [card]);
   const [saved] = useState<TaskInput & { column: ColumnId }>({
     title: task.title,
     notes: task.notes,
@@ -134,7 +168,7 @@ function TaskForm({
   );
 
   return (
-    <form action={submit}>
+    <form ref={form} action={submit}>
       <TaskFields
         lists={lists}
         today={today}

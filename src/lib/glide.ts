@@ -19,7 +19,7 @@ const motions = new WeakMap<Element, Motion>();
 /** Copies on their way from one place to another, by name. */
 const flights = new Map<string, { copy: HTMLElement; end: () => void }>();
 
-const toBox = ({ left, top, width, height }: DOMRect): Box => ({
+export const toBox = ({ left, top, width, height }: DOMRect): Box => ({
   left,
   top,
   width,
@@ -78,7 +78,7 @@ const getWindowBox = (): Box => ({
   height: window.innerHeight,
 });
 
-const isInSight = ({ box, clip }: Spot) =>
+export const isInSight = ({ box, clip }: Pick<Spot, "box" | "clip">) =>
   getInset(box, getWindowBox()) !== null &&
   (!clip || getInset(box, toBox(clip.getBoundingClientRect())) !== null);
 
@@ -134,7 +134,11 @@ function start(
   return animation;
 }
 
-function stop(element: Element) {
+/** Ends what an element is doing, so that it is where it belongs. */
+export function stop(element: HTMLElement) {
+  if (element.dataset.glide) {
+    flights.get(element.dataset.glide)?.end();
+  }
   motions.get(element)?.animation.cancel();
   motions.delete(element);
 }
@@ -329,7 +333,7 @@ export function settle(
   const timing = getTiming("travel");
   const selector = `[data-glide="${name}"]`;
   // It may just have begun to appear there.
-  root.querySelectorAll(selector).forEach(stop);
+  root.querySelectorAll<HTMLElement>(selector).forEach(stop);
   const spot = findSpots(root, selector, false).get(name);
   if (timing && spot && isInSight(spot)) {
     flights.get(name)?.end();

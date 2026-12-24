@@ -205,6 +205,8 @@ export function TaskItem({
         !board && "xl:pointer-fine:-mr-7.5",
         found && "bg-accent",
         busy && "opacity-50",
+        // It has become the dialog.
+        open && "opacity-0",
         readOnly ? "hover:bg-transparent" : "cursor-pointer",
         // On the board only the room where it will land.
         dragged && (board ? "bg-gap shadow-none *:invisible" : "opacity-40"),
@@ -300,6 +302,7 @@ export function TaskItem({
         open={open}
         onOpenChange={setOpen}
         finalFocus={titleRef}
+        card={row}
         task={task}
         lists={lists}
         today={today}

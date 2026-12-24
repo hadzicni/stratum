@@ -73,7 +73,7 @@ export function AppShell({
       <div
         aria-hidden="true"
         data-open={open}
-        className="fixed inset-0 z-30 bg-[#0d141b]/45 opacity-0 transition-opacity duration-calm data-[open=false]:pointer-events-none data-[open=true]:opacity-100 md:hidden"
+        className="fixed inset-0 z-30 bg-shade opacity-0 transition-opacity duration-calm data-[open=false]:pointer-events-none data-[open=true]:opacity-100 md:hidden"
         onClick={() => setOpen(false)}
       />
       <aside
