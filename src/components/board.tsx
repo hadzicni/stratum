@@ -11,13 +11,17 @@ import {
   type PointerEvent,
 } from "react";
 import { flushSync } from "react-dom";
+import { PlusIcon } from "lucide-react";
 
 import { moveOnBoardAction } from "@/app/actions";
 import { DueSummary, TodayHead } from "@/components/board-head";
 import { Count } from "@/components/count";
+import { EmptyState } from "@/components/empty-state";
 import { Glide } from "@/components/glide";
 import { ListHeader } from "@/components/list-header";
+import { useNewTask } from "@/components/new-task";
 import { TaskItem } from "@/components/task-item";
+import { Button } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -116,6 +120,7 @@ export function Board({
     applyBoardChange<BoardTask>,
   );
   const [, startMove] = useTransition();
+  const { setOpen: setNewTaskOpen } = useNewTask();
   const [shown, setShown] = useState<ColumnId>("todo");
   const foundId = useFoundTaskId();
   const [lastFoundId, setLastFoundId] = useState<string>();
@@ -294,10 +299,28 @@ export function Board({
                       />
                     );
                   })}
-                  {tasks.length === 0 && (
-                    <li className="px-2 py-1 text-sm text-muted-foreground">
-                      {EMPTY[column]}
+                  {column === "todo" && shownTasks.length === 0 ? (
+                    <li className="px-2 pt-3 pb-6">
+                      <EmptyState drawing="board" title="Room for your tasks">
+                        Add the first one here, or write it inside a page.
+                      </EmptyState>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-haspopup="dialog"
+                        className="mt-4"
+                        onClick={() => setNewTaskOpen(true)}
+                      >
+                        <PlusIcon />
+                        Add a task
+                      </Button>
                     </li>
+                  ) : (
+                    tasks.length === 0 && (
+                      <li className="px-2 py-1 text-sm text-muted-foreground">
+                        {EMPTY[column]}
+                      </li>
+                    )
                   )}
                   {column === "done" && (
                     <li className="px-2 pt-1 text-sm">

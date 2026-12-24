@@ -93,7 +93,8 @@ the tasks with a date, as seven strips, one of them open.
   one. Commands only change the document.
 - Drag tasks with `startDrag()`: a copy follows the pointer, the list shows the gap, and
   the copy settles into it.
-- An empty view says what belongs there (`EmptyState`), and a missing one leads back
+- An empty view says what belongs there (`EmptyState`) next to its own `Drawing` of strips
+  and sheets, which has no color, and a missing one leads back
   (`NotFoundMessage`). While a view loads, show its
   outline from `loading.tsx`.
 

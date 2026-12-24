@@ -1,4 +1,5 @@
 import { DateSync } from "@/components/date-sync";
+import { EmptyState } from "@/components/empty-state";
 import { HighlightedText } from "@/components/highlighted-text";
 import { PageIcon } from "@/components/page-icon";
 import { TaskList } from "@/components/task-list";
@@ -10,6 +11,7 @@ import { getPageTitle } from "@/lib/page-tree";
 import { getToday } from "@/lib/request-date";
 import { getSearchWords } from "@/lib/search";
 import { requireUser } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 const MAX_RESULTS = 100;
 
@@ -23,12 +25,31 @@ export async function SearchResults({ query }: { query: unknown }) {
     listLists(user.id),
   ]);
 
+  const found = pages.length + tasks.length;
+
   return (
     <div className="space-y-8">
       <DateSync today={today} timeZone={storedTimeZone} />
-      <p aria-live="polite" className="text-sm text-muted-foreground">
-        {getSummary(words, pages.length, tasks.length)}
+      <p
+        aria-live="polite"
+        className={cn(
+          "text-sm text-muted-foreground",
+          found === 0 && "sr-only",
+        )}
+      >
+        {words.length > 0 && getSummary(pages.length, tasks.length)}
       </p>
+      {words.length === 0 ? (
+        <EmptyState drawing="search" title="Find anything">
+          Pages, and open and completed tasks, that contain all of your words.
+        </EmptyState>
+      ) : (
+        found === 0 && (
+          <EmptyState drawing="nothing" title="Nothing found">
+            Try fewer or shorter words.
+          </EmptyState>
+        )
+      )}
       {pages.length > 0 && (
         <section>
           <h2 className="mb-1.5 text-lg font-semibold tracking-tight">Pages</h2>
@@ -69,13 +90,10 @@ export async function SearchResults({ query }: { query: unknown }) {
   );
 }
 
-function getSummary(words: string[], pages: number, tasks: number) {
-  if (words.length === 0) {
-    return "Finds pages, and open and completed tasks, that contain all words.";
-  }
+function getSummary(pages: number, tasks: number) {
   const found = [count(pages, "page"), count(tasks, "task")].filter(Boolean);
   if (found.length === 0) {
-    return "Nothing found. Try fewer or shorter words.";
+    return "Nothing found.";
   }
   return `${found.join(" and ")} found.`;
 }

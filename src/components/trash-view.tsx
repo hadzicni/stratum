@@ -1,4 +1,4 @@
-import { EmptyState } from "@/components/task-group";
+import { EmptyState } from "@/components/empty-state";
 import { TrashItem } from "@/components/trash-item";
 import { listTrash } from "@/db/pages";
 import { formatDueDate } from "@/lib/due-date";
@@ -12,7 +12,7 @@ export async function TrashView() {
 
   if (pages.length === 0) {
     return (
-      <EmptyState title="The trash is empty">
+      <EmptyState drawing="trash" title="The trash is empty">
         A page you delete waits here, together with its tasks and the pages
         inside it.
       </EmptyState>

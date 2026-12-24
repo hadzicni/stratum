@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Drawing } from "@/components/drawing";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 
@@ -13,6 +14,7 @@ export function NotFoundMessage({
 }) {
   return (
     <div className="flex flex-col items-start gap-4">
+      <Drawing name="missing" className="-ml-3.5" />
       <h1 className="text-title font-bold">{title}</h1>
       <p className="max-w-md text-muted-foreground">{children}</p>
       <ViewLink href="/" className={buttonVariants()}>
