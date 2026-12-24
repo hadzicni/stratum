@@ -12,6 +12,7 @@ import * as authSchema from "@/db/auth-schema";
 import { createFirstStatus } from "@/db/statuses";
 import { birthDateSchema } from "@/lib/birth-date";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { SESSION_DAYS } from "@/lib/session-days";
 import { isSignUpEnabled } from "@/lib/sign-up";
 
 const refusePassword = () =>
@@ -81,8 +82,12 @@ function createAuth() {
     databaseHooks: {
       user: { create: { after: ({ id }) => createFirstStatus(id) } },
     },
-    // Often enough to say on which day a device was used last.
-    session: { updateAge: 60 * 60 },
+    session: {
+      // For who stays signed in. Otherwise, a session ends after a day at the latest.
+      expiresIn: SESSION_DAYS * 24 * 60 * 60,
+      // Often enough to say on which day a device was used last.
+      updateAge: 60 * 60,
+    },
     // Nothing uses them: one tells whether a password is right, without the limit below,
     // and the other gives away the tokens of all sessions.
     disabledPaths: ["/verify-password", "/list-sessions"],

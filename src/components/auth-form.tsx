@@ -9,12 +9,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { CheckIcon } from "lucide-react";
+
 import { BirthDatePicker } from "@/components/birth-date-picker";
 import { FormField } from "@/components/form-field";
 import { NewPasswordField } from "@/components/new-password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-error";
+import { SESSION_DAYS } from "@/lib/session-days";
 import { useBrowserToday } from "@/lib/use-browser-today";
 import { MAX_USER_NAME_LENGTH } from "@/lib/user-name";
 
@@ -96,6 +99,8 @@ async function signIn(formData: FormData) {
   const { error } = await authClient.signIn.email({
     email: String(formData.get("email")),
     password: String(formData.get("password")),
+    // Without it, the session ends with the browser.
+    rememberMe: formData.has("remember"),
   });
   return error ? getAuthErrorMessage(error) : undefined;
 }
@@ -135,6 +140,21 @@ export function LoginForm() {
         type="password"
         autoComplete="current-password"
       />
+      <label className="flex w-fit cursor-pointer items-center gap-2.5 py-1 text-sm">
+        <span className="relative grid size-[1.125rem] place-items-center">
+          <input
+            type="checkbox"
+            name="remember"
+            defaultChecked
+            className="peer absolute inset-0 cursor-pointer appearance-none rounded-[5px] border-[1.5px] border-primary/65 bg-card transition-colors checked:border-primary checked:bg-primary hover:border-primary"
+          />
+          <CheckIcon
+            aria-hidden="true"
+            className="pointer-events-none relative hidden size-3 stroke-[3.5] text-primary-foreground peer-checked:block"
+          />
+        </span>
+        Stay signed in for {SESSION_DAYS} days
+      </label>
     </AuthForm>
   );
 }

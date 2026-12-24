@@ -10,7 +10,7 @@ the week, a new task, the search and the sidebar.
 
 The profile, behind the name in the sidebar, is about the user: a picture, the first and last name, the
 date of birth if they want to say it, the email, the password, the devices that are signed in and all data to take along. The account can be
-deleted there with everything in it. The settings next to it belong to the device: the
+deleted there with everything in it. Signing in lasts 30 days, or without "Stay signed in" until the browser is closed. The settings next to it belong to the device: the
 theme, how dense the cards are and which view opens first. "About" at their end has the
 version with what is new in it, the source code and the shortcuts.
 
