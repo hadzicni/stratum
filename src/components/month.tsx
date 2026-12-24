@@ -1,0 +1,462 @@
+"use client";
+
+import {
+  useLayoutEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  ViewTransition,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+import { flushSync } from "react-dom";
+import Link from "next/link";
+import {
+  CalendarRangeIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "lucide-react";
+
+import {
+  deleteTaskAction,
+  moveOnBoardAction,
+  restoreTaskAction,
+} from "@/app/actions";
+import { Glide } from "@/components/glide";
+import { NewTaskButton } from "@/components/new-task";
+import { TaskDialog } from "@/components/task-dialog";
+import { buttonVariants } from "@/components/ui/button";
+import { useOfferUndo } from "@/components/undo";
+import { ViewLink } from "@/components/view-link";
+import type { List, Task } from "@/db/schema";
+import type { ListedTask } from "@/db/tasks";
+import { startDrag } from "@/lib/drag";
+import { formatLongDate, getDayParts } from "@/lib/due-date";
+import { addMonths, getMonthHref, getMonthTitle, toColumns } from "@/lib/month";
+import { useMoveTasks } from "@/lib/use-move-tasks";
+import { cn } from "@/lib/utils";
+import {
+  addDays,
+  applyMoves,
+  getDayHref,
+  getWeekday,
+  groupByDay,
+  type Day,
+} from "@/lib/week";
+
+const EARLIER_MONTH = "earlier-month";
+const LATER_MONTH = "later-month";
+
+const getStripClasses = (index: number) => ({
+  [EARLIER_MONTH]: `strip earlier strip-${6 - index}`,
+  [LATER_MONTH]: `strip later strip-${index}`,
+  default: "none",
+});
+
+/** The height of a task with the gap below it. */
+const TASK_PX = 27;
+const MAX_DOTS = 3;
+
+/** How far an arrow key goes. */
+const STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7,
+  ArrowDown: 7,
+};
+
+type MonthTask = ListedTask & { completedOn: string | null };
+
+type MonthProps = {
+  month: string;
+  /** Whole weeks. */
+  dates: string[];
+  tasks: MonthTask[];
+  lists: List[];
+  today: string;
+};
+
+/** The strips of the week, each with all of its days in a month. */
+export function Month({
+  month,
+  dates,
+  tasks: savedTasks,
+  lists,
+  today,
+}: MonthProps) {
+  const [tasks, showMoves] = useOptimistic(savedTasks, applyMoves<MonthTask>);
+  const [, startChange] = useTransition();
+  const moveTasks = useMoveTasks(today);
+  const offerUndo = useOfferUndo();
+  const root = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<{ id: string; date?: string }>();
+  // Tab leads to one day and its tasks, and the arrow keys to the others.
+  const [picked, setPicked] = useState<string>();
+  const current = [picked, today].find((day) => day && dates.includes(day));
+  const activeDate = current ?? `${month}-01`;
+  // The task stays while its dialog closes.
+  const [opened, setOpened] = useState<{ task: MonthTask; open: boolean }>();
+  const openedRow = useRef<HTMLElement>(null);
+  const [room, setRoom] = useState(3);
+
+  const days = new Map(
+    groupByDay(tasks, dates, today).map((day) => [day.date, day]),
+  );
+  const isCurrentMonth = today.startsWith(month);
+
+  // As many tasks as fit into a day.
+  useLayoutEffect(() => {
+    const list = root.current!.querySelector("[data-tasks]")!;
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      if (contentRect.height > 0) {
+        setRoom(Math.max(1, Math.floor(contentRect.height / TASK_PX)));
+      }
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [dates.length]);
+
+  function handleMove(task: Task, date: string) {
+    startChange(async () => {
+      showMoves([{ id: task.id, dueDate: date }]);
+      await moveTasks([task], date);
+    });
+  }
+
+  function handlePointerDown(
+    event: PointerEvent<HTMLElement>,
+    task: MonthTask,
+  ) {
+    startDrag<string>(event.nativeEvent, event.currentTarget, {
+      name: `task-${task.id}`,
+      root: root.current!,
+      findTarget: ({ x, y }) => {
+        const date = document
+          .elementFromPoint(x, y)
+          ?.closest<HTMLElement>("[data-date]")?.dataset.date;
+        // A day in the past is over.
+        return date && date !== task.dueDate && date >= today
+          ? date
+          : undefined;
+      },
+      onTarget: (date) => setDrag({ id: task.id, date }),
+      onEnd: (date) =>
+        flushSync(() => {
+          setDrag(undefined);
+          if (date) {
+            handleMove(task, date);
+          }
+        }),
+    });
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    const step = STEPS[event.key];
+    const target = event.target as HTMLElement;
+    const date = target.closest<HTMLElement>("[data-date]")?.dataset.date;
+    if (
+      !step ||
+      !date ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      !root.current!.contains(target)
+    ) {
+      return;
+    }
+    const to = addDays(date, step);
+    const taskId =
+      target.closest<HTMLElement>("[data-task-id]")?.dataset.taskId;
+    if (event.altKey) {
+      const task = tasks.find(({ id }) => id === taskId);
+      if (!task || task.completedOn) {
+        return;
+      }
+      if (to >= today && dates.includes(to)) {
+        flushSync(() => {
+          setPicked(to);
+          handleMove(task, to);
+        });
+        root
+          .current!.querySelector<HTMLElement>(`[data-task-id="${taskId}"]`)
+          ?.focus();
+      }
+    } else if (dates.includes(to)) {
+      setPicked(to);
+      root
+        .current!.querySelector<HTMLElement>(`[data-date="${to}"] > a`)
+        ?.focus();
+    }
+    event.preventDefault();
+  }
+
+  function handleDelete({ id, title }: MonthTask) {
+    startChange(async () => {
+      await deleteTaskAction(id);
+      offerUndo({
+        message: `Deleted "${title}"`,
+        undo: () => restoreTaskAction(id),
+      });
+    });
+  }
+
+  return (
+    <>
+      <header className="mb-3 flex items-center gap-1 md:mb-2.5">
+        <Link
+          href={getMonthHref(addMonths(month, -1), today)}
+          transitionTypes={[EARLIER_MONTH]}
+          aria-label="Previous month"
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+        >
+          <ChevronLeftIcon />
+        </Link>
+        <Link
+          href={getMonthHref(addMonths(month, 1), today)}
+          transitionTypes={[LATER_MONTH]}
+          aria-label="Next month"
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+        >
+          <ChevronRightIcon />
+        </Link>
+        <h1 className="mr-2 ml-1 truncate text-lg font-semibold tracking-tight">
+          {getMonthTitle(month)}
+        </h1>
+        {!isCurrentMonth && (
+          <Link
+            href="/month"
+            transitionTypes={[
+              today.slice(0, 7) < month ? EARLIER_MONTH : LATER_MONTH,
+            ]}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "max-sm:hidden",
+            )}
+          >
+            Today
+          </Link>
+        )}
+        <div className="ml-auto flex items-center gap-1.5">
+          <ViewLink
+            href={getDayHref(isCurrentMonth ? today : `${month}-01`, today)}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            <CalendarRangeIcon />
+            <span className="max-sm:sr-only">Week</span>
+          </ViewLink>
+          <NewTaskButton />
+        </div>
+      </header>
+      <div
+        ref={root}
+        className="grid grid-cols-7 gap-0.75 lg:min-h-0 lg:flex-1 lg:gap-1.5"
+        onKeyDown={handleKeyDown}
+      >
+        {toColumns(dates).map((column, index) => (
+          <ViewTransition
+            key={column[0]}
+            default="none"
+            enter={getStripClasses(index)}
+            exit={getStripClasses(index)}
+          >
+            <section
+              data-weekday={getWeekday(column[0])}
+              aria-label={getDayParts(column[0], today).weekday}
+              className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-day-tint lg:rounded-xl"
+            >
+              <h2
+                aria-hidden="true"
+                className="pt-2 pb-1 text-center text-xs font-semibold text-muted-foreground lg:px-2.5 lg:pt-3 lg:text-left lg:text-sm"
+              >
+                {getDayParts(column[0], today).weekday.slice(0, 3)}
+              </h2>
+              <ol className="flex flex-1 flex-col">
+                {column.map((date) => (
+                  <MonthDay
+                    key={date}
+                    day={days.get(date)!}
+                    today={today}
+                    outside={!date.startsWith(month)}
+                    active={date === activeDate}
+                    isDropTarget={date === drag?.date}
+                    draggedId={drag?.id}
+                    room={room}
+                    onPointerDown={handlePointerDown}
+                    onOpenTask={(task, row) => {
+                      openedRow.current = row;
+                      setOpened({ task, open: true });
+                    }}
+                  />
+                ))}
+              </ol>
+            </section>
+          </ViewTransition>
+        ))}
+        <Glide
+          key={month}
+          within={root}
+          selector="[data-glide]:not([data-dragged])"
+          on={tasks}
+        />
+      </div>
+      {opened && (
+        <TaskDialog
+          open={opened.open}
+          onOpenChange={(open) => setOpened({ ...opened, open })}
+          finalFocus={openedRow}
+          card={openedRow}
+          task={tasks.find(({ id }) => id === opened.task.id) ?? opened.task}
+          lists={lists}
+          today={today}
+          onColumn={(column) =>
+            startChange(() => moveOnBoardAction({ id: opened.task.id, column }))
+          }
+          onDelete={() => handleDelete(opened.task)}
+        />
+      )}
+    </>
+  );
+}
+
+/** The number leads to the day in its week. Small screens show dots for the tasks. */
+function MonthDay({
+  day: { date, overdue, open, done },
+  today,
+  outside,
+  active,
+  isDropTarget,
+  draggedId,
+  room,
+  onPointerDown,
+  onOpenTask,
+}: {
+  day: Day<MonthTask>;
+  today: string;
+  /** In another month. */
+  outside: boolean;
+  active: boolean;
+  isDropTarget: boolean;
+  draggedId?: string;
+  room: number;
+  onPointerDown: (event: PointerEvent<HTMLElement>, task: MonthTask) => void;
+  onOpenTask: (task: MonthTask, row: HTMLElement) => void;
+}) {
+  const openTasks = [...overdue, ...open];
+  const tasks = [...openTasks, ...done];
+  const shown = tasks.length > room ? tasks.slice(0, room - 1) : tasks;
+  const more = tasks.length - shown.length;
+  const isToday = date === today;
+  const name = [
+    isToday && "Today",
+    formatLongDate(date),
+    openTasks.length > 0 &&
+      `${openTasks.length} open ${openTasks.length === 1 ? "task" : "tasks"}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <li
+      data-date={date}
+      className={cn(
+        "relative flex min-h-[clamp(3.5rem,11dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
+        isDropTarget && "bg-day-line inset-ring-2 inset-ring-day",
+        isToday && !isDropTarget && "bg-day-line",
+      )}
+    >
+      <ViewLink
+        href={getDayHref(date, today)}
+        draggable={false}
+        tabIndex={active ? undefined : -1}
+        aria-label={name}
+        aria-current={isToday ? "date" : undefined}
+        className={cn(
+          "date-number mt-1.5 rounded-sm p-0.5 text-[1.0625rem] after:absolute after:inset-0 hover:after:bg-day/6 focus-visible:outline-none focus-visible:after:inset-0.5 focus-visible:after:rounded-md focus-visible:after:border-2 focus-visible:after:border-ring lg:mx-2 lg:self-start",
+          outside && "opacity-40",
+          date < today && !outside && "opacity-70",
+        )}
+      >
+        {Number(date.slice(8))}
+      </ViewLink>
+      <span
+        aria-hidden="true"
+        className="mt-1 flex items-center gap-0.75 text-day lg:hidden"
+      >
+        {openTasks.slice(0, MAX_DOTS).map(({ id, dueDate }) => (
+          <span
+            key={id}
+            className={cn(
+              "size-1.5 rounded-full border-[1.5px] border-current",
+              dueDate! < today && "bg-current",
+            )}
+          />
+        ))}
+        {openTasks.length > MAX_DOTS && (
+          <span className="text-[0.625rem] leading-none font-semibold">+</span>
+        )}
+      </span>
+      <ul
+        data-tasks=""
+        data-glide-clip=""
+        className="mt-1 min-h-0 flex-1 space-y-0.75 overflow-hidden px-1 pb-1 max-lg:hidden xl:px-1.5"
+      >
+        {shown.map((task) => {
+          const isDone = task.completedOn !== null;
+          const isOverdue = !isDone && task.dueDate! < today;
+          return (
+            <li key={task.id}>
+              <button
+                type="button"
+                data-task-id={task.id}
+                data-glide={`task-${task.id}`}
+                data-dragged={task.id === draggedId ? "" : undefined}
+                aria-haspopup="dialog"
+                tabIndex={active ? undefined : -1}
+                title={task.title}
+                className={cn(
+                  "relative flex h-6 w-full items-center gap-1.5 rounded-md pr-1.5 pl-1.5 text-left text-sm select-none",
+                  isDone
+                    ? "text-muted-foreground hover:bg-day/8"
+                    : "bg-card shadow-card transition-shadow hover:shadow-resting dark:bg-foreground/10",
+                  task.id === draggedId && "opacity-40",
+                )}
+                onPointerDown={
+                  isDone ? undefined : (event) => onPointerDown(event, task)
+                }
+                onClick={(event) => onOpenTask(task, event.currentTarget)}
+              >
+                {isDone ? (
+                  <CheckIcon
+                    aria-label="Done"
+                    className="size-3 shrink-0 stroke-3 text-day"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "size-2.5 shrink-0 rounded-full border-2 border-day",
+                      isOverdue && "bg-day",
+                    )}
+                  />
+                )}
+                <span className={cn("truncate", isOverdue && "text-overdue")}>
+                  {task.title}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        {more > 0 && (
+          <li
+            aria-hidden="true"
+            className="pl-1.5 text-xs leading-6 font-medium text-day"
+          >
+            {more} more
+          </li>
+        )}
+      </ul>
+    </li>
+  );
+}

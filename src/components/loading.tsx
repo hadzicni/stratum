@@ -81,6 +81,29 @@ export function LoadingWeek() {
   );
 }
 
+/** The outline of the month. */
+export function LoadingMonth() {
+  return (
+    <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
+      <span className="sr-only">Loading month…</span>
+      <div aria-hidden="true" className="mb-3 flex h-8 items-center md:mb-2.5">
+        <Bar className="w-36" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="grid grid-cols-7 gap-0.75 lg:flex-1 lg:gap-1.5"
+      >
+        {Array.from({ length: 7 }, (_, index) => (
+          <div
+            key={index}
+            className="h-78 rounded-lg bg-muted lg:h-auto lg:rounded-xl"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The outline of a page with text. */
 export function LoadingPage() {
   return (

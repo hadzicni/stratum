@@ -15,16 +15,22 @@ import {
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "lucide-react";
 
 import { Glide } from "@/components/glide";
 import { NewTaskButton } from "@/components/new-task";
 import { TaskList } from "@/components/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { startDrag } from "@/lib/drag";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
+import { getMonthHref } from "@/lib/month";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import {
@@ -175,7 +181,14 @@ export function Week({
             Today
           </Link>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1.5">
+          <ViewLink
+            href={getMonthHref(openDate.slice(0, 7), today)}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            <CalendarDaysIcon />
+            <span className="max-sm:sr-only">Month</span>
+          </ViewLink>
           <NewTaskButton />
         </div>
       </header>

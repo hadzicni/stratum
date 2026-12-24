@@ -120,7 +120,7 @@ stays neutral. Depth, type and spacing do the work.
       it back.
 - [x] **Filter:** the board shows only certain lists, only what is due or only what is
       overdue. The filter is in the address.
-- [ ] **Month:** a third view with one cell per day. A task can be dragged to another
+- [x] **Month:** a third view with one cell per day. A task can be dragged to another
       day, and a day leads to its week. Tasks without a date do not appear.
 - [ ] **Review of the week:** what got done on each day, what was left over and what
       comes next, with one click to move the rest.
@@ -218,3 +218,7 @@ stays neutral. Depth, type and spacing do the work.
   it, so undoing it does not have to touch the others.
 - The filter of the board is not kept when the user leaves it, since a board that hides
   something should never be a surprise. "Due" leaves out what is done.
+- The month is made of the strips of the week, each going on through all of its weeks. A
+  click on a day leads to its week, and one on a task opens it. On small screens, a day
+  shows a dot for each open task, and tasks are moved in the week. A task cannot be
+  dragged to a day in the past, as in the week.

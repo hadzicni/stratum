@@ -12,6 +12,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  CalendarDaysIcon,
   CalendarRangeIcon,
   CheckCheckIcon,
   CircleCheckIcon,
@@ -60,6 +61,7 @@ const MAX_NAMES = 6;
 const VIEWS = [
   { href: "/board", name: "Board", icon: SquareKanbanIcon },
   { href: "/week", name: "Week", icon: CalendarRangeIcon },
+  { href: "/month", name: "Month", icon: CalendarDaysIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
   { href: "/settings", name: "Settings", icon: SettingsIcon },
