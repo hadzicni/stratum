@@ -1,5 +1,6 @@
 import {
   boolean,
+  date,
   index,
   pgTable,
   text,
@@ -32,6 +33,8 @@ export const user = pgTable("user", {
   // Not from Better Auth: what the user calls "To do" and "Done", unless it is that.
   todoTitle: text("todo_title"),
   doneTitle: text("done_title"),
+  // Not from Better Auth, and only there if the user wants to say it.
+  birthDate: date("birth_date"),
   createdAt,
   updatedAt,
 });

@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { getBirthDate } from "@/db/account";
 import { listLists } from "@/db/lists";
 import { selectShown } from "@/db/page-tasks";
 import { pages, tasks } from "@/db/schema";
@@ -14,7 +15,7 @@ import type { ExportedData } from "@/lib/markdown/archive";
 export async function getExportedData(
   userId: string,
 ): Promise<Omit<ExportedData, "timeZone">> {
-  const [userPages, userTasks, shown, lists, columns, templates] =
+  const [userPages, userTasks, shown, lists, columns, templates, birthDate] =
     await Promise.all([
       getDb()
         .select({
@@ -34,6 +35,7 @@ export async function getExportedData(
       listLists(userId),
       listColumns(userId),
       listTemplates(userId),
+      getBirthDate(userId),
     ]);
   return {
     pages: userPages,
@@ -42,6 +44,7 @@ export async function getExportedData(
     lists,
     columns,
     templates,
+    birthDate,
   };
 }
 

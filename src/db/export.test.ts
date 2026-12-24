@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 
+import { saveBirthDate } from "./account";
 import { countExported, getExportedData } from "./export";
 import { getDb } from "./index";
 import { createPageTask } from "./page-tasks";
@@ -50,11 +51,14 @@ it("has what is visible, and nothing of others or from the trash", async () => {
   await deleteTasks(userId, [id]);
   await createPage(otherUserId, { parentId: null, title: "Other" });
   await createTask(otherUserId, input("Other"));
+  await saveBirthDate(userId, "1990-05-17");
+  await saveBirthDate(otherUserId, "1988-02-29");
 
   const data = await getExportedData(userId);
 
   expect(data.pages.map(({ title }) => title)).toEqual(["Kept"]);
   expect(data.tasks.map(({ title }) => title)).toEqual(["In the page"]);
   expect(data.shownTasks.get(blockId)?.title).toBe("In the page");
+  expect(data.birthDate).toBe("1990-05-17");
   expect(await countExported(userId)).toEqual({ pages: 1, tasks: 1 });
 });

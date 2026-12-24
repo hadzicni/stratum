@@ -142,6 +142,7 @@ describe("planImport", () => {
       shownTasks: new Map(),
       lists: [],
       columns: [],
+      birthDate: null,
       timeZone: "UTC",
     });
     const { pages } = await plan({ ...archive, "tasks.md": "# Tasks" });

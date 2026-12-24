@@ -54,6 +54,7 @@ const empty = {
   lists: [],
   columns: getColumns([{ id: "w", title: "Waiting" }]),
   templates: [],
+  birthDate: null,
   timeZone: "Europe/Zurich",
 };
 
@@ -107,6 +108,16 @@ describe("createArchive", () => {
 
     expect(files["pages/A.md"]).toBe("# A\n\nOld title\n");
     expect(files["templates/Week.md"]).toBe("# Week\n\n[A](../pages/A.md)\n");
+  });
+
+  it("has the date of birth, if there is one", () => {
+    const files = createArchive({ ...empty, birthDate: "1990-05-17" });
+
+    expect(Object.keys(files)).toEqual(["profile.json"]);
+    expect(JSON.parse(files["profile.json"])).toEqual({
+      dateOfBirth: "1990-05-17",
+    });
+    expect(createArchive(empty)).toEqual({});
   });
 
   it("has all tasks as text and as data", () => {

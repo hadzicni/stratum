@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "birth_date" date;

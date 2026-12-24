@@ -2,9 +2,11 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import {
+  getBirthDate,
   getSeenRelease,
   listDevices,
   renameUser,
+  saveBirthDate,
   saveSeenRelease,
   signOutDevice,
   signOutOtherDevices,
@@ -94,4 +96,15 @@ it("renames only the user", async () => {
   await renameUser(userId, "Ada");
   const names = await getDb().select().from(user).where(eq(user.name, "Ada"));
   expect(names.map(({ id }) => id)).toEqual([userId]);
+});
+
+it("changes and removes the date of birth of only the user", async () => {
+  expect(await getBirthDate(userId)).toBeNull();
+  await saveBirthDate(userId, "1990-05-17");
+  await saveBirthDate(otherUserId, "1988-02-29");
+  expect(await getBirthDate(userId)).toBe("1990-05-17");
+
+  await saveBirthDate(userId, null);
+  expect(await getBirthDate(userId)).toBeNull();
+  expect(await getBirthDate(otherUserId)).toBe("1988-02-29");
 });

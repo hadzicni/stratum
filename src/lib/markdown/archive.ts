@@ -26,6 +26,7 @@ export type ExportedData = {
   lists: { id: string; name: string; icon: string | null }[];
   columns: Column[];
   templates: Pick<Template, "title" | "icon" | "content">[];
+  birthDate: string | null;
   timeZone: string;
 };
 
@@ -78,6 +79,7 @@ export function createArchive({
   lists,
   columns,
   templates,
+  birthDate,
   timeZone,
 }: ExportedData): Record<string, string> {
   const files: Record<string, string> = {};
@@ -130,6 +132,11 @@ export function createArchive({
       { ...template, title: getPageTitle(template) },
       getContext(path),
     );
+  }
+
+  if (birthDate) {
+    files["profile.json"] =
+      `${JSON.stringify({ dateOfBirth: birthDate }, null, 2)}\n`;
   }
 
   if (lists.length > 0) {

@@ -4,13 +4,16 @@ import { refresh } from "next/cache";
 
 import {
   renameUser,
+  saveBirthDate,
   saveSeenRelease,
   signOutDevice,
   signOutOtherDevices,
 } from "@/db/account";
 import { deletePicture, savePicture } from "@/db/picture";
+import { parseBirthDate } from "@/lib/birth-date";
 import { isPicture, MAX_PICTURE_BYTES } from "@/lib/picture";
 import { version } from "@/lib/repository";
+import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
 import { parseUserName } from "@/lib/user-name";
@@ -22,6 +25,18 @@ export async function renameUserAction(name: string): Promise<void> {
     throw new Error("Invalid name.");
   }
   await renameUser(user.id, parsed);
+  refresh();
+}
+
+/** Changes the date of birth of the user, or removes it if there is none. */
+export async function saveBirthDateAction(date: string | null): Promise<void> {
+  const user = await requireUser();
+  const { today } = await getToday();
+  const parsed = parseBirthDate(date, today);
+  if (date !== null && !parsed) {
+    throw new Error("Invalid date of birth.");
+  }
+  await saveBirthDate(user.id, parsed);
   refresh();
 }
 

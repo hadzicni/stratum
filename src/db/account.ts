@@ -7,6 +7,22 @@ export async function renameUser(userId: string, name: string): Promise<void> {
   await getDb().update(user).set({ name }).where(eq(user.id, userId));
 }
 
+/** The date of birth of a user, or null if they have not said it. */
+export async function getBirthDate(userId: string): Promise<string | null> {
+  const [found] = await getDb()
+    .select({ birthDate: user.birthDate })
+    .from(user)
+    .where(eq(user.id, userId));
+  return found?.birthDate ?? null;
+}
+
+export async function saveBirthDate(
+  userId: string,
+  birthDate: string | null,
+): Promise<void> {
+  await getDb().update(user).set({ birthDate }).where(eq(user.id, userId));
+}
+
 /** The last version whose news a user has seen, or null for none. */
 export async function getSeenRelease(userId: string): Promise<string | null> {
   const [found] = await getDb()
