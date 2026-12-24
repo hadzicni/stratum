@@ -18,6 +18,8 @@ type Motion = { animation: Animation; to?: Box };
 const motions = new WeakMap<Element, Motion>();
 /** Copies on their way from one place to another, by name. */
 const flights = new Map<string, { copy: HTMLElement; end: () => void }>();
+/** The lists that were there when places were last looked up. */
+const lists = new WeakSet<Element>();
 
 export const toBox = ({ left, top, width, height }: DOMRect): Box => ({
   left,
@@ -82,8 +84,14 @@ export const isInSight = ({ box, clip }: Pick<Spot, "box" | "clip">) =>
   getInset(box, getWindowBox()) !== null &&
   (!clip || getInset(box, toBox(clip.getBoundingClientRect())) !== null);
 
+/** Finds where everything is before something changes, for `glideFrom()`. */
+export function takeSpots(root: HTMLElement, selector?: string): Spots {
+  root.querySelectorAll("[data-glide-clip]").forEach((list) => lists.add(list));
+  return findSpots(root, selector);
+}
+
 /** Finds everything with a name inside an element, as it is seen right now. */
-export function findSpots(
+function findSpots(
   root: ParentNode,
   selector = "[data-glide]",
   inFlight = true,
@@ -186,9 +194,15 @@ function fly(
   );
 }
 
-function leave({ element, box, clip }: Spot, timing: Timing) {
+function leave({ element, box, clip }: Spot, after: Spots, timing: Timing) {
   const inset = clip && getInset(box, toBox(clip.getBoundingClientRect()));
   const copy = copyAbove(element, box);
+  for (const part of copy.querySelectorAll<HTMLElement>("[data-glide]")) {
+    // It goes its own way.
+    if (after.has(part.dataset.glide!)) {
+      part.style.visibility = "hidden";
+    }
+  }
   if (inset) {
     copy.style.clipPath = inset;
   }
@@ -209,10 +223,12 @@ function isOnItsWay(name: string, element: Element, box: Box) {
 }
 
 /** Measures where things come to rest, without disturbing what still moves. */
-function findPlaces(root: ParentNode, selector?: string): Spots {
-  const moving = [...root.querySelectorAll(selector ?? "[data-glide]")].flatMap(
-    (element) => motions.get(element)?.animation ?? [],
-  );
+function findPlaces(root: HTMLElement, selector?: string): Spots {
+  const moving = root
+    .getAnimations({ subtree: true })
+    .filter((animation) =>
+      Number.isFinite(animation.effect?.getComputedTiming().endTime),
+    );
   const times = moving.map((animation) => animation.currentTime);
   for (const animation of moving) {
     animation.currentTime = animation.effect!.getComputedTiming()
@@ -228,28 +244,39 @@ function findPlaces(root: ParentNode, selector?: string): Spots {
 /**
  * Shows how things got from where they were to where they are now: what stayed in
  * its list slides, what went somewhere else flies there, what is new appears and
- * what is gone fades. It starts from what is seen, also in the middle of a move,
+ * what is gone fades. A list that comes or goes as a whole does so by itself. It starts from what is seen, also in the middle of a move,
  * and leaves alone what is already on its way to the right place.
  */
-export function glideFrom(before: Spots, root: ParentNode, selector?: string) {
+export function glideFrom(before: Spots, root: HTMLElement, selector?: string) {
   const travel = getTiming("travel");
   const calm = getTiming("calm");
   if (!travel || !calm) {
     return;
   }
+  const now = findSpots(root, selector, false);
   const after = findPlaces(root, selector);
+  /** Whether it comes or goes together with what it is inside of. */
+  const isPartOfMissing = (element: Element, spots: Spots) => {
+    const outer = element.parentElement?.closest<HTMLElement>("[data-glide]");
+    return !!outer && !spots.has(outer.dataset.glide!);
+  };
 
   const slides = new Map<Element, { x: number; y: number; box: Box }>();
   for (const [name, spot] of after) {
     const { element, box } = spot;
     const old = before.get(name);
-    if (isOnItsWay(name, element, box)) {
+    if (
+      isOnItsWay(name, element, box) ||
+      // A transition of the page itself takes it there.
+      (old && isSame(old.box, now.get(name)!.box))
+    ) {
       continue;
     }
     flights.get(name)?.end();
     stop(element);
     if (!old) {
-      if (isInSight(spot)) {
+      const isListNew = spot.clip && !lists.has(spot.clip);
+      if (!isListNew && !isPartOfMissing(element, before) && isInSight(spot)) {
         start(
           element,
           [{ opacity: 0, transform: "scale(0.94)" }, {}],
@@ -294,8 +321,13 @@ export function glideFrom(before: Spots, root: ParentNode, selector?: string) {
   for (const [name, spot] of before) {
     if (!after.has(name)) {
       flights.get(name)?.end();
-      if (isInSight(spot)) {
-        leave(spot, calm);
+      const isListGone = spot.clip && !spot.clip.isConnected;
+      if (
+        !isListGone &&
+        !isPartOfMissing(spot.element, after) &&
+        isInSight(spot)
+      ) {
+        leave(spot, after, calm);
       }
     }
   }
@@ -321,7 +353,10 @@ export function liftCopy(
   return { copy, box };
 }
 
-/** Puts a lifted copy down where the element with this name is now. */
+/**
+ * Puts a lifted copy down where the element with this name is now. If the copy only
+ * contains it, that part goes there, and the rest fades.
+ */
 export function settle(
   name: string,
   root: ParentNode,
@@ -329,14 +364,23 @@ export function settle(
   from: Box,
   pose: string,
 ) {
-  copy.remove();
   const timing = getTiming("travel");
   const selector = `[data-glide="${name}"]`;
+  const part = copy.querySelector<HTMLElement>(selector);
+  const calm = getTiming("calm");
+  if (part && calm) {
+    from = toBox(part.getBoundingClientRect());
+    part.style.visibility = "hidden";
+    const remove = () => copy.remove();
+    copy.animate({ opacity: 0 }, calm).finished.then(remove, remove);
+  } else {
+    copy.remove();
+  }
   // It may just have begun to appear there.
   root.querySelectorAll<HTMLElement>(selector).forEach(stop);
   const spot = findSpots(root, selector, false).get(name);
   if (timing && spot && isInSight(spot)) {
     flights.get(name)?.end();
-    fly(name, spot, from, timing, pose);
+    fly(name, spot, from, timing, part ? undefined : pose);
   }
 }

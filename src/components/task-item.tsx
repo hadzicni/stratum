@@ -216,6 +216,8 @@ export function TaskItem({
         <div className="flex items-start gap-3">
           <Checkbox
             className="mt-0.5"
+            // In the week, it is also the dot of the task on its strip.
+            data-glide={board ? undefined : `circle-${id}`}
             data-weekday={date && getWeekday(date)}
             aria-labelledby={titleId}
             data-doing={column === "doing" ? "" : undefined}

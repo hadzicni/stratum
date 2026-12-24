@@ -299,6 +299,54 @@
     animation: view-in var(--transition-duration-travel) var(--ease-settle) 60ms
       both;
   }
+  /* Another week pushes in from its side, one strip after the other. */
+  ::view-transition-group(.strip) {
+    --from: 3.5rem;
+    --delay: calc(var(--strip, 0) * 28ms);
+  }
+  ::view-transition-group(.earlier) {
+    --from: -3.5rem;
+  }
+  ::view-transition-group(.strip-1) {
+    --strip: 1;
+  }
+  ::view-transition-group(.strip-2) {
+    --strip: 2;
+  }
+  ::view-transition-group(.strip-3) {
+    --strip: 3;
+  }
+  ::view-transition-group(.strip-4) {
+    --strip: 4;
+  }
+  ::view-transition-group(.strip-5) {
+    --strip: 5;
+  }
+  ::view-transition-group(.strip-6) {
+    --strip: 6;
+  }
+  ::view-transition-old(.strip) {
+    display: block;
+    /* It has cleared before the new one can be read. */
+    animation: strip-out var(--transition-duration-quick) linear
+      calc(var(--delay) * 0.5) both;
+  }
+  ::view-transition-new(.strip) {
+    animation: strip-in var(--transition-duration-travel) var(--ease-settle)
+      calc(var(--delay) + 90ms) both;
+  }
+  @keyframes strip-out {
+    to {
+      opacity: 0;
+      translate: calc(var(--from) * -0.5) 0;
+    }
+  }
+  @keyframes strip-in {
+    from {
+      opacity: 0;
+      translate: var(--from) 0;
+    }
+  }
   @keyframes view-out {
     to {
       opacity: 0;
