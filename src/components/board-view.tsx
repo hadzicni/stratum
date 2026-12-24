@@ -2,8 +2,6 @@ import { notFound } from "next/navigation";
 
 import { Board } from "@/components/board";
 import { DateSync } from "@/components/date-sync";
-import { ListHeader } from "@/components/list-header";
-import { NewTaskButton } from "@/components/new-task";
 import { listLists } from "@/db/lists";
 import { listBoardTasks } from "@/db/tasks";
 import { DONE_DAYS } from "@/lib/board";
@@ -30,17 +28,7 @@ export async function BoardView({ listId }: { listId?: string }) {
   return (
     <>
       <DateSync today={today} timeZone={storedTimeZone} />
-      {list ? (
-        <ListHeader id={list.id} name={list.name} />
-      ) : (
-        <header className="mb-3 flex items-center md:mb-2.5">
-          <h1 className="mr-auto ml-1 text-lg font-semibold tracking-tight">
-            Board
-          </h1>
-          <NewTaskButton />
-        </header>
-      )}
-      <Board tasks={tasks} lists={lists} today={today} hideList={!!list} />
+      <Board tasks={tasks} lists={lists} list={list} today={today} />
     </>
   );
 }

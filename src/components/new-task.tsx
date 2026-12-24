@@ -38,10 +38,11 @@ export function NewTaskButton() {
       size="sm"
       aria-haspopup="dialog"
       aria-keyshortcuts="n"
+      className="max-sm:size-9 max-sm:shrink-0 max-sm:p-0"
       onClick={() => setOpen(true)}
     >
       <PlusIcon />
-      New task
+      <span className="max-sm:sr-only">New task</span>
     </Button>
   );
 }

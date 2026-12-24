@@ -10,6 +10,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
+import { RepeatIcon } from "lucide-react";
 
 import {
   deleteTaskAction,
@@ -28,7 +29,7 @@ import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type ColumnId } from "@/lib/board";
-import { formatDueDate } from "@/lib/due-date";
+import { formatDueDate, formatShortDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { pause } from "@/lib/motion";
@@ -64,9 +65,6 @@ export type TaskItemProps = {
 
 /** How long a task stays after it was checked, to see the mark being drawn. */
 const CHECK_OFF_MS = 440;
-
-// What a task belongs to, set apart from its title.
-const tagClass = "rounded-md bg-secondary/70 px-1.5";
 
 // Shown while pointing at the task or moving through it with the keyboard.
 const actionClass =
@@ -197,9 +195,10 @@ export function TaskItem({
       onClick={handleClick}
       onPointerDown={onPointerDown && handlePointerDown}
       className={cn(
-        "group/task @container/task flex items-start gap-0.5 rounded-lg",
+        "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
-          ? "bg-card py-2.5 pr-1.5 pl-3 shadow-card"
+          ? // What is being done lies on top, and what is done sinks back.
+            "bg-card py-2.5 pr-1.5 pl-3 shadow-card in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none"
           : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
@@ -212,10 +211,17 @@ export function TaskItem({
         dragged && (board ? "bg-gap shadow-none *:invisible" : "opacity-40"),
       )}
     >
-      <div className="mr-1 min-w-0 flex-1 space-y-0.5">
+      <div
+        className={cn("min-w-0 flex-1 space-y-0.5", board ? "mr-1.5" : "mr-1")}
+      >
         <div className="flex items-start gap-3">
           <Checkbox
-            className="mt-0.5"
+            className={cn(
+              "mt-0.5",
+              // Loud only while it is new.
+              board &&
+                "in-data-[column=done]:before:bg-day-line in-data-[column=done]:data-checked:border-transparent in-data-[column=done]:data-checked:text-day",
+            )}
             // In the week, it is also the dot of the task on its strip.
             data-glide={board ? undefined : `circle-${id}`}
             data-weekday={date && getWeekday(date)}
@@ -238,6 +244,8 @@ export function TaskItem({
               })}
               className={cn(
                 "min-w-0 rounded-sm wrap-anywhere transition-colors",
+                board && "mr-6 line-clamp-3 pointer-coarse:mr-7",
+                board && !completed && "font-medium",
                 completed && "text-muted-foreground",
               )}
             >
@@ -245,28 +253,57 @@ export function TaskItem({
                 {title}
               </span>
             </span>
-            <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground @md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end">
+            <span
+              className={cn(
+                "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
+                board
+                  ? "mt-0.5"
+                  : "@md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end",
+              )}
+            >
               {overdue ? (
-                <span className="text-overdue">
-                  {!hideDueDate && "Overdue since "}
-                  {formatDueDate(dueDate, today)}
+                <span className="font-medium text-overdue">
+                  {!hideDueDate && "Overdue, "}
+                  {formatShortDate(dueDate, today)}
                 </span>
               ) : (
                 date &&
-                !hideDueDate && (
+                !hideDueDate &&
+                (board && completedOn ? (
+                  <span>
+                    <span className="sr-only">Completed </span>
+                    {day}
+                  </span>
+                ) : (
                   <DayTag date={date}>
                     {completedOn
                       ? `Completed ${date === today ? "today" : day}`
                       : day}
                   </DayTag>
-                )
+                ))
               )}
               {column === "doing" && !board && (
                 <span className="font-medium text-foreground">Doing</span>
               )}
-              {task.repeat && <span>{REPEAT_LABELS[task.repeat]}</span>}
+              {task.repeat && (
+                <span
+                  title={REPEAT_LABELS[task.repeat]}
+                  className="flex items-center gap-1"
+                >
+                  <RepeatIcon aria-hidden="true" className="size-3.5" />
+                  <span className={cn(board && "sr-only")}>
+                    {REPEAT_LABELS[task.repeat]}
+                  </span>
+                </span>
+              )}
               {list && !hideList && (
-                <span className={cn(tagClass, "wrap-anywhere")}>
+                <span
+                  className={cn(
+                    "truncate",
+                    // A percentage needs a line that does not shrink to fit.
+                    board ? "max-w-2/5 shrink-0" : "min-w-8",
+                  )}
+                >
                   {list.name}
                 </span>
               )}
@@ -274,24 +311,31 @@ export function TaskItem({
                 <ViewLink
                   href={`/pages/${page.id}`}
                   draggable={false}
-                  className={cn(
-                    tagClass,
-                    "flex min-w-0 items-center gap-1 transition-colors hover:bg-accent hover:text-accent-foreground [&_svg]:size-3.5",
-                  )}
+                  className="flex min-w-10 items-center gap-1 rounded-sm transition-colors hover:text-foreground [&_svg]:size-3.5"
                 >
-                  <PageIcon icon={page.icon} className="-ml-0.5 text-sm" />
+                  <PageIcon icon={page.icon} className="text-sm" />
                   <span className="truncate">{getPageTitle(page)}</span>
                 </ViewLink>
               )}
             </span>
           </span>
         </div>
-        {task.notes && <TaskNotes notes={task.notes} />}
+        {task.notes && (
+          <TaskNotes
+            notes={task.notes}
+            className={cn(board && "line-clamp-2 in-data-[column=done]:hidden")}
+          />
+        )}
       </div>
       <TaskMenu
         task={task}
         today={today}
-        className={cn(actionClass, readOnly && "invisible")}
+        className={cn(
+          actionClass,
+          readOnly && "invisible",
+          // The line below the title may use all of the width.
+          board && "absolute top-1.5 right-1.5",
+        )}
         disabled={busy}
         column={column}
         onColumn={handleColumn}
