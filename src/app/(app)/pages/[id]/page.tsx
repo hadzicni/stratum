@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingPage } from "@/components/loading-page";
+import { LoadingPage } from "@/components/loading";
 import { PageView } from "@/components/page-view";
 import { getPageTitle } from "@/lib/page-tree";
 import { getUserPage } from "@/lib/pages";

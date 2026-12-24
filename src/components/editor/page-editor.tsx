@@ -23,6 +23,7 @@ import {
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
 import { TaskBlockWithView } from "@/components/editor/task-block";
+import { takeCreatedPage } from "@/components/new-page";
 import { Button } from "@/components/ui/button";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
@@ -170,6 +171,12 @@ export function PageEditor({
       showNewer({ revision, content });
     }
   }, [editor, revision, content]);
+
+  useEffect(() => {
+    if (editor && takeCreatedPage(id)) {
+      editor.commands.focus();
+    }
+  }, [editor, id]);
 
   function resolveConflict(keepMine: boolean) {
     if (!conflict) {

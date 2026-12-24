@@ -1,5 +1,5 @@
 import { DateSync } from "@/components/date-sync";
-import { TaskLayer } from "@/components/task-layer";
+import { EmptyLayer, TaskLayer } from "@/components/task-layer";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listUpcomingTasks } from "@/db/tasks";
@@ -20,7 +20,10 @@ export async function UpcomingView() {
     <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <p className="text-muted-foreground">Nothing is planned after today.</p>
+        <EmptyLayer title="Nothing is planned after today">
+          Tasks with a later date appear here, such as &ldquo;Call Anna
+          tomorrow&rdquo;.
+        </EmptyLayer>
       )}
       {[...days].map(([date, dayTasks], index) => (
         <TaskLayer

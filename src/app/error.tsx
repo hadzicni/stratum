@@ -1,15 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { ErrorMessage } from "@/components/error-message";
+import { Logo } from "@/components/logo";
 
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
-    <main className="w-full max-w-3xl space-y-4 px-4 py-14 sm:px-8">
-      <h1 className="text-title font-bold">Something went wrong</h1>
-      <p className="text-muted-foreground">
-        Your workspace could not be loaded or saved.
-      </p>
-      <Button onClick={() => retry()}>Try again</Button>
+    <main className="mx-auto grid min-h-dvh max-w-xl content-center px-6 pb-20">
+      <Logo className="mb-6 size-9" />
+      <ErrorMessage retry={retry} />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingPage } from "@/components/loading-page";
+import { LoadingTasks } from "@/components/loading";
 import { TrashView } from "@/components/trash-view";
 import { ViewTitle } from "@/components/view-title";
 
@@ -19,7 +19,7 @@ export default function TrashPage() {
       >
         Trash
       </ViewTitle>
-      <Suspense fallback={<LoadingPage />}>
+      <Suspense fallback={<LoadingTasks />}>
         <TrashView />
       </Suspense>
     </>

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { LoadingTasks } from "@/components/loading-tasks";
+import { LoadingTasks } from "@/components/loading";
 import { TodayDate } from "@/components/today-date";
 import { TodayView } from "@/components/today-view";
 import { ViewTitle } from "@/components/view-title";
@@ -19,7 +19,7 @@ export default function TodayPage() {
       >
         Today
       </ViewTitle>
-      <Suspense fallback={<LoadingTasks />}>
+      <Suspense fallback={<LoadingTasks form />}>
         <TodayView />
       </Suspense>
     </>

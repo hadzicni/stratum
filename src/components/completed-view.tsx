@@ -1,5 +1,5 @@
 import { DateSync } from "@/components/date-sync";
-import { TaskLayer } from "@/components/task-layer";
+import { EmptyLayer, TaskLayer } from "@/components/task-layer";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listCompletedTasks } from "@/db/tasks";
@@ -20,7 +20,9 @@ export async function CompletedView() {
     <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <p className="text-muted-foreground">No completed tasks yet.</p>
+        <EmptyLayer title="Nothing completed yet">
+          Tasks you check off are kept here, layer by layer.
+        </EmptyLayer>
       )}
       {[...days].map(([date, dayTasks], index) => (
         <TaskLayer

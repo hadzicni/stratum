@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { AppVersion } from "@/components/app-version";
+import { LoadingNav } from "@/components/loading";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserLists } from "@/components/user-lists";
@@ -25,10 +26,10 @@ export function AppSidebar() {
         <Suspense fallback={<ViewLinks />}>
           <ViewNav />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<LoadingNav title="Pages" />}>
           <UserPages />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<LoadingNav title="Lists" />}>
           <UserLists />
         </Suspense>
       </div>

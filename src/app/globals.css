@@ -179,6 +179,35 @@
   .core-segment {
     clip-path: polygon(0 0, 100% 0.375rem, 100% 100%, 0 calc(100% - 0.375rem));
   }
+  /* Thin lines with the same slant, for a layer without tasks. */
+  .core-segment-empty {
+    background: repeating-linear-gradient(
+      211deg,
+      var(--stratum-2) 0 1.5px,
+      transparent 1.5px 7px
+    );
+  }
+
+  /*
+   * What will load soon. It waits a moment, so that it does not flash up.
+   */
+  .loading {
+    animation: loading 200ms 150ms both;
+  }
+  @keyframes loading {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Draws the check mark when someone checks the box. */
+  [data-slot="checkbox-indicator"] path {
+    stroke-dasharray: 24;
+    transition: stroke-dashoffset 200ms var(--ease-settle);
+  }
+  [data-slot="checkbox-indicator"][data-starting-style] path {
+    stroke-dashoffset: 24;
+  }
 
   /*
    * The text of a page, in the editor and without it.
