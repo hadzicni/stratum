@@ -1,7 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 
+import { createList, deleteList, renameList } from "@/db/lists";
 import {
   createTask,
   deleteTask,
@@ -9,30 +11,32 @@ import {
   updateTask,
 } from "@/db/tasks";
 import { requireUser } from "@/lib/session";
-import { isTaskId, parseTask } from "@/lib/task-input";
+import {
+  isId,
+  parseListName,
+  parseTask,
+  type TaskInput,
+} from "@/lib/task-input";
 
-export type SaveTaskResult = { error?: string };
+export type SaveResult = { error?: string };
 
-export async function addTaskAction(input: {
-  title: string;
-  dueDate: string;
-}): Promise<SaveTaskResult> {
+export async function addTaskAction(input: TaskInput): Promise<SaveResult> {
   const user = await requireUser();
   const result = parseTask(input);
   if ("error" in result) {
     return result;
   }
-  await createTask(user.id, result.title, result.dueDate);
+  await createTask(user.id, result);
   refresh();
   return {};
 }
 
 export async function updateTaskAction(
   id: string,
-  input: { title: string; dueDate: string },
-): Promise<SaveTaskResult> {
+  input: TaskInput,
+): Promise<SaveResult> {
   const user = await requireUser();
-  if (!isTaskId(id)) {
+  if (!isId(id)) {
     throw new Error("Invalid task ID.");
   }
   const result = parseTask(input);
@@ -49,7 +53,7 @@ export async function setTaskCompletedAction(
   completed: boolean,
 ): Promise<void> {
   const user = await requireUser();
-  if (!isTaskId(id) || typeof completed !== "boolean") {
+  if (!isId(id) || typeof completed !== "boolean") {
     throw new Error("Invalid task update.");
   }
   await setTaskCompleted(user.id, id, completed);
@@ -58,9 +62,51 @@ export async function setTaskCompletedAction(
 
 export async function deleteTaskAction(id: string): Promise<void> {
   const user = await requireUser();
-  if (!isTaskId(id)) {
+  if (!isId(id)) {
     throw new Error("Invalid task ID.");
   }
   await deleteTask(user.id, id);
   refresh();
+}
+
+/** Creates a list and returns its ID. */
+export async function addListAction(
+  name: string,
+): Promise<SaveResult & { id?: string }> {
+  const user = await requireUser();
+  const result = parseListName(name);
+  if ("error" in result) {
+    return result;
+  }
+  const id = await createList(user.id, result.text);
+  refresh();
+  return { id };
+}
+
+export async function renameListAction(
+  id: string,
+  name: string,
+): Promise<SaveResult> {
+  const user = await requireUser();
+  if (!isId(id)) {
+    throw new Error("Invalid list ID.");
+  }
+  const result = parseListName(name);
+  if ("error" in result) {
+    return result;
+  }
+  await renameList(user.id, id, result.text);
+  refresh();
+  return {};
+}
+
+/** Deletes a list, keeps its tasks and leaves the page of the list. */
+export async function deleteListAction(id: string): Promise<void> {
+  const user = await requireUser();
+  if (!isId(id)) {
+    throw new Error("Invalid list ID.");
+  }
+  await deleteList(user.id, id);
+  refresh();
+  redirect("/", RedirectType.replace);
 }

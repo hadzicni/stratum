@@ -2,23 +2,28 @@
 
 import { useActionState, useId, useState } from "react";
 
-import { updateTaskAction, type SaveTaskResult } from "@/app/actions";
-import { TaskFields, type TaskValues } from "@/components/task-fields";
+import { updateTaskAction, type SaveResult } from "@/app/actions";
+import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
+import type { List, Task } from "@/db/schema";
+import type { TaskInput } from "@/lib/task-input";
 
-type TaskEditFormProps = TaskValues & { id: string; onClose: () => void };
+type TaskEditFormProps = {
+  task: Task;
+  lists: List[];
+  onClose: () => void;
+};
 
-export function TaskEditForm({
-  id,
-  title,
-  dueDate,
-  onClose,
-}: TaskEditFormProps) {
+export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
   const errorId = useId();
-  const [values, setValues] = useState<TaskValues>({ title, dueDate });
+  const [values, setValues] = useState<TaskInput>({
+    title: task.title,
+    dueDate: task.dueDate,
+    listId: task.listId,
+  });
   const [state, submit, pending] = useActionState(
-    async (): Promise<SaveTaskResult> => {
-      const result = await updateTaskAction(id, values);
+    async (): Promise<SaveResult> => {
+      const result = await updateTaskAction(task.id, values);
       if (!result.error) {
         onClose();
       }
@@ -39,6 +44,7 @@ export function TaskEditForm({
     >
       <div className="flex flex-wrap gap-2">
         <TaskFields
+          lists={lists}
           values={values}
           onChange={setValues}
           titleLabel="Task"

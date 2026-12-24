@@ -1,30 +1,44 @@
 import { parseDueDate } from "./due-date";
 
 export const MAX_TITLE_LENGTH = 200;
+export const MAX_LIST_NAME_LENGTH = 50;
 
-type TitleResult = { title: string } | { error: string };
+type TextResult = { text: string } | { error: string };
 
-export function parseTitle(value: unknown): TitleResult {
-  const title = typeof value === "string" ? value.trim() : "";
-  if (!title) {
-    return { error: "Enter a task." };
+/** Trims a required single-line text and checks that it can be stored. */
+function parseText(
+  value: unknown,
+  maxLength: number,
+  missingMessage: string,
+): TextResult {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text) {
+    return { error: missingMessage };
   }
   // Counts code points, like char_length in PostgreSQL.
-  if ([...title].length > MAX_TITLE_LENGTH) {
-    return { error: `Use at most ${MAX_TITLE_LENGTH} characters.` };
+  if ([...text].length > maxLength) {
+    return { error: `Use at most ${maxLength} characters.` };
   }
-  if (title.includes("\0")) {
-    return { error: "The task contains invalid characters." };
+  if (text.includes("\0")) {
+    return { error: "The text contains invalid characters." };
   }
-  return { title };
+  return { text };
 }
 
-type TaskResult = { title: string; dueDate: string } | { error: string };
+export function parseListName(value: unknown): TextResult {
+  return parseText(value, MAX_LIST_NAME_LENGTH, "Enter a name.");
+}
 
-/** Validates the title and due date sent by a client. */
-export function parseTask(input: unknown): TaskResult {
-  const { title, dueDate } = Object(input);
-  const titleResult = parseTitle(title);
+export type TaskInput = {
+  title: string;
+  dueDate: string;
+  listId: string | null;
+};
+
+/** Validates the fields of a task sent by a client. */
+export function parseTask(input: unknown): TaskInput | { error: string } {
+  const { title, dueDate, listId = null } = Object(input);
+  const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
   if ("error" in titleResult) {
     return titleResult;
   }
@@ -32,12 +46,15 @@ export function parseTask(input: unknown): TaskResult {
   if (!date) {
     return { error: "Enter a valid due date." };
   }
-  return { title: titleResult.title, dueDate: date };
+  if (listId !== null && !isId(listId)) {
+    return { error: "Choose a valid list." };
+  }
+  return { title: titleResult.text, dueDate: date, listId };
 }
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function isTaskId(value: unknown): value is string {
+export function isId(value: unknown): value is string {
   return typeof value === "string" && UUID_PATTERN.test(value);
 }

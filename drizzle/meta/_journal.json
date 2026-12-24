@@ -15,6 +15,13 @@
       "when": 1798065624303,
       "tag": "0001_add_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798069988583,
+      "tag": "0002_add_lists",
+      "breakpoints": true
     }
   ]
 }

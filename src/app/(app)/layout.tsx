@@ -2,7 +2,8 @@ import { Suspense } from "react";
 
 import { AppVersion } from "@/components/app-version";
 import { UserMenu } from "@/components/user-menu";
-import { ViewNav } from "@/components/view-nav";
+import { UserLists } from "@/components/user-lists";
+import { ViewLinks, ViewNav } from "@/components/view-nav";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -19,7 +20,14 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </Suspense>
       </header>
       <div className="space-y-6">
-        <ViewNav />
+        <div className="space-y-3">
+          <Suspense fallback={<ViewLinks />}>
+            <ViewNav />
+          </Suspense>
+          <Suspense fallback={<div className="h-7" />}>
+            <UserLists />
+          </Suspense>
+        </div>
         <main>{children}</main>
       </div>
     </div>
