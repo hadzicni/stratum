@@ -19,9 +19,7 @@ test("saves what is written, and shows its task on the board", async ({
   await page.keyboard.press("Enter");
   await page.keyboard.type("/task");
   await page.keyboard.press("Enter");
-  await page
-    .getByRole("textbox", { name: "New task" })
-    .fill("Book the ferry tomorrow");
+  await page.getByRole("textbox", { name: "New task" }).fill("Book the ferry");
   await page.keyboard.press("Enter");
   await expect(
     content.getByRole("checkbox", { name: "Book the ferry" }),

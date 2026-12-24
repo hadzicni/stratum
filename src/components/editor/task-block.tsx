@@ -19,11 +19,9 @@ import { TaskItem } from "@/components/task-item";
 import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
-import { formatDueDate } from "@/lib/due-date";
 import { TaskBlock } from "@/lib/editor/extensions";
 import { getTaskIds } from "@/lib/editor/block-ids";
-import { parseQuickAdd } from "@/lib/quick-add";
-import { getRepeatLabel } from "@/lib/repeat";
+import { parseListTag } from "@/lib/list-tag";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
@@ -151,10 +149,8 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
   const [title, setTitle] = useState<string>(node.attrs.text);
   const [error, setError] = useState<string>();
   const [adding, startAdd] = useServerChange();
-  const quickAdd = parseQuickAdd(title, today, lists);
-  const dueDate = quickAdd?.dueDate === undefined ? today : quickAdd.dueDate;
-  const repeat = quickAdd?.repeat ?? null;
-  const list = lists.find(({ id }) => id === quickAdd?.listId);
+  const tag = parseListTag(title, lists);
+  const list = lists.find(({ id }) => id === tag?.listId);
 
   useEffect(() => {
     // Not when the page opens with this line as its first.
@@ -190,10 +186,10 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
     startAdd(async () => {
       const blockId = crypto.randomUUID();
       const result = await addPageTaskAction(pageId, blockId, {
-        title: quickAdd?.title ?? title,
+        title: tag?.title ?? title,
         notes: "",
-        dueDate,
-        repeat,
+        dueDate: today,
+        repeat: null,
         listId: list?.id ?? null,
       });
       if ("error" in result) {
@@ -242,7 +238,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
       <div className="flex items-baseline gap-x-3 gap-y-0.5 @max-md/task:flex-wrap">
         <span
           aria-hidden="true"
-          data-weekday={dueDate && getWeekday(dueDate)}
+          data-weekday={getWeekday(today)}
           className="mt-0.5 size-5 shrink-0 self-start rounded-full border-[1.5px] border-dashed border-day/75"
         />
         <input
@@ -252,7 +248,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           aria-label="New task"
           aria-invalid={error !== undefined}
           aria-describedby={error ? errorId : undefined}
-          placeholder='Add a task, like "Call Anna tomorrow"'
+          placeholder="Add a task"
           autoComplete="off"
           maxLength={MAX_TITLE_LENGTH}
           value={title}
@@ -263,12 +259,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
         />
         {title.trim() && (
           <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground @max-md/task:ml-8 @md/task:mr-7.5">
-            {dueDate && (
-              <DayTag date={dueDate}>
-                {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
-              </DayTag>
-            )}
-            {repeat && <span>{getRepeatLabel(repeat)}</span>}
+            <DayTag date={today}>Today</DayTag>
             {list && <span className="max-w-32 truncate">{list.name}</span>}
           </span>
         )}

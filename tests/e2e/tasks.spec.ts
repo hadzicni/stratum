@@ -8,7 +8,7 @@ import {
 
 test("drags a card to another column, where it stays", async ({ page }) => {
   await page.goto("/board");
-  await addTask(page, "Call Anna tomorrow");
+  await addTask(page, "Call Anna");
   const card = getColumn(page, "To do").getByText("Call Anna", { exact: true });
   await expect(card).toBeVisible();
 

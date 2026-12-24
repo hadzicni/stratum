@@ -33,7 +33,6 @@ import {
   getSubtreeIds,
   listInTreeOrder,
 } from "@/lib/page-tree";
-import { parseQuickAdd } from "@/lib/quick-add";
 import { sortByRecent } from "@/lib/recent";
 import { findByName, getSearchWords } from "@/lib/search";
 import type { TasksChange } from "@/lib/task-changes";
@@ -98,42 +97,21 @@ export function TaskActions({
     run: () => change({ dueDate: date }),
   });
 
-  // Read like the end of a new task, so that every date works that works there.
-  const typed =
-    !task.completedAt &&
-    text.trim() &&
-    parseQuickAdd(`x ${text}`, today)?.dueDate;
   const dates = [
     { name: "Today", date: today },
     { name: "Tomorrow", date: addDays(today, 1) },
     { name: "Next week", date: addDays(today, 7) },
   ].filter(({ date }) => date !== task.dueDate);
-  const named = findActions(
-    dates.map(({ name, date }) => toDateAction(name, date)),
-    text,
-  );
 
   return (
     <CommandList
       label={`Actions for "${task.title}"`}
-      placeholder="Status or date, such as Friday"
+      placeholder="Status, date or action"
       subject={{ icon: <TaskIcon task={task} />, title: task.title, onBack }}
       text={text}
       onText={setText}
-      empty="Nothing fits. Try a status or a date."
+      empty="Nothing fits. Try a status."
       sections={[
-        {
-          title: "Date",
-          options:
-            typed && !named.length
-              ? [
-                  {
-                    ...toDateAction("typed", typed),
-                    label: "Move to this day",
-                  },
-                ]
-              : [],
-        },
         {
           title: "Status",
           options: findActions(
@@ -161,7 +139,10 @@ export function TaskActions({
           options: task.completedAt
             ? []
             : [
-                ...named,
+                ...findActions(
+                  dates.map(({ name, date }) => toDateAction(name, date)),
+                  text,
+                ),
                 ...(task.dueDate && !task.repeat
                   ? findActions(
                       [

@@ -20,10 +20,10 @@ import {
 } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import type { List } from "@/db/schema";
-import { formatDueDate, getAddedMessage, parseDueDate } from "@/lib/due-date";
+import { getAddedMessage, parseDueDate } from "@/lib/due-date";
 import { describeFailure } from "@/lib/failure";
-import { completeList, parseQuickAdd, suggestLists } from "@/lib/quick-add";
-import { describeRepeat, type Repeat } from "@/lib/repeat";
+import { completeList, parseListTag, suggestLists } from "@/lib/list-tag";
+import type { Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
 
 const MAX_SUGGESTIONS = 4;
@@ -95,23 +95,12 @@ function NewTaskForm({
   // choice too: the user picked "No date".
   const [pickedDate, setPickedDate] = useState<string | null>();
   const [pickedListId, setPickedListId] = useState<string | null>();
-  const [pickedRepeat, setPickedRepeat] = useState<Repeat | null>();
-  // What was picked is no longer looked for, so a title may also end with a date.
-  const quickAdd = parseQuickAdd(
-    title,
-    pickedDate === undefined ? today : null,
-    pickedListId === undefined ? lists : [],
-  );
-  const dueDate =
-    pickedDate !== undefined
-      ? pickedDate
-      : quickAdd?.dueDate !== undefined
-        ? quickAdd.dueDate
-        : defaultDate;
+  const [repeat, setRepeat] = useState<Repeat | null>(null);
+  // Once a list was picked, "#" is only text.
+  const tag = parseListTag(title, pickedListId === undefined ? lists : []);
+  const dueDate = pickedDate !== undefined ? pickedDate : defaultDate;
   const wantedListId =
-    pickedListId !== undefined
-      ? pickedListId
-      : (quickAdd?.listId ?? currentListId);
+    pickedListId !== undefined ? pickedListId : (tag?.listId ?? currentListId);
   // It may have been deleted in the meantime.
   const list = lists.find(({ id }) => id === wantedListId);
   const listId = list?.id ?? null;
@@ -119,23 +108,13 @@ function NewTaskForm({
     pickedListId === undefined
       ? suggestLists(title, lists).slice(0, MAX_SUGGESTIONS)
       : [];
-  // Null is a choice too: the user picked "Does not repeat".
-  const repeat =
-    pickedRepeat !== undefined ? pickedRepeat : (quickAdd?.repeat ?? null);
-
-  const hint =
-    quickAdd &&
-    [
-      `Adds "${quickAdd.title}" ${dueDate ? `for ${formatDueDate(dueDate, today)}` : "without a date"}`,
-      repeat && describeRepeat(repeat),
-      list && `to ${list.name}`,
-    ]
-      .filter(Boolean)
-      .join(", ") + ".";
+  const hint = tag
+    ? `Adds "${tag.title}"${list ? ` to ${list.name}` : ""}.`
+    : lists.length > 0 && `Try "Call Anna #${lists[0].name}".`;
 
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
-      const newTitle = quickAdd?.title ?? title.trim();
+      const newTitle = tag?.title ?? title.trim();
       offerUndo(null);
       const { id, error } = await addTaskAction({
         title: newTitle,
@@ -188,19 +167,8 @@ function NewTaskForm({
           }
           if (values.dueDate !== dueDate) {
             setPickedDate(values.dueDate);
-            if (quickAdd?.repeat) {
-              // "every week" also said the date, but the repetition is still meant. It
-              // goes from the title to where it can be seen.
-              setTitle(quickAdd.title);
-              setPickedRepeat(values.repeat);
-              if (quickAdd.listId) {
-                setPickedListId(values.listId);
-              }
-            }
           }
-          if (values.repeat !== repeat) {
-            setPickedRepeat(values.repeat);
-          }
+          setRepeat(values.repeat);
         }}
         titleRef={titleRef}
         errorId={messageId}
@@ -237,8 +205,7 @@ function NewTaskForm({
                 ))}
               </span>
             ) : (
-              (hint ??
-              `Try "Call Anna tomorrow${lists.length > 0 ? ` #${lists[0].name}` : ""}".`)
+              hint
             ))}
         </div>
         <DialogActions>

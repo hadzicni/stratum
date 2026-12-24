@@ -60,9 +60,8 @@ import type { Column } from "@/lib/board";
 import { formatDueDate, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
-import { parseQuickAdd } from "@/lib/quick-add";
+import { parseListTag } from "@/lib/list-tag";
 import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
-import { getRepeatLabel } from "@/lib/repeat";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import { getToggledTheme } from "@/lib/theme";
 import { useImport } from "@/lib/use-import";
@@ -233,30 +232,21 @@ function Menu({
   }
 
   function getTaskOption(): Option {
-    const { title, dueDate, repeat, listId } = {
+    const { title, listId } = parseListTag(text, lists) ?? {
       title: text.trim(),
-      repeat: null,
-      ...parseQuickAdd(text, today, lists),
     };
-    const date = dueDate === undefined ? today : dueDate;
     const list = lists.find(({ id }) => id === listId);
     return {
       id: "add-task",
       icon: (
         <CirclePlusIcon
-          data-weekday={date && getWeekday(date)}
+          data-weekday={getWeekday(today)}
           className="text-day!"
         />
       ),
       label: <>Add task &ldquo;{title}&rdquo;</>,
-      detail: [repeat && getRepeatLabel(repeat), list?.name]
-        .filter(Boolean)
-        .join(", "),
-      tag: date && (
-        <DayTag date={date}>
-          {date === today ? "Today" : formatDueDate(date, today)}
-        </DayTag>
-      ),
+      detail: list?.name,
+      tag: <DayTag date={today}>Today</DayTag>,
       run() {
         close();
         startAdd(async () => {
@@ -264,14 +254,14 @@ function Menu({
           const { id, error } = await addTaskAction({
             title,
             notes: "",
-            dueDate: date,
-            repeat,
+            dueDate: today,
+            repeat: null,
             listId: listId ?? null,
           });
           offerUndo(
             id
               ? {
-                  message: getAddedMessage(title, date, today),
+                  message: getAddedMessage(title, today, today),
                   undo: () => deleteTaskAction(id),
                 }
               : { message: error ?? "The task was not added." },
