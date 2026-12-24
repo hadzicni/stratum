@@ -60,15 +60,31 @@ const isScrollable = (element: Element) =>
   element.scrollHeight > element.clientHeight &&
   /auto|scroll/.test(getComputedStyle(element).overflowY);
 
-/** Scrolls what lies under the pointer when it is held near its edge. */
-function scrollAt({ x, y }: Point): boolean {
-  let element = document.elementFromPoint(
-    x,
-    Math.min(Math.max(y, 1), window.innerHeight - 1),
-  );
-  while (element && !isScrollable(element)) {
+const isScrollableSideways = (element: Element) =>
+  element.scrollWidth > element.clientWidth &&
+  /auto|scroll/.test(getComputedStyle(element).overflowX);
+
+function findOuter(
+  element: Element | null,
+  test: (element: Element) => boolean,
+) {
+  while (element && !test(element)) {
     element = element.parentElement;
   }
+  return element;
+}
+
+/** Scrolls what lies under the pointer when it is held near its edge. */
+function scrollAt({ x, y }: Point): boolean {
+  const at = document.elementFromPoint(
+    Math.min(Math.max(x, 1), window.innerWidth - 1),
+    Math.min(Math.max(y, 1), window.innerHeight - 1),
+  );
+  const scrolledSideways = scrollSideways(
+    findOuter(at, isScrollableSideways),
+    x,
+  );
+  const element = findOuter(at, isScrollable);
   const { top, bottom } = element?.getBoundingClientRect() ?? {
     top: 0,
     bottom: window.innerHeight,
@@ -80,7 +96,21 @@ function scrollAt({ x, y }: Point): boolean {
     Math.max(top, 0),
     Math.min(bottom, window.innerHeight),
   );
-  return scroller.scrollTop !== before;
+  return scroller.scrollTop !== before || scrolledSideways;
+}
+
+function scrollSideways(scroller: Element | null, x: number): boolean {
+  if (!scroller) {
+    return false;
+  }
+  const { left, right } = scroller.getBoundingClientRect();
+  const before = scroller.scrollLeft;
+  scroller.scrollLeft += getScrollStep(
+    x,
+    Math.max(left, 0),
+    Math.min(right, window.innerWidth),
+  );
+  return scroller.scrollLeft !== before;
 }
 
 /**

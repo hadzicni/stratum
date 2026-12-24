@@ -29,6 +29,9 @@ export const user = pgTable("user", {
   // Not from Better Auth: the last version whose news the user has seen. A new user
   // has nothing to catch up on. Unset for users from before this was stored.
   seenRelease: text("seen_release").$defaultFn(() => version),
+  // Not from Better Auth: what the user calls "To do" and "Done", unless it is that.
+  todoTitle: text("todo_title"),
+  doneTitle: text("done_title"),
   createdAt,
   updatedAt,
 });

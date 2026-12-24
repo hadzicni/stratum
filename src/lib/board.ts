@@ -6,16 +6,46 @@ export type ColumnId = string;
 
 export type Column = { id: ColumnId; title: string };
 
+/** How many statuses fit between "To do" and "Done", so that a key moves to each. */
+export const MAX_STATUSES = 6;
+
 /** The columns of the board, from left to right. The ends are always there. */
-export const getColumns = (statuses: Column[]): Column[] => [
-  { id: "todo", title: "To do" },
+export const getColumns = (
+  statuses: Column[],
+  { todo, done }: { todo?: string | null; done?: string | null } = {},
+): Column[] => [
+  { id: "todo", title: todo ?? "To do" },
   ...statuses,
-  { id: "done", title: "Done" },
+  { id: "done", title: done ?? "Done" },
 ];
 
 /** Whether a task in this column has been started and is not done yet. */
 export const isInProgress = (column: ColumnId) =>
   column !== "todo" && column !== "done";
+
+/**
+ * Where to put a new status, to have it next to a column: before the one after it, or
+ * before "Done".
+ */
+export function getPlaceAfter(columns: Column[], id: ColumnId): string | null {
+  const next = columns[columns.findIndex((column) => column.id === id) + 1];
+  return next && isInProgress(next.id) ? next.id : null;
+}
+
+/** Puts a status before another one, or before "Done". */
+export function moveColumn(
+  columns: Column[],
+  { id, beforeId }: { id: string; beforeId: string | null },
+): Column[] {
+  const ids = columns.map(({ id }) => id).filter(isInProgress);
+  if (!ids.includes(id)) {
+    return columns;
+  }
+  const byId = new Map(columns.map((column) => [column.id, column]));
+  return ["todo", ...insertBefore(ids, id, beforeId), "done"].map((id) =>
+    byId.get(id)!,
+  );
+}
 
 /** How many days "Done" goes back, including today. */
 export const DONE_DAYS = 7;

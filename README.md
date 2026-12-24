@@ -57,7 +57,14 @@ matters most at the top. "Done" goes back seven days. On a phone, the board
 shows one column at a time. A list such as "Home" or "Work" is a board with only
 its tasks.
 
-Every other view shows the status too: a task in "Doing" has a dot in its circle.
+The statuses are up to you. `+` next to the last column adds one, such as "Waiting" or
+"Review", and the menu at the top of a column renames it, moves it or deletes it, which
+puts its tasks back into "To do". The first and the last column can have another name, but
+always stay: new tasks start in one, and completed ones end in the other. There is room for
+eight columns, and all lists share them.
+
+Every other view shows the status too: a task that is neither to do nor done has a dot in
+its circle, with the name of the status next to it.
 The menu next to a task changes its status everywhere, also by keyboard and on a
 phone. Checking a task off moves it to "Done".
 
@@ -69,8 +76,8 @@ and `Backspace` removes an empty one; pasting a list adds one for each line.
 `Alt+↑/↓` moves a step, as does the handle next to it. Checking a step saves it at once. The next
 task of a repeating one starts with all steps open.
 
-The board also works by keyboard. The arrow keys go from card to card, `1`, `2` and `3`
-move a card to "To do", "Doing" and "Done", `Alt+↑/↓` moves it up and down, `d` duplicates
+The board also works by keyboard. The arrow keys go from card to card, `1` to `8`
+move a card to the column in that place, `Alt+↑/↓` moves it up and down, `d` duplicates
 it, and `Enter` opens it.
 
 "Filter" (`f`) shows only certain lists, only what is due today or only what is overdue. A
