@@ -161,7 +161,7 @@ stays neutral. Depth, type and spacing do the work.
       folders and the tasks as Markdown and JSON.
 - [x] **Import:** Markdown files become pages. Only blocks that exist are used, checked
       by `parsePageContent()`.
-- [ ] **Account:** change the name, see and sign out other devices, and delete the
+- [x] **Account:** change the name, see and sign out other devices, and delete the
       account with all its data after entering the password.
 
 ## 7. Finish
@@ -271,3 +271,7 @@ stays neutral. Depth, type and spacing do the work.
   links between the pages. To-dos become checklists and not tasks, so that importing old
   notes does not fill the board. What does not exist here keeps its text, and an image
   becomes a link to it. Undoing moves the new pages to the trash.
+- The email of an account cannot be changed, since no email can be sent to confirm it. A
+  device is named after its browser and system and by the day it was used last, without its
+  address. Deleting the account always takes the password, also right after signing in, and
+  is not delayed: there is an export for those who want to keep something.

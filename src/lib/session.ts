@@ -5,7 +5,12 @@ import { redirect } from "next/navigation";
 
 import { getAuth } from "@/lib/auth";
 
-export type CurrentUser = { id: string; name: string; email: string };
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  sessionId: string;
+};
 
 /** Returns the signed-in user, if there is one. */
 export const getUser = cache(async (): Promise<CurrentUser | null> => {
@@ -17,7 +22,7 @@ export const getUser = cache(async (): Promise<CurrentUser | null> => {
     return null;
   }
   const { id, name, email } = session.user;
-  return { id, name, email };
+  return { id, name, email, sessionId: session.session.id };
 });
 
 /** Returns the signed-in user, or redirects to the login page. */

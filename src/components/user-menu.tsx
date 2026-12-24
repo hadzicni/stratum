@@ -2,6 +2,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { sidebarItemClass } from "@/components/sidebar-link";
 import { ViewLink } from "@/components/view-link";
 import { requireUser } from "@/lib/session";
+import { getInitial } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
 export async function UserMenu() {
@@ -18,7 +19,7 @@ export async function UserMenu() {
           aria-hidden="true"
           className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background"
         >
-          {[...user.name][0]?.toUpperCase()}
+          {getInitial(user.name)}
         </span>
         <span className="truncate">{user.name}</span>
       </ViewLink>
