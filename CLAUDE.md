@@ -50,6 +50,8 @@ build, before finishing a change. CI runs the same checks.
 - `src/lib`: shared utilities
 - `src/lib/editor`: the blocks of a page, their rules and the server-side check
 - `src/db`: schema, database client and queries
+- `docs/guide.md`: what the user can do, in detail; keep it up to date. `README.md` only
+  introduces the app, with the pictures in `docs/images`
 - `drizzle`: generated migrations; never edit one that has been applied
 - `scripts`: what `pnpm dev` and the container start with
 - `tests/e2e`: the end-to-end tests, with a server and a database of their own
