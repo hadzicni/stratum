@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useState, type ComponentProps, type ReactElement } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -57,8 +57,6 @@ export function PageMenu({
   const duplicatePage = useDuplicatePage();
   const saveTemplate = useSaveTemplate();
   const offerUndo = useOfferUndo();
-  const up = getStepTarget(pages, page.id, "up");
-  const down = getStepTarget(pages, page.id, "down");
   const favorite = page.favoritedAt !== null;
 
   async function handleTrash() {
@@ -107,20 +105,7 @@ export function PageMenu({
           {/* The note of a day stays with its day. */}
           {!page.day && (
             <>
-              <MenuItem
-                disabled={!up}
-                onClick={() => up && onMove(page.id, up)}
-              >
-                <ArrowUpIcon />
-                Move up
-              </MenuItem>
-              <MenuItem
-                disabled={!down}
-                onClick={() => down && onMove(page.id, down)}
-              >
-                <ArrowDownIcon />
-                Move down
-              </MenuItem>
+              <StepItems page={page} pages={pages} onMove={onMove} />
               <MenuItem onClick={() => setDialog("move")}>
                 <CornerUpRightIcon />
                 Move to…
@@ -146,6 +131,28 @@ export function PageMenu({
         open={dialog === "rename"}
         onOpenChange={() => setDialog(undefined)}
       />
+    </>
+  );
+}
+
+/** Moves a page by one place. The places are only looked up while the menu is open. */
+function StepItems({
+  page,
+  pages,
+  onMove,
+}: Pick<ComponentProps<typeof PageMenu>, "page" | "pages" | "onMove">) {
+  const up = getStepTarget(pages, page.id, "up");
+  const down = getStepTarget(pages, page.id, "down");
+  return (
+    <>
+      <MenuItem disabled={!up} onClick={() => up && onMove(page.id, up)}>
+        <ArrowUpIcon />
+        Move up
+      </MenuItem>
+      <MenuItem disabled={!down} onClick={() => down && onMove(page.id, down)}>
+        <ArrowDownIcon />
+        Move down
+      </MenuItem>
     </>
   );
 }

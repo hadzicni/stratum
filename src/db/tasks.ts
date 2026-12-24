@@ -91,6 +91,15 @@ const completionDay = (timeZone: string) =>
   >`to_char(${tasks.completedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`;
 
 /**
+ * Whether a task was completed on some days. Unlike `completionDay()`, it compares the
+ * column itself, so that the index is used.
+ */
+const completedFrom = (from: string, timeZone: string) =>
+  sql`${tasks.completedAt} >= ${from}::date::timestamp at time zone ${timeZone}`;
+const completedUntil = (to: string, timeZone: string) =>
+  sql`${tasks.completedAt} < (${to}::date + 1)::timestamp at time zone ${timeZone}`;
+
+/**
  * Lists the open tasks due from `from` to `to`, followed by the tasks completed on
  * these days. If `today` is one of them, open tasks from before are included. Tasks
  * without a date never are. `today` is the current calendar date in `timeZone`.
@@ -117,7 +126,8 @@ export async function listTasksOfDays(
           ),
           and(
             isNotNull(tasks.dueDate),
-            sql`(${tasks.completedAt} at time zone ${timeZone})::date between ${from}::date and ${to}::date`,
+            completedFrom(from, timeZone),
+            completedUntil(to, timeZone),
           ),
         ),
       ),
@@ -200,12 +210,20 @@ export async function listCompletedTasksOfDays(
   { from, to }: { from: string; to: string },
   timeZone: string,
 ): Promise<(ListedTask & { completedOn: string })[]> {
-  const completedOn = sql<string>`${completionDay(timeZone)}`;
   return getDb()
-    .select({ ...listedTask, completedOn })
+    .select({
+      ...listedTask,
+      completedOn: sql<string>`${completionDay(timeZone)}`,
+    })
     .from(tasks)
     .leftJoin(pages, eq(pages.id, tasks.pageId))
-    .where(and(visibleTo(userId), gte(completedOn, from), lte(completedOn, to)))
+    .where(
+      and(
+        visibleTo(userId),
+        completedFrom(from, timeZone),
+        completedUntil(to, timeZone),
+      ),
+    )
     .orderBy(asc(tasks.completedAt), asc(tasks.id));
 }
 
@@ -237,7 +255,7 @@ export async function countCompletedByDay(
   const rows = await getDb()
     .select({ day, count: count() })
     .from(tasks)
-    .where(and(visibleTo(userId), gte(day, from)))
+    .where(and(visibleTo(userId), completedFrom(from, timeZone)))
     .groupBy(sql`1`);
   return new Map(rows.map(({ day, count }) => [day, count]));
 }
@@ -307,10 +325,7 @@ export async function listBoardTasks(
       and(
         visibleTo(userId),
         listId ? eq(tasks.listId, listId) : undefined,
-        or(
-          isNull(tasks.completedAt),
-          sql`(${tasks.completedAt} at time zone ${timeZone})::date >= ${doneSince}::date`,
-        ),
+        or(isNull(tasks.completedAt), completedFrom(doneSince, timeZone)),
       ),
     )
     .orderBy(sql`${tasks.completedAt} desc nulls last`, ...boardOrder);

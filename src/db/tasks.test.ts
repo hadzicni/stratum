@@ -286,6 +286,39 @@ describe("listCompletedTasks", () => {
 });
 
 describe("listCompletedTasksOfDays and listOpenTasksUntil", () => {
+  it("starts and ends a day at midnight of the time zone, also when clocks change", async () => {
+    // October 25 has 25 hours in Zurich, and March 29 has 23.
+    for (const [day, start, end] of [
+      ["2026-10-25", "2026-10-24T22:00:00Z", "2026-10-25T23:00:00Z"],
+      ["2026-03-29", "2026-03-28T23:00:00Z", "2026-03-29T22:00:00Z"],
+    ]) {
+      const [from, to] = [Date.parse(start), Date.parse(end)];
+      await getDb().delete(tasks);
+      await getDb()
+        .insert(tasks)
+        .values(
+          [from - 1, from, to - 1, to].map((time, index) => ({
+            userId,
+            title: `${index}`,
+            dueDate: day,
+            completedAt: new Date(time),
+          })),
+        );
+      const days = { from: day, to: day };
+      const getTitles = (found: { title: string }[]) =>
+        found.map(({ title }) => title).sort();
+      expect(
+        getTitles(await listCompletedTasksOfDays(userId, days, ZURICH)),
+      ).toEqual(["1", "2"]);
+      expect(
+        getTitles(await listTasksOfDays(userId, days, "2027-01-01", ZURICH)),
+      ).toEqual(["1", "2"]);
+      expect(
+        getTitles(await listBoardTasks(userId, null, day, ZURICH)),
+      ).toEqual(["1", "2", "3"]);
+    }
+  });
+
   it("list what a review of the week needs", async () => {
     const done = (title: string, completedAt: string) => ({
       ...input({ title, dueDate: null }),

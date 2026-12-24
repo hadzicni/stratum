@@ -51,9 +51,21 @@ export function listInTreeOrder<T extends PageNode>(pages: T[]): T[] {
   return list(buildPageTree(pages));
 }
 
+const indexes = new WeakMap<PageNode[], Map<string, PageNode>>();
+
+/** Kept for each list, since the path of many pages is often asked for at once. */
+function getIndex<T extends PageNode>(pages: T[]): Map<string, T> {
+  let byId = indexes.get(pages);
+  if (!byId) {
+    byId = new Map(pages.map((page) => [page.id, page]));
+    indexes.set(pages, byId);
+  }
+  return byId as Map<string, T>;
+}
+
 /** Returns the pages that contain a page, outermost first. */
 export function getAncestors<T extends PageNode>(pages: T[], id: string): T[] {
-  const byId = new Map(pages.map((page) => [page.id, page]));
+  const byId = getIndex(pages);
   const ancestors: T[] = [];
   let parentId = byId.get(id)?.parentId;
   while (parentId) {

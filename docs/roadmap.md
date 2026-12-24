@@ -168,7 +168,7 @@ stays neutral. Depth, type and spacing do the work.
 
 - [x] **Accessibility:** every view and dialog is checked for names, order, focus,
       contrast and announcements, and what was found is fixed.
-- [ ] **Speed:** no view loads code or data it does not show, and slow queries have an
+- [x] **Speed:** no view loads code or data it does not show, and slow queries have an
       index. Measured before and after with a large demo account.
 - [ ] **One look:** all views next to each other in both themes and at 320 px, with the
       differences in spacing, type and motion removed.
@@ -277,3 +277,6 @@ stays neutral. Depth, type and spacing do the work.
 - A day that is over or in another month has a lighter number, not a faded one, which could
   not be read. What is moved with the keyboard is said by a screen reader with its new
   place.
+- The search reads the text of all pages of a user, which takes about 50 ms for 1500 long
+  ones. An index for parts of words would need an extension of PostgreSQL, which not every
+  server allows, so there is none.
