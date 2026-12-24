@@ -27,6 +27,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import type { Column } from "@/lib/board";
 import { startDrag } from "@/lib/drag";
 import { formatLongDate, getDayParts } from "@/lib/due-date";
 import { addMonths, getMonthHref, getMonthTitle, toColumns } from "@/lib/month";
@@ -72,6 +73,7 @@ type MonthProps = {
   dates: string[];
   tasks: MonthTask[];
   lists: List[];
+  columns: Column[];
   today: string;
   /** The days that have a note. */
   noteDays: string[];
@@ -83,6 +85,7 @@ export function Month({
   dates,
   tasks: savedTasks,
   lists,
+  columns,
   today,
   noteDays,
 }: MonthProps) {
@@ -305,6 +308,7 @@ export function Month({
           card={openedRow}
           task={tasks.find(({ id }) => id === opened.task.id) ?? opened.task}
           lists={lists}
+          columns={columns}
           today={today}
           onColumn={(column) =>
             startChange(() => moveOnBoardAction({ id: opened.task.id, column }))

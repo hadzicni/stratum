@@ -25,7 +25,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import { getColumn, type ColumnId } from "@/lib/board";
+import {
+  getColumn,
+  isInProgress,
+  type Column,
+  type ColumnId,
+} from "@/lib/board";
 import { formatDueDate, formatShortDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
@@ -42,6 +47,7 @@ export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
   task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
   lists: List[];
+  columns: Column[];
   today: string;
   /** Hidden where the surrounding page already shows it. */
   hideDueDate?: boolean;
@@ -145,6 +151,7 @@ function useKeptFocus(row: RefObject<HTMLElement | null>, busy: boolean) {
 export function TaskItem({
   task,
   lists,
+  columns,
   today,
   hideDueDate,
   hideList,
@@ -174,6 +181,7 @@ export function TaskItem({
   const found = useIsFoundTask(id, row);
   const keepFocus = useKeptFocus(row, busy);
   const completed = column === "done";
+  const inProgress = isInProgress(column);
   const overdue = !completed && dueDate !== null && dueDate < today;
   // Known before the server has answered, where it is shown at all.
   const completedOn = completed
@@ -287,7 +295,7 @@ export function TaskItem({
         "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
           ? // What is being done lies on top, and what is done sinks back.
-            "bg-card py-2.5 pr-1.5 pl-3 shadow-card transition-[box-shadow] duration-quick select-none in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring data-picked:inset-ring data-picked:inset-ring-foreground/60 compact:py-1.5 compact:text-sm"
+            "bg-card py-2.5 pr-1.5 pl-3 shadow-card transition-[box-shadow] duration-quick select-none in-data-doing:bg-card-doing in-data-doing:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring data-picked:inset-ring data-picked:inset-ring-foreground/60 compact:py-1.5 compact:text-sm"
           : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted compact:py-1",
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
@@ -323,7 +331,7 @@ export function TaskItem({
                 }
               : {
                   "data-weekday": date && getWeekday(date),
-                  "data-doing": column === "doing" ? "" : undefined,
+                  "data-doing": inProgress ? "" : undefined,
                   checked: completed,
                   onCheckedChange: handleToggle,
                 })}
@@ -382,8 +390,10 @@ export function TaskItem({
                   </DayTag>
                 ))
               )}
-              {column === "doing" && !board && (
-                <span className="font-medium text-foreground">Doing</span>
+              {inProgress && !board && (
+                <span className="font-medium text-foreground">
+                  {columns.find(({ id }) => id === column)?.title}
+                </span>
               )}
               {task.repeat && (
                 <span
@@ -457,6 +467,7 @@ export function TaskItem({
           board && "absolute top-1.5 right-1.5 compact:top-0.5",
         )}
         disabled={busy}
+        columns={columns}
         column={column}
         onColumn={handleColumn}
         board={board}
@@ -472,6 +483,7 @@ export function TaskItem({
         card={row}
         task={task}
         lists={lists}
+        columns={columns}
         today={today}
         onColumn={handleColumn}
         onDelete={handleDelete}

@@ -3,11 +3,13 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import type { List, Task } from "@/db/schema";
+import type { Column } from "@/lib/board";
 
 export type PageTasks = {
   pageId: string;
   tasks: Task[];
   lists: List[];
+  columns: Column[];
   today: string;
 };
 

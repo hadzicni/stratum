@@ -25,7 +25,7 @@ import { TaskIcon } from "@/components/task-icon";
 import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
 import type { List } from "@/db/schema";
-import { COLUMNS, getColumn } from "@/lib/board";
+import { getColumn, type Column } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import {
   getAncestors,
@@ -69,13 +69,19 @@ function findActions(actions: Action[], text: string): Option[] {
 export function TaskActions({
   task,
   lists,
+  columns,
   today,
   open,
   onBack,
   onClose,
-}: ActionsProps & { task: FoundTask; lists: List[]; today: string }) {
+}: ActionsProps & {
+  task: FoundTask;
+  lists: List[];
+  columns: Column[];
+  today: string;
+}) {
   const [text, setText] = useState("");
-  const changeTasks = useChangeTasks({ today, lists });
+  const changeTasks = useChangeTasks({ today, lists, columns });
   const [, startChange] = useServerChange();
   const column = getColumn(task);
 
@@ -131,20 +137,22 @@ export function TaskActions({
         {
           title: "Status",
           options: findActions(
-            COLUMNS.filter(({ id }) => id !== column).map(({ id, title }) => ({
-              id,
-              name: title,
-              icon: (
-                <TaskIcon
-                  task={{
-                    dueDate: task.dueDate,
-                    doing: id === "doing",
-                    completedAt: id === "done" ? new Date() : null,
-                  }}
-                />
-              ),
-              run: () => change({ column: id }),
-            })),
+            columns
+              .filter(({ id }) => id !== column)
+              .map(({ id, title }) => ({
+                id,
+                name: title,
+                icon: (
+                  <TaskIcon
+                    task={{
+                      dueDate: task.dueDate,
+                      statusId: id === "todo" ? null : id,
+                      completedAt: id === "done" ? new Date() : null,
+                    }}
+                  />
+                ),
+                run: () => change({ column: id }),
+              })),
             text,
           ),
         },

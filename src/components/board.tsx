@@ -30,12 +30,13 @@ import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import {
   applyBoardChange,
-  COLUMNS,
   getColumn,
   getNeighbor,
   getNextCard,
   getRange,
   getStep,
+  isInProgress,
+  type Column,
   type ColumnId,
 } from "@/lib/board";
 import {
@@ -62,11 +63,12 @@ type Place = { column: ColumnId; beforeId: string | null };
 /** How far next to the board a card is let go to stay where it was. */
 const LEAVE_PX = 40;
 
-const EMPTY: Record<ColumnId, string> = {
-  todo: "Nothing to do. Add a task, or write one inside a page.",
-  doing: "Nothing in progress. Drag a task here when you start on it.",
-  done: "What you finish stays here for seven days.",
-};
+const getEmptyText = (column: ColumnId) =>
+  column === "todo"
+    ? "Nothing to do. Add a task, or write one inside a page."
+    : column === "done"
+      ? "What you finish stays here for seven days."
+      : "Nothing in progress. Drag a task here when you start on it.";
 
 /** Finds the column at the pointer, and the card that the dragged one lies above. */
 function findPlace(
@@ -89,7 +91,7 @@ function findPlace(
     .elementFromPoint(pointer.x, pointer.y)
     ?.closest<HTMLElement>("[data-shows]");
   if (button) {
-    showColumn(button.dataset.shows as ColumnId);
+    showColumn(button.dataset.shows!);
   }
   const sections = [
     ...board.querySelectorAll<HTMLElement>("[data-column]"),
@@ -98,7 +100,7 @@ function findPlace(
     sections.findLast(
       (section) => section.getBoundingClientRect().left <= pointer.x,
     ) ?? sections[0];
-  const column = section.dataset.column as ColumnId;
+  const column = section.dataset.column!;
   if (column === "done") {
     return { column, beforeId: null };
   }
@@ -132,11 +134,13 @@ const isArrow = (key: string) =>
 export function Board({
   tasks: savedTasks,
   lists,
+  columns: allColumns,
   list,
   today,
 }: {
   tasks: BoardTask[];
   lists: List[];
+  columns: Column[];
   /** The list that all of the tasks are in, if it is the board of one. */
   list?: List;
   today: string;
@@ -161,7 +165,7 @@ export function Board({
   const { setOpen: setNewTaskOpen } = useNewTask();
   /** Of a filtered board, small screens show the first column that has something. */
   const getFirstColumn = (filter: BoardFilter) => {
-    const found = COLUMNS.find(({ id }) =>
+    const found = allColumns.find(({ id }) =>
       allTasks.some(
         (task) => getColumn(task) === id && matchesFilter(task, filter, today),
       ),
@@ -180,7 +184,7 @@ export function Board({
     undefined,
   );
   const headingId = useId();
-  const changeTasks = useChangeTasks({ today, lists });
+  const changeTasks = useChangeTasks({ today, lists, columns: allColumns });
   const [selection, setSelection] = useState<{
     ids: string[];
     /** Where a range starts: the card that was selected last. */
@@ -207,7 +211,7 @@ export function Board({
         : tasks,
     [tasks, drag, today],
   );
-  const columns = COLUMNS.map((column) => ({
+  const columns = allColumns.map((column) => ({
     ...column,
     tasks: shownTasks.filter((task) => getColumn(task) === column.id),
   }));
@@ -312,7 +316,7 @@ export function Board({
       card.querySelector<HTMLElement>(CARD_TITLE)?.focus();
     } else {
       focus.current = { id, on: "card" };
-      setShown(column.dataset.column as ColumnId);
+      setShown(column.dataset.column!);
     }
   }
 
@@ -331,7 +335,7 @@ export function Board({
       return;
     }
     const from = columns.find(({ tasks }) => tasks.some((t) => t.id === id))!;
-    const to = altKey ? undefined : COLUMNS[Number(key) - 1];
+    const to = altKey ? undefined : allColumns[Number(key) - 1];
     if (key === "x" && !altKey) {
       select(id);
     } else if (key === "d" && !altKey && !selecting) {
@@ -512,8 +516,9 @@ export function Board({
                 key={column}
                 aria-labelledby={`${headingId}-${column}`}
                 data-column={column}
+                data-doing={isInProgress(column) ? "" : undefined}
                 className={cn(
-                  "min-h-48 min-w-0 flex-col rounded-xl bg-column data-[column=doing]:bg-column-doing data-[column=done]:bg-transparent lg:min-h-0 @2xl/board:flex",
+                  "min-h-48 min-w-0 flex-col rounded-xl bg-column data-doing:bg-column-doing data-[column=done]:bg-transparent lg:min-h-0 @2xl/board:flex",
                   column === shown ? "flex" : "hidden",
                 )}
               >
@@ -539,6 +544,7 @@ export function Board({
                         key={task.id}
                         task={task}
                         lists={lists}
+                        columns={allColumns}
                         today={today}
                         hideList={!!list}
                         onPointerDown={
@@ -588,7 +594,7 @@ export function Board({
                       <li className="px-2 py-1 text-sm text-muted-foreground">
                         {isFiltering(filter)
                           ? "Nothing here with this filter."
-                          : EMPTY[column]}
+                          : getEmptyText(column)}
                       </li>
                     )
                   )}
@@ -617,6 +623,7 @@ export function Board({
       <SelectionBar
         count={selected.length}
         lists={lists}
+        columns={allColumns}
         today={today}
         onChange={changeSelected}
         onClear={clearSelection}

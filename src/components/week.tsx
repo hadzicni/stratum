@@ -33,6 +33,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import type { Column } from "@/lib/board";
 import type { DayNote } from "@/lib/day-note";
 import { startDrag } from "@/lib/drag";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
@@ -71,6 +72,7 @@ type WeekProps = {
   dates: string[];
   tasks: WeekTask[];
   lists: List[];
+  columns: Column[];
   today: string;
   /** The open tasks after this week. */
   later: { count: number; next: string | null };
@@ -97,6 +99,7 @@ export function Week({
   tasks: savedTasks,
   notes,
   lists,
+  columns,
   today,
   later,
 }: WeekProps) {
@@ -231,6 +234,7 @@ export function Week({
               }
               note={notes.find((note) => note.day === day.date)}
               lists={lists}
+              columns={columns}
               today={today}
               open={day.date === openDate}
               fadeIn={moved}
@@ -292,6 +296,7 @@ function WeekDay({
   earlier,
   note,
   lists,
+  columns,
   today,
   open,
   fadeIn,
@@ -306,6 +311,7 @@ function WeekDay({
   earlier: WeekTask[];
   note?: DayNote;
   lists: List[];
+  columns: Column[];
   today: string;
   open: boolean;
   fadeIn: boolean;
@@ -317,7 +323,7 @@ function WeekDay({
 }) {
   const contentId = useId();
   const isToday = date === today;
-  const listProps = { lists, today, hideDueDate: true };
+  const listProps = { lists, columns, today, hideDueDate: true };
   const openProps = {
     ...listProps,
     onMove: (task: Task, to: string | null) => onMove([task], to),

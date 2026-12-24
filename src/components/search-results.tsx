@@ -5,6 +5,7 @@ import { PageIcon } from "@/components/page-icon";
 import { TaskList } from "@/components/task-list";
 import { ViewLink } from "@/components/view-link";
 import { listLists } from "@/db/lists";
+import { listColumns } from "@/db/statuses";
 import { searchPages } from "@/db/pages";
 import { searchTasks } from "@/db/tasks";
 import { getPageTitle } from "@/lib/page-tree";
@@ -19,10 +20,11 @@ export async function SearchResults({ query }: { query: unknown }) {
   const user = await requireUser();
   const { today, timeZone, storedTimeZone } = await getToday();
   const words = getSearchWords(query);
-  const [pages, tasks, lists] = await Promise.all([
+  const [pages, tasks, lists, columns] = await Promise.all([
     searchPages(user.id, words, MAX_RESULTS),
     searchTasks(user.id, words, timeZone, MAX_RESULTS),
     listLists(user.id),
+    listColumns(user.id),
   ]);
 
   const found = pages.length + tasks.length;
@@ -83,7 +85,12 @@ export async function SearchResults({ query }: { query: unknown }) {
       {tasks.length > 0 && (
         <section>
           <h2 className="mb-1.5 text-lg font-semibold tracking-tight">Tasks</h2>
-          <TaskList tasks={tasks} lists={lists} today={today} />
+          <TaskList
+            tasks={tasks}
+            lists={lists}
+            columns={columns}
+            today={today}
+          />
         </section>
       )}
     </div>

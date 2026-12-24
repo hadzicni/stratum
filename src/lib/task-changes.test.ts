@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { getColumns } from "./board";
 import {
   describeChange,
   parseTaskIds,
@@ -22,7 +23,8 @@ describe("parseTaskIds", () => {
 
 describe("parseTasksChange", () => {
   it.each([
-    { column: "doing" },
+    { column: "todo" },
+    { column: ID },
     { dueDate: TODAY },
     { dueDate: null },
     { listId: ID },
@@ -47,7 +49,7 @@ describe("parseTasksChange", () => {
 describe("parseTaskStates", () => {
   const state: TaskState = {
     id: ID,
-    doing: false,
+    statusId: null,
     position: 3,
     completedAt: new Date(),
     dueDate: TODAY,
@@ -61,7 +63,7 @@ describe("parseTaskStates", () => {
 
   it.each([
     { id: "1" },
-    { doing: 1 },
+    { statusId: "doing" },
     { position: 1.5 },
     { position: 1e12 },
     { completedAt: "2026-12-24" },
@@ -75,9 +77,11 @@ describe("parseTaskStates", () => {
 
 describe("describeChange", () => {
   const lists = [{ id: ID, name: "Work" }];
+  const columns = getColumns([{ id: ID, title: "Waiting" }]);
 
   it.each([
     [["a"], { column: "done" }, 'Moved "a" to "Done"'],
+    [["a"], { column: ID }, 'Moved "a" to "Waiting"'],
     [["a", "b"], { dueDate: TODAY }, "Moved 2 tasks to today"],
     [["a", "b"], { dueDate: "2026-12-25" }, "Moved 2 tasks to tomorrow"],
     [["a", "b"], { dueDate: null }, "Removed the date of 2 tasks"],
@@ -86,8 +90,8 @@ describe("describeChange", () => {
     [["a", "b"], { deleted: true }, "Deleted 2 tasks"],
     [[], { column: "done" }, "Nothing to change"],
   ] as const)("describes %j %j", (titles, change, expected) => {
-    expect(describeChange([...titles], change, { today: TODAY, lists })).toBe(
-      expected,
-    );
+    expect(
+      describeChange([...titles], change, { today: TODAY, lists, columns }),
+    ).toBe(expected);
   });
 });

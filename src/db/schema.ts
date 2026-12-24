@@ -93,6 +93,29 @@ export const lists = pgTable(
 
 export type List = typeof lists.$inferSelect;
 
+/**
+ * What a user calls the stages between "To do" and "Done", the columns of the board from
+ * left to right.
+ */
+export const statuses = pgTable(
+  "statuses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    position: integer("position").notNull(),
+  },
+  (table) => [
+    check(
+      "statuses_title_length",
+      sql`char_length(${table.title}) between 1 and 30`,
+    ),
+    index("statuses_user_id_idx").on(table.userId),
+  ],
+);
+
 export const pages = pgTable(
   "pages",
   {
@@ -203,7 +226,13 @@ export const tasks = pgTable(
     repeatOf: uuid("repeat_of").references((): AnyPgColumn => tasks.id, {
       onDelete: "set null",
     }),
-    // Whether an open task is in the column "Doing" of the board.
+    // Unset for "To do", where the tasks of a deleted status go. A completed task
+    // keeps it for when it is reopened.
+    statusId: uuid("status_id").references(() => statuses.id, {
+      onDelete: "set null",
+    }),
+    // Whether it has a status. Only written, for the version before `statuses`, which
+    // may still be running. Remove it in the release after that.
     doing: boolean("doing").notNull().default(false),
     // The place in its column. New tasks have 0 and come first, by due date.
     position: integer("position").notNull().default(0),
@@ -234,6 +263,7 @@ export const tasks = pgTable(
     // Finds the few open tasks among all that were ever completed.
     index("tasks_user_id_completed_at_idx").on(table.userId, table.completedAt),
     index("tasks_list_id_idx").on(table.listId),
+    index("tasks_status_id_idx").on(table.statusId),
     // Includes the user, so that a task can only be in a page of its owner.
     foreignKey({
       name: "tasks_page_fk",

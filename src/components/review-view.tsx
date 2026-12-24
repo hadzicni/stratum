@@ -1,6 +1,7 @@
 import { DateSync } from "@/components/date-sync";
 import { Review } from "@/components/review";
 import { listLists } from "@/db/lists";
+import { listColumns } from "@/db/statuses";
 import { listCompletedTasksOfDays, listOpenTasksUntil } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
 import { getReviewWeek } from "@/lib/review";
@@ -14,10 +15,11 @@ export async function ReviewView({ day }: { day: unknown }) {
   const week = getReviewWeek(day, today);
   const from = week[0];
   const to = week[week.length - 1];
-  const [done, open, lists] = await Promise.all([
+  const [done, open, lists, columns] = await Promise.all([
     listCompletedTasksOfDays(user.id, { from, to }, timeZone),
     listOpenTasksUntil(user.id, addDays(to, 7)),
     listLists(user.id),
+    listColumns(user.id),
   ]);
 
   return (
@@ -29,6 +31,7 @@ export async function ReviewView({ day }: { day: unknown }) {
         done={done}
         open={open}
         lists={lists}
+        columns={columns}
         today={today}
       />
     </>

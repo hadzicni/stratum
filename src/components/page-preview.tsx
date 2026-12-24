@@ -137,6 +137,7 @@ function Preview({
           pages={linkedPages}
           linkedTasks={[]}
           lists={[]}
+          columns={[]}
           today={today}
         >
           <div className="mt-1.5 max-h-64 [zoom:0.84] overflow-hidden mask-b-from-60%">
@@ -144,6 +145,7 @@ function Preview({
               content={content}
               tasks={[]}
               lists={[]}
+              columns={[]}
               today={today}
               renderTask={(blockId, text) => (
                 <TaskLine
@@ -180,7 +182,7 @@ function TaskLine({
   return (
     <div className="flex items-center gap-2.5 py-1 [&_svg]:size-4.5 [&_svg]:shrink-0">
       <TaskIcon
-        task={task ?? { dueDate: null, doing: false, completedAt: null }}
+        task={task ?? { dueDate: null, statusId: null, completedAt: null }}
       />
       <span
         className={cn(

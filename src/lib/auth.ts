@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 
 import { getDb } from "@/db";
 import * as authSchema from "@/db/auth-schema";
+import { createFirstStatus } from "@/db/statuses";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { isSignUpEnabled } from "@/lib/sign-up";
 
@@ -17,6 +18,9 @@ function createAuth() {
       minPasswordLength: MIN_PASSWORD_LENGTH,
     },
     user: { deleteUser: { enabled: true } },
+    databaseHooks: {
+      user: { create: { after: ({ id }) => createFirstStatus(id) } },
+    },
     // Often enough to say on which day a device was used last.
     session: { updateAge: 60 * 60 },
     // Nothing uses them: one tells whether a password is right, without the limit below,

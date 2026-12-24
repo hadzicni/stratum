@@ -54,6 +54,7 @@ import { useWhatsNew } from "@/components/whats-new";
 import type { PageSummary } from "@/db/pages";
 import type { List } from "@/db/schema";
 import { downloadEverything } from "@/lib/download";
+import type { Column } from "@/lib/board";
 import { formatDueDate, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
@@ -83,7 +84,12 @@ const VIEWS = [
   { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
 
-type MenuProps = { pages: PageSummary[]; lists: List[]; today: string };
+type MenuProps = {
+  pages: PageSummary[];
+  lists: List[];
+  columns: Column[];
+  today: string;
+};
 
 /** The found task or page whose actions are shown. */
 type Subject = { task: FoundTask } | { page: PageSummary; moving?: boolean };
@@ -144,6 +150,7 @@ export function CommandMenu(props: MenuProps) {
 function Menu({
   pages,
   lists,
+  columns,
   today,
   recentIds,
   text,
@@ -526,6 +533,7 @@ function Menu({
         <TaskActions
           task={subject.task}
           lists={lists}
+          columns={columns}
           today={today}
           open={() => showTask(subject.task)}
           {...actions}

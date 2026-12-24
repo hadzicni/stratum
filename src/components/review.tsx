@@ -22,6 +22,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import type { Column } from "@/lib/board";
 import { formatLongDate, getDayParts } from "@/lib/due-date";
 import {
   getRestDate,
@@ -51,6 +52,7 @@ export function Review({
   done,
   open: savedOpen,
   lists,
+  columns,
   today,
 }: {
   week: string[];
@@ -58,6 +60,7 @@ export function Review({
   /** All open tasks until the end of the week after. */
   open: ListedTask[];
   lists: List[];
+  columns: Column[];
   today: string;
 }) {
   const [open, showMoves] = useOptimistic(savedOpen, applyMoves<ListedTask>);
@@ -79,6 +82,7 @@ export function Review({
 
   const listProps = {
     lists,
+    columns,
     today,
     onMove: (task: Task, date: string | null) => handleMove([task], date),
   };
@@ -138,7 +142,13 @@ export function Review({
           .filter(({ tasks }) => tasks.length > 0)
           .map(({ date, tasks }) => (
             <DayGroup key={date} date={date} today={today} count={tasks.length}>
-              <TaskList tasks={tasks} lists={lists} today={today} hideDueDate />
+              <TaskList
+                tasks={tasks}
+                lists={lists}
+                columns={columns}
+                today={today}
+                hideDueDate
+              />
             </DayGroup>
           ))}
       </Part>

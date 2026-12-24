@@ -1,4 +1,3 @@
-import { COLUMNS } from "@/lib/board";
 import { cn } from "@/lib/utils";
 
 const Bar = ({ className }: { className?: string }) => (
@@ -46,9 +45,9 @@ export function LoadingBoard() {
         className="@container/board lg:flex lg:flex-1 lg:flex-col"
       >
         <div className="grid gap-2 lg:flex-1 @2xl/board:grid-cols-3">
-          {COLUMNS.map(({ id }) => (
+          {Array.from({ length: 3 }, (_, index) => (
             <div
-              key={id}
+              key={index}
               className="h-72 rounded-xl bg-column last:bg-transparent nth-2:bg-column-doing lg:h-auto not-first:@max-2xl/board:hidden"
             />
           ))}

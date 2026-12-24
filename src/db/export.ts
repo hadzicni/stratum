@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { listLists } from "@/db/lists";
 import { selectShown } from "@/db/page-tasks";
 import { pages, tasks } from "@/db/schema";
+import { listColumns } from "@/db/statuses";
 import { countTasks, listAllTasks } from "@/db/tasks";
 import { listTemplates } from "@/db/templates";
 import { visiblePages } from "@/db/visible-pages";
@@ -13,29 +14,32 @@ import type { ExportedData } from "@/lib/markdown/archive";
 export async function getExportedData(
   userId: string,
 ): Promise<Omit<ExportedData, "timeZone">> {
-  const [userPages, userTasks, shown, lists, templates] = await Promise.all([
-    getDb()
-      .select({
-        id: pages.id,
-        parentId: pages.parentId,
-        title: pages.title,
-        icon: pages.icon,
-        content: pages.content,
-        day: pages.day,
-      })
-      .from(pages)
-      .where(visiblePages(userId))
-      .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id)),
-    listAllTasks(userId),
-    selectShown(getDb(), userId, isNull(tasks.deletedAt)),
-    listLists(userId),
-    listTemplates(userId),
-  ]);
+  const [userPages, userTasks, shown, lists, columns, templates] =
+    await Promise.all([
+      getDb()
+        .select({
+          id: pages.id,
+          parentId: pages.parentId,
+          title: pages.title,
+          icon: pages.icon,
+          content: pages.content,
+          day: pages.day,
+        })
+        .from(pages)
+        .where(visiblePages(userId))
+        .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id)),
+      listAllTasks(userId),
+      selectShown(getDb(), userId, isNull(tasks.deletedAt)),
+      listLists(userId),
+      listColumns(userId),
+      listTemplates(userId),
+    ]);
   return {
     pages: userPages,
     tasks: userTasks,
     shownTasks: new Map(shown.map((task) => [task.blockId!, task])),
     lists,
+    columns,
     templates,
   };
 }

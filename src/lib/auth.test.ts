@@ -6,6 +6,7 @@ import {
   lists,
   pages,
   session,
+  statuses,
   tasks,
   templates,
   user,
@@ -67,6 +68,13 @@ describe("sign-up", () => {
     await post("/sign-up/email", account);
     expect(await getDb().select().from(user)).toMatchObject([
       { seenRelease: version },
+    ]);
+  });
+
+  it("gives new users a first status", async () => {
+    await post("/sign-up/email", account);
+    expect(await getDb().select().from(statuses)).toMatchObject([
+      { title: "Doing" },
     ]);
   });
 
@@ -269,7 +277,15 @@ describe("delete account", () => {
 
     expect(response.status).toBe(200);
     expect(await getSession(cookie)).toBeNull();
-    for (const table of [pages, lists, tasks, templates, session, accounts]) {
+    for (const table of [
+      pages,
+      lists,
+      statuses,
+      tasks,
+      templates,
+      session,
+      accounts,
+    ]) {
       const rows = await getDb().select({ userId: table.userId }).from(table);
       expect(new Set(rows.map(({ userId }) => userId))).toEqual(
         new Set([otherId]),

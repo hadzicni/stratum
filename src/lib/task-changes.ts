@@ -1,5 +1,5 @@
 import type { Task } from "@/db/schema";
-import { COLUMNS, type ColumnId } from "@/lib/board";
+import { isColumnId, type Column, type ColumnId } from "@/lib/board";
 import { formatDueDate, isTomorrow, parseDueDate } from "@/lib/due-date";
 import { isId } from "@/lib/task-input";
 
@@ -14,7 +14,7 @@ export type TasksChange =
 export type TaskState = Pick<
   Task,
   | "id"
-  | "doing"
+  | "statusId"
   | "position"
   | "completedAt"
   | "dueDate"
@@ -38,7 +38,7 @@ const isIdOrNull = (value: unknown) => value === null || isId(value);
 /** Validates a change sent by a client. */
 export function parseTasksChange(input: unknown): TasksChange | null {
   const { column, dueDate, listId, deleted } = Object(input);
-  if (COLUMNS.some(({ id }) => id === column)) {
+  if (isColumnId(column)) {
     return { column };
   }
   if (isDate(dueDate)) {
@@ -57,11 +57,18 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
   }
   const states: TaskState[] = [];
   for (const state of input) {
-    const { id, doing, position, completedAt, dueDate, repeatStart, listId } =
-      Object(state);
+    const {
+      id,
+      statusId,
+      position,
+      completedAt,
+      dueDate,
+      repeatStart,
+      listId,
+    } = Object(state);
     if (
       !isId(id) ||
-      typeof doing !== "boolean" ||
+      !isIdOrNull(statusId) ||
       !Number.isInteger(position) ||
       Math.abs(position) > 1_000_000 ||
       !(
@@ -76,7 +83,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
     }
     states.push({
       id,
-      doing,
+      statusId,
       position,
       completedAt,
       dueDate,
@@ -92,7 +99,15 @@ export function describeChange(
   /** The titles of the tasks that did change. */
   titles: string[],
   change: TasksChange,
-  { today, lists }: { today: string; lists: { id: string; name: string }[] },
+  {
+    today,
+    lists,
+    columns,
+  }: {
+    today: string;
+    lists: { id: string; name: string }[];
+    columns: Column[];
+  },
 ): string {
   if (titles.length === 0) {
     return "Nothing to change";
@@ -103,8 +118,8 @@ export function describeChange(
     return `Deleted ${tasks}`;
   }
   if ("column" in change) {
-    const { title } = COLUMNS.find(({ id }) => id === change.column)!;
-    return `Moved ${tasks} to "${title}"`;
+    const column = columns.find(({ id }) => id === change.column);
+    return column ? `Moved ${tasks} to "${column.title}"` : `Moved ${tasks}`;
   }
   if ("listId" in change) {
     const list = lists.find(({ id }) => id === change.listId);
