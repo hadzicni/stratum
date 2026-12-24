@@ -47,8 +47,8 @@ and `Backspace` removes an empty one; pasting a list adds one for each line.
 task of a repeating one starts with all steps open.
 
 The board also works by keyboard. The arrow keys go from card to card, `1`, `2` and `3`
-move a card to "To do", "Doing" and "Done", `Alt+↑/↓` moves it up and down, and `Enter`
-opens it.
+move a card to "To do", "Doing" and "Done", `Alt+↑/↓` moves it up and down, `d` duplicates
+it, and `Enter` opens it.
 
 "Filter" (`f`) shows only certain lists, only what is due today or only what is overdue. A
 click on "2 due today" or "1 overdue" above the board does the same. The filter is in the

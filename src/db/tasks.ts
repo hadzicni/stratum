@@ -14,6 +14,7 @@ import {
   lt,
   lte,
   min,
+  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -484,12 +485,70 @@ export async function placeTask(
       beforeId,
     );
     await tx.update(tasks).set({ doing }).where(ownTask(userId, id));
-    // Counts from 1, so that new tasks come first.
-    await tx.execute(sql`
-      update tasks set position = ordered.position
-      from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
-      where tasks.id = ordered.id and tasks.user_id = ${userId}
-    `);
+    await saveOrder(tx, userId, order);
+  });
+}
+
+/** Counts from 1, so that new tasks come first. */
+const saveOrder = (
+  tx: Pick<ReturnType<typeof getDb>, "execute">,
+  userId: string,
+  order: string[],
+) =>
+  tx.execute(sql`
+    update tasks set position = ordered.position
+    from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
+    where tasks.id = ordered.id and tasks.user_id = ${userId}
+  `);
+
+/**
+ * Adds a copy of a task that is still to do, below the task if that is too. It does
+ * not repeat, and is not in the page of the task. Returns its ID.
+ */
+export async function duplicateTask(
+  userId: string,
+  id: string,
+  today: string,
+): Promise<string | undefined> {
+  return getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    const [task] = await tx.select().from(tasks).where(ownTask(userId, id));
+    if (!task) {
+      return undefined;
+    }
+    const { title, notes, listId, dueDate, steps } = task;
+    const [copy] = await tx
+      .insert(tasks)
+      .values({
+        userId,
+        title,
+        notes,
+        listId,
+        steps: steps.map((step) => ({ ...step, done: false })),
+        // It would be overdue from the start.
+        dueDate: dueDate && dueDate < today ? today : dueDate,
+      })
+      .returning({ id: tasks.id });
+    if (getColumn(task) === "todo") {
+      const column = await tx
+        .select({ id: tasks.id })
+        .from(tasks)
+        .where(
+          and(
+            visibleTo(userId),
+            isNull(tasks.completedAt),
+            eq(tasks.doing, false),
+            ne(tasks.id, copy.id),
+          ),
+        )
+        .orderBy(...boardOrder);
+      await saveOrder(
+        tx,
+        userId,
+        column.flatMap((task) => (task.id === id ? [id, copy.id] : [task.id])),
+      );
+    }
+    return copy.id;
   });
 }
 

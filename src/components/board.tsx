@@ -55,6 +55,7 @@ import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
 import type { Box } from "@/lib/glide";
 import { describeChange, type TasksChange } from "@/lib/task-changes";
+import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
 
@@ -160,6 +161,7 @@ export function Board({
     [allTasks, filter, today],
   );
   const [, startMove] = useTransition();
+  const duplicate = useDuplicateTask();
   const { setOpen: setNewTaskOpen } = useNewTask();
   /** Of a filtered board, small screens show the first column that has something. */
   const getFirstColumn = (filter: BoardFilter) => {
@@ -320,6 +322,8 @@ export function Board({
     const to = altKey ? undefined : COLUMNS[Number(key) - 1];
     if (key === "x" && !altKey) {
       select(id);
+    } else if (key === "d" && !altKey && !selecting) {
+      startMove(() => duplicate(from.tasks.find((task) => task.id === id)!));
     } else if (to && selecting) {
       focus.current = { id, on: "card" };
       changeSelected({ column: to.id });
