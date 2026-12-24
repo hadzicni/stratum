@@ -61,6 +61,9 @@ function createAuth() {
       minPasswordLength: MIN_PASSWORD_LENGTH,
     },
     user: {
+      // Better Auth insists on one name, which is the first one here.
+      fields: { name: "firstName" },
+      additionalFields: { lastName: { type: "string", required: true } },
       deleteUser: { enabled: true },
       // Nothing sends emails, so the new one cannot be verified.
       changeEmail: { enabled: true, updateEmailWithoutVerification: true },

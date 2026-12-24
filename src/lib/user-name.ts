@@ -1,6 +1,6 @@
 export const MAX_USER_NAME_LENGTH = 100;
 
-/** Returns a name on one line, or null if there is none or it is too long. */
+/** Returns a first or last name on one line, or null if there is none or it is too long. */
 export function parseUserName(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;

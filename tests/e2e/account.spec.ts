@@ -11,14 +11,15 @@ import {
 test("registers, signs out and signs in again", async ({ page }) => {
   const user = createUser();
   await page.goto("/register");
-  await page.getByLabel("Name").fill(user.name);
+  await page.getByLabel("First name").fill(user.name);
+  await page.getByLabel("Last name").fill(user.lastName);
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByLabel("Repeat password").fill(user.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL("/board");
 
-  await page.getByRole("link", { name: "Ada , profile" }).click();
+  await page.getByRole("link", { name: "Ada Lovelace , profile" }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
 
@@ -37,6 +38,32 @@ test("shows nothing to someone who is not signed in", async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL("/login");
   }
+});
+
+test("changes the first and last name, but never to nothing", async ({
+  page,
+  baseURL,
+}) => {
+  await signUp(page, baseURL!);
+  await page.goto("/profile");
+  const first = page.getByRole("textbox", { name: "First name" });
+  const last = page.getByRole("textbox", { name: "Last name" });
+  const profile = (name: string) =>
+    page.getByRole("link", { name: `${name} , profile` });
+
+  await insist(
+    () => last.fill("King"),
+    () => expect(profile("Ada King")).toBeVisible({ timeout: 2000 }),
+  );
+
+  await first.fill("");
+  await last.fill("Byron");
+  await expect(first).toHaveValue("Ada");
+  await expect(profile("Ada Byron")).toBeVisible();
+
+  await page.reload();
+  await expect(first).toHaveValue("Ada");
+  await expect(last).toHaveValue("Byron");
 });
 
 test("changes the email, which signs in from then on", async ({

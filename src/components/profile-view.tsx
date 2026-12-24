@@ -22,7 +22,7 @@ import { formatTime, toDateString } from "@/lib/today";
 
 /** What belongs to the user, on every device. */
 export async function ProfileView(): Promise<ReactNode> {
-  const { id, name, email, sessionId } = await requireUser();
+  const { id, firstName, lastName, email, sessionId } = await requireUser();
   const [{ today, timeZone }, counts, devices, pictureId, birthDate] =
     await Promise.all([
       getToday(),
@@ -52,7 +52,12 @@ export async function ProfileView(): Promise<ReactNode> {
   return (
     <>
       <header className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 md:mb-12">
-        <UserNameField name={name} email={email} pictureId={pictureId} />
+        <UserNameField
+          firstName={firstName}
+          lastName={lastName}
+          email={email}
+          pictureId={pictureId}
+        />
         <SignOutButton />
       </header>
       <div className="divide-y *:py-8 *:first:pt-0">

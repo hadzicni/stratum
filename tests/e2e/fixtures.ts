@@ -12,7 +12,9 @@ export const test = base.extend({
 });
 
 export const createUser = () => ({
+  // The first name, as Better Auth calls it.
   name: "Ada",
+  lastName: "Lovelace",
   email: `${randomUUID()}@example.com`,
   password: randomUUID(),
 });

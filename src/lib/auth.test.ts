@@ -17,7 +17,8 @@ import { version } from "./repository";
 
 const ORIGIN = "http://localhost:3000";
 const account = {
-  name: "User",
+  name: "Ada",
+  lastName: "Lovelace",
   email: "user@example.com",
   password: "a-long-test-password",
 };
@@ -60,8 +61,12 @@ describe("sign-up", () => {
     const current = await getSession(toCookieHeader(response));
     expect(current?.user).toMatchObject({
       name: account.name,
+      lastName: account.lastName,
       email: account.email,
     });
+    expect(await getDb().select().from(user)).toMatchObject([
+      { firstName: account.name, lastName: account.lastName },
+    ]);
   });
 
   it("does not show new users what is new", async () => {
@@ -95,6 +100,7 @@ describe("sign-up", () => {
   it.each([
     [{ ...account, password: "short" }, "PASSWORD_TOO_SHORT"],
     [{ ...account, email: "not-an-email" }, "VALIDATION_ERROR"],
+    [{ ...account, lastName: undefined }, "MISSING_FIELD"],
   ])("rejects invalid input %#", async (input, code) => {
     const response = await post("/sign-up/email", input);
     expect(response.status).toBe(400);

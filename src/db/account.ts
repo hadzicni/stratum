@@ -3,8 +3,11 @@ import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { session, user } from "@/db/schema";
 
-export async function renameUser(userId: string, name: string): Promise<void> {
-  await getDb().update(user).set({ name }).where(eq(user.id, userId));
+export async function renameUser(
+  userId: string,
+  name: { firstName: string; lastName: string },
+): Promise<void> {
+  await getDb().update(user).set(name).where(eq(user.id, userId));
 }
 
 /** The date of birth of a user, or null if they have not said it. */

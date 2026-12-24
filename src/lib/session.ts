@@ -7,7 +7,8 @@ import { getAuth } from "@/lib/auth";
 
 export type CurrentUser = {
   id: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   sessionId: string;
 };
@@ -21,8 +22,8 @@ export const getUser = cache(async (): Promise<CurrentUser | null> => {
   if (!session) {
     return null;
   }
-  const { id, name, email } = session.user;
-  return { id, name, email, sessionId: session.session.id };
+  const { id, name: firstName, lastName, email } = session.user;
+  return { id, firstName, lastName, email, sessionId: session.session.id };
 });
 
 /** Returns the signed-in user, or redirects to the login page. */

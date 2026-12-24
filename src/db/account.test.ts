@@ -41,8 +41,8 @@ beforeEach(async () => {
   const users = await getDb()
     .insert(user)
     .values([
-      { name: "User", email: "user@example.com" },
-      { name: "Other", email: "other@example.com" },
+      { firstName: "User", lastName: "Name", email: "user@example.com" },
+      { firstName: "Other", lastName: "Name", email: "other@example.com" },
     ])
     .returning({ id: user.id });
   [userId, otherUserId] = users.map(({ id }) => id);
@@ -106,9 +106,15 @@ it("signs out all devices but this one", async () => {
 });
 
 it("renames only the user", async () => {
-  await renameUser(userId, "Ada");
-  const names = await getDb().select().from(user).where(eq(user.name, "Ada"));
-  expect(names.map(({ id }) => id)).toEqual([userId]);
+  await renameUser(userId, { firstName: "Ada", lastName: "Lovelace" });
+  const names = await getDb()
+    .select({ firstName: user.firstName, lastName: user.lastName })
+    .from(user)
+    .orderBy(user.firstName);
+  expect(names).toEqual([
+    { firstName: "Ada", lastName: "Lovelace" },
+    { firstName: "Other", lastName: "Name" },
+  ]);
 });
 
 it("changes and removes the date of birth of only the user", async () => {

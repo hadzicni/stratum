@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-error";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { MAX_USER_NAME_LENGTH } from "@/lib/user-name";
 
 function AuthForm({
   submitLabel,
@@ -97,16 +98,18 @@ async function signIn(formData: FormData) {
 }
 
 async function register(formData: FormData) {
-  const name = String(formData.get("name")).trim();
+  const firstName = String(formData.get("first-name")).trim();
+  const lastName = String(formData.get("last-name")).trim();
   const password = String(formData.get("password"));
-  if (!name) {
-    return "Enter your name.";
+  if (!firstName || !lastName) {
+    return "Enter your first and last name.";
   }
   if (password !== formData.get("repeated-password")) {
     return "The passwords do not match.";
   }
   const { error } = await authClient.signUp.email({
-    name,
+    name: firstName,
+    lastName,
     email: String(formData.get("email")),
     password,
   });
@@ -139,7 +142,20 @@ export function RegisterForm() {
       pendingLabel="Creating account…"
       submit={register}
     >
-      <FormField label="Name" name="name" autoComplete="name" maxLength={100} />
+      <div className="grid grid-cols-2 gap-3">
+        <FormField
+          label="First name"
+          name="first-name"
+          autoComplete="given-name"
+          maxLength={MAX_USER_NAME_LENGTH}
+        />
+        <FormField
+          label="Last name"
+          name="last-name"
+          autoComplete="family-name"
+          maxLength={MAX_USER_NAME_LENGTH}
+        />
+      </div>
       <FormField
         label="Email"
         name="email"
