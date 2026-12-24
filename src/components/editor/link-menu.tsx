@@ -25,6 +25,7 @@ import { getPageTitle } from "@/lib/page-tree";
 import { useRecent } from "@/lib/recent";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import { useSearch } from "@/lib/use-search";
+import { useServerChange } from "@/lib/use-server-change";
 
 const MAX_PAGES = 6;
 const MAX_TASKS = 5;
@@ -46,6 +47,7 @@ export function LinkMenu({
   const { tasks } = useSearch(words.join(" "));
   const pages = allPages.filter(({ id, trashed }) => id !== pageId && !trashed);
   const recentIds = useRecent(pageId);
+  const [, startCreate] = useServerChange();
 
   const insert = (
     type: "pageMention" | "taskMention",
@@ -66,7 +68,10 @@ export function LinkMenu({
     insert("pageMention", { id: page.id, title: getPageTitle(page) }, range);
   }
 
-  async function create(title: string, range: Range) {
+  const create = (title: string, range: Range) =>
+    startCreate(() => createPage(title, range));
+
+  async function createPage(title: string, range: Range) {
     linkQuery.close(editor);
     const { id } = await createPageAction(pageId, title);
     if (!id || editor.isDestroyed) {

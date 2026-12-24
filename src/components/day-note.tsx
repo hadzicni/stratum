@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { NotebookPenIcon } from "lucide-react";
 
@@ -10,11 +9,12 @@ import { Button } from "@/components/ui/button";
 import { VIEW_CHANGE, ViewLink } from "@/components/view-link";
 import { getDayNoteLabel, type DayNote } from "@/lib/day-note";
 import { cn } from "@/lib/utils";
+import { useServerChange } from "@/lib/use-server-change";
 
 /** Returns a function that opens the page of a day, and creates it if needed. */
 export function useOpenDayNote() {
   const router = useRouter();
-  const [opening, startOpen] = useTransition();
+  const [opening, startOpen] = useServerChange();
 
   const openDayNote = (day: string) =>
     startOpen(async () => {

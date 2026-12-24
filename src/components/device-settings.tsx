@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  startTransition,
   useOptimistic,
   useRef,
   useSyncExternalStore,
@@ -20,6 +19,7 @@ import {
 import { SettingsSection } from "@/components/settings-section";
 import type { Settings } from "@/lib/settings";
 import { useSetTheme } from "@/lib/use-set-theme";
+import { useServerChange } from "@/lib/use-server-change";
 
 type Option<T extends string> = { value: T; label: string; picture: ReactNode };
 
@@ -84,15 +84,21 @@ export function ThemeSetting() {
 
 export function DeviceSettings({ settings }: { settings: Settings }) {
   const [current, show] = useOptimistic(settings);
+  const [, startSave] = useServerChange();
 
   function save(change: Partial<Settings>) {
     const next = { ...current, ...change };
     // The views that Next.js keeps hidden change with it.
     document.documentElement.dataset.density = next.density;
-    startTransition(async () => {
-      show(next);
-      await saveSettingsAction(next);
-    });
+    startSave(
+      async () => {
+        show(next);
+        await saveSettingsAction(next);
+      },
+      () => {
+        document.documentElement.dataset.density = settings.density;
+      },
+    );
   }
 
   return (

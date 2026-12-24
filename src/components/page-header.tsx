@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState, useTransition } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { EllipsisIcon, SmilePlusIcon, StarIcon } from "lucide-react";
 
 import {
@@ -26,6 +26,7 @@ import { formatDueDate } from "@/lib/due-date";
 import { getAncestors, getPageTitle } from "@/lib/page-tree";
 import { cn } from "@/lib/utils";
 import { getDayHref } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 // As high as a line of the title.
 const iconClass =
@@ -46,7 +47,7 @@ export function PageHeader({
   const ancestors = getAncestors(pages, id);
   const favorite = page.favoritedAt !== null;
   const [pickingIcon, setPickingIcon] = useState(false);
-  const [, startChange] = useTransition();
+  const [, startChange] = useServerChange();
 
   // Next.js keeps hidden pages, so close the picker when leaving.
   useEffect(() => () => setPickingIcon(false), []);

@@ -21,6 +21,7 @@ import {
 import { useOfferUndo } from "@/components/undo";
 import type { List } from "@/db/schema";
 import { formatDueDate, getAddedMessage, parseDueDate } from "@/lib/due-date";
+import { describeFailure } from "@/lib/failure";
 import { completeList, parseQuickAdd, suggestLists } from "@/lib/quick-add";
 import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
@@ -142,7 +143,7 @@ function NewTaskForm({
         repeat,
         listId,
         steps,
-      });
+      }).catch((error) => ({ id: undefined, error: describeFailure(error) }));
       if (id) {
         onClose();
         offerUndo({

@@ -6,7 +6,6 @@ import {
   useOptimistic,
   useRef,
   useState,
-  useTransition,
   type CSSProperties,
   type DragEvent,
 } from "react";
@@ -38,6 +37,7 @@ import {
   type PageTree,
 } from "@/lib/page-tree";
 import { cn } from "@/lib/utils";
+import { useServerChange } from "@/lib/use-server-change";
 
 const MAX_INDENT_LEVEL = 7;
 const EXPAND_AFTER_MS = 600;
@@ -50,7 +50,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   const currentId = pathname.startsWith("/pages/")
     ? pathname.slice("/pages/".length)
     : undefined;
-  const [, startMove] = useTransition();
+  const [, startMove] = useServerChange();
   const [pages, movePage] = useOptimistic(
     savedPages,
     (current, { id, target }: { id: string; target: MoveTarget }) =>

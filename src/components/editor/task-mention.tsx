@@ -5,7 +5,6 @@ import {
   useOptimistic,
   useRef,
   useState,
-  useTransition,
   type KeyboardEvent,
 } from "react";
 import {
@@ -23,6 +22,7 @@ import { getColumn, type ColumnId } from "@/lib/board";
 import { TaskMention } from "@/lib/editor/extensions";
 import { useDeleteTask } from "@/lib/use-delete-task";
 import { getWeekday } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 const circleClass =
   "absolute top-[0.12em] left-0 size-[1.05em] disabled:opacity-100 [&_svg]:size-[0.75em]";
@@ -74,7 +74,7 @@ function LinkedTask({ task }: { task: ListedTask }) {
   const titleRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [column, showColumn] = useOptimistic(getColumn(task));
-  const [, startChange] = useTransition();
+  const [, startChange] = useServerChange();
   const deleteTask = useDeleteTask();
   const done = column === "done";
 

@@ -5,7 +5,6 @@ import {
   useOptimistic,
   useRef,
   useState,
-  useTransition,
   ViewTransition,
   type KeyboardEvent,
   type PointerEvent,
@@ -42,6 +41,7 @@ import {
   groupByDay,
   type Day,
 } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 const EARLIER_MONTH = "earlier-month";
 const LATER_MONTH = "later-month";
@@ -87,7 +87,7 @@ export function Month({
   noteDays,
 }: MonthProps) {
   const [tasks, showMoves] = useOptimistic(savedTasks, applyMoves<MonthTask>);
-  const [, startChange] = useTransition();
+  const [, startChange] = useServerChange();
   const moveTasks = useMoveTasks(today);
   const deleteTask = useDeleteTask();
   const root = useRef<HTMLDivElement>(null);

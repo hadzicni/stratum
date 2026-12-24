@@ -11,6 +11,7 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { describeFailure } from "@/lib/failure";
 import { MAX_PAGE_TITLE_LENGTH } from "@/lib/page-input";
 import { UNTITLED, type PageNode } from "@/lib/page-tree";
 
@@ -31,10 +32,14 @@ export function RenamePageDialog({
     event.preventDefault();
     const title = String(new FormData(event.currentTarget).get("title"));
     startRename(async () => {
-      const result = await renamePageAction(page.id, title);
-      setError(result.status === "invalid" ? result.error : undefined);
-      if (result.status !== "invalid") {
-        onOpenChange(false);
+      try {
+        const result = await renamePageAction(page.id, title);
+        setError(result.status === "invalid" ? result.error : undefined);
+        if (result.status !== "invalid") {
+          onOpenChange(false);
+        }
+      } catch (error) {
+        setError(describeFailure(error));
       }
     });
   }

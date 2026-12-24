@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useState } from "react";
+import { useState } from "react";
 import {
   CalendarArrowUpIcon,
   CalendarOffIcon,
@@ -16,12 +16,7 @@ import {
 } from "lucide-react";
 
 import type { FoundTask } from "@/app/api/search/route";
-import {
-  movePageAction,
-  restorePageAction,
-  setPageFavoriteAction,
-  trashPageAction,
-} from "@/app/page-actions";
+import { movePageAction, setPageFavoriteAction } from "@/app/page-actions";
 import { CommandList, type Option } from "@/components/command-list";
 import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
@@ -45,6 +40,8 @@ import type { TasksChange } from "@/lib/task-changes";
 import { useChangeTasks } from "@/lib/use-change-tasks";
 import { downloadPage } from "@/lib/download";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
+import { useServerChange } from "@/lib/use-server-change";
+import { useTrashPage } from "@/lib/use-trash-page";
 import { addDays } from "@/lib/week";
 
 /** An option that is found by its name. */
@@ -79,11 +76,12 @@ export function TaskActions({
 }: ActionsProps & { task: FoundTask; lists: List[]; today: string }) {
   const [text, setText] = useState("");
   const changeTasks = useChangeTasks({ today, lists });
+  const [, startChange] = useServerChange();
   const column = getColumn(task);
 
   function change(change: TasksChange) {
     onClose();
-    startTransition(() => changeTasks([task], change));
+    startChange(() => changeTasks([task], change));
   }
 
   const toDateAction = (name: string, date: string): Action => ({
@@ -207,13 +205,14 @@ export function PageActions({
 }: ActionsProps & { page: PageSummary; onMove: () => void }) {
   const [text, setText] = useState("");
   const duplicatePage = useDuplicatePage();
-  const offerUndo = useOfferUndo();
+  const trashPage = useTrashPage();
+  const [, startChange] = useServerChange();
   const title = getPageTitle(page);
   const favorite = page.favoritedAt !== null;
 
   function run(action: () => Promise<void>) {
     onClose();
-    startTransition(action);
+    startChange(action);
   }
 
   return (
@@ -273,14 +272,7 @@ export function PageActions({
                 id: "trash",
                 name: "Move to trash",
                 icon: <Trash2Icon />,
-                run: () =>
-                  run(async () => {
-                    await trashPageAction(page.id);
-                    offerUndo({
-                      message: `Moved "${title}" to the trash`,
-                      undo: () => restorePageAction(page.id),
-                    });
-                  }),
+                run: () => run(() => trashPage(page)),
               },
             ],
             text,
@@ -305,6 +297,7 @@ export function MovePageActions({
   recentIds: string[];
 }) {
   const [text, setText] = useState("");
+  const [, startMove] = useServerChange();
   const offerUndo = useOfferUndo();
   const title = getPageTitle(page);
   const words = getSearchWords(text);
@@ -322,7 +315,7 @@ export function MovePageActions({
     const siblings = pages.filter(({ parentId }) => parentId === page.parentId);
     const next = siblings[siblings.indexOf(page) + 1];
     onClose();
-    startTransition(async () => {
+    startMove(async () => {
       const { moved } = await movePageAction(page.id, target?.id ?? null, null);
       offerUndo(
         moved

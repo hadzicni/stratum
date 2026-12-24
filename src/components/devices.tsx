@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useOptimistic, useRef } from "react";
+import { useOptimistic, useRef } from "react";
 import {
   LaptopIcon,
   MonitorSmartphoneIcon,
@@ -14,6 +14,7 @@ import { Glide } from "@/components/glide";
 import { Button } from "@/components/ui/button";
 import { useOfferUndo } from "@/components/undo";
 import type { DeviceKind } from "@/lib/device";
+import { useServerChange } from "@/lib/use-server-change";
 
 const ICONS = {
   phone: SmartphoneIcon,
@@ -42,10 +43,11 @@ export function Devices({ devices }: { devices: ListedDevice[] }) {
     (current, hidden: ListedDevice[]) =>
       current.filter((device) => !hidden.includes(device)),
   );
+  const [, startSignOut] = useServerChange();
   const others = shown.filter(({ current }) => !current);
 
   function signOut(device?: ListedDevice) {
-    startTransition(async () => {
+    startSignOut(async () => {
       hide(device ? [device] : others);
       await signOutDeviceAction(device?.id);
       offerUndo({

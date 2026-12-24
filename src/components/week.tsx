@@ -6,7 +6,6 @@ import {
   useOptimistic,
   useRef,
   useState,
-  useTransition,
   ViewTransition,
   type ComponentProps,
   type PointerEvent,
@@ -51,6 +50,7 @@ import {
   groupByDay,
   type Day,
 } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 const MAX_DOTS = 6;
 
@@ -101,7 +101,7 @@ export function Week({
   later,
 }: WeekProps) {
   const [tasks, showMoves] = useOptimistic(savedTasks, applyMoves<WeekTask>);
-  const [, startMove] = useTransition();
+  const [, startMove] = useServerChange();
   const moveTasks = useMoveTasks(today);
   const days = groupByDay(tasks, dates, today);
   const openDate = getOpenDay(dates, useSearchParams().get("day"), today);

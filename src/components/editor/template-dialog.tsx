@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import { XIcon } from "lucide-react";
 
 import {
@@ -15,6 +15,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import { getPageTitle } from "@/lib/page-tree";
 import { BUILT_IN_TEMPLATES, type Template } from "@/lib/templates";
+import { useServerChange } from "@/lib/use-server-change";
 
 /** Lets the user choose what an empty page starts with. */
 export function TemplateDialog({
@@ -32,8 +33,8 @@ export function TemplateDialog({
   /** Called when the list of templates is another one. */
   onChange: () => Promise<void>;
 }) {
-  const [applying, startApply] = useTransition();
-  const [, startDelete] = useTransition();
+  const [applying, startApply] = useServerChange();
+  const [, startDelete] = useServerChange();
   const [chosen, setChosen] = useState<string>();
   const offerUndo = useOfferUndo();
 

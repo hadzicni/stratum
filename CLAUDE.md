@@ -184,6 +184,9 @@ with all of their days.
   its tasks and filters them in the browser.
 - The steps of a task are in `tasks.steps`, which `parseSteps()` checks. Only
   `setStepDone()` changes one of them alone.
+- Start whatever the server does with `useServerChange()` instead of `useTransition()`. A
+  form or dialog shows `describeFailure()` itself. Anything else would replace the whole
+  view when the connection is lost, together with what was typed.
 - Change several tasks with `changeTasksAction()`. It returns how they were, which
   `restoreTasksAction()` puts back. `SelectionBar` offers it for the selected cards.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps

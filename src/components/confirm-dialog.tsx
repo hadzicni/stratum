@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +9,7 @@ import {
   DialogClose,
   DialogContent,
 } from "@/components/ui/dialog";
+import { describeFailure } from "@/lib/failure";
 
 /** Asks before something that cannot be undone. */
 export function ConfirmDialog({
@@ -27,10 +28,20 @@ export function ConfirmDialog({
   onConfirm: () => Promise<void>;
 }) {
   const [pending, startConfirm] = useTransition();
+  const [error, setError] = useState<string>();
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(open) => {
+        setError(undefined);
+        onOpenChange(open);
+      }}
+    >
       <DialogContent title={title} description={description} role="alertdialog">
+        <p aria-live="polite" className="text-sm text-destructive empty:hidden">
+          {error}
+        </p>
         <DialogActions>
           <DialogClose render={<Button variant="ghost" />} disabled={pending}>
             Cancel
@@ -40,8 +51,13 @@ export function ConfirmDialog({
             disabled={pending}
             onClick={() =>
               startConfirm(async () => {
-                await onConfirm();
-                onOpenChange(false);
+                try {
+                  await onConfirm();
+                  setError(undefined);
+                  onOpenChange(false);
+                } catch (error) {
+                  setError(describeFailure(error));
+                }
               })
             }
           >

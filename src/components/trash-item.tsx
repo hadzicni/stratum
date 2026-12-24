@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { restorePageAction } from "@/app/page-actions";
 import { DeleteForeverDialog } from "@/components/delete-forever-dialog";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { TrashedPage } from "@/db/pages";
 import { getPageTitle } from "@/lib/page-tree";
+import { useServerChange } from "@/lib/use-server-change";
 
 export function TrashItem({
   page,
@@ -21,7 +22,7 @@ export function TrashItem({
 }) {
   const { id, icon, deletedOn, pagesInside } = page;
   const title = getPageTitle(page);
-  const [restoring, startRestore] = useTransition();
+  const [restoring, startRestore] = useServerChange();
   const [deleting, setDeleting] = useState(false);
 
   return (
