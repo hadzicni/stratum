@@ -208,8 +208,7 @@ with all of their days.
   `completedAt` and `statusId`. The user's own `statuses` are between "To do" (`null`) and
   "Done", which are always there. Pass on what `listColumns()` returns, and ask
   `isInProgress()` instead of comparing with one of them. Both ends can have another name
-  (`user.todoTitle`, `user.doneTitle`), so never write "To do" or "Done" for a column. `tasks.doing` is only written, for
-  the version before. Change it with `moveOnBoardAction()`; `placeTask()` keeps
+  (`user.todoTitle`, `user.doneTitle`), so never write "To do" or "Done" for a column. Change it with `moveOnBoardAction()`; `placeTask()` keeps
   the order. A list is the same board with only its tasks.
 - The filter of the board is in the address, read by `parseFilter()`. The board has all of
   its tasks and filters them in the browser.

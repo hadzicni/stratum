@@ -80,11 +80,6 @@ const toOwnList = (userId: string, listId: string | null) =>
 const inStatus = (statusId: string | null) =>
   statusId ? eq(tasks.statusId, statusId) : isNull(tasks.statusId);
 
-const toStatus = (statusId: string | null) => ({
-  statusId,
-  doing: statusId !== null,
-});
-
 const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
   ...input,
   listId: toOwnList(userId, listId),
@@ -527,7 +522,7 @@ export async function placeTask(
       id,
       beforeId,
     );
-    await tx.update(tasks).set(toStatus(statusId)).where(ownTask(userId, id));
+    await tx.update(tasks).set({ statusId }).where(ownTask(userId, id));
     await saveOrder(tx, userId, order);
   });
 }
@@ -552,7 +547,7 @@ export async function deleteStatus(userId: string, id: string): Promise<void> {
     // Also those that are done or in the trash.
     await tx
       .update(tasks)
-      .set(toStatus(null))
+      .set({ statusId: null })
       .where(and(eq(tasks.userId, userId), inStatus(id)));
     await tx.delete(statuses).where(eq(statuses.id, id));
     await saveOrder(
@@ -754,7 +749,7 @@ export async function changeTasks(
       const top = Math.min(first ?? 0, 0) - changedIds.length;
       await tx
         .update(tasks)
-        .set(toStatus(statusId))
+        .set({ statusId })
         .where(inArray(tasks.id, changedIds));
       await saveOrder(
         tx,
@@ -787,14 +782,12 @@ export async function restoreTasks(
     await lockOrder(tx, userId);
     for (const { id, listId, dueDate, statusId, ...state } of states) {
       const { position } = state;
-      const status = toStatus(
-        await findStatusId(tx, userId, statusId ?? "todo"),
-      );
+      const ownStatusId = await findStatusId(tx, userId, statusId ?? "todo");
       const own = and(eq(tasks.id, id), eq(tasks.userId, userId));
       const [task] = await tx
         .update(tasks)
         // The place is what a next task takes over.
-        .set({ deletedAt: null, ...status, position })
+        .set({ deletedAt: null, statusId: ownStatusId, position })
         .where(own)
         .returning();
       if (task?.completedAt && !state.completedAt) {
