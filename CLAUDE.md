@@ -62,6 +62,8 @@ shadcn/ui style. It is built around the week: seven strips, one of them open.
 - How strong these colors are is set once per theme in `globals.css`
   (`--day-shade`, `--day-tint-shade`). Keep them quiet.
 - Everything else is neutral, also `primary`: buttons, links and the current page.
+- The app icon is an open day between two others, in fixed colors. Keep `Logo`,
+  `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
 - Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
   `DayTag`. Errors use `destructive`.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
