@@ -10,6 +10,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 ENV NEXT_OUTPUT=standalone
 RUN pnpm build
+# The standalone server lacks its source maps, which the log needs.
+RUN cp -R .next/server .next/standalone/.next/
 
 FROM base AS runtime
 ENV NODE_ENV=production

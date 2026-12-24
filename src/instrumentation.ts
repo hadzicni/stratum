@@ -1,10 +1,29 @@
+import type { Instrumentation } from "next";
+
 /** Runs once before the server accepts requests. */
 export async function register() {
-  if (
-    process.env.NEXT_RUNTIME === "nodejs" &&
-    process.env.MIGRATE_ON_START === "true"
-  ) {
-    const { runMigrations } = await import("@/db/migrate");
-    await runMigrations();
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { installLog } = await import("@/lib/log");
+    installLog();
+    const { version } = await import("@/lib/repository");
+    console.info(`Stratum ${version} is starting`);
+    if (process.env.MIGRATE_ON_START === "true") {
+      const { runMigrations } = await import("@/db/migrate");
+      await runMigrations();
+    }
+    const { isSignUpEnabled } = await import("@/lib/sign-up");
+    console.info(
+      `Stratum is ready, registration is ${isSignUpEnabled() ? "open" : "closed"}`,
+    );
   }
 }
+
+export const onRequestError: Instrumentation.onRequestError = async (
+  error,
+  request,
+) => {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { logRequestError } = await import("@/lib/log");
+    logRequestError(error, request);
+  }
+};

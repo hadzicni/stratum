@@ -102,6 +102,10 @@ function createAuth() {
         }
       }),
     },
+    logger: {
+      log: (level, message, ...values) =>
+        console[level](`Auth: ${message}`, ...values),
+    },
     advanced: { database: { generateId: "uuid" } },
     // Must stay the last plugin.
     plugins: [nextCookies()],

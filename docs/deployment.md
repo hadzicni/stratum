@@ -39,8 +39,7 @@ certificate provider. The host must match `BETTER_AUTH_URL`.
 
 ## 4. Deploy and close registration
 
-1. Deploy the application and check the logs for
-   `Database migrations are up to date.`
+1. Deploy the application and check the logs for `Stratum is ready`.
 2. Open the domain and create your account.
 3. Set `DISABLE_SIGN_UP=true` and deploy again, unless anyone who can reach the
    app may create an account.
@@ -58,6 +57,21 @@ database. Run a manual backup and restore it once to make sure it works.
   next change. If GitHub cannot reach Dokploy, for example in a home network,
   deploy by hand. The version at the bottom of the sidebar shows what is
   running.
+- **Logs:** each line starts with `INFO`, `WARN` or `ERROR`, by which Dokploy colors them.
+  An error says which request failed, why and where in the code, but never what someone
+  wrote or searched for:
+
+  ```
+  INFO  Stratum 0.10.0 is starting
+  INFO  Database is up to date, applied 4 migrations
+  INFO  Stratum is ready, registration is closed
+  ERROR GET /completed: relation "tasks" does not exist (42P01), reference 615501426
+          at countCompletedByDay (src/db/tasks.ts:264:16)
+  ```
+
+  The error page shows the same reference. Requests that worked are only in the access
+  log of Traefik.
+
 - **Downtime:** by default, the old container stops before the new one starts. To
   avoid the gap, set this under **Advanced > Swarm Settings > Update Config**:
 

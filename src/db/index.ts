@@ -15,7 +15,7 @@ export function getDb(): Db {
     const db = drizzle(url);
     // Without a listener, a lost idle connection is an uncaught exception.
     db.$client.on("error", (error) => {
-      console.error("Lost an idle database connection:", error.message);
+      console.warn("Lost an idle database connection", error);
     });
     globalForDb.stratumDb = db;
   }
