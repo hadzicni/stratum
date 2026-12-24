@@ -25,7 +25,7 @@ export function SaveStatus({
     <div
       role={failed ? "alert" : "status"}
       className={cn(
-        "pointer-events-none fixed right-4 bottom-4 z-30 max-w-[calc(100vw-2rem)] rounded-md px-2.5 py-1.5 text-sm transition-opacity duration-200 md:max-w-sm",
+        "pointer-events-none fixed right-4 bottom-4 z-30 max-w-[calc(100vw-2rem)] rounded-md px-2.5 py-1.5 text-sm transition-opacity duration-calm md:max-w-sm",
         failed
           ? "bg-popover text-destructive shadow-raised"
           : "bg-background/90 text-muted-foreground",

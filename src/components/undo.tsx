@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -25,32 +26,44 @@ const UndoContext = createContext<(offer: UndoOffer) => void>(() => {});
 export const useOfferUndo = () => useContext(UndoContext);
 
 export function UndoProvider({ children }: { children: ReactNode }) {
-  const [offer, setOffer] = useState<UndoOffer>();
+  // It stays while it leaves, so that it can be seen going.
+  const [{ offer, leaving, count }, setState] = useState<{
+    offer?: UndoOffer;
+    leaving?: boolean;
+    count: number;
+  }>({ count: 0 });
   // Someone about to undo should not see the button disappear.
   const [paused, setPaused] = useState(false);
   const [undoing, startUndo] = useTransition();
 
+  const showOffer = useCallback(
+    (offer: UndoOffer) =>
+      setState(({ count }) => ({ offer, count: count + 1 })),
+    [],
+  );
+  const leave = () => setState((state) => ({ ...state, leaving: true }));
+
   useEffect(() => {
-    if (!offer || paused || undoing) {
+    if (!offer || leaving || paused || undoing) {
       return;
     }
-    const timer = setTimeout(() => setOffer(undefined), VISIBLE_FOR_MS);
+    const timer = setTimeout(leave, VISIBLE_FOR_MS);
     return () => clearTimeout(timer);
-  }, [offer, paused, undoing]);
+  }, [offer, leaving, paused, undoing]);
 
   function handleUndo() {
     if (offer?.undo) {
       const { undo } = offer;
       startUndo(async () => {
         await undo();
-        setOffer(undefined);
+        leave();
         setPaused(false);
       });
     }
   }
 
   return (
-    <UndoContext value={setOffer}>
+    <UndoContext value={showOffer}>
       {children}
       <div
         role="status"
@@ -58,7 +71,15 @@ export function UndoProvider({ children }: { children: ReactNode }) {
       >
         {offer && (
           <div
-            className="pointer-events-auto flex max-w-full animate-in items-center gap-3 rounded-lg bg-foreground py-1.5 pr-1.5 pl-4 text-sm text-background shadow-raised duration-200 fade-in slide-in-from-bottom-3"
+            // The next message comes in anew.
+            key={count}
+            data-leaving={leaving ? "" : undefined}
+            className="pointer-events-auto flex max-w-full animate-in items-center gap-3 rounded-xl bg-foreground py-1.5 pr-1.5 pl-4 text-sm text-background shadow-raised duration-calm ease-settle zoom-in-95 fade-in slide-in-from-bottom-4 data-leaving:pointer-events-none data-leaving:animate-out data-leaving:duration-quick data-leaving:fill-mode-forwards data-leaving:zoom-out-95 data-leaving:fade-out data-leaving:slide-out-to-bottom-2"
+            onAnimationEnd={(event) => {
+              if (leaving && event.target === event.currentTarget) {
+                setState(({ count }) => ({ count }));
+              }
+            }}
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
@@ -71,7 +92,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
                 size="sm"
                 className="text-background underline underline-offset-4 hover:bg-background/15 hover:text-background focus-visible:outline-background"
                 onClick={handleUndo}
-                disabled={undoing}
+                disabled={undoing || leaving}
               >
                 Undo
               </Button>

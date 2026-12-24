@@ -257,7 +257,7 @@ function WeekDay({
       data-open={open ? "" : undefined}
       data-drop={isDropTarget ? "" : undefined}
       {...dropProps}
-      className="group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl bg-day-tint px-4 transition-[flex-grow,background-color] duration-400 ease-settle not-data-open:hover:bg-day-line data-drop:bg-day-line data-drop:inset-ring-2 data-drop:inset-ring-day lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:bg-day-open data-open:px-0 data-open:inset-ring data-open:inset-ring-day-line lg:data-open:grow-8"
+      className="group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl bg-day-tint px-4 transition-[flex-grow,background-color] duration-travel ease-settle not-data-open:hover:bg-day-line data-drop:bg-day-line data-drop:inset-ring-2 data-drop:inset-ring-day lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:bg-day-open data-open:px-0 data-open:inset-ring data-open:inset-ring-day-line lg:data-open:grow-8"
     >
       <h2 className="group-data-open/day:px-5 group-data-open/day:pt-5 lg:px-2.5 lg:pt-4 lg:group-data-open/day:px-7 lg:group-data-open/day:pt-6 xl:px-3.5 xl:group-data-open/day:px-9">
         <button
@@ -292,7 +292,7 @@ function WeekDay({
           id={contentId}
           className={cn(
             "px-5 pt-4 pb-6 lg:min-h-0 lg:w-[calc((100cqw-2.25rem)*8/14)] lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pt-6 xl:pr-18 xl:pl-9",
-            fadeIn && "animate-in duration-300 fade-in",
+            fadeIn && "animate-in duration-calm fade-in",
           )}
         >
           <div className="max-w-2xl space-y-6">

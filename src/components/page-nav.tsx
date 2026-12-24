@@ -11,6 +11,7 @@ import {
   type DragEvent,
 } from "react";
 import { usePathname } from "next/navigation";
+import { Collapsible } from "@base-ui/react/collapsible";
 import {
   ChevronRightIcon,
   EllipsisIcon,
@@ -62,6 +63,13 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
     .sort((a, b) => a.favoritedAt!.getTime() - b.favoritedAt!.getTime());
   const { createPage, creating } = useCreatePage();
   const { expanded, setExpanded } = useExpandedPages();
+  // The tree unfolds when the user asks for it, not when it is loaded.
+  const [unfolds, setUnfolds] = useState(false);
+
+  function unfold(ids: string[], open: boolean) {
+    setUnfolds(true);
+    setExpanded(ids, open);
+  }
 
   // Shows where the current page is. The user can still collapse it again.
   useEffect(() => {
@@ -77,7 +85,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
 
   function handleMove(id: string, target: MoveTarget) {
     if (target.parentId) {
-      setExpanded([target.parentId], true);
+      unfold([target.parentId], true);
     }
     startMove(async () => {
       movePage({ id, target });
@@ -88,11 +96,12 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   const drag = usePageDrag({
     pages,
     onMove: handleMove,
-    onHold: (id) => setExpanded([id], true),
+    onHold: (id) => unfold([id], true),
   });
 
   const renderPages = (nodes: PageTree<PageSummary>[], level: number) => (
     <ul
+      data-unfolds={level === 0 && unfolds ? "" : undefined}
       className={cn(
         "space-y-px",
         // Room for the arrows, only when there are any.
@@ -107,7 +116,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
         const open = expanded.has(page.id) && page.children.length > 0;
         const drop = drag.drop?.id === page.id ? drag.drop.place : undefined;
         return (
-          <li key={page.id}>
+          <Collapsible.Root key={page.id} open={open} render={<li />}>
             <div
               className={cn(
                 "group/page relative flex items-center rounded-md",
@@ -138,11 +147,11 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   }
                   aria-expanded={open}
                   className="absolute left-[calc(var(--indent)+0.25rem)] z-10 grid h-6 w-5 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-sidebar-accent-foreground pointer-coarse:left-(--indent) pointer-coarse:h-10 pointer-coarse:w-8"
-                  onClick={() => setExpanded([page.id], !open)}
+                  onClick={() => unfold([page.id], !open)}
                 >
                   <ChevronRightIcon
                     className={cn(
-                      "size-3.5 transition-transform",
+                      "size-3.5 transition-transform duration-calm",
                       open && "rotate-90",
                     )}
                   />
@@ -162,7 +171,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   page={page}
                   pages={pages}
                   onMove={handleMove}
-                  onAddInside={() => setExpanded([page.id], true)}
+                  onAddInside={() => unfold([page.id], true)}
                   trigger={
                     <Button
                       variant="ghost"
@@ -182,7 +191,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   className="hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] pointer-coarse:hidden"
                   disabled={creating}
                   onClick={() => {
-                    setExpanded([page.id], true);
+                    unfold([page.id], true);
                     createPage(page.id);
                   }}
                 >
@@ -190,8 +199,10 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 </Button>
               </div>
             </div>
-            {open && renderPages(page.children, level + 1)}
-          </li>
+            <Collapsible.Panel className="unfold">
+              {renderPages(page.children, level + 1)}
+            </Collapsible.Panel>
+          </Collapsible.Root>
         );
       })}
     </ul>
