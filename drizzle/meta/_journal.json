@@ -43,6 +43,13 @@
       "when": 1798070271071,
       "tag": "0005_add_task_deleted_at",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798073426885,
+      "tag": "0006_add_pages",
+      "breakpoints": true
     }
   ]
 }

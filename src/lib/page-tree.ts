@@ -1,0 +1,98 @@
+export type PageNode = {
+  id: string;
+  parentId: string | null;
+  title: string;
+  icon: string | null;
+};
+
+export type PageTree<T extends PageNode> = T & { children: PageTree<T>[] };
+
+export const UNTITLED = "Untitled";
+
+export const getPageTitle = ({ title }: { title: string }) => title || UNTITLED;
+
+/** Nests pages below their parents and keeps their order. */
+export function buildPageTree<T extends PageNode>(pages: T[]): PageTree<T>[] {
+  const nodes = new Map(
+    pages.map((page) => [page.id, { ...page, children: [] } as PageTree<T>]),
+  );
+  const roots: PageTree<T>[] = [];
+  for (const node of nodes.values()) {
+    const parent = node.parentId ? nodes.get(node.parentId) : undefined;
+    (parent?.children ?? roots).push(node);
+  }
+  return roots;
+}
+
+/** Lists the pages as the open tree shows them, each before its children. */
+export function listInTreeOrder<T extends PageNode>(pages: T[]): T[] {
+  const list = (nodes: PageTree<T>[]): T[] =>
+    nodes.flatMap((node) => [node, ...list(node.children)]);
+  return list(buildPageTree(pages));
+}
+
+/** Returns the pages that contain a page, outermost first. */
+export function getAncestors<T extends PageNode>(pages: T[], id: string): T[] {
+  const byId = new Map(pages.map((page) => [page.id, page]));
+  const ancestors: T[] = [];
+  let parentId = byId.get(id)?.parentId;
+  while (parentId) {
+    const parent = byId.get(parentId);
+    if (!parent || ancestors.includes(parent)) {
+      break;
+    }
+    ancestors.unshift(parent);
+    parentId = parent.parentId;
+  }
+  return ancestors;
+}
+
+/** Returns the page and all pages inside it. */
+export function getSubtreeIds(pages: PageNode[], id: string): Set<string> {
+  const childIds = Map.groupBy(pages, (page) => page.parentId);
+  const ids = new Set([id]);
+  // A set also visits the values that are added while iterating.
+  for (const current of ids) {
+    for (const child of childIds.get(current) ?? []) {
+      ids.add(child.id);
+    }
+  }
+  return ids;
+}
+
+export type MoveTarget = { parentId: string | null; beforeId: string | null };
+
+/** Applies a move to a list of pages in the order of the tree. */
+export function movePageInList<T extends PageNode>(
+  pages: T[],
+  id: string,
+  { parentId, beforeId }: MoveTarget,
+): T[] {
+  const page = pages.find((page) => page.id === id);
+  if (!page) {
+    return pages;
+  }
+  const others = pages.filter((other) => other !== page);
+  const index = beforeId
+    ? others.findIndex((other) => other.id === beforeId)
+    : -1;
+  others.splice(index === -1 ? others.length : index, 0, { ...page, parentId });
+  return others;
+}
+
+/** Returns where a page goes when it moves by one place, if it can. */
+export function getStepTarget(
+  pages: PageNode[],
+  id: string,
+  step: "up" | "down",
+): MoveTarget | null {
+  const parentId = pages.find((page) => page.id === id)?.parentId ?? null;
+  const siblings = pages.filter((page) => page.parentId === parentId);
+  const index = siblings.findIndex((page) => page.id === id);
+  if (step === "up") {
+    return index > 0 ? { parentId, beforeId: siblings[index - 1].id } : null;
+  }
+  return index !== -1 && index < siblings.length - 1
+    ? { parentId, beforeId: siblings[index + 2]?.id ?? null }
+    : null;
+}

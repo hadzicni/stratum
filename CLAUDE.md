@@ -81,6 +81,9 @@ the default shadcn/ui style.
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
 - Every query on user data filters by `userId`. Task queries use `visibleTo()`,
   which also hides deleted tasks.
+- Changes to the page tree lock the user's row first, so two moves at once cannot
+  create a loop. Save text with `useAutosave()`, and pass what the user started
+  from so that another tab is never overwritten unnoticed.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.

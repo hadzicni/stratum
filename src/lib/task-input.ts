@@ -5,10 +5,10 @@ export const MAX_TITLE_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 5000;
 export const MAX_LIST_NAME_LENGTH = 50;
 
-type TextResult = { text: string } | { error: string };
+export type TextResult = { text: string } | { error: string };
 
 /** Trims a text and checks that it can be stored. */
-function parseText(
+export function parseText(
   value: unknown,
   maxLength: number,
   missingMessage?: string,

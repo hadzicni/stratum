@@ -1,9 +1,15 @@
 # Stratum
 
 A calm workspace for pages and tasks. Stratum means layer: tasks lie in layers
-by day, and pages will nest inside each other.
+by day, and pages nest inside each other.
 
 The sidebar leads to every view. On a phone it opens with the menu button.
+
+Pages have a title and an emoji as icon and can contain any number of other
+pages. The sidebar shows them as a tree, where they can be dragged to another
+place; the menu next to each page does the same by keyboard and on a phone.
+Pages marked with the star also appear under "Favorites". Deleted pages stay in
+the trash until they are restored or deleted for good.
 
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today. The "Upcoming" view lists open tasks due later, grouped by day.

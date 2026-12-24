@@ -1,0 +1,337 @@
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  max,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+
+import { getDb } from "@/db";
+import { pages, user, type Page } from "@/db/schema";
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/** A page as shown in the sidebar. */
+export type PageSummary = Pick<
+  Page,
+  "id" | "parentId" | "title" | "icon" | "favoritedAt"
+>;
+
+const summary = {
+  id: pages.id,
+  parentId: pages.parentId,
+  title: pages.title,
+  icon: pages.icon,
+  favoritedAt: pages.favoritedAt,
+};
+
+/** Pages of the user that are not in the trash. */
+const visibleTo = (userId: string) =>
+  and(eq(pages.userId, userId), isNull(pages.deletedAt));
+
+const ownPage = (userId: string, id: string) =>
+  and(eq(pages.id, id), eq(pages.userId, userId));
+
+const visiblePage = (userId: string, id: string) =>
+  and(eq(pages.id, id), visibleTo(userId));
+
+/**
+ * Runs changes to the page tree of a user one after the other, so that two moves
+ * at the same time cannot put two pages inside each other.
+ */
+function changeTree<T>(userId: string, change: (tx: Tx) => Promise<T>) {
+  return getDb().transaction(async (tx) => {
+    await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, userId))
+      .for("no key update");
+    return change(tx);
+  });
+}
+
+/** Selects the IDs of a page and of the pages inside it that match. */
+const subtree = (userId: string, id: string, condition: SQL) => sql`(
+  with recursive subtree as (
+    select id from pages
+    where id = ${id} and user_id = ${userId} and ${condition}
+    union
+    select pages.id from pages
+    join subtree on pages.parent_id = subtree.id
+    where pages.user_id = ${userId} and ${condition}
+  )
+  select id from subtree
+)`;
+
+const deletedTogetherWith = (id: string) =>
+  sql`pages.deleted_at = (select deleted_at from pages where id = ${id})`;
+
+/** Lists all pages outside the trash, in the order they have in the tree. */
+export async function listPages(userId: string): Promise<PageSummary[]> {
+  return getDb()
+    .select(summary)
+    .from(pages)
+    .where(visibleTo(userId))
+    .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
+}
+
+/** Returns a page, also one in the trash. */
+export async function getPage(
+  userId: string,
+  id: string,
+): Promise<Page | undefined> {
+  const [page] = await getDb().select().from(pages).where(ownPage(userId, id));
+  return page;
+}
+
+/** Creates an empty page at the end. Returns null if its parent is gone. */
+export async function createPage(
+  userId: string,
+  { parentId, title = "" }: { parentId: string | null; title?: string },
+): Promise<string | null> {
+  return changeTree(userId, async (tx) => {
+    if (parentId && !(await isVisible(tx, userId, parentId))) {
+      return null;
+    }
+    const [{ last }] = await tx
+      .select({ last: max(pages.position) })
+      .from(pages)
+      .where(and(visibleTo(userId), inParent(parentId)));
+    const [{ id }] = await tx
+      .insert(pages)
+      .values({ userId, parentId, title, position: (last ?? -1) + 1 })
+      .returning({ id: pages.id });
+    return id;
+  });
+}
+
+export type RenameResult =
+  | { status: "saved" }
+  | { status: "conflict"; title: string }
+  | { status: "missing" };
+
+/**
+ * Renames a page. With `expected`, it only replaces that title, so that a tab
+ * with an outdated title does not overwrite a newer one unnoticed.
+ */
+export async function renamePage(
+  userId: string,
+  id: string,
+  title: string,
+  expected?: string,
+): Promise<RenameResult> {
+  const renamed = await getDb()
+    .update(pages)
+    .set({ title })
+    .where(
+      and(
+        visiblePage(userId, id),
+        expected === undefined ? undefined : eq(pages.title, expected),
+      ),
+    )
+    .returning({ id: pages.id });
+  if (renamed.length > 0) {
+    return { status: "saved" };
+  }
+  const page = await getPage(userId, id);
+  if (!page || page.deletedAt) {
+    return { status: "missing" };
+  }
+  return page.title === title
+    ? { status: "saved" }
+    : { status: "conflict", title: page.title };
+}
+
+export async function setPageIcon(
+  userId: string,
+  id: string,
+  icon: string | null,
+): Promise<void> {
+  await getDb().update(pages).set({ icon }).where(visiblePage(userId, id));
+}
+
+export async function setPageFavorite(
+  userId: string,
+  id: string,
+  favorite: boolean,
+): Promise<void> {
+  await getDb()
+    .update(pages)
+    .set({ favoritedAt: favorite ? new Date() : null })
+    .where(visiblePage(userId, id));
+}
+
+/**
+ * Moves a page into another page or to the top level, before the given page or
+ * to the end. Returns false if that is not possible.
+ */
+export async function movePage(
+  userId: string,
+  id: string,
+  { parentId, beforeId }: { parentId: string | null; beforeId: string | null },
+): Promise<boolean> {
+  if (beforeId === id) {
+    return false;
+  }
+  return changeTree(userId, async (tx) => {
+    if (!(await isVisible(tx, userId, id))) {
+      return false;
+    }
+    if (parentId) {
+      const inside = sql`${parentId}::uuid in ${subtree(userId, id, sql`true`)}`;
+      const [target] = await tx
+        .select({ inside: sql<boolean>`${inside}` })
+        .from(pages)
+        .where(visiblePage(userId, parentId));
+      // A page cannot move into itself or into a page inside it.
+      if (!target || target.inside) {
+        return false;
+      }
+    }
+    const siblings = await tx
+      .select({ id: pages.id })
+      .from(pages)
+      .where(and(visibleTo(userId), inParent(parentId)))
+      .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
+    const order = siblings.map((page) => page.id).filter((page) => page !== id);
+    const index = beforeId ? order.indexOf(beforeId) : order.length;
+    if (index === -1) {
+      return false;
+    }
+    order.splice(index, 0, id);
+    await tx.update(pages).set({ parentId }).where(ownPage(userId, id));
+    await tx.execute(sql`
+      update pages set position = ordered.position - 1
+      from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
+      where pages.id = ordered.id and pages.user_id = ${userId}
+    `);
+    return true;
+  });
+}
+
+/** Moves a page and the pages inside it to the trash. */
+export async function trashPage(userId: string, id: string): Promise<void> {
+  await changeTree(userId, (tx) =>
+    tx
+      .update(pages)
+      .set({ deletedAt: sql`now()` })
+      .where(
+        sql`${pages.id} in ${subtree(userId, id, sql`pages.deleted_at is null`)}`,
+      ),
+  );
+}
+
+/**
+ * Restores a page with the pages that went to the trash together with it. It
+ * moves to the top level if the page around it is not there anymore.
+ */
+export async function restorePage(userId: string, id: string): Promise<void> {
+  await changeTree(userId, async (tx) => {
+    const [page] = await tx.select().from(pages).where(ownPage(userId, id));
+    if (!page?.deletedAt) {
+      return;
+    }
+    await tx
+      .update(pages)
+      .set({ deletedAt: null })
+      .where(
+        sql`${pages.id} in ${subtree(userId, id, deletedTogetherWith(id))}`,
+      );
+    if (page.parentId && !(await isVisible(tx, userId, page.parentId))) {
+      await tx.update(pages).set({ parentId: null }).where(ownPage(userId, id));
+    }
+  });
+}
+
+/**
+ * Deletes a page in the trash for good, with the pages that went there together
+ * with it. Pages inside it that were deleted on their own stay in the trash.
+ */
+export async function deletePageForever(
+  userId: string,
+  id: string,
+): Promise<void> {
+  await changeTree(userId, async (tx) => {
+    const together = subtree(userId, id, deletedTogetherWith(id));
+    await tx
+      .update(pages)
+      .set({ parentId: null })
+      .where(
+        and(
+          eq(pages.userId, userId),
+          sql`${pages.parentId} in ${together}`,
+          sql`${pages.id} not in ${together}`,
+        ),
+      );
+    // The foreign key deletes the pages inside it.
+    await tx
+      .delete(pages)
+      .where(and(ownPage(userId, id), isNotNull(pages.deletedAt)));
+  });
+}
+
+export type TrashedPage = Pick<Page, "id" | "title" | "icon"> & {
+  /** The day the page was deleted, in the given time zone. */
+  deletedOn: string;
+  /** How many pages inside it went to the trash together with it. */
+  pagesInside: number;
+};
+
+/**
+ * Lists what was moved to the trash, latest first. Pages that were deleted
+ * together with the page around them are only counted.
+ */
+export async function listTrash(
+  userId: string,
+  timeZone: string,
+): Promise<TrashedPage[]> {
+  const deleted = await getDb()
+    .select({
+      id: pages.id,
+      parentId: pages.parentId,
+      title: pages.title,
+      icon: pages.icon,
+      // As text, because a Date drops the microseconds.
+      deletedAt: sql<string>`${pages.deletedAt}::text`,
+      deletedOn: sql<string>`to_char(${pages.deletedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`,
+    })
+    .from(pages)
+    .where(and(eq(pages.userId, userId), isNotNull(pages.deletedAt)))
+    .orderBy(desc(pages.deletedAt), asc(pages.id));
+  const byId = new Map(deleted.map((page) => [page.id, page]));
+  const pagesInside = new Map<string, number>();
+  const roots = deleted.filter((page) => {
+    let root = page;
+    let parent = byId.get(root.parentId ?? "");
+    while (parent?.deletedAt === root.deletedAt) {
+      root = parent;
+      parent = byId.get(root.parentId ?? "");
+    }
+    if (root !== page) {
+      pagesInside.set(root.id, (pagesInside.get(root.id) ?? 0) + 1);
+    }
+    return root === page;
+  });
+  return roots.map(({ id, title, icon, deletedOn }) => ({
+    id,
+    title,
+    icon,
+    deletedOn,
+    pagesInside: pagesInside.get(id) ?? 0,
+  }));
+}
+
+const inParent = (parentId: string | null) =>
+  parentId ? eq(pages.parentId, parentId) : isNull(pages.parentId);
+
+async function isVisible(tx: Tx, userId: string, id: string) {
+  const found = await tx
+    .select({ id: pages.id })
+    .from(pages)
+    .where(visiblePage(userId, id));
+  return found.length > 0;
+}
