@@ -113,21 +113,20 @@ describe("own statuses", () => {
 
   it("puts the tasks of a deleted one on top of what is to do", async () => {
     const [kept, gone] = [await add("Kept"), await add("Gone")];
-    const doing = { userId, doing: true };
     await getDb()
       .insert(tasks)
       .values([
         { userId, title: "new" },
         { userId, title: "moved up", position: -3 },
-        { ...doing, title: "first", statusId: gone, position: 1 },
-        { ...doing, title: "second", statusId: gone, position: 2 },
+        { userId, title: "first", statusId: gone, position: 1 },
+        { userId, title: "second", statusId: gone, position: 2 },
         {
-          ...doing,
+          userId,
           title: "done",
           statusId: gone,
           completedAt: new Date("2026-12-24T12:00Z"),
         },
-        { ...doing, title: "other", statusId: kept, position: 1 },
+        { userId, title: "other", statusId: kept, position: 1 },
       ]);
 
     await deleteStatus(otherUserId, gone);
@@ -147,9 +146,5 @@ describe("own statuses", () => {
         .map(({ title }) => title);
     expect(show(null)).toEqual(["first", "second", "moved up", "new"]);
     expect(show(kept)).toEqual(["other"]);
-    const rows = await getDb().select().from(tasks);
-    expect(rows.every(({ doing, statusId }) => doing === !!statusId)).toBe(
-      true,
-    );
   });
 });

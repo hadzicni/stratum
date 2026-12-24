@@ -734,16 +734,6 @@ describe("the board", () => {
     ]);
   });
 
-  it("tells the version before what is being done", async () => {
-    const { id } = await addTask("a", TODAY);
-    const getDoing = async () =>
-      (await getDb().select().from(tasks)).map(({ doing }) => doing);
-    await place(id, DOING);
-    expect(await getDoing()).toEqual([true]);
-    await place(id, "todo");
-    expect(await getDoing()).toEqual([false]);
-  });
-
   it("keeps every task when two are moved at once", async () => {
     const added = [];
     for (const title of ["a", "b", "c", "d"]) {

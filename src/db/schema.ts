@@ -239,9 +239,6 @@ export const tasks = pgTable(
     statusId: uuid("status_id").references(() => statuses.id, {
       onDelete: "set null",
     }),
-    // Whether it has a status. Only written, for the version before `statuses`, which
-    // may still be running. Remove it in the release after that.
-    doing: boolean("doing").notNull().default(false),
     // The place in its column. New tasks have 0 and come first, by due date.
     position: integer("position").notNull().default(0),
     completedAt: timestamp("completed_at", { withTimezone: true }),
