@@ -164,6 +164,8 @@ with all of their days.
   the rest. New views, lists of things and actions belong there too. What can be done
   with a task or page is one level deeper, in `command-actions.tsx`. What the user opened
   or chose is kept in the browser with `rememberRecent()`.
+- Every shortcut is listed in `src/lib/shortcuts.ts`, which `?` shows. Change it there
+  together with the code. Show a key with `Keys`.
 - The status of a task is its column on the board: `getColumn()` derives it from
   `completedAt` and `doing`. Change it with `moveOnBoardAction()`; `placeTask()` keeps
   the order. A list is the same board with only its tasks.

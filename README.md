@@ -117,6 +117,9 @@ status, type a date such as "Friday", or move the page into another one. What yo
 last comes first. While text in a page is selected, `Cmd+K` adds a link instead.
 `/` opens the search too.
 
+`g` and a letter lead to a view: `b` to the board, `w` to the week, `m` to the month and
+`p` to the last page. `?` shows all shortcuts, those of the current view first.
+
 Users create an account with email and password and only see their own tasks. A
 click on the name opens the settings, where they can change the password.
 
