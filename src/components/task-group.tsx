@@ -28,7 +28,7 @@ export function DayGroup({
       id={getDayId(date)}
       aria-labelledby={headingId}
       data-weekday={getWeekday(date)}
-      className="grid scroll-mt-20 grid-cols-[4rem_minmax(0,1fr)] gap-x-3 border-t py-5 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+      className="grid scroll-mt-8 grid-cols-[4rem_minmax(0,1fr)] gap-x-3 border-t py-5 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
     >
       <h2 id={headingId}>
         <span className="sr-only">

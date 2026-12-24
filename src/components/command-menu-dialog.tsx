@@ -96,7 +96,7 @@ export function CommandMenu(props: MenuProps) {
       <DialogContent
         title="Search and commands"
         titleHidden
-        className="max-w-xl gap-0 overflow-hidden p-0 max-sm:top-3 max-sm:max-h-[calc(100dvh-1.5rem)] max-sm:w-[calc(100%-1.5rem)]"
+        className="max-sm:h-full sm:max-w-xl"
       >
         <Menu {...props} recentIds={recentIds} close={() => setOpen(false)} />
       </DialogContent>

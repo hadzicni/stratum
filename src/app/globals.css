@@ -517,6 +517,46 @@
     }
   }
 
+  /*
+   * A dialog follows a swipe down. On a phone it is a sheet, which comes from the
+   * edge that it lies on instead of popping up.
+   */
+  .dialog {
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    &[data-swiping] {
+      transition: none;
+      user-select: none;
+    }
+    @media (width < 40rem) {
+      &:not([data-grown], [data-swiping]) {
+        transition: transform var(--transition-duration-travel)
+          var(--ease-settle);
+      }
+      &:is([data-starting-style], [data-ending-style]):not([data-grown]) {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+        transform: translateY(100%);
+      }
+      &[data-ending-style]:not([data-grown]) {
+        transition-duration: var(--transition-duration-calm);
+      }
+    }
+  }
+
+  /* The keyboard of a phone needs the room, and so does the text. */
+  :root:has(
+      :is(input, textarea, [contenteditable="true"]):focus:not(
+          [type="checkbox"],
+          [type="radio"]
+        )
+    )
+    .phone-bar {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+
   /* What unfolds makes room as it goes. Base UI measures the height. */
   .unfold {
     height: var(--collapsible-panel-height);
@@ -579,7 +619,7 @@
       font-weight: 650;
       letter-spacing: -0.018em;
       line-height: 1.25;
-      scroll-margin-top: 4.5rem;
+      scroll-margin-top: 3rem;
       /* What it introduces lies closer to it than what came before. */
       & + * {
         margin-top: 0.5rem;

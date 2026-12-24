@@ -31,6 +31,7 @@ export function NewTaskProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Next to the title of a view. On a phone, the bar at the bottom has it. */
 export function NewTaskButton() {
   const { setOpen } = useNewTask();
   return (
@@ -38,11 +39,11 @@ export function NewTaskButton() {
       size="sm"
       aria-haspopup="dialog"
       aria-keyshortcuts="n"
-      className="max-sm:size-9 max-sm:shrink-0 max-sm:p-0"
+      className="max-md:hidden"
       onClick={() => setOpen(true)}
     >
       <PlusIcon />
-      <span className="max-sm:sr-only">New task</span>
+      New task
     </Button>
   );
 }

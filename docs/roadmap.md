@@ -100,7 +100,7 @@ stays neutral. Depth, type and spacing do the work.
       day.
 - [x] **Empty views:** each has its own small drawing, made of the strips and sheets of
       the app, which works in both themes.
-- [ ] **On a phone:** a bar at the bottom leads to board, week, search and new task.
+- [x] **On a phone:** a bar at the bottom leads to board, week, search and new task.
       Dialogs come from the bottom and close with a swipe.
 - [ ] **Sign-in and registration:** the first look is as good as the app itself.
 - [ ] **Settings:** one view for the theme, the density of cards (comfortable or
