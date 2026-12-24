@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/hadzicni/stratum/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### Features
+
+* add a block editor to pages ([#24](https://github.com/hadzicni/stratum/issues/24)) ([36d01ac](https://github.com/hadzicni/stratum/commit/36d01acae324829513402eb6bf051d62cce836cb))
+* add a command menu with search ([#26](https://github.com/hadzicni/stratum/issues/26)) ([998d192](https://github.com/hadzicni/stratum/commit/998d192904a8d13f6146474efdd2bf9ac238637f))
+* add nested pages with icons, favorites and a trash ([#23](https://github.com/hadzicni/stratum/issues/23)) ([b00299d](https://github.com/hadzicni/stratum/commit/b00299dd589216e36c41f5318069e2fa6cec472c))
+* add tasks to pages ([#25](https://github.com/hadzicni/stratum/issues/25)) ([449ff2d](https://github.com/hadzicni/stratum/commit/449ff2d6d2d0936c683575a19842f9cf76361c81))
+* polish empty, loading and error states ([#27](https://github.com/hadzicni/stratum/issues/27)) ([9b8f12b](https://github.com/hadzicni/stratum/commit/9b8f12b0375d6f29ab34d9ec49e85c2c15b15287))
+* redesign the app with a sidebar and layered task views ([#22](https://github.com/hadzicni/stratum/issues/22)) ([b53ee56](https://github.com/hadzicni/stratum/commit/b53ee56101aa1f0b9a8ddf35db807cb2b6fdbae8))
+* search tasks by title and notes ([#20](https://github.com/hadzicni/stratum/issues/20)) ([99ada9f](https://github.com/hadzicni/stratum/commit/99ada9f559b3608a0fb5a93580d8c56766cadda3))
+
 ## [0.3.0](https://github.com/hadzicni/stratum/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
