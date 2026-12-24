@@ -345,7 +345,7 @@ export function toCellText(slice: Slice): Slice | null {
 
 const isTablePart = ({ type }: Node): boolean => type.name.startsWith("table");
 
-/** Keeps a table whole when blocks are pasted into a cell. */
+/** Keeps a table whole when blocks are pasted or dropped into a cell. */
 export const TablePaste = Extension.create({
   name: "tablePaste",
   addProseMirrorPlugins: () => [
@@ -362,6 +362,28 @@ export const TablePaste = Extension.create({
               .scrollIntoView()
               .setMeta("paste", true)
               .setMeta("uiEvent", "paste"),
+          );
+          return true;
+        },
+        handleDrop(view, event, slice, moved) {
+          const text = toCellText(slice);
+          const at = view.posAtCoords({
+            left: event.clientX,
+            top: event.clientY,
+          });
+          if (!text || !at) {
+            return false;
+          }
+          const { tr } = view.state;
+          if (moved) {
+            tr.deleteSelection();
+          }
+          const pos = tr.mapping.map(at.pos);
+          if (!isInTable(tr.doc.resolve(pos))) {
+            return false;
+          }
+          view.dispatch(
+            tr.replaceRange(pos, pos, text).setMeta("uiEvent", "drop"),
           );
           return true;
         },

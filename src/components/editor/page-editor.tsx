@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useEffectEvent,
   useRef,
@@ -9,6 +10,7 @@ import {
 } from "react";
 import { Extension, type JSONContent } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
+import { Transform } from "@tiptap/pm/transform";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 
@@ -126,6 +128,7 @@ export function PageEditor({
   const base = useRef(initial.revision);
   /** The latest text, for when Next.js hides the page and shows it again. */
   const latest = useRef<JSONContent | Node | null>(initial.content);
+  const shown = useRef<Editor>(undefined);
   const [conflict, setConflict] = useState<Version>();
   const [problem, setProblem] = useState<string>();
 
@@ -175,6 +178,7 @@ export function PageEditor({
       const current = latest.current;
       editor.options.content =
         current && "toJSON" in current ? current.toJSON() : current;
+      shown.current = editor;
     },
     onUpdate: ({ editor }) => {
       latest.current = editor.state.doc;
@@ -182,6 +186,40 @@ export function PageEditor({
     },
     onBlur: () => autosave.flush(),
   });
+
+  function handleAdded(title: string, blockId: string) {
+    const live = shown.current?.isDestroyed ? undefined : shown.current;
+    // Typing the title made it a document.
+    const doc = live?.state.doc ?? (latest.current as Node | null);
+    let pos: number | undefined;
+    doc?.descendants?.(({ type, attrs }, at) => {
+      if (type.name === "task" && attrs.id === null && attrs.text === title) {
+        pos ??= at;
+      }
+    });
+    if (!doc || pos === undefined) {
+      return;
+    }
+    const attrs = { id: blockId, text: "" };
+    if (live) {
+      // Undoing then removes the task instead of asking for it again.
+      live.view.dispatch(
+        live.state.tr
+          .setNodeMarkup(pos, undefined, attrs)
+          .setMeta("addToHistory", false),
+      );
+    } else {
+      // The user left the page before the answer came.
+      const changed = new Transform(doc).setNodeMarkup(
+        pos,
+        undefined,
+        attrs,
+      ).doc;
+      latest.current = changed;
+      autosave.push(changed);
+      autosave.flush();
+    }
+  }
 
   function show(version: Version) {
     base.current = version.revision;
@@ -250,13 +288,15 @@ export function PageEditor({
           </div>
         )}
         {editor ? (
-          <>
+          // What is around the editor must not look into one that is gone.
+          <Fragment key={editor.instanceId}>
             <PageTasksProvider
               pageId={id}
               tasks={tasks}
               lists={lists}
               today={today}
               unsaved={status !== "saved"}
+              onAdded={handleAdded}
             >
               <div className="relative">
                 <EditorContent editor={editor} />
@@ -270,13 +310,13 @@ export function PageEditor({
             <CodeControls editor={editor} />
             <TableControls editor={editor} />
             <CalloutIconPicker editor={editor} />
-          </>
+          </Fragment>
         ) : (
           children
         )}
         <SaveStatus status={status} problem={problem} />
       </div>
-      {editor && <PageOutline editor={editor} />}
+      {editor && <PageOutline key={editor.instanceId} editor={editor} />}
     </div>
   );
 }

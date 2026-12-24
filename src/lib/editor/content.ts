@@ -1,7 +1,11 @@
 import { getSchema, type JSONContent } from "@tiptap/core";
 import { Node, type Attrs } from "@tiptap/pm/model";
 
-import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
+import {
+  contentExtensions,
+  HEADING_LEVELS,
+  MAX_LIST_START,
+} from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
 import { parseEmoji } from "@/lib/page-input";
 import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
@@ -29,7 +33,7 @@ const isCell: AttributeCheck = ({ colspan, rowspan, colwidth }) =>
 const CHECKS: Record<string, AttributeCheck> = {
   heading: ({ level }) => HEADING_LEVELS.includes(level),
   orderedList: ({ start, type }) =>
-    isIntegerBetween(start, 0, 1_000_000) &&
+    isIntegerBetween(start, 0, MAX_LIST_START) &&
     (type === null || /^[1aAiI]$/.test(type)),
   codeBlock: ({ language }) =>
     language === null ||

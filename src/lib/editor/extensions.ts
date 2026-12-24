@@ -8,7 +8,7 @@ import { CodeBlock } from "@tiptap/extension-code-block";
 import { Heading } from "@tiptap/extension-heading";
 import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
 import { Link } from "@tiptap/extension-link";
-import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
@@ -16,9 +16,18 @@ import { getLanguageName } from "@/lib/editor/languages";
 import { isSafeLink, parseLink } from "@/lib/editor/links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
+import { parseEmoji } from "@/lib/page-input";
+import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 export const CALLOUT_ICON = "💡";
+export const MAX_LIST_START = 1_000_000;
+
+// What other sites put into the clipboard may not fit. The server would refuse it, and
+// with it the whole page, so it is dropped or changed here.
+
+const parseTitle = (element: HTMLElement): string =>
+  [...element.textContent.trim()].slice(0, MAX_TITLE_LENGTH).join("");
 
 /** Headings start at h2, because the title of the page is its h1. */
 const PageHeading = Heading.extend({
@@ -41,8 +50,55 @@ const PageHeading = Heading.extend({
   },
 });
 
+/** A numbered list, which a long number before a dot does not start. */
+const NumberedList = OrderedList.extend({
+  addAttributes() {
+    return {
+      start: {
+        default: 1,
+        parseHTML: (element) => {
+          const start = Number(element.getAttribute("start") ?? 1);
+          return Number.isInteger(start) &&
+            start >= 0 &&
+            start <= MAX_LIST_START
+            ? start
+            : 1;
+        },
+      },
+      type: {
+        default: null,
+        parseHTML: (element) =>
+          /^[1aAiI]$/.exec(element.getAttribute("type") ?? "")?.[0] ?? null,
+      },
+    };
+  },
+  addInputRules() {
+    return (this.parent?.() ?? []).map(
+      ({ find, handler }) =>
+        new InputRule({
+          find,
+          handler: (props) =>
+            Number(props.match[1]) > MAX_LIST_START ? null : handler(props),
+        }),
+    );
+  },
+});
+
 /** Code that shows the name of its language. */
 const Code = CodeBlock.extend({
+  addAttributes() {
+    return {
+      language: {
+        default: null,
+        // Some add more behind the name, such as "rust,ignore".
+        parseHTML: (element) =>
+          /(?:^|\s)language-([\w#+.-]{1,40})/.exec(
+            element.firstElementChild?.className ?? "",
+          )?.[1] ?? null,
+        rendered: false,
+      },
+    };
+  },
   renderHTML({ node, HTMLAttributes }) {
     const { language } = node.attrs;
     return [
@@ -101,14 +157,21 @@ const Callout = Node.create({
     return {
       icon: {
         default: CALLOUT_ICON,
-        parseHTML: (element) => element.getAttribute("data-icon"),
+        parseHTML: (element) =>
+          parseEmoji(element.getAttribute("data-icon")) ?? CALLOUT_ICON,
         rendered: false,
       },
     };
   },
   parseHTML() {
     return [
-      { tag: "div[data-callout]", contentElement: "[data-callout-content]" },
+      {
+        tag: "div[data-callout]",
+        contentElement: "[data-callout-content]",
+        // Other sites use the attribute for something else.
+        getAttrs: (element) =>
+          element.querySelector("[data-callout-content]") ? null : false,
+      },
     ];
   },
   renderHTML({ node, HTMLAttributes }) {
@@ -190,13 +253,21 @@ export const TaskBlock = Node.create({
       },
       text: {
         default: "",
-        parseHTML: (element) => element.textContent.trim(),
+        parseHTML: parseTitle,
         rendered: false,
       },
     };
   },
   parseHTML() {
-    return [{ tag: "div[data-task]" }];
+    return [
+      {
+        tag: "div[data-task]",
+        getAttrs: (element) => {
+          const id = element.getAttribute("data-task");
+          return !id || isId(id) ? null : false;
+        },
+      },
+    ];
   },
   renderHTML({ node, HTMLAttributes }) {
     return ["div", HTMLAttributes, node.attrs.text];
@@ -222,13 +293,19 @@ const createMention = (name: string, attribute: string) =>
         },
         title: {
           default: "",
-          parseHTML: (element) => element.textContent.trim(),
+          parseHTML: parseTitle,
           rendered: false,
         },
       };
     },
     parseHTML() {
-      return [{ tag: `span[${attribute}]` }];
+      return [
+        {
+          tag: `span[${attribute}]`,
+          getAttrs: (element) =>
+            isId(element.getAttribute(attribute)) ? null : false,
+        },
+      ];
     },
     renderHTML({ node, HTMLAttributes }) {
       return ["span", HTMLAttributes, node.attrs.title];
@@ -257,11 +334,13 @@ export const contentExtensions: Extensions = [
     heading: false,
     horizontalRule: false,
     link: false,
+    orderedList: false,
     // Looks like a link, which it is not.
     underline: false,
     dropcursor: false,
   }),
   PageHeading.configure({ levels: [...HEADING_LEVELS] }),
+  NumberedList,
   Code,
   Divider,
   PageLink.configure({

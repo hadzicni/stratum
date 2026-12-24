@@ -168,6 +168,10 @@ with all of their days.
   has text: an input rule that adds a block must check `isInTable()`.
 - The colors of code are decorations (`CodeColors`, `StaticCode`) and never stored. A
   language is loaded when a page has it. Add one in `LANGUAGES` and `LOADERS`.
+- The editor is destroyed while Next.js hides the page. What reads its view checks
+  `isDestroyed` first, and what comes back from the server may find it gone (`onAdded`).
+- An attribute that `CHECKS` refuses keeps the whole page from being saved, so `parseHTML`
+  must turn what other sites put into the clipboard into something it takes.
 - What a toggle hides must never have the cursor in it: `reveal()` unfolds it then.
   `getBlocks()` and the outline leave hidden blocks out.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else

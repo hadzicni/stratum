@@ -260,7 +260,13 @@ export const Toggle = Node.create({
   },
   parseHTML() {
     return [
-      { tag: "div[data-toggle]", contentElement: "[data-toggle-content]" },
+      {
+        tag: "div[data-toggle]",
+        contentElement: "[data-toggle-content]",
+        // Other sites use the attribute for something else.
+        getAttrs: (element) =>
+          element.querySelector("[data-toggle-content]") ? null : false,
+      },
       { tag: "details" },
     ];
   },

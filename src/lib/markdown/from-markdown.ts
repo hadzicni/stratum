@@ -1,6 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
 import type {
   Definition,
+  Html,
+  Link,
   ListItem,
   Nodes,
   PhrasingContent,
@@ -103,7 +105,10 @@ const paragraph = (content: JSONContent[] = []): JSONContent =>
 const DETAILS =
   /^\s*<details(\s[^>]*)?>\s*(?:<summary[^>]*>([^]*?)<\/summary>)?/i;
 
-function toBlocks(nodes: RootContent[], state: State): JSONContent[] {
+const html = (value: string): Html => ({ type: "html", value });
+
+function toBlocks(source: RootContent[], state: State): JSONContent[] {
+  const nodes = [...source];
   const blocks: JSONContent[] = [];
   for (let index = 0; index < nodes.length; index += 1) {
     const node = nodes[index];
@@ -113,6 +118,7 @@ function toBlocks(nodes: RootContent[], state: State): JSONContent[] {
       continue;
     }
     const end = findDetailsEnd(nodes, index);
+    const last = nodes[end.index] as Html | undefined;
     const [start, attributes = "", summary = ""] = details;
     const { value } = node as { value: string };
     blocks.push({
@@ -120,49 +126,136 @@ function toBlocks(nodes: RootContent[], state: State): JSONContent[] {
       attrs: { open: /\bopen\b/i.test(attributes) },
       content: [
         toSummary(summary, state),
-        // What stands in the same piece of HTML as the title.
+        // A piece of HTML also has the text right next to the tags.
         ...toBlocks(
-          [{ type: "html", value: value.slice(start.length) }],
+          end.index === index
+            ? [html(value.slice(start.length, end.from))]
+            : [
+                html(value.slice(start.length)),
+                ...nodes.slice(index + 1, end.index),
+                ...(last ? [html(last.value.slice(0, end.from))] : []),
+              ],
           state,
         ),
-        ...toBlocks(nodes.slice(index + 1, end), state),
       ],
     });
-    index = end;
+    index = end.index;
+    if (last) {
+      // Goes on after the toggle.
+      nodes[index] = html(last.value.slice(end.to));
+      index -= 1;
+    }
   }
   return blocks;
 }
 
-const count = (value: string, pattern: RegExp) =>
-  value.match(pattern)?.length ?? 0;
-
 /** The place of the "</details>" that belongs to the "<details>" at an index. */
-function findDetailsEnd(nodes: RootContent[], index: number): number {
+function findDetailsEnd(
+  nodes: RootContent[],
+  index: number,
+): { index: number; from: number; to: number } {
   let depth = 0;
   for (let at = index; at < nodes.length; at += 1) {
     const node = nodes[at];
     if (node.type === "html") {
-      depth +=
-        count(node.value, /<details\b/gi) - count(node.value, /<\/details>/gi);
-      if (depth <= 0) {
-        return at;
+      for (const match of node.value.matchAll(/<details\b|<\/details>/gi)) {
+        const [tag] = match;
+        depth += tag.startsWith("</") ? -1 : 1;
+        if (depth <= 0) {
+          return { index: at, from: match.index, to: match.index + tag.length };
+        }
       }
     }
   }
-  return nodes.length;
+  return { index: nodes.length, from: 0, to: 0 };
 }
 
-function toSummary(summary: string, { above }: State): JSONContent {
+function toSummary(summary: string, state: State): JSONContent {
   const level = /^\s*<h([1-6])/i.exec(summary)?.[1];
-  const value = stripHtml(summary);
-  const content = value ? [{ type: "text", text: value }] : [];
+  const content = tidySpaces(toInline(parseHtml(summary), state));
   return level
     ? {
         type: "heading",
-        attrs: { level: toLevel(Number(level) - above) },
+        attrs: { level: toLevel(Number(level) - state.above) },
         ...(content.length > 0 && { content }),
       }
     : paragraph(content);
+}
+
+const HTML_MARKS: Record<string, "strong" | "emphasis" | "delete"> = {
+  strong: "strong",
+  b: "strong",
+  em: "emphasis",
+  i: "emphasis",
+  del: "delete",
+  s: "delete",
+};
+
+/** Reads formatted text from HTML, which Markdown leaves as it is. */
+function parseHtml(value: string): PhrasingContent[] {
+  const result: PhrasingContent[] = [];
+  const open = [{ name: "", children: result }];
+  for (const part of value.split(/(<\/?[a-z][^<>]*>)/i)) {
+    const { children } = open.at(-1)!;
+    const tag = /^<(\/?)([a-z]\w*)/i.exec(part);
+    if (!tag) {
+      const text = stripTags(part);
+      const isCode = open.some(({ name }) => name === "code");
+      children.push({ type: isCode ? "inlineCode" : "text", value: text });
+      continue;
+    }
+    const name = tag[2].toLowerCase();
+    if (tag[1]) {
+      const at = open.findLastIndex((element) => element.name === name);
+      if (at > 0) {
+        open.length = at;
+        continue;
+      }
+    } else if (HTML_MARKS[name] || name === "a" || name === "code") {
+      const inside: PhrasingContent[] = [];
+      if (HTML_MARKS[name]) {
+        children.push({ type: HTML_MARKS[name], children: inside });
+      } else if (name === "a") {
+        const url = /\shref="([^"]*)"/i.exec(part)?.[1] ?? "";
+        children.push({
+          type: "link",
+          url: decodeEntities(url),
+          children: inside as Link["children"],
+        });
+      }
+      open.push({ name, children: name === "code" ? children : inside });
+      continue;
+    }
+    children.push({ type: "text", value: " " });
+  }
+  return result;
+}
+
+/** Leaves one space between words, as HTML does, and none around the text. */
+function tidySpaces(content: JSONContent[]): JSONContent[] {
+  const result: JSONContent[] = [];
+  let isSpace = true;
+  for (const node of content) {
+    if (node.type !== "text") {
+      result.push(node);
+      isSpace = false;
+      continue;
+    }
+    const text = node
+      .text!.replace(/\s+/g, " ")
+      .slice(isSpace && /^\s/.test(node.text!) ? 1 : 0);
+    if (text) {
+      result.push({ ...node, text });
+      isSpace = text.endsWith(" ");
+    }
+  }
+  const last = result.at(-1);
+  if (isSpace && last) {
+    result.pop();
+    const text = last.text!.trimEnd();
+    result.push(...(text ? [{ ...last, text }] : []));
+  }
+  return result;
 }
 
 const toLevel = (level: number) =>
@@ -187,13 +280,16 @@ const joinLines = (value: string) =>
     })
     .join(" ");
 
+const decodeEntities = (value: string) =>
+  value.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name]);
+
+const stripTags = (value: string) =>
+  decodeEntities(
+    value.replace(/<!--[^]*?(?:-->|$)/g, "").replace(/<\/?[a-z][^<>]*>/gi, " "),
+  );
+
 const stripHtml = (value: string) =>
-  value
-    .replace(/<!--[^]*?(?:-->|$)/g, "")
-    .replace(/<\/?[a-z][^<>]*>/gi, " ")
-    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name])
-    .replace(/\s+/g, " ")
-    .trim();
+  stripTags(value).replace(/\s+/g, " ").trim();
 
 function toBlock(node: RootContent, state: State): JSONContent[] {
   const inline = (children: PhrasingContent[]) => toInline(children, state);
@@ -401,8 +497,13 @@ function toInline(children: PhrasingContent[], state: State): JSONContent[] {
           addText(joinLines(node.value), marks);
           break;
         case "inlineCode":
-          // Nothing else can be on code.
-          addText(node.value, [{ type: "code" }]);
+          // Nothing else can be on code, and an address says more.
+          addText(
+            node.value,
+            marks.some(({ type }) => type === "link")
+              ? marks
+              : [{ type: "code" }],
+          );
           break;
         case "break":
           result.push({ type: "hardBreak" });

@@ -61,19 +61,40 @@ function leaveLists({ commands, tr }: CommandProps): boolean {
 }
 
 /** Turns the current block into plain text first. */
-const leaveBlock = (props: CommandProps): boolean =>
-  leaveLists(props) && props.commands.setParagraph();
+function leaveBlock(props: CommandProps): boolean {
+  if (!leaveLists(props)) {
+    return false;
+  }
+  const { doc, selection } = props.tr;
+  let isPlain = true;
+  doc.nodesBetween(selection.from, selection.to, (node) => {
+    isPlain &&= !node.isTextblock || node.type.name === "paragraph";
+  });
+  // Where there is nothing to change, the command would tear apart the box around it.
+  return isPlain || props.commands.setParagraph();
+}
+
+const isToggleTitle = ({ tr }: CommandProps): boolean => {
+  const { $from } = tr.selection;
+  return (
+    $from.depth > 1 &&
+    $from.node(-1).type.name === "toggle" &&
+    $from.index(-1) === 0
+  );
+};
+
+/** The same for what cannot be the title of a toggle, which opens up then. */
+const leaveTitle = (props: CommandProps): boolean =>
+  leaveBlock(props) && (!isToggleTitle(props) || props.commands.unsetToggle());
 
 /** Folds what follows under the current line, which stays a heading. */
 function setToggle(props: CommandProps): boolean {
   const { commands, tr } = props;
-  const { $from } = tr.selection;
-  if ($from.depth > 1 && $from.node(-1).type.name === "toggle") {
-    if ($from.index(-1) === 0) {
-      return commands.unsetToggle();
-    }
+  if (isToggleTitle(props)) {
+    return commands.unsetToggle();
   }
-  const leave = $from.parent.type.name === "heading" ? leaveLists : leaveBlock;
+  const leave =
+    tr.selection.$from.parent.type.name === "heading" ? leaveLists : leaveBlock;
   return leave(props) && commands.setToggle();
 }
 
@@ -130,7 +151,7 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "blockquote citation",
     shortcut: ">",
     isActive: (editor) => editor.isActive("blockquote"),
-    apply: (chain) => chain.command(leaveBlock).setBlockquote(),
+    apply: (chain) => chain.command(leaveTitle).setBlockquote(),
   },
   {
     id: "task",
@@ -139,7 +160,7 @@ export const BLOCK_TYPES: BlockType[] = [
     icon: CalendarCheckIcon,
     keywords: "todo to-do due date today upcoming",
     isActive: (editor) => editor.isActive("task"),
-    apply: (chain) => chain.command(leaveBlock).command(setTask),
+    apply: (chain) => chain.command(leaveTitle).command(setTask),
   },
   {
     id: "checklist",
@@ -149,7 +170,7 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "todo check box",
     shortcut: "[]",
     isActive: (editor) => editor.isActive("taskList"),
-    apply: (chain) => chain.command(leaveBlock).toggleTaskList(),
+    apply: (chain) => chain.command(leaveTitle).toggleTaskList(),
   },
   {
     id: "bulletList",
@@ -159,7 +180,7 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "unordered ul points",
     shortcut: "-",
     isActive: (editor) => editor.isActive("bulletList"),
-    apply: (chain) => chain.command(leaveBlock).toggleBulletList(),
+    apply: (chain) => chain.command(leaveTitle).toggleBulletList(),
   },
   {
     id: "orderedList",
@@ -169,7 +190,7 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "ordered ol",
     shortcut: "1.",
     isActive: (editor) => editor.isActive("orderedList"),
-    apply: (chain) => chain.command(leaveBlock).toggleOrderedList(),
+    apply: (chain) => chain.command(leaveTitle).toggleOrderedList(),
   },
   {
     id: "toggle",
@@ -188,7 +209,7 @@ export const BLOCK_TYPES: BlockType[] = [
     icon: LightbulbIcon,
     keywords: "note info hint box warning tip",
     isActive: (editor) => editor.isActive("callout"),
-    apply: (chain) => chain.command(leaveBlock).setCallout(),
+    apply: (chain) => chain.command(leaveTitle).setCallout(),
   },
   {
     id: "table",
@@ -198,7 +219,7 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "grid rows columns cells spreadsheet",
     apply: (chain) =>
       chain
-        .command(leaveBlock)
+        .command(leaveTitle)
         .insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
   },
   {
@@ -219,7 +240,7 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "codeblock pre snippet",
     shortcut: "```",
     isActive: (editor) => editor.isActive("codeBlock"),
-    apply: (chain) => chain.command(leaveBlock).setCodeBlock(),
+    apply: (chain) => chain.command(leaveTitle).setCodeBlock(),
   },
   {
     id: "divider",

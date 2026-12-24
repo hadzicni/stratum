@@ -32,6 +32,35 @@ describe("replaceContent", () => {
     expect(tr?.doc.toJSON()).toEqual(page(...after));
   });
 
+  it("changes cells of a table only where they are", () => {
+    const table = (...rows: string[][]) => ({
+      type: "doc",
+      content: [
+        {
+          type: "table",
+          content: rows.map((cells) => ({
+            type: "tableRow",
+            content: cells.map((text) => ({
+              type: "tableCell",
+              attrs: { colspan: 1, rowspan: 1, colwidth: null },
+              content: page(text).content,
+            })),
+          })),
+        },
+      ],
+    });
+    const state = EditorState.create({
+      doc: schema.nodeFromJSON(table(["milk", "1"], ["eggs", "2"])),
+    });
+    for (const next of [
+      table(["milks", "12"], ["eggs", "2"]),
+      table(["milk", "1"], ["bread", "3"], ["eggs", "2"]),
+      table(["", ""], ["eggs", "2"]),
+    ]) {
+      expect(replaceContent(state, next)?.doc.toJSON()).toEqual(next);
+    }
+  });
+
   it("changes nothing if the content is the same", () => {
     expect(replaceContent(open("one"), page("one"))).toBeNull();
     expect(replaceContent(open(""), null)).toBeNull();

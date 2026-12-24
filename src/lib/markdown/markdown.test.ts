@@ -142,7 +142,17 @@ describe("a page as Markdown and back", () => {
       node(
         "toggle",
         [
-          p("Who & what <else>?"),
+          p(
+            "Who & what <else>? ",
+            t("Here", {
+              type: "link",
+              attrs: { href: 'https://example.com/?a="b"&c' },
+            }),
+            " or ",
+            t("there", "bold", "italic"),
+            " with ",
+            t("<code>", "code"),
+          ),
           p("Hidden"),
           node("toggle", [p("Inside"), p("Deeper")], { open: true }),
         ],
@@ -221,6 +231,25 @@ describe("a page as Markdown and back", () => {
 });
 
 describe("pageToMarkdown", () => {
+  it("keeps a heading that ends with a line break", () => {
+    const end = node("hardBreak");
+    expect(
+      write(doc(node("heading", [t("Title"), end, end], { level: 1 }))),
+    ).toBe("## Title\n");
+  });
+
+  it("keeps line breaks in the bold text of a table", () => {
+    const line = p(
+      t("a", "bold"),
+      { ...node("hardBreak"), marks: [{ type: "bold" }] },
+      t("b", "bold"),
+    );
+    const cell = node("tableHeader", [line]);
+    expect(write(doc(node("table", [node("tableRow", [cell])])))).toContain(
+      "**a<br>b**",
+    );
+  });
+
   it("puts spaces outside of bold text", () => {
     expect(write(doc(p("a", t(" bold ", "bold"), "b")))).toBe("a **bold** b\n");
   });
@@ -338,6 +367,57 @@ describe("pageFromMarkdown", () => {
     expect(read("~~**[a](https://example.com)**~~ and **`b`**")).toEqual(
       read("[**~~a~~**](https://example.com) and `b`"),
     );
+  });
+
+  it("keeps the address of a link on code", () => {
+    expect(read("[`code`](https://example.com)")).toEqual([
+      p(t("code", { type: "link", attrs: { href: "https://example.com" } })),
+    ]);
+  });
+
+  it("keeps the text next to the tags of a toggle", () => {
+    const title = "<details>\n<summary>Title</summary>";
+    const toggle = (...hidden: JSONContent[]) =>
+      node("toggle", [p("Title"), ...hidden], { open: false });
+
+    expect(read(`${title}\n\nInside\n\n</details>\nAfter`)).toEqual([
+      toggle(p("Inside")),
+      p("After"),
+    ]);
+    expect(read(`${title}\n\nIn\n\n<p>side</p>\n</details>`)).toEqual([
+      toggle(p("In"), p("side")),
+    ]);
+    expect(read(`${title}In</details>\n${title}side</details> after`)).toEqual([
+      toggle(p("In")),
+      toggle(p("side")),
+      p("after"),
+    ]);
+    expect(
+      read(`${title}\n<details><summary>B</summary>b</details>a\n</details>`),
+    ).toEqual([
+      toggle(node("toggle", [p("B"), p("b")], { open: false }), p("a")),
+    ]);
+  });
+
+  it("reads the format of a title in HTML", () => {
+    const summary =
+      'A  <b>bold</b>\n<span>x</span>y <a class="a" href="https://a.b/?c&amp;d">link</a> <code>&lt;i></code> ';
+    expect(read(`<details><summary>${summary}</summary></details>`)).toEqual([
+      node(
+        "toggle",
+        [
+          p(
+            "A ",
+            t("bold", "bold"),
+            " x y ",
+            t("link", { type: "link", attrs: { href: "https://a.b/?c&d" } }),
+            " ",
+            t("<i>", "code"),
+          ),
+        ],
+        { open: false },
+      ),
+    ]);
   });
 
   it("does not lose the text after a toggle that never ends", () => {
