@@ -2,10 +2,13 @@
 
 import {
   useId,
+  useMemo,
   useOptimistic,
   useRef,
   useState,
   useTransition,
+  ViewTransition,
+  type ComponentProps,
   type PointerEvent,
   type ReactNode,
 } from "react";
@@ -14,6 +17,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
+import { Glide } from "@/components/glide";
 import { NewTaskButton } from "@/components/new-task";
 import { TaskList } from "@/components/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -35,6 +39,16 @@ import {
 } from "@/lib/week";
 
 const MAX_DOTS = 6;
+
+const EARLIER_WEEK = "earlier-week";
+const LATER_WEEK = "later-week";
+
+/** One strip follows the other, and the first is the one that comes in furthest. */
+const getStripClasses = (index: number) => ({
+  [EARLIER_WEEK]: `strip earlier strip-${6 - index}`,
+  [LATER_WEEK]: `strip later strip-${index}`,
+  default: "none",
+});
 
 type WeekTask = ListedTask & { completedOn: string | null };
 
@@ -75,6 +89,7 @@ export function Week({
   const moveTasks = useMoveTasks(today);
   const days = groupByDay(tasks, dates, today);
   const openDate = getOpenDay(dates, useSearchParams().get("day"), today);
+  const shown = useMemo(() => ({ tasks, openDate }), [tasks, openDate]);
   // Nothing should move before the user opens a day.
   const [moved, setMoved] = useState(false);
 
@@ -92,7 +107,7 @@ export function Week({
   function handlePointerDown(event: PointerEvent<HTMLElement>, task: Task) {
     const row = event.currentTarget;
     startDrag<string>(event.nativeEvent, row, {
-      name: `task-${task.id}`,
+      name: `circle-${task.id}`,
       root: week.current!,
       createCopy: () => createChip(row),
       findTarget: ({ x, y }) => {
@@ -126,10 +141,18 @@ export function Week({
   return (
     <>
       <header className="mb-3 flex items-center gap-1 md:mb-2.5">
-        <WeekLink label="Previous week" href={getHrefInWeek(-7)}>
+        <WeekLink
+          label="Previous week"
+          href={getHrefInWeek(-7)}
+          transitionTypes={[EARLIER_WEEK]}
+        >
           <ChevronLeftIcon />
         </WeekLink>
-        <WeekLink label="Next week" href={getHrefInWeek(7)}>
+        <WeekLink
+          label="Next week"
+          href={getHrefInWeek(7)}
+          transitionTypes={[LATER_WEEK]}
+        >
           <ChevronRightIcon />
         </WeekLink>
         <h1 className="mr-2 ml-1 truncate text-lg font-semibold tracking-tight">
@@ -138,6 +161,12 @@ export function Week({
         {openDate !== today && (
           <Link
             href="/week"
+            // Another week comes from the side where it lies.
+            transitionTypes={
+              dates.includes(today)
+                ? undefined
+                : [today < dates[0] ? EARLIER_WEEK : LATER_WEEK]
+            }
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "max-sm:hidden",
@@ -154,33 +183,40 @@ export function Week({
         ref={week}
         className="@container/week flex flex-col gap-1 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-1.5"
       >
-        {days.map((day) => (
-          <WeekDay
+        {days.map((day, index) => (
+          <ViewTransition
             key={day.date}
-            day={day}
-            earlier={
-              day.date === today
-                ? days.flatMap(({ date, open }) => (date < today ? open : []))
-                : []
-            }
-            lists={lists}
-            today={today}
-            open={day.date === openDate}
-            fadeIn={moved}
-            isDropTarget={day.date === dropDate}
-            draggedId={draggedId}
-            onMove={handleMove}
-            onPointerDown={handlePointerDown}
-            onOpen={() => {
-              setMoved(true);
-              window.history.replaceState(
-                null,
-                "",
-                getDayHref(day.date, today),
-              );
-            }}
-          />
+            default="none"
+            enter={getStripClasses(index)}
+            exit={getStripClasses(index)}
+          >
+            <WeekDay
+              day={day}
+              earlier={
+                day.date === today
+                  ? days.flatMap(({ date, open }) => (date < today ? open : []))
+                  : []
+              }
+              lists={lists}
+              today={today}
+              open={day.date === openDate}
+              fadeIn={moved}
+              isDropTarget={day.date === dropDate}
+              draggedId={draggedId}
+              onMove={handleMove}
+              onPointerDown={handlePointerDown}
+              onOpen={() => {
+                setMoved(true);
+                window.history.replaceState(
+                  null,
+                  "",
+                  getDayHref(day.date, today),
+                );
+              }}
+            />
+          </ViewTransition>
         ))}
+        <Glide key={dates[0]} within={week} on={shown} />
       </div>
       {later.next && (
         <p className="pt-3 text-sm text-muted-foreground lg:pt-2">
@@ -188,6 +224,7 @@ export function Week({
           week, {later.count > 1 && "the next "}on{" "}
           <Link
             href={getDayHref(later.next, today)}
+            transitionTypes={[LATER_WEEK]}
             className="rounded-sm text-foreground underline decoration-foreground/30 underline-offset-3 hover:decoration-foreground"
           >
             {formatDueDate(later.next, today)}
@@ -200,21 +237,19 @@ export function Week({
 
 function WeekLink({
   label,
-  href,
-  children,
-}: {
+  ...props
+}: Pick<
+  ComponentProps<typeof Link>,
+  "href" | "transitionTypes" | "children"
+> & {
   label: string;
-  href: ReturnType<typeof getDayHref>;
-  children: ReactNode;
 }) {
   return (
     <Link
-      href={href}
+      {...props}
       aria-label={label}
       className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-    >
-      {children}
-    </Link>
+    />
   );
 }
 
@@ -306,6 +341,7 @@ function WeekDay({
       {open ? (
         <div
           id={contentId}
+          data-glide-clip=""
           className={cn(
             "px-5 pt-4 pb-6 lg:min-h-0 lg:w-[calc((100cqw-2.25rem)*8/14)] lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pt-6 xl:pr-18 xl:pl-9",
             fadeIn && "animate-in duration-calm fade-in",
@@ -367,7 +403,11 @@ function WeekDay({
         </div>
       ) : (
         count > 0 && (
-          <Dots count={count} filled={date < today ? count : overdue.length} />
+          <Dots
+            tasks={[...overdue, ...openTasks]}
+            filled={date < today ? count : overdue.length}
+            weekday={getWeekday(date)}
+          />
         )
       )}
     </section>
@@ -401,22 +441,32 @@ function DayTasks({
 }
 
 /** A circle for each open task, like its checkbox. Overdue ones are filled. */
-function Dots({ count, filled }: { count: number; filled: number }) {
+function Dots({
+  tasks,
+  filled,
+  weekday,
+}: {
+  tasks: Task[];
+  filled: number;
+  weekday: number;
+}) {
+  const more = tasks.length - MAX_DOTS;
   return (
     <span
       aria-hidden="true"
       className="ml-auto flex items-center gap-1.5 text-day lg:mt-auto lg:ml-0 lg:flex-col lg:items-start lg:px-2.5 lg:pb-4 xl:px-3.5"
     >
-      {count > MAX_DOTS && (
-        <span className="text-xs font-semibold tabular-nums">
-          +{count - MAX_DOTS}
-        </span>
+      {more > 0 && (
+        <span className="text-xs font-semibold tabular-nums">+{more}</span>
       )}
-      {Array.from({ length: Math.min(count, MAX_DOTS) }, (_, index) => (
+      {tasks.slice(0, MAX_DOTS).map(({ id }, index) => (
         <span
-          key={index}
+          key={id}
+          data-glide={`circle-${id}`}
+          // It keeps its color while it goes somewhere else.
+          data-weekday={weekday}
           className={cn(
-            "size-2.5 rounded-full border-2 border-current",
+            "size-2.5 rounded-full border-2 border-current text-day",
             index < filled && "bg-current",
           )}
         />

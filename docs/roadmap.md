@@ -74,7 +74,7 @@ its own, and nothing bounces for show.
       half a second.
 - [x] **Opening a task:** the card grows into the dialog, and the dialog returns to the
       card, also after the task moved to another column.
-- [ ] **The week:** another week slides in from its direction. A task moved to another
+- [x] **The week:** another week slides in from its direction. A task moved to another
       day travels to that strip, whose circle appears when it arrives.
 - [x] **Small things:** dialogs, menus, popovers and the undo message share one way to
       appear and to leave. The page tree unfolds, and counts roll to their new number.
@@ -202,6 +202,8 @@ stays neutral. Depth, type and spacing do the work.
 - Tasks are dragged with pointer events instead of the drag and drop of HTML, which has
   a picture that cannot settle and does not work with a finger. A finger holds a card
   for a moment to drag it.
+- A task has one circle in the week: the dot on the strip of its day and the checkbox in
+  the open day are the same thing, and go from one to the other.
 - Motion that follows the layout is a small engine of our own (`src/lib/glide.ts`)
   instead of a package: it only needs to compare places before and after a change.
 - Tables and colored code are part of the round, since new packages are fine now.

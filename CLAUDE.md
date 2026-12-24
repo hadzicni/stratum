@@ -82,7 +82,8 @@ the tasks with a date, as seven strips, one of them open.
   or leaves and `duration-travel` with `ease-travel` for what goes somewhere else; do not
   use other durations. Popups share `pop`, and a number that changes is a `Count`.
 - What keeps its name in `data-glide` moves to its new place when the `Glide` around it
-  renders again. Link to another view with `ViewLink`, which shows the change.
+  renders again. In the week, the dot and the checkbox of a task share a name. Link to
+  another view with `ViewLink`, which shows the change.
 - Drag tasks with `startDrag()`: a copy follows the pointer, the list shows the gap, and
   the copy settles into it.
 - An empty view says what belongs there (`EmptyState`), and a missing one leads back

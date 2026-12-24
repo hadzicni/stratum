@@ -2,7 +2,7 @@
 
 import { Component, type ReactNode, type RefObject } from "react";
 
-import { findSpots, glideFrom, type Spots } from "@/lib/glide";
+import { glideFrom, takeSpots, type Spots } from "@/lib/glide";
 
 /**
  * Moves everything with a `data-glide` name inside `within` from its old place to
@@ -26,7 +26,7 @@ export class Glide extends Component<{
     }
     // Nothing was seen while Next.js hid the view.
     return within.current?.checkVisibility()
-      ? findSpots(within.current, selector)
+      ? takeSpots(within.current, selector)
       : null;
   }
 
