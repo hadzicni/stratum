@@ -1,4 +1,5 @@
 import { DateSync } from "@/components/date-sync";
+import { TaskLayer } from "@/components/task-layer";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listUpcomingTasks } from "@/db/tasks";
@@ -16,19 +17,22 @@ export async function UpcomingView() {
   const days = Map.groupBy(tasks, (task) => task.dueDate);
 
   return (
-    <div className="space-y-8">
+    <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <p className="text-sm text-muted-foreground">No upcoming tasks.</p>
+        <p className="text-muted-foreground">Nothing is planned after today.</p>
       )}
-      {[...days].map(([date, dayTasks]) => (
-        <section key={date} aria-labelledby={`day-${date}`}>
-          <h2 id={`day-${date}`} className="text-sm font-medium">
-            {isTomorrow(date, today) && "Tomorrow · "}
-            {formatDueDate(date, today)}
-          </h2>
+      {[...days].map(([date, dayTasks], index) => (
+        <TaskLayer
+          key={date}
+          depth={index}
+          title={
+            isTomorrow(date, today) ? "Tomorrow" : formatDueDate(date, today)
+          }
+          detail={isTomorrow(date, today) && formatDueDate(date, today)}
+        >
           <TaskList tasks={dayTasks} lists={lists} today={today} hideDueDate />
-        </section>
+        </TaskLayer>
       ))}
     </div>
   );

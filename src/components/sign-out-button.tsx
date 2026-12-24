@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LogOutIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -27,16 +28,18 @@ export function SignOutButton() {
 
   return (
     <>
-      <span role="alert" className="text-destructive empty:hidden">
+      <span role="alert" className="text-sm text-destructive empty:hidden">
         {failed ? "Could not sign out." : null}
       </span>
       <Button
         variant="ghost"
-        size="sm"
+        size="icon-sm"
+        aria-label="Sign out"
+        title="Sign out"
         onClick={handleSignOut}
         disabled={pending}
       >
-        Sign out
+        <LogOutIcon />
       </Button>
     </>
   );

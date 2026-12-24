@@ -11,11 +11,11 @@ export async function RegisterLink() {
   }
 
   return (
-    <p className="text-sm text-muted-foreground">
+    <p className="text-muted-foreground">
       No account yet?{" "}
       <Link
         href="/register"
-        className="text-foreground underline underline-offset-4"
+        className="rounded-sm font-medium text-primary underline underline-offset-4"
       >
         Create one
       </Link>

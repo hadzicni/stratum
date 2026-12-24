@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 
 import { LoadingTasks } from "@/components/loading-tasks";
 import { UpcomingView } from "@/components/upcoming-view";
+import { ViewTitle } from "@/components/view-title";
 
 export const metadata: Metadata = { title: "Upcoming · Stratum" };
 
 export default function UpcomingPage() {
   return (
     <>
-      <h1 className="sr-only">Upcoming</h1>
+      <ViewTitle>Upcoming</ViewTitle>
       <Suspense fallback={<LoadingTasks />}>
         <UpcomingView />
       </Suspense>

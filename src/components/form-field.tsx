@@ -14,7 +14,7 @@ export function FormField({
   const hintId = useId();
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>

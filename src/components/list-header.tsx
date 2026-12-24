@@ -34,8 +34,8 @@ export function ListHeader({ id, name }: { id: string; name: string }) {
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <h1 className="mr-auto min-w-0 text-lg font-semibold tracking-tight wrap-anywhere">
+    <div className="flex items-start gap-1">
+      <h1 className="mr-auto min-w-0 text-title font-bold wrap-anywhere">
         {name}
       </h1>
       <Button

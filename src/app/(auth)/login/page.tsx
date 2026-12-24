@@ -11,10 +11,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <>
-      <div className="space-y-1">
-        <p className="text-sm font-medium text-muted-foreground">Stratum</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-      </div>
+      <h1 className="text-title font-bold">Sign in</h1>
       <LoginForm />
       <Suspense>
         <RegisterLink />

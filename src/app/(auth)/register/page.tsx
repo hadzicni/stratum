@@ -10,18 +10,13 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <>
-      <div className="space-y-1">
-        <p className="text-sm font-medium text-muted-foreground">Stratum</p>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Create account
-        </h1>
-      </div>
+      <h1 className="text-title font-bold">Create account</h1>
       <RegisterForm />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="text-foreground underline underline-offset-4"
+          className="rounded-sm font-medium text-primary underline underline-offset-4"
         >
           Sign in
         </Link>

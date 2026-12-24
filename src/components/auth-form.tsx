@@ -46,7 +46,12 @@ function AuthForm({
       <p role="alert" className="text-sm text-destructive empty:hidden">
         {error}
       </p>
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-2 w-full"
+        disabled={pending}
+      >
         {submitLabel}
       </Button>
     </form>

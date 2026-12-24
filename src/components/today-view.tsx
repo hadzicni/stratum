@@ -1,6 +1,6 @@
 import { DateSync } from "@/components/date-sync";
+import { GroupedTasks } from "@/components/grouped-tasks";
 import { TaskForm } from "@/components/task-form";
-import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listTodayTasks } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
@@ -15,13 +15,13 @@ export async function TodayView() {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <DateSync today={today} timeZone={storedTimeZone} />
       <TaskForm today={today} lists={lists} />
       {tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No tasks for today.</p>
+        <p className="text-muted-foreground">Nothing is due today.</p>
       ) : (
-        <TaskList tasks={tasks} lists={lists} today={today} hideDueDate />
+        <GroupedTasks tasks={tasks} lists={lists} today={today} />
       )}
     </div>
   );

@@ -31,6 +31,10 @@ export type TaskItemProps = {
   hideList?: boolean;
 };
 
+// Shown while pointing at the task or moving through it with the keyboard.
+const actionClass =
+  "opacity-0 group-focus-within/task:opacity-100 group-hover/task:opacity-100 pointer-coarse:size-8 pointer-coarse:opacity-100";
+
 export function TaskItem({
   task,
   lists,
@@ -75,7 +79,7 @@ export function TaskItem({
 
   if (editing) {
     return (
-      <li className="py-3">
+      <li className="px-2 py-2">
         <TaskEditForm
           task={task}
           lists={lists}
@@ -86,30 +90,36 @@ export function TaskItem({
   }
 
   return (
-    <li className={cn("flex items-start gap-1 py-3", deleting && "opacity-50")}>
-      <div className="mr-2 min-w-0 flex-1 space-y-1">
-        <label className="flex items-start gap-3 text-sm">
+    <li
+      className={cn(
+        "group/task flex items-start gap-0.5 rounded-md px-2 py-1.5 transition-colors focus-within:bg-muted/60 hover:bg-muted/60",
+        deleting && "opacity-50",
+      )}
+    >
+      <div className="mr-1 min-w-0 flex-1 space-y-0.5">
+        <label className="flex items-start gap-3">
           <Checkbox
-            className="mt-0.5"
+            className="mt-[0.1875rem]"
             aria-labelledby={titleId}
             checked={optimisticCompleted}
             onCheckedChange={handleToggle}
             disabled={deleting}
           />
-          <span className="min-w-0">
+          <span className="flex min-w-0 flex-1 flex-col gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
             <span
               id={titleId}
               className={cn(
-                "wrap-anywhere",
+                "min-w-0 wrap-anywhere",
                 optimisticCompleted && "text-muted-foreground line-through",
               )}
             >
               {title}
             </span>
-            <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+            <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground sm:max-w-1/2 sm:shrink-0 sm:justify-end">
               {overdue ? (
-                <span className="text-destructive">
-                  Overdue since {formatDueDate(dueDate, today)}
+                <span className="text-overdue">
+                  {!hideDueDate && "Overdue since "}
+                  {formatDueDate(dueDate, today)}
                 </span>
               ) : (
                 !hideDueDate && (
@@ -135,6 +145,7 @@ export function TaskItem({
         ref={editButton}
         variant="ghost"
         size="icon-xs"
+        className={actionClass}
         aria-label={`Edit "${title}"`}
         onClick={() => setEditing(true)}
         disabled={deleting}
@@ -144,6 +155,7 @@ export function TaskItem({
       <Button
         variant="ghost"
         size="icon-xs"
+        className={actionClass}
         aria-label={`Delete "${title}"`}
         onClick={handleDelete}
         disabled={deleting}

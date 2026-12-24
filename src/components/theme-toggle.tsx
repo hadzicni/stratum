@@ -14,6 +14,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon-sm"
       aria-label="Switch between light and dark"
+      title="Switch between light and dark"
       onClick={() => setTheme(getToggledTheme(resolvedTheme, systemTheme))}
     >
       {/* CSS picks the icon, because the server does not know the theme. */}

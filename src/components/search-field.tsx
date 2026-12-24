@@ -51,12 +51,14 @@ export function SearchField() {
   return (
     <form
       role="search"
+      className="mb-5"
       onSubmit={(event) => {
         event.preventDefault();
         searchNow();
       }}
     >
       <Input
+        className="h-11"
         ref={inputRef}
         type="search"
         aria-label="Search tasks"

@@ -27,3 +27,13 @@ export function formatDueDate(date: string, today: string): string {
 export function isTomorrow(date: string, today: string): boolean {
   return Date.parse(date) - Date.parse(today) === DAY_IN_MS;
 }
+
+/** Formats a calendar date in full, such as "Thursday, December 24". */
+export function formatLongDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(`${date}T00:00:00Z`));
+}

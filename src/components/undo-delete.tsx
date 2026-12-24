@@ -54,7 +54,7 @@ export function UndoDelete({ children }: { children: ReactNode }) {
       >
         {task && (
           <div
-            className="pointer-events-auto flex max-w-full items-center gap-3 rounded-lg border bg-popover py-1.5 pr-1.5 pl-3 text-sm text-popover-foreground shadow-lg"
+            className="pointer-events-auto flex max-w-full animate-in items-center gap-3 rounded-lg bg-foreground py-1.5 pr-1.5 pl-4 text-sm text-background shadow-raised duration-200 fade-in slide-in-from-bottom-3"
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
@@ -62,8 +62,9 @@ export function UndoDelete({ children }: { children: ReactNode }) {
           >
             <span className="truncate">Deleted &quot;{task.title}&quot;</span>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
+              className="text-background underline underline-offset-4 hover:bg-background/15 hover:text-background focus-visible:outline-background"
               onClick={handleUndo}
               disabled={restoring}
             >

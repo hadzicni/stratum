@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 
 import { DateSync } from "@/components/date-sync";
+import { GroupedTasks } from "@/components/grouped-tasks";
 import { ListHeader } from "@/components/list-header";
 import { TaskForm } from "@/components/task-form";
-import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listTasksInList } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
@@ -21,16 +21,14 @@ export async function ListView({ id }: { id: string }) {
   const tasks = await listTasksInList(user.id, id, today, timeZone);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <DateSync today={today} timeZone={storedTimeZone} />
       <ListHeader id={id} name={list.name} />
       <TaskForm today={today} lists={lists} currentListId={id} />
       {tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No open tasks in this list.
-        </p>
+        <p className="text-muted-foreground">No open tasks in this list.</p>
       ) : (
-        <TaskList tasks={tasks} lists={lists} today={today} hideList />
+        <GroupedTasks tasks={tasks} lists={lists} today={today} hideList />
       )}
     </div>
   );
