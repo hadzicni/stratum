@@ -63,15 +63,17 @@ database. Run a manual backup and restore it once to make sure it works.
 
   ```
   INFO  Stratum 0.10.0 is starting
+  INFO  Running on Node.js 26.15.1 and Next.js 16.5.3, Linux arm64 with 4 cores and 7.6 GB of memory
+  INFO  Connected to PostgreSQL 18.7 at stratum@stratum-db:5432/stratum, 8.5 MB, answers in 2 ms
   INFO  Database is up to date, applied 4 migrations
-  INFO  Stratum is ready, registration is closed
+  INFO  Stratum is ready after 0.9 s, registration is closed
   ERROR GET /completed: relation "tasks" does not exist (42P01), reference 615501426
           at countCompletedByDay (src/db/tasks.ts:264:16)
   ```
 
   `scripts/quiet-start.mjs` leaves out what Next.js prints when it starts. If these lines
-  come back after an update, their text has changed. The error page shows the same reference. Requests that worked are only in the access
-  log of Traefik.
+  come back after an update, their text has changed. The error page shows the same
+  reference. Requests that worked are only in the access log of Traefik.
 
 - **Downtime:** by default, the old container stops before the new one starts. To
   avoid the gap, set this under **Advanced > Swarm Settings > Update Config**:
