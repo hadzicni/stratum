@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 
+import { About } from "@/components/about";
 import { DeviceSettings, ThemeSetting } from "@/components/device-settings";
 import { DENSITY_COOKIE, parseSettings, START_COOKIE } from "@/lib/settings";
 
@@ -16,6 +17,7 @@ export async function SettingsView(): Promise<ReactNode> {
     <div className="divide-y *:py-8 *:first:pt-0">
       <ThemeSetting />
       <DeviceSettings settings={settings} />
+      <About />
     </div>
   );
 }

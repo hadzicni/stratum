@@ -10,6 +10,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   getKeyLabel,
@@ -36,6 +37,20 @@ export function ShortcutsProvider({ children }: { children: ReactNode }) {
     <Context value={useMemo(() => ({ open, setOpen }), [open])}>
       {children}
     </Context>
+  );
+}
+
+/** Opens the list with a click. Without a keyboard, nobody needs it. */
+export function ShortcutsButton() {
+  const { setOpen } = useShortcuts();
+  return (
+    <Button
+      variant="outline"
+      className="pointer-coarse:hidden"
+      onClick={() => setOpen(true)}
+    >
+      Keyboard shortcuts
+    </Button>
   );
 }
 

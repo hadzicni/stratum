@@ -1,10 +1,10 @@
-import { version } from "../../package.json";
+import { RELEASE_HREF, version } from "@/lib/repository";
 
 /** Shows the running version and links to its release notes. */
 export function AppVersion() {
   return (
     <a
-      href={`https://github.com/hadzicni/stratum/releases/tag/v${version}`}
+      href={RELEASE_HREF}
       target="_blank"
       rel="noreferrer"
       aria-label={`v${version} release notes`}
