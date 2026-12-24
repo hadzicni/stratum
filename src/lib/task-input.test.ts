@@ -6,6 +6,7 @@ import {
   MAX_NOTES_LENGTH,
   parseListName,
   parseTask,
+  parseTaskMoves,
 } from "./task-input";
 
 describe("parseListName", () => {
@@ -76,6 +77,28 @@ describe("notes", () => {
     expect(parseNotes("a".repeat(MAX_NOTES_LENGTH + 1))).toHaveProperty(
       "error",
     );
+  });
+});
+
+describe("parseTaskMoves", () => {
+  const move = {
+    id: "3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b",
+    dueDate: "2026-12-24",
+  };
+
+  it("keeps only the ID and the date", () => {
+    expect(parseTaskMoves([{ ...move, title: "a" }])).toEqual([move]);
+  });
+
+  it.each([
+    [null],
+    ["text"],
+    [[null]],
+    [[{ ...move, id: "1" }]],
+    [[move, { ...move, dueDate: "2026-02-30" }]],
+    [Array(1001).fill(move)],
+  ])("rejects anything else", (input) => {
+    expect(parseTaskMoves(input)).toBeNull();
   });
 });
 

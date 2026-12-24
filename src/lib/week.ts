@@ -1,4 +1,5 @@
 import { parseDueDate } from "@/lib/due-date";
+import type { TaskMove } from "@/lib/task-input";
 
 /** Monday, counted from 0 for Sunday. */
 export const FIRST_DAY_OF_WEEK = 1;
@@ -72,6 +73,20 @@ export function getWeekTitle(days: string[], today: string): string {
     new Date(`${days[0]}T00:00:00Z`),
     new Date(`${last}T00:00:00Z`),
   );
+}
+
+/** Moves tasks before the server has, in the order it will return them. */
+export function applyMoves<
+  T extends { id: string; dueDate: string; createdAt: Date },
+>(tasks: T[], moves: TaskMove[]): T[] {
+  const dates = new Map(moves.map(({ id, dueDate }) => [id, dueDate]));
+  return tasks
+    .map((task) => ({ ...task, dueDate: dates.get(task.id) ?? task.dueDate }))
+    .sort(
+      (a, b) =>
+        a.dueDate.localeCompare(b.dueDate) ||
+        a.createdAt.getTime() - b.createdAt.getTime(),
+    );
 }
 
 type WeekTask = { dueDate: string; completedOn: string | null };

@@ -4,15 +4,15 @@ import { listLists } from "@/db/lists";
 import { countTasksAfter, listTasksOfDays } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
-import { getShownWeek, groupByDay } from "@/lib/week";
+import { getShownWeek } from "@/lib/week";
 
 /** The week that contains `day`, a date from the address. */
 export async function WeekView({ day }: { day: unknown }) {
   const user = await requireUser();
   const { today, timeZone, storedTimeZone } = await getToday();
-  const days = getShownWeek(day, today);
-  const from = days[0];
-  const to = days[days.length - 1];
+  const dates = getShownWeek(day, today);
+  const from = dates[0];
+  const to = dates[dates.length - 1];
   const [tasks, lists, later] = await Promise.all([
     listTasksOfDays(user.id, { from, to }, today, timeZone),
     listLists(user.id),
@@ -23,7 +23,8 @@ export async function WeekView({ day }: { day: unknown }) {
     <>
       <DateSync today={today} timeZone={storedTimeZone} />
       <Week
-        days={groupByDay(tasks, days, today)}
+        dates={dates}
+        tasks={tasks}
         lists={lists}
         today={today}
         later={later}

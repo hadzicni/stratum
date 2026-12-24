@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextDueDate } from "./repeat";
+import { getStartAfterMove, nextDueDate } from "./repeat";
 
 describe("nextDueDate", () => {
   it.each([
@@ -25,5 +25,39 @@ describe("nextDueDate", () => {
     const february = nextDueDate("monthly", start, start);
     expect(february).toBe("2027-02-28");
     expect(nextDueDate("monthly", start, february)).toBe("2027-03-31");
+  });
+});
+
+describe("getStartAfterMove", () => {
+  const nextAfterMove = (
+    repeat: "daily" | "weekly" | "monthly",
+    start: string,
+    from: string,
+    to: string,
+  ) => nextDueDate(repeat, getStartAfterMove(repeat, start, from, to), to);
+
+  it("keeps the series when a task moves to a later date", () => {
+    expect(
+      nextAfterMove("weekly", "2026-12-21", "2026-12-28", "2026-12-30"),
+    ).toBe("2027-01-04");
+  });
+
+  it("does not repeat a task on its old date when it was done early", () => {
+    expect(
+      nextAfterMove("weekly", "2026-12-21", "2026-12-28", "2026-12-26"),
+    ).toBe("2027-01-04");
+    // Also if it was moved to a later date before.
+    expect(
+      nextAfterMove("weekly", "2026-12-21", "2026-12-30", "2026-12-26"),
+    ).toBe("2027-01-04");
+    expect(
+      nextAfterMove("monthly", "2026-10-05", "2027-01-05", "2027-01-02"),
+    ).toBe("2027-02-05");
+  });
+
+  it("keeps the 31st when moving a task in a shorter month", () => {
+    expect(
+      getStartAfterMove("monthly", "2027-01-31", "2027-02-28", "2027-02-26"),
+    ).toBe("2027-01-31");
   });
 });

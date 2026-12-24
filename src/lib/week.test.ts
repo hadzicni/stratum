@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   addDays,
+  applyMoves,
   getDayHref,
   getOpenDay,
   getShownWeek,
@@ -86,6 +87,30 @@ describe("getWeekTitle", () => {
   ])("names the week of %s", (date, title) => {
     // The spaces around the dash are thin ones.
     expect(getWeekTitle(getWeek(date), TODAY).replace(/\s/g, " ")).toBe(title);
+  });
+});
+
+describe("applyMoves", () => {
+  it("moves only the given tasks and sorts them like the server", () => {
+    const task = (id: string, dueDate: string, minute: number) => ({
+      id,
+      dueDate,
+      createdAt: new Date(2026, 11, 1, 0, minute),
+    });
+    const tasks = [
+      task("a", "2026-12-21", 2),
+      task("b", TODAY, 1),
+      task("c", TODAY, 3),
+    ];
+    expect(
+      applyMoves(tasks, [{ id: "a", dueDate: TODAY }]).map(
+        ({ id, dueDate }) => [id, dueDate],
+      ),
+    ).toEqual([
+      ["b", TODAY],
+      ["a", TODAY],
+      ["c", TODAY],
+    ]);
   });
 });
 

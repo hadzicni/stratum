@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { CalendarIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -35,8 +35,6 @@ export function DatePicker({
   onChange: (date: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const calendar = useRef<HTMLDivElement>(null);
-  const selected = toLocalDate(value);
   const text =
     value === today
       ? "Today"
@@ -60,33 +58,56 @@ export function DatePicker({
         <CalendarIcon />
         {text}
       </PopoverTrigger>
-      <PopoverContent
+      <DatePopoverContent
         label={label}
-        initialFocus={() =>
-          calendar.current?.querySelector<HTMLElement>(
-            "[data-selected-single=true]",
-          )
-        }
-        className="p-2"
-      >
-        <div ref={calendar}>
-          <Calendar
-            mode="single"
-            required
-            selected={selected}
-            defaultMonth={selected}
-            today={toLocalDate(today)}
-            weekStartsOn={FIRST_DAY_OF_WEEK}
-            startMonth={FIRST_DAY}
-            endMonth={LAST_MONTH}
-            disabled={{ before: FIRST_DAY }}
-            onSelect={(date) => {
-              onChange(fromLocalDate(date));
-              setOpen(false);
-            }}
-          />
-        </div>
-      </PopoverContent>
+        value={value}
+        today={today}
+        onChange={(date) => {
+          onChange(date);
+          setOpen(false);
+        }}
+      />
     </Popover>
+  );
+}
+
+/** The calendar of a popover that picks a date. */
+export function DatePopoverContent({
+  label,
+  value,
+  today,
+  onChange,
+  ...props
+}: ComponentProps<typeof DatePicker> &
+  Pick<ComponentProps<typeof PopoverContent>, "anchor" | "finalFocus">) {
+  const calendar = useRef<HTMLDivElement>(null);
+  const selected = toLocalDate(value);
+
+  return (
+    <PopoverContent
+      label={label}
+      initialFocus={() =>
+        calendar.current?.querySelector<HTMLElement>(
+          "[data-selected-single=true]",
+        )
+      }
+      className="p-2"
+      {...props}
+    >
+      <div ref={calendar}>
+        <Calendar
+          mode="single"
+          required
+          selected={selected}
+          defaultMonth={selected}
+          today={toLocalDate(today)}
+          weekStartsOn={FIRST_DAY_OF_WEEK}
+          startMonth={FIRST_DAY}
+          endMonth={LAST_MONTH}
+          disabled={{ before: FIRST_DAY }}
+          onSelect={(date) => onChange(fromLocalDate(date))}
+        />
+      </div>
+    </PopoverContent>
   );
 }

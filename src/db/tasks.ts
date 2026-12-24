@@ -8,6 +8,7 @@ import {
   gt,
   gte,
   ilike,
+  inArray,
   isNotNull,
   isNull,
   lt,
@@ -19,9 +20,9 @@ import {
 
 import { getDb } from "@/db";
 import { lists, pages, tasks, type Page, type Task } from "@/db/schema";
-import { nextDueDate } from "@/lib/repeat";
+import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
-import type { TaskInput } from "@/lib/task-input";
+import type { TaskInput, TaskMove } from "@/lib/task-input";
 
 /**
  * The tasks a user can see. Every query except undoing a deletion uses it. Tasks
@@ -239,6 +240,43 @@ export async function updateTask(
       end`,
     })
     .where(ownTask(userId, id));
+}
+
+/**
+ * Moves open tasks to other dates. Unlike with a new due date from the form, the
+ * next dates of a repeating task stay the same.
+ */
+export async function moveTasks(
+  userId: string,
+  moves: TaskMove[],
+): Promise<void> {
+  const dates = new Map(moves.map(({ id, dueDate }) => [id, dueDate]));
+  await getDb().transaction(async (tx) => {
+    const moved = await tx
+      .select()
+      .from(tasks)
+      .where(
+        and(
+          inArray(tasks.id, [...dates.keys()]),
+          visibleTo(userId),
+          isNull(tasks.completedAt),
+        ),
+      )
+      .orderBy(asc(tasks.id))
+      .for("update");
+    for (const { id, repeat, repeatStart, dueDate: from } of moved) {
+      const dueDate = dates.get(id)!;
+      await tx
+        .update(tasks)
+        .set({
+          dueDate,
+          repeatStart:
+            repeat &&
+            getStartAfterMove(repeat, repeatStart ?? from, from, dueDate),
+        })
+        .where(eq(tasks.id, id));
+    }
+  });
 }
 
 /** Completes a task. A repeating task is created again for its next date. */

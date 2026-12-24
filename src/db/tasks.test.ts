@@ -14,6 +14,7 @@ import {
   listCompletedTasks,
   listTasksInList,
   listTasksOfDays,
+  moveTasks,
   reopenTask,
   restoreTask,
   searchTasks,
@@ -265,6 +266,30 @@ describe("changing tasks", () => {
     ]);
   });
 
+  it("moves several open tasks at once, each to its own date", async () => {
+    const first = await addTask("first", "2026-12-20");
+    const second = await addTask("second", "2026-12-21");
+    const done = await addTask("done", TODAY);
+    await addTask("other", TODAY);
+    await completeTask(userId, done.id, TODAY);
+
+    await moveTasks(userId, [
+      { id: first.id, dueDate: "2026-12-26" },
+      { id: second.id, dueDate: "2026-12-27" },
+      { id: done.id, dueDate: "2026-12-28" },
+    ]);
+
+    const rows = await getDb().select().from(tasks).orderBy(tasks.dueDate);
+    expect(
+      Object.fromEntries(rows.map(({ title, dueDate }) => [title, dueDate])),
+    ).toEqual({
+      first: "2026-12-26",
+      second: "2026-12-27",
+      done: TODAY,
+      other: TODAY,
+    });
+  });
+
   it("stores notes with line breaks", async () => {
     const notes = "first\nsecond";
     await createTask(userId, input({ notes }));
@@ -366,6 +391,7 @@ describe("access by another user", () => {
     );
     await completeTask(otherUserId, task.id, TODAY);
     await reopenTask(otherUserId, task.id);
+    await moveTasks(otherUserId, [{ id: task.id, dueDate: "2026-12-25" }]);
     await deleteTask(otherUserId, task.id);
 
     expect(await listTodayTasks(userId, TODAY, ZURICH)).toEqual([task]);
@@ -551,5 +577,15 @@ describe("repeating tasks", () => {
     expect(await start({ ...same, dueDate: "2027-01-15" })).toBe("2027-01-15");
     expect(await start({ ...same, repeat: null })).toBeNull();
     expect(await start(same)).toBe("2027-01-31");
+  });
+
+  it("keeps the dates of the series when one task moves", async () => {
+    const { id } = await addRepeating({ dueDate: "2026-12-28" });
+    await moveTasks(userId, [{ id, dueDate: "2026-12-26" }]);
+    await completeTask(userId, id, TODAY);
+    expect(await allTasks()).toMatchObject([
+      { dueDate: "2026-12-26" },
+      { dueDate: "2027-01-04", repeat: "weekly" },
+    ]);
   });
 });
