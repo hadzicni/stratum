@@ -7,6 +7,7 @@ export function useDuplicateTask() {
   const offerUndo = useOfferUndo();
 
   return async ({ id, title }: Pick<Task, "id" | "title">) => {
+    offerUndo(null);
     const copyId = await duplicateTaskAction(id);
     if (copyId) {
       offerUndo({

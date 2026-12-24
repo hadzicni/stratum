@@ -39,6 +39,7 @@ export function UserPicture({
     });
 
   async function save(picture: Blob | null, message: string) {
+    offerUndo(null);
     // The browser still has the one before.
     const response = pictureId && (await fetch(getPictureHref(pictureId)));
     const before = response ? await response.blob() : null;

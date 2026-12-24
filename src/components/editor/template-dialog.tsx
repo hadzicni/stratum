@@ -48,6 +48,7 @@ export function TemplateDialog({
 
   function remove(template: Template) {
     startDelete(async () => {
+      offerUndo(null);
       await deleteTemplateAction(template.id);
       await onChange();
       offerUndo({

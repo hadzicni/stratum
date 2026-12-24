@@ -43,10 +43,36 @@ test("brings a deleted task back", async ({ page }) => {
   await page.getByRole("button", { name: 'Actions for "Call Anna"' }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await expect(card).toBeHidden();
-  // Until then, "Undo" is still about adding it.
-  await expect(page.getByText('Deleted "Call Anna"')).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(card).toBeVisible();
+});
+
+test("never undoes what was done before the last change", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Call Anna");
+  await addTask(page, "Buy milk");
+  const todo = getColumn(page, "To do");
+  await expect(page.getByText('Added "Buy milk" for today')).toBeVisible();
+
+  // The server takes its time to delete the other task.
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/board", async (route) => {
+    if (route.request().method() === "POST") {
+      await answered;
+    }
+    await route.fallback();
+  });
+  await page.getByRole("button", { name: 'Actions for "Call Anna"' }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(todo.getByText("Call Anna", { exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
+
+  answer();
+  await expect(page.getByText('Deleted "Call Anna"')).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(todo.getByText("Call Anna", { exact: true })).toBeVisible();
+  await expect(todo.getByText("Buy milk", { exact: true })).toBeVisible();
 });
 
 test("keeps a new task that was typed when the click goes next to it", async ({

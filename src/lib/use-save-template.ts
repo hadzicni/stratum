@@ -13,6 +13,7 @@ export function useSaveTemplate() {
 
   return async (page: Pick<Page, "id" | "title">) => {
     const title = getPageTitle(page);
+    offerUndo(null);
     const saved = await saveTemplateAction(page.id);
     if (!saved) {
       offerUndo({ message: "An empty page cannot be a template" });

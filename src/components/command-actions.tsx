@@ -332,6 +332,7 @@ export function MovePageActions({
     const next = siblings[siblings.indexOf(page) + 1];
     onClose();
     startMove(async () => {
+      offerUndo(null);
       const { moved } = await movePageAction(page.id, target?.id ?? null, null);
       offerUndo(
         moved

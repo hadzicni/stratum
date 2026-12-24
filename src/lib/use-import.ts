@@ -19,6 +19,7 @@ export function useImport() {
 
   async function importFiles(getFiles: () => Promise<File[]>) {
     setImporting(true);
+    offerUndo(null);
     const [result] = await Promise.all([
       getFiles()
         .then(send)

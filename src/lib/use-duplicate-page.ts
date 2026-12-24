@@ -12,6 +12,7 @@ export function useDuplicatePage() {
   const offerUndo = useOfferUndo();
 
   return async (page: Pick<Page, "id" | "title">) => {
+    offerUndo(null);
     const { id } = await duplicatePageAction(page.id);
     if (id) {
       router.push(`/pages/${id}`, { transitionTypes: [VIEW_CHANGE] });
