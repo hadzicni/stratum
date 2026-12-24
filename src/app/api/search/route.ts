@@ -5,6 +5,7 @@ import { searchTasks, type ListedTask } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
 import { containsWords, getSearchWords } from "@/lib/search";
 import { getUser } from "@/lib/session";
+import { toFoundTask } from "@/lib/to-found-task";
 
 const MAX_PAGES = 10;
 const MAX_TASKS = 7;
@@ -37,17 +38,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   return Response.json(
     {
       pages,
-      tasks: best
-        .slice(0, MAX_TASKS)
-        .map(({ id, title, dueDate, repeat, doing, completedAt, page }) => ({
-          id,
-          title,
-          dueDate,
-          repeat,
-          doing,
-          completedAt,
-          page,
-        })),
+      tasks: best.slice(0, MAX_TASKS).map(toFoundTask),
     } satisfies SearchResponse,
     { headers: { "Cache-Control": "private, no-store" } },
   );

@@ -32,7 +32,8 @@ shown in the colors of its language, which is chosen at its corner or typed as i
 else in the meantime, Stratum asks which version to keep.
 
 Type `[[` and a name to link to a task or another page, or to create the page. The link
-always shows the current title, and that of a task also completes and opens it. A page lists at its end which pages link to it.
+always shows the current title, and that of a task also completes and opens it. While the pointer rests on
+a link to a page, or the link is selected, the beginning of the page appears next to it. A page lists at its end which pages link to it.
 
 A task in a page is a full task. It also appears in the views
 below, with a link to its page. Removing it from the page deletes it, and undoing

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   NodeViewWrapper,
   ReactNodeViewRenderer,
@@ -9,6 +9,7 @@ import {
 
 import { useLinkedPage } from "@/components/editor/links-context";
 import { PageIcon } from "@/components/page-icon";
+import { WithPagePreview } from "@/components/page-preview";
 import { ViewLink } from "@/components/view-link";
 import { PageMention } from "@/lib/editor/extensions";
 import { getPageTitle } from "@/lib/page-tree";
@@ -31,7 +32,16 @@ const MentionTitle = ({
 );
 
 /** A link to another page of the user, with its icon and title. */
-export function PageMentionLink({ id, title }: { id: string; title: string }) {
+export function PageMentionLink({
+  id,
+  title,
+  selected,
+}: {
+  id: string;
+  title: string;
+  /** Whether it is selected in the editor. */
+  selected?: boolean;
+}) {
   const page = useLinkedPage(id);
   if (!page) {
     return (
@@ -41,22 +51,27 @@ export function PageMentionLink({ id, title }: { id: string; title: string }) {
     );
   }
   return (
-    <ViewLink
-      href={`/pages/${id}`}
-      draggable={false}
-      className="page-mention"
-      data-trashed={page.trashed ? "" : undefined}
-    >
-      <MentionTitle icon={page.icon}>{getPageTitle(page)}</MentionTitle>
-      {page.trashed && <small> (in the trash)</small>}
-    </ViewLink>
+    <WithPagePreview id={id} selected={selected}>
+      <ViewLink
+        href={`/pages/${id}`}
+        draggable={false}
+        className="page-mention"
+        data-trashed={page.trashed ? "" : undefined}
+      >
+        <MentionTitle icon={page.icon}>{getPageTitle(page)}</MentionTitle>
+        {page.trashed && <small> (in the trash)</small>}
+      </ViewLink>
+    </WithPagePreview>
   );
 }
 
-const PageMentionView = ({ node }: ReactNodeViewProps) => (
+const PageMentionView = ({ node, editor, selected }: ReactNodeViewProps) => (
   <NodeViewWrapper as="span">
     <PageMentionLink
-      {...(node.attrs as ComponentProps<typeof PageMentionLink>)}
+      id={node.attrs.id}
+      title={node.attrs.title}
+      // Not while it is only a part of the selected text.
+      selected={selected && editor.isActive(node.type.name)}
     />
   </NodeViewWrapper>
 );

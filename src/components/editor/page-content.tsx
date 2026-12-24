@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { JSONContent } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
@@ -20,9 +21,12 @@ export function PageContent({
   lists,
   today,
   className,
+  renderTask,
 }: Omit<PageTasks, "pageId"> & {
   content: JSONContent | null;
   className?: string;
+  /** Shows the task of a block in another way. */
+  renderTask?: (blockId: string | null, text: string) => ReactNode;
 }) {
   return (
     <div className={cn("page-content", className)}>
@@ -46,6 +50,9 @@ export function PageContent({
                 </li>
               ),
               task: ({ node }) => {
+                if (renderTask) {
+                  return renderTask(node.attrs.id, node.attrs.text);
+                }
                 if (!node.attrs.id) {
                   return (
                     <div className="node-task flex gap-3 px-2 py-1.5">
