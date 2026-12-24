@@ -1,5 +1,7 @@
 import type { ChainedCommands, CommandProps, Editor } from "@tiptap/core";
+import { NodeSelection } from "@tiptap/pm/state";
 import {
+  CalendarCheckIcon,
   CodeIcon,
   Heading1Icon,
   Heading2Icon,
@@ -13,6 +15,8 @@ import {
   TextQuoteIcon,
   type LucideIcon,
 } from "lucide-react";
+
+import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 export type BlockType = {
   id: string;
@@ -49,6 +53,18 @@ function leaveBlock({ commands, tr }: CommandProps): boolean {
   return commands.setParagraph();
 }
 
+/** Puts a new task in the place of the current line and takes its text along. */
+function setTask({ tr, state }: CommandProps): boolean {
+  const { $from } = tr.selection;
+  const pos = $from.before();
+  const text = [...$from.parent.textContent.trim()]
+    .slice(0, MAX_TITLE_LENGTH / 2)
+    .join("");
+  tr.replaceWith(pos, $from.after(), state.schema.nodes.task.create({ text }));
+  tr.setSelection(NodeSelection.create(tr.doc, pos));
+  return true;
+}
+
 const heading = (
   level: 1 | 2 | 3,
   icon: LucideIcon,
@@ -76,6 +92,14 @@ export const BLOCK_TYPES: BlockType[] = [
         editor.isActive(name),
       ),
     apply: (chain) => chain.command(leaveBlock),
+  },
+  {
+    id: "task",
+    name: "Task",
+    icon: CalendarCheckIcon,
+    keywords: "todo to-do due date today upcoming",
+    isActive: (editor) => editor.isActive("task"),
+    apply: (chain) => chain.command(leaveBlock).command(setTask),
   },
   heading(1, Heading1Icon, "large"),
   heading(2, Heading2Icon, "medium"),

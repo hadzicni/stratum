@@ -1,6 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
+import type { PageTasks } from "@/components/editor/page-tasks";
+import { TaskItem } from "@/components/task-item";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { cn } from "@/lib/utils";
 
@@ -10,8 +12,11 @@ import { cn } from "@/lib/utils";
  */
 export function PageContent({
   content,
+  tasks,
+  lists,
+  today,
   className,
-}: {
+}: Omit<PageTasks, "pageId"> & {
   content: JSONContent | null;
   className?: string;
 }) {
@@ -36,6 +41,28 @@ export function PageContent({
                   <div>{children}</div>
                 </li>
               ),
+              task: ({ node }) => {
+                const task = tasks.find(
+                  ({ blockId }) => blockId === node.attrs.id,
+                );
+                return (
+                  <div className="node-task whitespace-normal">
+                    {task && !task.deletedAt ? (
+                      <TaskItem
+                        as="div"
+                        task={task}
+                        lists={lists}
+                        today={today}
+                        readOnly
+                      />
+                    ) : (
+                      <div className="min-h-9 px-2 py-1.5 text-muted-foreground">
+                        {task ? <s>{task.title}</s> : node.attrs.text}
+                      </div>
+                    )}
+                  </div>
+                );
+              },
               callout: ({ node, children }) => (
                 <div data-callout="">
                   <span data-callout-icon="">{node.attrs.icon}</span>

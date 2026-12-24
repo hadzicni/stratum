@@ -15,13 +15,33 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { lists, tasks, type Task } from "@/db/schema";
+import { lists, pages, tasks, type Page, type Task } from "@/db/schema";
 import { nextDueDate } from "@/lib/repeat";
 import type { TaskInput } from "@/lib/task-input";
 
-/** The tasks a user can see. Every query except undoing a deletion uses it. */
+/**
+ * The tasks a user can see. Every query except undoing a deletion uses it. Tasks
+ * of a page in the trash are hidden together with the page.
+ */
 const visibleTo = (userId: string) =>
-  and(eq(tasks.userId, userId), isNull(tasks.deletedAt));
+  and(
+    eq(tasks.userId, userId),
+    isNull(tasks.deletedAt),
+    sql`not exists (
+      select 1 from ${pages} as trashed
+      where trashed.id = ${tasks.pageId} and trashed.deleted_at is not null
+    )`,
+  );
+
+/** A task with the page it was written in. */
+export type ListedTask = Task & {
+  page: Pick<Page, "id" | "title" | "icon"> | null;
+};
+
+const listedTask = {
+  ...getTableColumns(tasks),
+  page: { id: pages.id, title: pages.title, icon: pages.icon },
+};
 
 const ownTask = (userId: string, id: string) =>
   and(eq(tasks.id, id), visibleTo(userId));
@@ -50,10 +70,11 @@ export async function listTodayTasks(
   userId: string,
   today: string,
   timeZone: string,
-): Promise<Task[]> {
+): Promise<ListedTask[]> {
   return getDb()
-    .select()
+    .select(listedTask)
     .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
@@ -75,10 +96,11 @@ export async function listTodayTasks(
 export async function listUpcomingTasks(
   userId: string,
   today: string,
-): Promise<Task[]> {
+): Promise<ListedTask[]> {
   return getDb()
-    .select()
+    .select(listedTask)
     .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
@@ -94,13 +116,14 @@ export async function listCompletedTasks(
   userId: string,
   timeZone: string,
   limit = 100,
-): Promise<(Task & { completedOn: string })[]> {
+): Promise<(ListedTask & { completedOn: string })[]> {
   return getDb()
     .select({
-      ...getTableColumns(tasks),
+      ...listedTask,
       completedOn: sql<string>`${completionDay(timeZone)}`,
     })
     .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(and(visibleTo(userId), isNotNull(tasks.completedAt)))
     .orderBy(desc(tasks.completedAt), asc(tasks.id))
     .limit(limit);
@@ -115,16 +138,17 @@ export async function searchTasks(
   words: string[],
   timeZone: string,
   limit: number,
-): Promise<(Task & { completedOn: string | null })[]> {
+): Promise<(ListedTask & { completedOn: string | null })[]> {
   if (words.length === 0) {
     return [];
   }
   return getDb()
     .select({
-      ...getTableColumns(tasks),
+      ...listedTask,
       completedOn: completionDay(timeZone),
     })
     .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
@@ -150,10 +174,11 @@ export async function listTasksInList(
   listId: string,
   today: string,
   timeZone: string,
-): Promise<Task[]> {
+): Promise<ListedTask[]> {
   return getDb()
-    .select()
+    .select(listedTask)
     .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
@@ -169,17 +194,22 @@ export async function listTasksInList(
     );
 }
 
+/** Creates a task, for the given block if it is written in a page. */
 export async function createTask(
   userId: string,
   input: TaskInput,
-): Promise<void> {
-  await getDb()
+  block?: { pageId: string; blockId: string },
+): Promise<Task> {
+  const [task] = await getDb()
     .insert(tasks)
     .values({
       userId,
       ...toColumns(userId, input),
+      ...block,
       repeatStart: input.repeat && input.dueDate,
-    });
+    })
+    .returning();
+  return task;
 }
 
 export async function updateTask(
@@ -216,7 +246,7 @@ export async function completeTask(
     if (!task?.repeat) {
       return;
     }
-    const { title, notes, listId, repeat, dueDate } = task;
+    const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -225,6 +255,8 @@ export async function completeTask(
         title,
         notes,
         listId,
+        pageId,
+        blockId,
         repeat,
         repeatStart,
         repeatOf: id,

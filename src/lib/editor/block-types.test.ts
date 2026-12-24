@@ -12,7 +12,7 @@ describe("findBlockTypes", () => {
   it("finds blocks by name and by keyword, names first", () => {
     expect(ids("head")).toEqual(["heading1", "heading2", "heading3"]);
     expect(ids("heading 2")).toEqual(["heading2"]);
-    expect(ids("TODO")).toEqual(["checklist"]);
+    expect(ids("TODO")).toEqual(["task", "checklist"]);
     expect(ids("li")).toEqual(["bulletList", "orderedList", "divider"]);
     expect(ids("xyz")).toEqual([]);
   });

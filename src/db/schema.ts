@@ -104,6 +104,11 @@ export const tasks = pgTable(
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "set null",
     }),
+    // Set for tasks written in a page. They go to the trash and back with it.
+    pageId: uuid("page_id"),
+    // The block that shows the task. The tasks of a repeating task share it, and
+    // the block shows the open one.
+    blockId: uuid("block_id"),
     // A calendar date without a time zone, so a task never shifts to another day.
     dueDate: date("due_date", { mode: "string" }).notNull(),
     repeat: text("repeat", { enum: REPEATS }),
@@ -134,6 +139,14 @@ export const tasks = pgTable(
     check("tasks_notes_length", sql`char_length(${table.notes}) <= 5000`),
     index("tasks_user_id_due_date_idx").on(table.userId, table.dueDate),
     index("tasks_list_id_idx").on(table.listId),
+    // Includes the user, so that a task can only be in a page of its owner.
+    foreignKey({
+      name: "tasks_page_fk",
+      columns: [table.pageId, table.userId],
+      foreignColumns: [pages.id, pages.userId],
+    }).onDelete("cascade"),
+    index("tasks_page_id_idx").on(table.pageId),
+    index("tasks_block_id_idx").on(table.blockId),
   ],
 );
 

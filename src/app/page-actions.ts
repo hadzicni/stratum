@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 
+import { createPageTask } from "@/db/page-tasks";
 import {
   createPage,
   deletePageForever,
@@ -15,10 +16,11 @@ import {
   type RenameResult,
   type SaveResult,
 } from "@/db/pages";
+import type { Task } from "@/db/schema";
 import { parsePageContent } from "@/lib/editor/content";
 import { parseEmoji, parsePageTitle } from "@/lib/page-input";
 import { getUser, requireUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
+import { isId, parseTask, type TaskInput } from "@/lib/task-input";
 
 function requireId(id: unknown): asserts id is string {
   if (!isId(id)) {
@@ -86,7 +88,29 @@ export async function savePageContentAction(
   if ("error" in result) {
     return { status: "invalid", error: result.error };
   }
-  return savePageContent(user.id, id, { baseRevision, ...result });
+  const saved = await savePageContent(user.id, id, { baseRevision, ...result });
+  if (saved.status === "saved" && saved.tasksChanged) {
+    refresh();
+  }
+  return saved;
+}
+
+/** Creates the task of a new block in a page. */
+export async function addPageTaskAction(
+  pageId: string,
+  blockId: string,
+  input: TaskInput,
+): Promise<{ task: Task } | { error: string }> {
+  const user = await requireUser();
+  requireId(pageId);
+  requireId(blockId);
+  const result = parseTask(input);
+  if ("error" in result) {
+    return result;
+  }
+  const task = await createPageTask(user.id, { pageId, blockId }, result);
+  refresh();
+  return task ? { task } : { error: "This page was deleted." };
 }
 
 /** Sets the emoji of a page, or removes it. */

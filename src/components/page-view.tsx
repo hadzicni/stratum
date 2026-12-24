@@ -4,10 +4,15 @@ import { notFound } from "next/navigation";
 import { PageContent } from "@/components/editor/page-content";
 import { PageEditor } from "@/components/editor/page-editor";
 import { PageHeader } from "@/components/page-header";
+import { DateSync } from "@/components/date-sync";
 import { PageIcon } from "@/components/page-icon";
 import { TrashedPageNotice } from "@/components/trashed-page-notice";
+import { listLists } from "@/db/lists";
+import { listPageTasks } from "@/db/page-tasks";
+import { getTaskIds } from "@/lib/editor/task-ids";
 import { getPageTitle } from "@/lib/page-tree";
 import { getUserPage, getUserPages } from "@/lib/pages";
+import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
 
@@ -16,26 +21,36 @@ export async function PageView({ id }: { id: string }) {
   if (!isId(id)) {
     notFound();
   }
-  const [page, pages] = await Promise.all([
+  const [page, pages, lists, { today, storedTimeZone }] = await Promise.all([
     getUserPage(user.id, id),
     getUserPages(user.id),
+    listLists(user.id),
+    getToday(),
   ]);
   if (!page) {
     notFound();
   }
   const { content, revision, deletedAt } = page;
+  const tasks = await listPageTasks(user.id, id, getTaskIds(content));
+  const taskProps = { tasks, lists, today };
   const inside = pages.filter(({ parentId }) => parentId === id);
 
   return (
     <article>
+      <DateSync today={today} timeZone={storedTimeZone} />
       {deletedAt && <TrashedPageNotice id={id} />}
       <PageHeader page={page} pages={pages} readOnly={!!deletedAt} />
       <div className="mt-5">
         {deletedAt ? (
-          <PageContent content={content} />
+          <PageContent content={content} {...taskProps} />
         ) : (
-          <PageEditor id={id} revision={revision} content={content}>
-            <PageContent content={content} />
+          <PageEditor
+            id={id}
+            revision={revision}
+            content={content}
+            {...taskProps}
+          >
+            <PageContent content={content} {...taskProps} />
           </PageEditor>
         )}
       </div>

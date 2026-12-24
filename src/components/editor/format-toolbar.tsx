@@ -17,7 +17,12 @@ import {
 } from "lucide-react";
 
 import { LinkForm } from "@/components/editor/link-form";
-import { clampLeft, isTouch, toFrame } from "@/components/editor/position";
+import {
+  clampLeft,
+  isTouch,
+  toFrame,
+  focusEditor,
+} from "@/components/editor/position";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -244,7 +249,13 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
             </MenuTrigger>
             <MenuContent finalFocus={false}>
               {TEXT_BLOCK_TYPES.map(({ id, name, icon: Icon, apply }) => (
-                <MenuItem key={id} onClick={() => run(apply)}>
+                <MenuItem
+                  key={id}
+                  onClick={() => {
+                    run(apply);
+                    requestAnimationFrame(() => focusEditor(editor));
+                  }}
+                >
                   <Icon />
                   {name}
                 </MenuItem>

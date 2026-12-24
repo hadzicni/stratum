@@ -64,8 +64,9 @@ function MenuItem({
 /** A menu inside a menu. */
 function Submenu({
   label,
+  finalFocus,
   children,
-}: {
+}: Pick<MenuPrimitive.Popup.Props, "finalFocus"> & {
   label: ReactNode;
   children: ReactNode;
 }) {
@@ -77,7 +78,9 @@ function Submenu({
         {label}
         <ChevronRightIcon className="ml-auto" />
       </MenuPrimitive.SubmenuTrigger>
-      <MenuContent side="right">{children}</MenuContent>
+      <MenuContent side="right" finalFocus={finalFocus}>
+        {children}
+      </MenuContent>
     </MenuPrimitive.SubmenuRoot>
   );
 }

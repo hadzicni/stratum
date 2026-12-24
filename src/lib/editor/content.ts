@@ -4,6 +4,7 @@ import { Node, type Attrs } from "@tiptap/pm/model";
 import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
 import { parseEmoji } from "@/lib/page-input";
+import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 /** The size of a page as JSON, about 100 printed pages of text. */
 export const MAX_CONTENT_LENGTH = 500_000;
@@ -26,6 +27,10 @@ const CHECKS: Record<string, AttributeCheck> = {
     (typeof language === "string" && /^[\w#+.-]{1,40}$/.test(language)),
   taskItem: ({ checked }) => typeof checked === "boolean",
   callout: ({ icon }) => typeof icon === "string" && parseEmoji(icon) === icon,
+  task: ({ id, text }) =>
+    (id === null || isId(id)) &&
+    typeof text === "string" &&
+    text.length <= MAX_TITLE_LENGTH,
   link: ({ href }) => isSafeLink(href),
 };
 

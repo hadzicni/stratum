@@ -135,6 +135,36 @@ const Callout = Node.create({
 });
 
 /**
+ * A task that also appears in the views for tasks. The block only knows the ID
+ * of the task, or the text of a new one that was not added yet.
+ */
+export const TaskBlock = Node.create({
+  name: "task",
+  group: "block",
+  atom: true,
+  addAttributes() {
+    return {
+      id: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-task") || null,
+        renderHTML: ({ id }) => ({ "data-task": id ?? "" }),
+      },
+      text: {
+        default: "",
+        parseHTML: (element) => element.textContent.trim(),
+        rendered: false,
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: "div[data-task]" }];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return ["div", HTMLAttributes, node.attrs.text];
+  },
+});
+
+/**
  * Everything a page can contain. The editor and the check on the server share
  * it, so that they always agree on what is valid.
  */
@@ -157,4 +187,5 @@ export const contentExtensions: Extensions = [
   TaskList,
   TaskItem.configure({ nested: true }),
   Callout,
+  TaskBlock,
 ];

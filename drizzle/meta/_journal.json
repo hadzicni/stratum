@@ -57,6 +57,13 @@
       "when": 1798074268007,
       "tag": "0007_add_page_content",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798075226379,
+      "tag": "0008_add_page_tasks",
+      "breakpoints": true
     }
   ]
 }

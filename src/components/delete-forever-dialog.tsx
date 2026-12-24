@@ -24,7 +24,7 @@ export function DeleteForeverDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Delete this page for good?"
-      description="The page and the pages that were deleted together with it cannot be restored afterwards."
+      description="The page, its tasks and the pages that were deleted together with it cannot be restored afterwards."
       confirmLabel="Delete for good"
       onConfirm={async () => {
         if (leavePage) {

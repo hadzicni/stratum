@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/core";
+import { NodeSelection } from "@tiptap/pm/state";
 
 export type Box = { top: number; bottom: number; left: number; right: number };
 
@@ -21,6 +22,20 @@ export function toFrame(editor: Editor, box: Box): Box {
 export function clampLeft(editor: Editor, left: number, width: number) {
   return Math.max(0, Math.min(left, getFrame(editor).clientWidth - width));
 }
+
+/** The field of the selected line for a new task. */
+export function getNewTaskField(editor: Editor): HTMLElement | null {
+  const { selection } = editor.state;
+  const block =
+    selection instanceof NodeSelection && editor.view.nodeDOM(selection.from);
+  return block instanceof HTMLElement
+    ? block.querySelector<HTMLElement>("[data-new-task]")
+    : null;
+}
+
+/** Puts the focus into the text, or into the selected line for a new task. */
+export const focusEditor = (editor: Editor) =>
+  (getNewTaskField(editor) ?? editor.view).focus();
 
 /** Whether a finger is used instead of a mouse. */
 export const isTouch = () => matchMedia("(pointer: coarse)").matches;
