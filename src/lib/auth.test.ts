@@ -1,7 +1,15 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getDb } from "@/db";
-import { user } from "@/db/schema";
+import {
+  account as accounts,
+  lists,
+  pages,
+  session,
+  tasks,
+  templates,
+  user,
+} from "@/db/schema";
 
 import { getAuth } from "./auth";
 
@@ -194,5 +202,77 @@ describe("change password", () => {
     );
     expect(response.status).toBe(401);
     expect(await canSignInWith(account.password)).toBe(true);
+  });
+});
+
+describe("delete account", () => {
+  let cookie: string;
+  let userId: string;
+
+  beforeEach(async () => {
+    cookie = toCookieHeader(await post("/sign-up/email", account));
+    userId = (await getSession(cookie))!.user.id;
+  });
+
+  const remove = (body: object, headers: HeadersInit = { cookie }) =>
+    post("/delete-user", body, headers);
+
+  it("removes everything of the user, and nothing of others", async () => {
+    const other = await post("/sign-up/email", {
+      ...account,
+      email: "other@example.com",
+    });
+    const otherId = (await getSession(toCookieHeader(other)))!.user.id;
+    for (const owner of [userId, otherId]) {
+      const db = getDb();
+      const [page] = await db
+        .insert(pages)
+        .values({ userId: owner })
+        .returning();
+      await db.insert(pages).values({ userId: owner, parentId: page.id });
+      const [list] = await db
+        .insert(lists)
+        .values({ userId: owner, name: "Home" })
+        .returning();
+      await db.insert(tasks).values({
+        userId: owner,
+        title: "Task",
+        listId: list.id,
+        pageId: page.id,
+      });
+      await db
+        .insert(templates)
+        .values({ userId: owner, title: "", content: { type: "doc" } });
+    }
+
+    const response = await remove({ password: account.password });
+
+    expect(response.status).toBe(200);
+    expect(await getSession(cookie)).toBeNull();
+    for (const table of [pages, lists, tasks, templates, session, accounts]) {
+      const rows = await getDb().select({ userId: table.userId }).from(table);
+      expect(new Set(rows.map(({ userId }) => userId))).toEqual(
+        new Set([otherId]),
+      );
+    }
+    expect((await getDb().select().from(user)).map(({ id }) => id)).toEqual([
+      otherId,
+    ]);
+  });
+
+  it.each([{}, { password: "" }, { password: "a-wrong-test-password" }])(
+    "needs the right password, not %j",
+    async (body) => {
+      const response = await remove(body);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ code: "INVALID_PASSWORD" });
+      expect(await getSession(cookie)).not.toBeNull();
+    },
+  );
+
+  it("requires a session", async () => {
+    const response = await remove({ password: account.password }, {});
+    expect(response.status).toBe(401);
+    expect(await getDb().select().from(user)).toHaveLength(1);
   });
 });

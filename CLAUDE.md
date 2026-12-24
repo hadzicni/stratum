@@ -186,7 +186,8 @@ with all of their days.
   `TaskFields`.
 - New tasks are added in `NewTaskDialog`, which opens from anywhere with `useNewTask()`.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
-  Action, because only the route is rate limited.
+  Action, because only the route is rate limited. The same goes for whatever else takes a
+  password. The token of a session never leaves the server: `listDevices()` gives its ID.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
 - Add a dependency only when it makes the result clearly better. It must be maintained
   and have a free license such as MIT, and the pull request says why it is needed.

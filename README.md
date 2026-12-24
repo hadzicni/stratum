@@ -7,7 +7,9 @@ The sidebar leads to every view. On a phone, a bar at the bottom leads to the bo
 the week, a new task, the search and the sidebar.
 
 The settings, behind the name in the sidebar, change the theme, how dense the cards
-are and which view opens first. These belong to the device. The password is there too.
+are and which view opens first. These belong to the device. The name, the password and the
+devices that are signed in are there too, and the account can be deleted with everything
+in it.
 
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another

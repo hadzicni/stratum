@@ -1,0 +1,88 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeEach, expect, it } from "vitest";
+
+import {
+  listDevices,
+  renameUser,
+  signOutDevice,
+  signOutOtherDevices,
+} from "./account";
+import { getDb } from "./index";
+import { session, user } from "./schema";
+
+let userId: string;
+let otherUserId: string;
+
+/** Signs a user in on a device, last used some hours ago. */
+async function signIn(owner: string, userAgent: string, hours = 0) {
+  const now = Date.now();
+  const [{ id }] = await getDb()
+    .insert(session)
+    .values({
+      userId: owner,
+      token: crypto.randomUUID(),
+      userAgent,
+      updatedAt: new Date(now - hours * 3_600_000),
+      expiresAt: new Date(now + (hours > 99 ? -1 : 1) * 3_600_000),
+    })
+    .returning({ id: session.id });
+  return id;
+}
+
+const list = async (id = userId) =>
+  (await listDevices(id)).map(({ userAgent }) => userAgent);
+
+beforeEach(async () => {
+  await getDb().delete(user);
+  const users = await getDb()
+    .insert(user)
+    .values([
+      { name: "User", email: "user@example.com" },
+      { name: "Other", email: "other@example.com" },
+    ])
+    .returning({ id: user.id });
+  [userId, otherUserId] = users.map(({ id }) => id);
+});
+
+afterAll(async () => {
+  await getDb().$client.end();
+});
+
+it("lists devices that are still signed in, the last used first", async () => {
+  await signIn(userId, "older", 5);
+  await signIn(userId, "newer", 1);
+  await signIn(userId, "ended", 100);
+  await signIn(otherUserId, "other");
+
+  expect(await list()).toEqual(["newer", "older"]);
+});
+
+it("only signs out devices of the user", async () => {
+  const id = await signIn(userId, "phone");
+  await signIn(userId, "laptop");
+  const otherId = await signIn(otherUserId, "other");
+
+  await signOutDevice(userId, otherId);
+  await signOutDevice(userId, id);
+
+  expect(await list()).toEqual(["laptop"]);
+  expect(await list(otherUserId)).toEqual(["other"]);
+});
+
+it("signs out all devices but this one", async () => {
+  const id = await signIn(userId, "this");
+  await signIn(userId, "phone");
+  await signIn(userId, "laptop");
+  await signIn(otherUserId, "other");
+
+  await signOutOtherDevices(userId, id);
+
+  expect(await list()).toEqual(["this"]);
+  expect(await list(otherUserId)).toEqual(["other"]);
+});
+
+it("renames only the user", async () => {
+  await renameUser(userId, "Ada");
+  const names = await getDb().select().from(user).where(eq(user.name, "Ada"));
+  expect(names.map(({ id }) => id)).toEqual([userId]);
+});
