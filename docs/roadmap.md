@@ -72,7 +72,7 @@ its own, and nothing bounces for show.
 - [x] **Checking off:** the circle fills, the check mark is drawn and a line runs
       through the title. Then the card leaves. It feels good, but takes no longer than
       half a second.
-- [ ] **Opening a task:** the card grows into the dialog, and the dialog returns to the
+- [x] **Opening a task:** the card grows into the dialog, and the dialog returns to the
       card, also after the task moved to another column.
 - [ ] **The week:** another week slides in from its direction. A task moved to another
       day travels to that strip, whose circle appears when it arrives.
