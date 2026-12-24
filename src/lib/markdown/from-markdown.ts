@@ -29,8 +29,8 @@ export type ImportedPage = {
 };
 
 type Context = {
-  /** The page that a relative link leads to, if it is imported as well. */
-  getPage?: (url: string) => { id: string; title: string } | undefined;
+  /** The ID of the page that a relative link leads to, if it is imported as well. */
+  getPageId?: (url: string) => string | undefined;
 };
 
 type State = Context & {
@@ -64,11 +64,14 @@ export function pageFromMarkdown(
     above: hasTitle ? 1 : 0,
   });
   return {
-    title: [...rest].slice(0, MAX_PAGE_TITLE_LENGTH).join(""),
+    title: truncate(rest),
     icon,
     content: content.length > 0 ? { type: "doc", content } : null,
   };
 }
+
+const truncate = (title: string) =>
+  [...title].slice(0, MAX_PAGE_TITLE_LENGTH).join("");
 
 /** Other apps keep their own values between two lines of dashes at the start. */
 const withoutFrontMatter = (source: string) =>
@@ -367,9 +370,10 @@ function toInline(children: PhrasingContent[], state: State): JSONContent[] {
   }
 
   function addLink(url: string, children: PhrasingContent[], marks: Mark[]) {
-    const page = state.getPage?.(url);
-    if (page) {
-      result.push({ type: "pageMention", attrs: page });
+    const id = state.getPageId?.(url);
+    if (id) {
+      const title = truncate(children.map(getPlainText).join(""));
+      result.push({ type: "pageMention", attrs: { id, title } });
     } else {
       visit(
         children,

@@ -29,6 +29,7 @@ import {
 } from "@/db/templates";
 import { parseDueDate } from "@/lib/due-date";
 import { parsePageContent } from "@/lib/editor/content";
+import { MAX_IMPORT_FILES } from "@/lib/markdown/import-limits";
 import { parseEmoji, parsePageTitle } from "@/lib/page-input";
 import { getToday } from "@/lib/request-date";
 import { getUser, requireUser } from "@/lib/session";
@@ -201,6 +202,18 @@ export async function movePageAction(
   const moved = await movePage(user.id, id, { parentId, beforeId });
   refresh();
   return { moved };
+}
+
+export async function trashPagesAction(ids: string[]): Promise<void> {
+  const user = await requireUser();
+  if (!Array.isArray(ids) || ids.length > MAX_IMPORT_FILES) {
+    throw new Error("Invalid page IDs.");
+  }
+  for (const id of ids) {
+    requireId(id);
+    await trashPage(user.id, id);
+  }
+  refresh();
 }
 
 export async function trashPageAction(id: string): Promise<void> {

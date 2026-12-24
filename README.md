@@ -20,7 +20,8 @@ the trash until they are restored or deleted for good.
 
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
 the settings saves an archive with all pages in folders, the templates, and the tasks as
-Markdown and JSON.
+Markdown and JSON. "Import" next to it makes pages of Markdown files, folders and archives,
+such as those of other apps, which can also be dropped into the settings.
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,
 tables, quotes, callouts, code and dividers. Press `/` for the list of blocks, or type
