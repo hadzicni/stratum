@@ -1,0 +1,106 @@
+import { inArray, sql } from "drizzle-orm";
+
+import { selectShown } from "@/db/page-tasks";
+import { changeTree, listSiblings, saveOrder, subtree } from "@/db/pages";
+import { pages, tasks } from "@/db/schema";
+import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
+import { copyContent } from "@/lib/editor/copy-content";
+import { getCopyTitle } from "@/lib/page-tree";
+
+/** Gives every ID the one of its copy. */
+const newIds = (ids: string[]) =>
+  new Map(ids.map((id) => [id, crypto.randomUUID() as string]));
+
+/**
+ * Copies a page with the pages inside it, and puts the copy after it. Its tasks
+ * become new tasks that are still to do and do not repeat. Returns the ID of the
+ * copy, or null if the page is gone.
+ */
+export async function duplicatePage(
+  userId: string,
+  id: string,
+  today: string,
+): Promise<string | null> {
+  return changeTree(userId, async (tx) => {
+    const originals = await tx
+      .select()
+      .from(pages)
+      .where(
+        sql`${pages.id} in ${subtree(userId, id, sql`pages.deleted_at is null`)}`,
+      );
+    const root = originals.find((page) => page.id === id);
+    if (!root) {
+      return null;
+    }
+
+    const blockIds = originals.flatMap(({ content }) => getTaskIds(content));
+    const shown = (
+      await selectShown(tx, userId, inArray(tasks.blockId, blockIds))
+    ).filter(({ deletedAt }) => deletedAt === null);
+    const pageIds = newIds(originals.map(({ id }) => id));
+    const taskIds = newIds(shown.map(({ id }) => id));
+    const newBlockIds = newIds(shown.map(({ blockId }) => blockId!));
+
+    await tx.insert(pages).values(
+      originals.map((page) => {
+        const content =
+          page.content &&
+          copyContent(page.content, {
+            blocks: newBlockIds,
+            pages: pageIds,
+            tasks: taskIds,
+          });
+        return {
+          id: pageIds.get(page.id),
+          userId,
+          parentId: pageIds.get(page.parentId ?? "") ?? page.parentId,
+          title: page === root ? getCopyTitle(page.title) : page.title,
+          icon: page.icon,
+          position: page.position,
+          content,
+          contentText: page.contentText,
+          linkedPageIds: getLinkedPageIds(content),
+        };
+      }),
+    );
+
+    // A block that is in more than one of the pages gets a single task.
+    const copied = new Set<string>();
+    const newTasks = originals.flatMap((page) =>
+      getTaskIds(page.content).flatMap((blockId) => {
+        const task = shown.find((task) => task.blockId === blockId);
+        if (!task || copied.has(blockId)) {
+          return [];
+        }
+        copied.add(blockId);
+        const { title, notes, listId, dueDate, steps } = task;
+        return {
+          id: taskIds.get(task.id),
+          userId,
+          pageId: pageIds.get(page.id),
+          blockId: newBlockIds.get(blockId),
+          title,
+          notes,
+          listId,
+          steps: steps.map((step) => ({ ...step, done: false })),
+          // It would be overdue from the start.
+          dueDate: dueDate && dueDate < today ? today : dueDate,
+        };
+      }),
+    );
+    if (newTasks.length > 0) {
+      await tx.insert(tasks).values(newTasks);
+    }
+
+    const copyId = pageIds.get(id)!;
+    const siblings = await listSiblings(tx, userId, root.parentId);
+    await saveOrder(
+      tx,
+      userId,
+      siblings
+        .filter((sibling) => sibling !== copyId)
+        .flatMap((sibling) => (sibling === id ? [id, copyId] : [sibling])),
+    );
+    return copyId;
+  });
+}

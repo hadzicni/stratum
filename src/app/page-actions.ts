@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 
+import { duplicatePage } from "@/db/page-copies";
 import { createPageTask } from "@/db/page-tasks";
 import {
   createPage,
@@ -19,6 +20,7 @@ import {
 import type { Task } from "@/db/schema";
 import { parsePageContent } from "@/lib/editor/content";
 import { parseEmoji, parsePageTitle } from "@/lib/page-input";
+import { getToday } from "@/lib/request-date";
 import { getUser, requireUser } from "@/lib/session";
 import { isId, parseTask, type TaskInput } from "@/lib/task-input";
 
@@ -48,6 +50,18 @@ export async function createPageAction(
   const id = await createPage(user.id, { parentId, title: result.text });
   refresh();
   return { id };
+}
+
+/** Copies a page with everything in it. Returns no ID if the page is gone. */
+export async function duplicatePageAction(
+  id: string,
+): Promise<{ id: string | null }> {
+  const user = await requireUser();
+  requireId(id);
+  const { today } = await getToday();
+  const copyId = await duplicatePage(user.id, id, today);
+  refresh();
+  return { id: copyId };
 }
 
 /** Renames a page, if it still has the expected title or none is given. */

@@ -4,6 +4,7 @@ import { useState, type ReactElement } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  CopyPlusIcon,
   CornerUpRightIcon,
   PencilIcon,
   PlusIcon,
@@ -30,6 +31,7 @@ import {
 import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
 import { getPageTitle, getStepTarget, type MoveTarget } from "@/lib/page-tree";
+import { useDuplicatePage } from "@/lib/use-duplicate-page";
 
 /** Everything that can be done with a page. */
 export function PageMenu({
@@ -48,6 +50,7 @@ export function PageMenu({
 }) {
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
+  const duplicatePage = useDuplicatePage();
   const offerUndo = useOfferUndo();
   const up = getStepTarget(pages, page.id, "up");
   const down = getStepTarget(pages, page.id, "down");
@@ -82,6 +85,10 @@ export function PageMenu({
           <MenuItem onClick={() => setPageFavoriteAction(page.id, !favorite)}>
             {favorite ? <StarOffIcon /> : <StarIcon />}
             {favorite ? "Remove from favorites" : "Add to favorites"}
+          </MenuItem>
+          <MenuItem onClick={() => duplicatePage(page)}>
+            <CopyPlusIcon />
+            Duplicate
           </MenuItem>
           <MenuSeparator />
           <MenuItem disabled={!up} onClick={() => up && onMove(page.id, up)}>

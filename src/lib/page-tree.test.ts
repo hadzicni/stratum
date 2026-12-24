@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getCopyTitle,
   buildPageTree,
   getAncestors,
   getStepTarget,
@@ -105,5 +106,20 @@ describe("getStepTarget", () => {
     expect(getStepTarget(siblings, "c", "down")).toBeNull();
     expect(getStepTarget(siblings, "b1", "up")).toBeNull();
     expect(getStepTarget(siblings, "missing", "down")).toBeNull();
+  });
+});
+
+describe("getCopyTitle", () => {
+  it("names a copy, and counts copies of a copy", () => {
+    expect(getCopyTitle("Trip")).toBe("Trip (copy)");
+    expect(getCopyTitle("Trip (copy)")).toBe("Trip (copy 2)");
+    expect(getCopyTitle("Trip (copy 9)")).toBe("Trip (copy 10)");
+    expect(getCopyTitle("")).toBe("");
+  });
+
+  it("never gets too long", () => {
+    const title = getCopyTitle("🏔️".repeat(100));
+    expect([...title]).toHaveLength(200);
+    expect(title.endsWith(" (copy)")).toBe(true);
   });
 });
