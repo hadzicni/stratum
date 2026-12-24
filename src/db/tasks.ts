@@ -5,6 +5,7 @@ import {
   eq,
   getTableColumns,
   gt,
+  ilike,
   isNotNull,
   isNull,
   lt,
@@ -35,6 +36,11 @@ const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
 
 const completedOn = (date: string, timeZone: string) =>
   sql`(${tasks.completedAt} at time zone ${timeZone})::date = ${date}::date`;
+
+const completionDay = (timeZone: string) =>
+  sql<
+    string | null
+  >`to_char(${tasks.completedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`;
 
 /**
  * Lists the user's open tasks due today or earlier, followed by tasks completed today.
@@ -92,11 +98,49 @@ export async function listCompletedTasks(
   return getDb()
     .select({
       ...getTableColumns(tasks),
-      completedOn: sql<string>`to_char(${tasks.completedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`,
+      completedOn: sql<string>`${completionDay(timeZone)}`,
     })
     .from(tasks)
     .where(and(visibleTo(userId), isNotNull(tasks.completedAt)))
     .orderBy(desc(tasks.completedAt), asc(tasks.id))
+    .limit(limit);
+}
+
+/**
+ * Lists the tasks that contain every word in the title or notes, ignoring case.
+ * Open tasks come first, then completed ones with their completion day.
+ */
+export async function searchTasks(
+  userId: string,
+  words: string[],
+  timeZone: string,
+  limit: number,
+): Promise<(Task & { completedOn: string | null })[]> {
+  if (words.length === 0) {
+    return [];
+  }
+  return getDb()
+    .select({
+      ...getTableColumns(tasks),
+      completedOn: completionDay(timeZone),
+    })
+    .from(tasks)
+    .where(
+      and(
+        visibleTo(userId),
+        ...words.map((word) => {
+          const pattern = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
+          return or(ilike(tasks.title, pattern), ilike(tasks.notes, pattern));
+        }),
+      ),
+    )
+    .orderBy(
+      sql`${tasks.completedAt} is not null`,
+      desc(tasks.completedAt),
+      asc(tasks.dueDate),
+      asc(tasks.createdAt),
+      asc(tasks.id),
+    )
     .limit(limit);
 }
 

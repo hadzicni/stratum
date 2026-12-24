@@ -15,6 +15,7 @@ import {
   listUpcomingTasks,
   reopenTask,
   restoreTask,
+  searchTasks,
   updateTask,
 } from "./tasks";
 
@@ -146,6 +147,61 @@ describe("listCompletedTasks", () => {
     ]);
     expect(await listCompletedTasks(userId, ZURICH, 1)).toHaveLength(1);
     expect(await listCompletedTasks(otherUserId, ZURICH)).toEqual([]);
+  });
+});
+
+describe("searchTasks", () => {
+  const search = async (...words: string[]) =>
+    (await searchTasks(userId, words, ZURICH, 100)).map((task) => task.title);
+
+  it("finds every word in the title or notes, ignoring case", async () => {
+    await createTask(userId, input({ title: "Call Ärztin", notes: "Knee" }));
+    await addTask("Call Anna", TODAY);
+    expect(await search("call")).toEqual(["Call Ärztin", "Call Anna"]);
+    expect(await search("KNEE", "call")).toEqual(["Call Ärztin"]);
+    expect(await search("ärzt")).toEqual(["Call Ärztin"]);
+    expect(await search("call", "missing")).toEqual([]);
+    expect(await search()).toEqual([]);
+  });
+
+  it("treats wildcards as normal characters", async () => {
+    await addTask("100% a_b c\\d", TODAY);
+    await addTask("100 axb cd", TODAY);
+    for (const word of ["0%", "a_b", "c\\d", "%", "_", "\\"]) {
+      expect(await search(word)).toEqual(["100% a_b c\\d"]);
+    }
+  });
+
+  it("lists open tasks by date, then completed ones with their day", async () => {
+    await addTask("a later", "2027-01-05");
+    await addTask("a overdue", "2026-12-20");
+    await getDb()
+      .insert(tasks)
+      .values(
+        ["2026-12-01T09:00:00Z", "2026-12-10T23:30:00Z"].map((date) => ({
+          userId,
+          title: `a done ${date.slice(0, 10)}`,
+          dueDate: TODAY,
+          completedAt: new Date(date),
+        })),
+      );
+    const found = await searchTasks(userId, ["a"], ZURICH, 100);
+    expect(found.map((task) => [task.title, task.completedOn])).toEqual([
+      ["a overdue", null],
+      ["a later", null],
+      ["a done 2026-12-10", "2026-12-11"],
+      ["a done 2026-12-01", "2026-12-01"],
+    ]);
+    expect(await searchTasks(userId, ["a"], ZURICH, 2)).toHaveLength(2);
+  });
+
+  it("hides deleted tasks and those of other users", async () => {
+    await createTask(otherUserId, input({ title: "secret" }));
+    await addTask("secret", TODAY);
+    const [task] = await listTodayTasks(userId, TODAY, ZURICH);
+    expect(await search("secret")).toHaveLength(1);
+    await deleteTask(userId, task.id);
+    expect(await search("secret")).toEqual([]);
   });
 });
 

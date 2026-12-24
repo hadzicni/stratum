@@ -1,7 +1,8 @@
 import { TaskItem, type TaskItemProps } from "@/components/task-item";
-import type { Task } from "@/db/schema";
 
-type TaskListProps = Omit<TaskItemProps, "task"> & { tasks: Task[] };
+type TaskListProps = Omit<TaskItemProps, "task"> & {
+  tasks: TaskItemProps["task"][];
+};
 
 export function TaskList({ tasks, ...props }: TaskListProps) {
   return (
