@@ -3,11 +3,10 @@
 import { useActionState, useId, useState } from "react";
 
 import { updateTaskAction, type SaveResult } from "@/app/actions";
-import { composerClass, TaskFields } from "@/components/task-fields";
+import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import type { List, Task } from "@/db/schema";
-import { MAX_NOTES_LENGTH, type TaskInput } from "@/lib/task-input";
+import type { TaskInput } from "@/lib/task-input";
 
 type TaskEditFormProps = {
   task: Task;
@@ -55,7 +54,7 @@ export function TaskEditForm({
         }
       }}
     >
-      <div className={composerClass}>
+      <div className="overflow-hidden rounded-xl border border-input bg-card shadow-resting transition-[border-color,box-shadow] focus-within:border-ring focus-within:shadow-[0_0_0_1px_var(--ring)]">
         <TaskFields
           lists={lists}
           today={today}
@@ -65,21 +64,6 @@ export function TaskEditForm({
           autoFocus
           errorId={errorId}
           invalid={state.error !== undefined}
-        />
-        <Textarea
-          className="rounded-none border-0 border-t border-border bg-transparent px-3.5 hover:border-border focus-visible:border-border focus-visible:outline-none"
-          aria-label="Notes"
-          placeholder="Notes"
-          maxLength={MAX_NOTES_LENGTH}
-          value={values.notes}
-          onChange={(event) =>
-            setValues({ ...values, notes: event.currentTarget.value })
-          }
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
         />
       </div>
       <div className="flex gap-1.5">

@@ -29,6 +29,7 @@ import type { SearchResponse } from "@/app/api/search/route";
 import { useCommandMenu } from "@/components/command-menu";
 import { HighlightedText } from "@/components/highlighted-text";
 import { useCreatePage } from "@/components/new-page";
+import { useNewTask } from "@/components/new-task";
 import { PageIcon } from "@/components/page-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
@@ -101,11 +102,10 @@ function Menu({
   const router = useRouter();
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
+  const newTask = useNewTask();
   const [text, setText] = useState("");
-  // After choosing "New task", the text is only a task.
-  const [addingTask, setAddingTask] = useState(false);
   const words = getSearchWords(text);
-  const query = addingTask ? "" : words.join(" ");
+  const query = words.join(" ");
   const [found, setFound] = useState<SearchResponse & { query: string }>({
     query: "",
     pages: [],
@@ -193,11 +193,6 @@ function Menu({
   }
 
   function getSections(): Section[] {
-    if (addingTask) {
-      return [
-        { title: "New task", options: text.trim() ? [getTaskOption()] : [] },
-      ];
-    }
     if (!query) {
       const recent = recentIds
         .flatMap((id) => pages.find((page) => page.id === id) ?? [])
@@ -318,8 +313,8 @@ function Menu({
       name: "New task",
       icon: CirclePlusIcon,
       run() {
-        setText("");
-        setAddingTask(true);
+        close();
+        newTask.setOpen(true);
       },
     },
     {
@@ -402,8 +397,6 @@ function Menu({
       } else {
         enterFor.current = text;
       }
-    } else if (key === "Backspace" && addingTask && !text) {
-      setAddingTask(false);
     } else {
       return;
     }
@@ -413,24 +406,16 @@ function Menu({
   return (
     <>
       <div className="flex shrink-0 items-center gap-3 border-b px-4">
-        {addingTask ? (
-          <CirclePlusIcon className="size-4.5 shrink-0 text-muted-foreground" />
-        ) : (
-          <SearchIcon className="size-4.5 shrink-0 text-muted-foreground" />
-        )}
+        <SearchIcon className="size-4.5 shrink-0 text-muted-foreground" />
         <input
           role="combobox"
-          aria-label={addingTask ? "New task" : "Search and commands"}
+          aria-label="Search and commands"
           aria-expanded={options.length > 0}
           aria-controls={id}
           aria-activedescendant={activeId}
           aria-autocomplete="list"
           className="h-13 min-w-0 flex-1 bg-transparent text-[1rem] outline-none placeholder:text-muted-foreground"
-          placeholder={
-            addingTask
-              ? 'Add a task, like "Call Anna tomorrow"'
-              : "Search, or type something new"
-          }
+          placeholder="Search, or type something new"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}

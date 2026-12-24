@@ -1,43 +1,41 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ReactNode } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 
 import { itemClass, popupClass } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
 const Select = SelectPrimitive.Root;
 
+/** Shows the choice after an icon that says what it is about. */
 function SelectTrigger({
+  icon,
   className,
   ...props
-}: Omit<SelectPrimitive.Trigger.Props, "children">) {
+}: Omit<SelectPrimitive.Trigger.Props, "children"> & { icon: ReactNode }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-8 w-fit min-w-0 items-center gap-1.5 rounded-md border border-input bg-card pr-2 pl-2.5 text-sm transition-colors select-none hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_25%)] disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring",
+        "flex h-8 w-fit min-w-0 items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-sm transition-colors select-none hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_25%)] disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
         className,
       )}
       {...props}
     >
+      {icon}
       <SelectPrimitive.Value className="truncate" />
-      <SelectPrimitive.Icon className="ml-auto shrink-0 text-muted-foreground">
-        <ChevronDownIcon className="size-3.5" />
-      </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 }
 
 function SelectContent({
   className,
-  container,
   children,
-}: Pick<ComponentProps<typeof SelectPrimitive.Portal>, "container"> &
-  Pick<SelectPrimitive.Popup.Props, "className" | "children">) {
+}: Pick<SelectPrimitive.Popup.Props, "className" | "children">) {
   return (
-    <SelectPrimitive.Portal container={container}>
+    <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
         className="z-50 outline-none"
         align="start"

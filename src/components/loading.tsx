@@ -9,18 +9,15 @@ const GROUPS = [["w-3/5", "w-2/5", "w-1/2"], ["w-1/2", "w-2/3"], ["w-2/5"]];
 /** The outline of a view with tasks. */
 export function LoadingTasks({
   title,
-  form,
 }: {
-  /** With room for a title or the form above the tasks. */
+  /** With room for a title above the tasks. */
   title?: boolean;
-  form?: boolean;
 }) {
   return (
     <div role="status" className="loading">
       <span className="sr-only">Loading tasks…</span>
       <div aria-hidden="true">
         {title && <Bar className="mb-7 h-9 w-48 rounded-md" />}
-        {form && <Bar className="mb-8 h-13 rounded-xl" />}
         {GROUPS.map((rows, index) => (
           <div key={index} className="space-y-5 pt-1 pb-8">
             <Bar className="w-20" />
