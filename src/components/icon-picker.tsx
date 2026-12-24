@@ -11,7 +11,6 @@ export function IconPicker({
   onSelect,
 }: {
   current: string | null;
-  /** Gets the emoji that the icon is saved as. */
   onSelect: (icon: string | null) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -30,7 +29,7 @@ export function IconPicker({
         onKeyDown={(event) => {
           if (event.key === "Enter" && query.trim() && found.length > 0) {
             event.preventDefault();
-            onSelect(found[0].emoji);
+            onSelect(found[0].id);
           }
         }}
       />
@@ -38,13 +37,13 @@ export function IconPicker({
         <div className="-mx-1 grid max-h-56 grid-cols-7 overflow-y-auto overscroll-contain p-1">
           {found.map((option) => (
             <button
-              key={option.emoji}
+              key={option.id}
               type="button"
               aria-label={option.name}
               title={option.name}
               aria-pressed={option === chosen}
               className="grid aspect-square place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-pressed:bg-accent aria-pressed:text-foreground [&_svg]:size-5"
-              onClick={() => onSelect(option.emoji)}
+              onClick={() => onSelect(option.id)}
             >
               <option.Icon />
             </button>

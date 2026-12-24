@@ -388,10 +388,10 @@ describe("trash", () => {
 describe("page details", () => {
   it("stores the icon and favorite", async () => {
     const a = await add("a");
-    await setPageIcon(userId, a, "🪨");
+    await setPageIcon(userId, a, "stone");
     await setPageFavorite(userId, a, true);
     expect(await listPages(userId)).toMatchObject([
-      { icon: "🪨", favoritedAt: expect.any(Date) },
+      { icon: "stone", favoritedAt: expect.any(Date) },
     ]);
     await setPageIcon(userId, a, null);
     await setPageFavorite(userId, a, false);
@@ -413,7 +413,7 @@ describe("access by another user", () => {
     expect(await renamePage(otherUserId, a, "x")).toEqual({
       status: "missing",
     });
-    await setPageIcon(otherUserId, a, "🪨");
+    await setPageIcon(otherUserId, a, "stone");
     await setPageFavorite(otherUserId, a, true);
     expect(
       await movePage(otherUserId, a, { parentId: b, beforeId: null }),

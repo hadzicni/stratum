@@ -26,7 +26,7 @@ afterAll(async () => {
 it("adds pages after the others, which can be found and are linked", async () => {
   await createPage(userId, { parentId: null, title: "Before" });
   const { pages } = await planImport([
-    { path: "Trip.md", text: "# 🏔️ Trip\n\nBy train" },
+    { path: "Trip.md", text: "---\nicon: luggage\n---\n# Trip\n\nBy train" },
     { path: "Trip/Budget.md", text: "# Budget\n\nFor the [trip](../Trip.md)" },
     { path: "Books.md", text: "" },
     { path: "Work/Plan.md", text: "" },
@@ -47,7 +47,7 @@ it("adds pages after the others, which can be found and are linked", async () =>
     false,
     true,
   ]);
-  expect(trip.icon).toBe("🏔️");
+  expect(trip.icon).toBe("luggage");
   expect(trip.children.map(({ title }) => title)).toEqual(["Budget"]);
   expect((await searchPages(userId, ["train"], 5))[0].id).toBe(trip.id);
   expect(await listBacklinks(userId, trip.id)).toHaveLength(1);

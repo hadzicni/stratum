@@ -10,6 +10,7 @@ import type {
 import { gfmToMarkdown } from "mdast-util-gfm";
 import { toMarkdown as writeMarkdown } from "mdast-util-to-markdown";
 
+import { toAlert } from "@/lib/markdown/alerts";
 import type { Step } from "@/lib/task-input";
 
 /** A task as it is written into a text. */
@@ -31,17 +32,14 @@ export type MarkdownContext = {
   getTaskTitle: (id: string) => string | undefined;
 };
 
-/** Writes a page as Markdown, with its title as the first heading. */
+/** Writes a page as Markdown, with its icon above it and its title as the first heading. */
 export const pageToMarkdown = (
   page: { title: string; icon: string | null; content: JSONContent | null },
   context: MarkdownContext,
 ): string =>
+  (page.icon ? `---\nicon: ${page.icon}\n---\n\n` : "") +
   write([
-    {
-      type: "heading",
-      depth: 1,
-      children: [text([page.icon, page.title].filter(Boolean).join(" "))],
-    },
+    { type: "heading", depth: 1, children: [text(page.title)] },
     ...toBlocks(page.content?.content ?? [], context),
   ]);
 
@@ -204,9 +202,12 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
       return [{ type: "blockquote", children: inside() }];
     case "callout": {
       const [first, ...rest] = inside();
-      const icon = text(
-        first?.type === "paragraph" ? `${attrs.icon} ` : attrs.icon,
-      );
+      const name = toAlert(attrs.icon);
+      // Not a text, which would escape the bracket.
+      const icon: PhrasingContent = {
+        type: "html",
+        value: first?.type === "paragraph" ? `[!${name}]\n` : `[!${name}]`,
+      };
       return [
         {
           type: "blockquote",

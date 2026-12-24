@@ -28,7 +28,7 @@ the trash until they are restored or deleted for good.
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
 the profile saves an archive with all pages in folders, the templates, and the tasks as
 Markdown and JSON, together with the picture of the user. In Markdown, the icon of a page is
-an emoji before its title, which an import turns into the icon again. "Import" next to it makes pages of Markdown files, folders and archives,
+a value above its title, which an import reads again. "Import" next to it makes pages of Markdown files, folders and archives,
 such as those of other apps, which can also be dropped into the profile.
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,

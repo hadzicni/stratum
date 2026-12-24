@@ -1,57 +1,54 @@
 import { describe, expect, it } from "vitest";
 
 import { CALLOUT_ICON } from "./editor/extensions";
-import { pageFromMarkdown } from "./markdown/from-markdown";
+import { fromAlert, toAlert } from "./markdown/alerts";
 import { findPageIcon, PAGE_ICONS, searchPageIcons } from "./page-icons";
-import { parseEmoji } from "./page-input";
 
 describe("PAGE_ICONS", () => {
-  it("has only icons that can be saved, each once and with a name", () => {
-    for (const icon of PAGE_ICONS) {
-      expect(parseEmoji(icon.emoji), icon.name).toBe(icon.emoji);
-      expect(findPageIcon(icon.emoji), icon.name).toBe(icon);
-      expect(icon.words, icon.name).toBe(icon.words.toLowerCase());
+  it("has each icon once, with an ID that fits the database", () => {
+    for (const { id, name, words } of PAGE_ICONS) {
+      expect(id, name).toMatch(/^[a-z-]{1,16}$/);
+      expect(words, name).toBe(words.toLowerCase());
     }
-    for (const key of ["emoji", "Icon", "name"] as const) {
+    for (const key of ["id", "Icon"] as const) {
       expect(new Set(PAGE_ICONS.map((icon) => icon[key])).size).toBe(
         PAGE_ICONS.length,
       );
     }
   });
+
+  it("has a word in Markdown for each icon", () => {
+    for (const { id } of PAGE_ICONS) {
+      expect(fromAlert(toAlert(id))).toBe(id);
+    }
+  });
 });
 
 describe("findPageIcon", () => {
-  it("shows similar emojis with the same icon", () => {
-    expect(findPageIcon("💙")).toBe(findPageIcon("❤️"));
-  });
-
-  it("knows no icon for a rare emoji or none", () => {
-    expect(findPageIcon("🪬")).toBeUndefined();
-    expect(findPageIcon(null)).toBeUndefined();
-  });
-
-  it("knows the icons of callouts", () => {
-    expect(findPageIcon(CALLOUT_ICON)).toBeDefined();
-    for (const alert of ["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]) {
-      const { content } = pageFromMarkdown(`> [!${alert}]\n> Text`, "Page");
-      const [callout] = content!.content!;
-      expect(callout.type).toBe("callout");
-      expect(findPageIcon(callout.attrs!.icon), alert).toBeDefined();
+  it("knows the icon of a new callout, and nothing else", () => {
+    expect(findPageIcon(CALLOUT_ICON)?.name).toBe("Idea");
+    for (const value of ["", "x", "💡", "constructor", null, undefined, 1]) {
+      expect(findPageIcon(value)).toBeUndefined();
     }
   });
 });
 
 describe("searchPageIcons", () => {
+  const search = (query: string) =>
+    searchPageIcons(query).map(({ name }) => name);
+
   it("finds an icon by its name first, then by other words", () => {
-    const names = searchPageIcons(" Cake ").map(({ name }) => name);
-    expect(names).toEqual(["Cake", "Birthday cake"]);
-    expect(searchPageIcons("suitcase").map(({ name }) => name)).toEqual([
-      "Luggage",
+    expect(search(" Cake ")).toEqual(["Cake", "Birthday cake"]);
+    expect(search("suitcase")).toEqual(["Luggage"]);
+    expect(search("mountain")).toEqual([
+      "Mountain",
+      "Snowy mountain",
+      "Volcano",
     ]);
-    expect(searchPageIcons("xyz")).toEqual([]);
+    expect(search("xyz")).toEqual([]);
   });
 
   it("offers all of them without a word", () => {
-    expect(searchPageIcons("")).toHaveLength(PAGE_ICONS.length);
+    expect(search("")).toHaveLength(PAGE_ICONS.length);
   });
 });

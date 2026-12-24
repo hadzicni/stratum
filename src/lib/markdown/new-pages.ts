@@ -3,7 +3,8 @@ import type { JSONContent } from "@tiptap/core";
 import { parsePageContent } from "@/lib/editor/content";
 import { MAX_IMPORT_PAGES } from "@/lib/markdown/import-limits";
 import type { PlannedPage } from "@/lib/markdown/import";
-import { parseEmoji, parsePageTitle } from "@/lib/page-input";
+import { findPageIcon } from "@/lib/page-icons";
+import { parsePageTitle } from "@/lib/page-input";
 import { isId } from "@/lib/task-input";
 
 export type NewPage = {
@@ -52,7 +53,7 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
       "error" in title ||
       typeof isFolder !== "boolean" ||
       (isFolder && content !== null) ||
-      (icon !== null && parseEmoji(icon) !== icon)
+      (icon !== null && !findPageIcon(icon))
     ) {
       return null;
     }

@@ -16,11 +16,11 @@ import { getLanguageName } from "@/lib/editor/languages";
 import { isSafeLink, parseLink } from "@/lib/editor/links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
-import { parseEmoji } from "@/lib/page-input";
+import { findPageIcon } from "@/lib/page-icons";
 import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
-export const CALLOUT_ICON = "💡";
+export const CALLOUT_ICON = "idea";
 export const MAX_LIST_START = 1_000_000;
 
 // What other sites put into the clipboard may not fit. The server would refuse it, and
@@ -158,7 +158,7 @@ export const Callout = Node.create({
       icon: {
         default: CALLOUT_ICON,
         parseHTML: (element) =>
-          parseEmoji(element.getAttribute("data-icon")) ?? CALLOUT_ICON,
+          findPageIcon(element.getAttribute("data-icon"))?.id ?? CALLOUT_ICON,
         rendered: false,
       },
     };
@@ -174,24 +174,14 @@ export const Callout = Node.create({
       },
     ];
   },
+  // What is copied. The icon itself is drawn where the callout is shown.
   renderHTML({ node, HTMLAttributes }) {
-    const { icon } = node.attrs;
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
         "data-callout": "",
-        "data-icon": icon,
+        "data-icon": node.attrs.icon,
       }),
-      [
-        "button",
-        {
-          type: "button",
-          contenteditable: "false",
-          "data-callout-icon": "",
-          "aria-label": `Change icon ${icon}`,
-        },
-        icon,
-      ],
       ["div", { "data-callout-content": "" }, 0],
     ];
   },

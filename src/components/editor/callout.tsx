@@ -2,18 +2,15 @@
 
 import { ReactRenderer } from "@tiptap/react";
 
-import { Callout, CALLOUT_ICON } from "@/lib/editor/extensions";
+import { Callout } from "@/lib/editor/extensions";
 import { findPageIcon } from "@/lib/page-icons";
 
-const getIcon = (icon: string) =>
-  findPageIcon(icon) ?? findPageIcon(CALLOUT_ICON)!;
-
 export function CalloutIcon({ icon }: { icon: string }) {
-  const { Icon } = getIcon(icon);
-  return <Icon aria-hidden="true" />;
+  const option = findPageIcon(icon);
+  return option && <option.Icon aria-hidden="true" />;
 }
 
-/** Shows the icon of a callout, which is only an emoji in what is copied. */
+/** Draws the icon of a callout, which opens the picker. */
 export const CalloutWithView = Callout.extend({
   addNodeView() {
     return ({ editor, node }) => {
@@ -39,7 +36,7 @@ export const CalloutWithView = Callout.extend({
       const describe = () => {
         const { icon } = current.attrs;
         dom.dataset.icon = icon;
-        button.ariaLabel = `Change icon "${getIcon(icon).name}"`;
+        button.ariaLabel = `Change icon "${findPageIcon(icon)?.name}"`;
       };
       describe();
 
