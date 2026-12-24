@@ -126,8 +126,8 @@ and text, tasks by their title, notes and steps, and lists by their name, and ju
 them. Whatever you type can also become a new page or a task, such as "Call Anna
 tomorrow". `→` shows what can be done with a task or page that was found: change its
 status, type a date such as "Friday", or move the page into another one. What you used
-last comes first. While text in a page is selected, `Cmd+K` adds a link instead.
-`/` opens the search too.
+last comes first, on whichever device it was. While text in a page is selected, `Cmd+K`
+adds a link instead. `/` opens the search too.
 
 `g` and a letter lead to a view: `b` to the board, `w` to the week, `m` to the month and
 `p` to the last page. `?` shows all shortcuts, those of the current view first.

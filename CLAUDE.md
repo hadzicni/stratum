@@ -186,7 +186,7 @@ with all of their days.
 - The command menu (`CommandMenu`) finds names in the browser and asks `/api/search` for
   the rest. New views, lists of things and actions belong there too. What can be done
   with a task or page is one level deeper, in `command-actions.tsx`. What the user opened
-  or chose is kept in the browser with `rememberRecent()`.
+  or chose is remembered for all devices with `rememberRecent()`, in `recent_items`.
 - After an update, `WhatsNew` shows what the changelog says about the version, once per
   user (`user.seenRelease`). The titles of pull requests are what the user reads there, so
   write them for the user. `/api/release` is fixed by the build and also tells an old tab
