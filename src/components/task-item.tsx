@@ -5,7 +5,6 @@ import {
   useOptimistic,
   useRef,
   useState,
-  useTransition,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -34,6 +33,7 @@ import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
@@ -89,9 +89,9 @@ export function TaskItem({
   const duplicate = useDuplicateTask();
   const titleId = useId();
   const [column, showColumn] = useOptimistic(getColumn(task));
-  const [, startToggle] = useTransition();
-  const [deleting, startDelete] = useTransition();
-  const [moving, startMove] = useTransition();
+  const [, startToggle] = useServerChange();
+  const [deleting, startDelete] = useServerChange();
+  const [moving, startMove] = useServerChange();
   const busy = deleting || moving;
   const [open, setOpen] = useState(false);
   const titleRef = useRef<HTMLSpanElement>(null);

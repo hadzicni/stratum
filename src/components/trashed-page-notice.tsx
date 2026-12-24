@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { restorePageAction } from "@/app/page-actions";
 import { DeleteForeverDialog } from "@/components/delete-forever-dialog";
 import { Button } from "@/components/ui/button";
+import { useServerChange } from "@/lib/use-server-change";
 
 export function TrashedPageNotice({ id }: { id: string }) {
-  const [restoring, startRestore] = useTransition();
+  const [restoring, startRestore] = useServerChange();
   const [deleting, setDeleting] = useState(false);
 
   return (

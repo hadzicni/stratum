@@ -1,10 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { createPageAction } from "@/app/page-actions";
 import { VIEW_CHANGE } from "@/components/view-link";
+import { useServerChange } from "@/lib/use-server-change";
 
 let createdId: string | undefined;
 
@@ -23,7 +23,7 @@ export function takeCreatedPage(id: string): boolean {
 /** Returns a function that creates a page and opens it. */
 export function useCreatePage() {
   const router = useRouter();
-  const [creating, startCreate] = useTransition();
+  const [creating, startCreate] = useServerChange();
 
   const createPage = (parentId: string | null, title?: string) =>
     startCreate(async () => {

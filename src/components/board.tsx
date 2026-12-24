@@ -7,7 +7,6 @@ import {
   useOptimistic,
   useRef,
   useState,
-  useTransition,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -54,6 +53,7 @@ import { useChangeTasks } from "@/lib/use-change-tasks";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
+import { useServerChange } from "@/lib/use-server-change";
 
 type BoardTask = ListedTask & { completedOn: string | null };
 /** Where the card would land. */
@@ -156,7 +156,7 @@ export function Board({
     () => allTasks.filter((task) => matchesFilter(task, filter, today)),
     [allTasks, filter, today],
   );
-  const [, startMove] = useTransition();
+  const [, startMove] = useServerChange();
   const duplicate = useDuplicateTask();
   const { setOpen: setNewTaskOpen } = useNewTask();
   /** Of a filtered board, small screens show the first column that has something. */

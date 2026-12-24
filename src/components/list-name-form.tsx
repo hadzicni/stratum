@@ -5,6 +5,7 @@ import { useActionState, useId } from "react";
 import type { SaveResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { describeFailure } from "@/lib/failure";
 import { MAX_LIST_NAME_LENGTH } from "@/lib/task-input";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,11 @@ export function ListNameForm({
   const [state, submit, pending] = useActionState(
     async (_: FormState, formData: FormData): Promise<FormState> => {
       const name = String(formData.get("name"));
-      return { ...(await save(name)), name };
+      try {
+        return { ...(await save(name)), name };
+      } catch (error) {
+        return { error: describeFailure(error), name };
+      }
     },
     { name },
   );

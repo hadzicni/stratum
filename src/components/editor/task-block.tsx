@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { NodeSelection } from "@tiptap/pm/state";
 import { insertPoint } from "@tiptap/pm/transform";
 import {
@@ -34,6 +27,7 @@ import { REPEAT_LABELS } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 /**
  * The tasks seen in this tab, by block. A block that was just added or pasted
@@ -59,7 +53,7 @@ function AddedTask({
 }: ReactNodeViewProps & { id: string }) {
   const offerUndo = useOfferUndo();
   const { tasks, lists, today, unsaved } = usePageTasks();
-  const [restoring, startRestore] = useTransition();
+  const [restoring, startRestore] = useServerChange();
   const loaded = tasks.find(({ blockId }) => blockId === id);
   const task =
     unsaved && (!loaded || loaded.deletedAt)
@@ -155,7 +149,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
   const input = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState<string>(node.attrs.text);
   const [error, setError] = useState<string>();
-  const [adding, startAdd] = useTransition();
+  const [adding, startAdd] = useServerChange();
   const quickAdd = parseQuickAdd(title, today, lists);
   const dueDate = quickAdd?.dueDate === undefined ? today : quickAdd.dueDate;
   const repeat = quickAdd?.repeat ?? null;

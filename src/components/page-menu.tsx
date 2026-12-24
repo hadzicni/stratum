@@ -15,11 +15,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 
-import {
-  restorePageAction,
-  setPageFavoriteAction,
-  trashPageAction,
-} from "@/app/page-actions";
+import { setPageFavoriteAction } from "@/app/page-actions";
 import { MovePageDialog } from "@/components/move-page-dialog";
 import { useCreatePage } from "@/components/new-page";
 import { RenamePageDialog } from "@/components/rename-page-dialog";
@@ -30,12 +26,13 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
-import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
 import { downloadPage } from "@/lib/download";
-import { getPageTitle, getStepTarget, type MoveTarget } from "@/lib/page-tree";
+import { getStepTarget, type MoveTarget } from "@/lib/page-tree";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { useSaveTemplate } from "@/lib/use-save-template";
+import { useServerChange } from "@/lib/use-server-change";
+import { useTrashPage } from "@/lib/use-trash-page";
 
 /** Everything that can be done with a page. */
 export function PageMenu({
@@ -56,16 +53,9 @@ export function PageMenu({
   const { createPage } = useCreatePage();
   const duplicatePage = useDuplicatePage();
   const saveTemplate = useSaveTemplate();
-  const offerUndo = useOfferUndo();
+  const trashPage = useTrashPage();
+  const [, startChange] = useServerChange();
   const favorite = page.favoritedAt !== null;
-
-  async function handleTrash() {
-    await trashPageAction(page.id);
-    offerUndo({
-      message: `Moved "${getPageTitle(page)}" to the trash`,
-      undo: () => restorePageAction(page.id),
-    });
-  }
 
   return (
     <>
@@ -85,15 +75,19 @@ export function PageMenu({
             <PencilIcon />
             Rename
           </MenuItem>
-          <MenuItem onClick={() => setPageFavoriteAction(page.id, !favorite)}>
+          <MenuItem
+            onClick={() =>
+              startChange(() => setPageFavoriteAction(page.id, !favorite))
+            }
+          >
             {favorite ? <StarOffIcon /> : <StarIcon />}
             {favorite ? "Remove from favorites" : "Add to favorites"}
           </MenuItem>
-          <MenuItem onClick={() => duplicatePage(page)}>
+          <MenuItem onClick={() => startChange(() => duplicatePage(page))}>
             <CopyPlusIcon />
             Duplicate
           </MenuItem>
-          <MenuItem onClick={() => saveTemplate(page)}>
+          <MenuItem onClick={() => startChange(() => saveTemplate(page))}>
             <LayoutTemplateIcon />
             Save as template
           </MenuItem>
@@ -113,7 +107,7 @@ export function PageMenu({
               <MenuSeparator />
             </>
           )}
-          <MenuItem onClick={handleTrash}>
+          <MenuItem onClick={() => startChange(() => trashPage(page))}>
             <Trash2Icon />
             Move to trash
           </MenuItem>

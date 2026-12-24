@@ -3,7 +3,6 @@
 import {
   useOptimistic,
   useRef,
-  useTransition,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -39,6 +38,7 @@ import {
   getWeekday,
   getWeekTitle,
 } from "@/lib/week";
+import { useServerChange } from "@/lib/use-server-change";
 
 /** As many layers fit into a strip. More of them get thinner. */
 const MAX_LAYERS = 8;
@@ -61,7 +61,7 @@ export function Review({
   today: string;
 }) {
   const [open, showMoves] = useOptimistic(savedOpen, applyMoves<ListedTask>);
-  const [, startMove] = useTransition();
+  const [, startMove] = useServerChange();
   const moveTasks = useMoveTasks(today);
   const root = useRef<HTMLDivElement>(null);
 

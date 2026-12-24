@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { describeFailure } from "@/lib/failure";
 
 type UndoOffer = {
   message: string;
@@ -58,7 +59,13 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     if (offer?.undo) {
       const { undo } = offer;
       startUndo(async () => {
-        await undo();
+        try {
+          await undo();
+        } catch (error) {
+          const message = describeFailure(error);
+          setState((state) => ({ ...state, offer: { message, undo } }));
+          return;
+        }
         leave();
         setPaused(false);
         origin.current?.focus();
@@ -71,7 +78,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-6 transition-[translate] duration-calm ease-settle max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] max-md:px-3 in-[:root:has([data-selection])]:md:-translate-y-14"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-60 flex justify-center px-6 transition-[translate] duration-calm ease-settle max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] max-md:px-3 in-[:root:has([data-selection])]:md:-translate-y-14"
       >
         {offer && (
           <div
@@ -88,13 +95,16 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             onPointerLeave={() => setPaused(false)}
             onFocus={({ relatedTarget }) => {
               setPaused(true);
-              if (relatedTarget instanceof HTMLElement) {
-                origin.current = relatedTarget;
-              }
+              origin.current =
+                relatedTarget instanceof HTMLElement
+                  ? relatedTarget
+                  : undefined;
             }}
             onBlur={() => setPaused(false)}
           >
-            <span className="truncate">{offer.message}</span>
+            <span className="line-clamp-2 py-1 wrap-anywhere">
+              {offer.message}
+            </span>
             {offer.undo && (
               <Button
                 variant="ghost"

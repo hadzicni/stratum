@@ -26,7 +26,7 @@ export function DoneStrips({
   return (
     <ol
       aria-label="The last four weeks"
-      className="mb-10 flex gap-1 sm:gap-1.5"
+      className="@container mb-10 flex gap-1 sm:gap-1.5"
     >
       {days.map((date, index) => {
         const count = counts.get(date) ?? 0;
@@ -51,7 +51,7 @@ export function DoneStrips({
                   ? "font-semibold text-day"
                   : "text-muted-foreground",
                 // Every number would be too close to the next one.
-                (STRIP_DAYS - 1 - index) % 7 !== 0 && "max-sm:hidden",
+                (STRIP_DAYS - 1 - index) % 7 !== 0 && "@max-xl:hidden",
               )}
             >
               {getDayParts(date, today).day}

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  startTransition,
   useActionState,
   useId,
   useLayoutEffect,
@@ -30,10 +29,12 @@ import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
+import { describeFailure } from "@/lib/failure";
 import { growFrom, shrinkInto } from "@/lib/grow";
 import { getPageTitle } from "@/lib/page-tree";
 import type { Step, TaskInput } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
+import { useServerChange } from "@/lib/use-server-change";
 
 type TaskDialogProps = {
   task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
@@ -156,6 +157,7 @@ function TaskForm({
     column: getColumn(task),
   });
   const [{ column, ...values }, setValues] = useState(saved);
+  const [, startCheck] = useServerChange();
   const { page, completedOn } = task;
 
   function change(next: Partial<typeof saved>) {
@@ -166,21 +168,33 @@ function TaskForm({
 
   /** Doing a step is not editing the task, so it needs no "Save". */
   function checkStep({ id }: Step, done: boolean) {
-    const check = (steps: Step[] = []) =>
-      steps.map((step) => (step.id === id ? { ...step, done } : step));
+    const check = (steps: Step[] = [], checked = done) =>
+      steps.map((step) => (step.id === id ? { ...step, done: checked } : step));
     const now = { ...saved, steps: check(saved.steps) };
     const all = { ...values, column, steps: check(values.steps) };
     setSaved(now);
     setValues(all);
     onChanged(JSON.stringify(all) !== JSON.stringify(now));
     if (saved.steps?.some((step) => step.id === id)) {
-      startTransition(() => setStepDoneAction(task.id, id, done));
+      startCheck(
+        () => setStepDoneAction(task.id, id, done),
+        () => {
+          const undo = (all: typeof saved) => ({
+            ...all,
+            steps: check(all.steps, !done),
+          });
+          setSaved(undo);
+          setValues(undo);
+        },
+      );
     }
   }
 
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
-      const result = await updateTaskAction(task.id, values);
+      const result = await updateTaskAction(task.id, values).catch(
+        (error): SaveResult => ({ error: describeFailure(error) }),
+      );
       if (!result.error) {
         onClose();
         if (column !== saved.column) {

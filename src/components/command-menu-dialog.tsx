@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useState } from "react";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
@@ -61,6 +61,7 @@ import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import { getToggledTheme } from "@/lib/theme";
 import { useImport } from "@/lib/use-import";
 import { useSearch } from "@/lib/use-search";
+import { useServerChange } from "@/lib/use-server-change";
 import { useSetTheme } from "@/lib/use-set-theme";
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
@@ -126,6 +127,10 @@ export function CommandMenu(props: MenuProps) {
           subject={subject}
           onSubject={setSubject}
           close={() => setOpen(false)}
+          reopen={() => {
+            setText(text);
+            setOpen(true);
+          }}
         />
       </DialogContent>
     </Dialog>
@@ -142,6 +147,7 @@ function Menu({
   subject,
   onSubject,
   close,
+  reopen,
 }: MenuProps & {
   recentIds: string[];
   text: string;
@@ -149,7 +155,10 @@ function Menu({
   subject?: Subject;
   onSubject: (subject?: Subject) => void;
   close: () => void;
+  /** Shows the same text again. */
+  reopen: () => void;
 }) {
+  const [, startAdd] = useServerChange();
   const router = useRouter();
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
@@ -235,7 +244,7 @@ function Menu({
       ),
       run() {
         close();
-        startTransition(async () => {
+        startAdd(async () => {
           const { id, error } = await addTaskAction({
             title,
             notes: "",
@@ -251,7 +260,8 @@ function Menu({
                 }
               : { message: error ?? "The task was not added." },
           );
-        });
+          // What was typed is not lost.
+        }, reopen);
       },
     };
   }
