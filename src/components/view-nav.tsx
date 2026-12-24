@@ -1,7 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { CalendarRangeIcon, CheckCheckIcon, SearchIcon } from "lucide-react";
+import {
+  CalendarRangeIcon,
+  CheckCheckIcon,
+  SearchIcon,
+  SquareKanbanIcon,
+} from "lucide-react";
 
 import {
   CommandMenuHint,
@@ -13,7 +18,8 @@ import { useShortcut } from "@/lib/use-shortcut";
 
 const views = [
   { href: "/search", label: "Search", icon: SearchIcon },
-  { href: "/", label: "Week", icon: CalendarRangeIcon },
+  { href: "/", label: "Board", icon: SquareKanbanIcon },
+  { href: "/week", label: "Week", icon: CalendarRangeIcon },
   { href: "/completed", label: "Completed", icon: CheckCheckIcon },
 ] as const;
 

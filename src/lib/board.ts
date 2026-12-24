@@ -1,0 +1,100 @@
+import { isId } from "@/lib/task-input";
+
+/** The columns of the board, from left to right. */
+export const COLUMNS = [
+  { id: "todo", title: "To do" },
+  { id: "doing", title: "Doing" },
+  { id: "done", title: "Done" },
+] as const;
+
+export type ColumnId = (typeof COLUMNS)[number]["id"];
+
+/** How many days "Done" goes back, including today. */
+export const DONE_DAYS = 7;
+
+/**
+ * Where to put a task: before another one, at the end of the column if that is
+ * null, or at the top if it is missing.
+ */
+export type BoardMove = {
+  id: string;
+  column: ColumnId;
+  beforeId?: string | null;
+};
+
+type BoardTask = { id: string; doing: boolean; completedAt: Date | null };
+
+export function getColumn({
+  doing,
+  completedAt,
+}: Pick<BoardTask, "doing" | "completedAt">): ColumnId {
+  return completedAt ? "done" : doing ? "doing" : "todo";
+}
+
+/** Validates a move sent by a client. */
+export function parseBoardMove(input: unknown): BoardMove | null {
+  const { id, column, beforeId } = Object(input);
+  return isId(id) &&
+    COLUMNS.some((known) => known.id === column) &&
+    (beforeId == null || isId(beforeId))
+    ? { id, column, beforeId }
+    : null;
+}
+
+/** Puts an ID in its place, or at the end if the other one is not there. */
+export function insertBefore(
+  ids: string[],
+  id: string,
+  beforeId: string | null | undefined,
+): string[] {
+  const order = ids.filter((other) => other !== id);
+  const index =
+    beforeId === undefined ? 0 : beforeId ? order.indexOf(beforeId) : -1;
+  order.splice(index === -1 ? order.length : index, 0, id);
+  return order;
+}
+
+/** Moves a task before the server has. The last one done comes first. */
+export function applyBoardMove<
+  T extends BoardTask & { completedOn: string | null },
+>(
+  tasks: T[],
+  { id, column, beforeId, today }: BoardMove & { today: string },
+): T[] {
+  const task = tasks.find((task) => task.id === id);
+  if (!task) {
+    return tasks;
+  }
+  const done = column === "done";
+  const moved = {
+    ...task,
+    doing: done ? task.doing : column === "doing",
+    completedAt: done ? (task.completedAt ?? new Date()) : null,
+    completedOn: done ? (task.completedOn ?? today) : null,
+  };
+  if (done) {
+    return [moved, ...tasks.filter((task) => task.id !== id)];
+  }
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  byId.set(id, moved);
+  return insertBefore(
+    tasks.map((task) => task.id),
+    id,
+    beforeId,
+  ).map((id) => byId.get(id)!);
+}
+
+/** The neighbor to swap with, or undefined at the end of the column. */
+export function getStep(
+  ids: string[],
+  id: string,
+  direction: "up" | "down",
+): { beforeId: string | null } | undefined {
+  const index = ids.indexOf(id);
+  if (direction === "up") {
+    return index > 0 ? { beforeId: ids[index - 1] } : undefined;
+  }
+  return index !== -1 && index < ids.length - 1
+    ? { beforeId: ids[index + 2] ?? null }
+    : undefined;
+}

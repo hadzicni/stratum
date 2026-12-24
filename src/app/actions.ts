@@ -9,10 +9,12 @@ import {
   createTask,
   deleteTask,
   moveTasks,
+  placeTask,
   reopenTask,
   restoreTask,
   updateTask,
 } from "@/db/tasks";
+import { parseBoardMove, type BoardMove } from "@/lib/board";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import {
@@ -64,6 +66,23 @@ export async function moveTasksAction(moves: TaskMove[]): Promise<void> {
     throw new Error("Invalid task moves.");
   }
   await moveTasks(user.id, result);
+  refresh();
+}
+
+/** Moves a task on the board. "Done" completes it and has no order. */
+export async function moveOnBoardAction(move: BoardMove): Promise<void> {
+  const user = await requireUser();
+  const result = parseBoardMove(move);
+  if (!result) {
+    throw new Error("Invalid move.");
+  }
+  const { id, column, beforeId } = result;
+  if (column === "done") {
+    const { today } = await getToday();
+    await completeTask(user.id, id, today);
+  } else {
+    await placeTask(user.id, { id, column, beforeId });
+  }
   refresh();
 }
 

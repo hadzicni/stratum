@@ -15,11 +15,13 @@ import {
   CalendarRangeIcon,
   CheckCheckIcon,
   CircleCheckIcon,
+  CircleDotIcon,
   CircleIcon,
   CirclePlusIcon,
   FilePlusIcon,
   ListIcon,
   SearchIcon,
+  SquareKanbanIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -37,6 +39,7 @@ import type { List } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
+import { getColumn } from "@/lib/board";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { useRecentPages } from "@/lib/recent-pages";
 import { REPEAT_LABELS } from "@/lib/repeat";
@@ -53,10 +56,17 @@ const MAX_RECENT = 5;
 const MAX_NAMES = 6;
 
 const VIEWS = [
-  { href: "/", name: "Week", icon: CalendarRangeIcon },
+  { href: "/", name: "Board", icon: SquareKanbanIcon },
+  { href: "/week", name: "Week", icon: CalendarRangeIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
 ] as const;
+
+const TASK_ICONS = {
+  todo: CircleIcon,
+  doing: CircleDotIcon,
+  done: CircleCheckIcon,
+};
 
 type Option = {
   id: string;
@@ -250,7 +260,7 @@ function Menu({
       {
         title: "Tasks",
         options: foundTasks.map((task) => {
-          const TaskIcon = task.completedAt ? CircleCheckIcon : CircleIcon;
+          const TaskIcon = TASK_ICONS[getColumn(task)];
           return {
             id: `task-${task.id}`,
             icon: (

@@ -1,17 +1,19 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { ListView } from "@/components/list-view";
-import { LoadingTasks } from "@/components/loading";
+import { BoardView } from "@/components/board-view";
+import { LoadingBoard } from "@/components/loading";
 
 export const metadata: Metadata = { title: "List · Stratum" };
 
 export default function ListPage({ params }: PageProps<"/lists/[id]">) {
   return (
-    <Suspense fallback={<LoadingTasks title />}>
-      {params.then(({ id }) => (
-        <ListView key={id} id={id} />
-      ))}
-    </Suspense>
+    <div data-wide="" className="lg:flex lg:h-full lg:flex-col">
+      <Suspense fallback={<LoadingBoard />}>
+        {params.then(({ id }) => (
+          <BoardView key={id} listId={id} />
+        ))}
+      </Suspense>
+    </div>
   );
 }

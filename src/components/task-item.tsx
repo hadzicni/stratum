@@ -14,19 +14,21 @@ import { PencilIcon } from "lucide-react";
 
 import {
   deleteTaskAction,
+  moveOnBoardAction,
   restoreTaskAction,
   setTaskCompletedAction,
 } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { TaskEditForm } from "@/components/task-edit-form";
-import { TaskMenu } from "@/components/task-menu";
+import { TaskMenu, type BoardActions } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
 import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import { getColumn, type ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
@@ -50,6 +52,8 @@ export type TaskItemProps = {
   onDelete?: () => void;
   /** Replaces moving the task, to show it on its new date at once. */
   onMove?: (task: Task, date: string) => void;
+  /** Shows the task as a card on the board. */
+  board?: BoardActions;
   /** Makes the task draggable. Called without a task when the drag ends. */
   onDrag?: (task?: Task) => void;
 };
@@ -71,28 +75,29 @@ export function TaskItem({
   readOnly,
   onDelete,
   onMove,
+  board,
   onDrag,
 }: TaskItemProps) {
   const { id, title, dueDate, page } = task;
-  const completed = task.completedAt !== null;
   const list = lists.find((list) => list.id === task.listId);
   const offerUndo = useOfferUndo();
   const moveTasks = useMoveTasks(today);
   const titleId = useId();
-  const [optimisticCompleted, setOptimisticCompleted] =
-    useOptimistic(completed);
+  const [column, showColumn] = useOptimistic(getColumn(task));
   const [, startToggle] = useTransition();
   const [deleting, startDelete] = useTransition();
   const [moving, startMove] = useTransition();
   const [dragging, setDragging] = useState(false);
   const busy = deleting || moving;
   const [editing, setEditing] = useState(false);
+  // Focused again after editing: the button, or the menu of a card.
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
   const row = useRef<HTMLDivElement & HTMLLIElement>(null);
   const found = useIsFoundTask(id, row);
-  const overdue = !optimisticCompleted && dueDate < today;
-  const completedOn = optimisticCompleted ? task.completedOn : null;
+  const completed = column === "done";
+  const overdue = !completed && dueDate < today;
+  const completedOn = completed ? task.completedOn : null;
   const date = completedOn ?? dueDate;
   const day = date === today ? "Today" : formatDueDate(date, today);
 
@@ -105,8 +110,19 @@ export function TaskItem({
 
   function handleToggle(next: boolean) {
     startToggle(async () => {
-      setOptimisticCompleted(next);
+      showColumn(getColumn({ ...task, completedAt: next ? new Date() : null }));
       await setTaskCompletedAction(id, next);
+    });
+  }
+
+  function handleColumn(to: ColumnId) {
+    if (board) {
+      board.onColumn(to);
+      return;
+    }
+    startToggle(async () => {
+      showColumn(to);
+      await moveOnBoardAction({ id, column: to });
     });
   }
 
@@ -140,8 +156,8 @@ export function TaskItem({
     event.dataTransfer.effectAllowed = "move";
     // Firefox only starts dragging with some data.
     event.dataTransfer.setData("application/x-stratum-task", id);
-    // The whole row would cover the days.
-    const name = document.getElementById(titleId);
+    // A whole row would cover the days.
+    const name = board ? null : document.getElementById(titleId);
     if (name) {
       event.dataTransfer.setDragImage(name, 0, 0);
     }
@@ -151,7 +167,9 @@ export function TaskItem({
 
   if (editing) {
     return (
-      <Element className="px-2 py-2">
+      <Element
+        className={cn("px-2 py-2", board && "rounded-lg bg-card shadow-card")}
+      >
         <TaskEditForm
           task={task}
           lists={lists}
@@ -166,16 +184,20 @@ export function TaskItem({
     <Element
       ref={row}
       data-task-row=""
-      draggable={onDrag && !optimisticCompleted && !busy ? true : undefined}
+      data-task-id={id}
+      draggable={onDrag && !busy ? true : undefined}
       onDragStart={handleDragStart}
       onDragEnd={() => {
         setDragging(false);
         onDrag?.();
       }}
       className={cn(
-        "group/task @container/task flex items-start gap-0.5 rounded-lg px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
+        "group/task @container/task flex items-start gap-0.5 rounded-lg",
+        board
+          ? "bg-card py-2.5 pr-1.5 pl-3 shadow-card pointer-fine:cursor-grab"
+          : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
         // The actions lie beside the column where there is room for them.
-        "xl:pointer-fine:-mr-14",
+        !board && "xl:pointer-fine:-mr-14",
         found && "bg-accent",
         (busy || dragging) && "opacity-50",
         readOnly && "hover:bg-transparent",
@@ -187,7 +209,8 @@ export function TaskItem({
             className="mt-0.5"
             data-weekday={getWeekday(date)}
             aria-labelledby={titleId}
-            checked={optimisticCompleted}
+            data-doing={column === "doing" ? "" : undefined}
+            checked={completed}
             onCheckedChange={handleToggle}
             disabled={busy || readOnly}
           />
@@ -196,7 +219,7 @@ export function TaskItem({
               id={titleId}
               className={cn(
                 "min-w-0 wrap-anywhere transition-colors",
-                optimisticCompleted && "text-muted-foreground line-through",
+                completed && "text-muted-foreground line-through",
               )}
             >
               {title}
@@ -215,6 +238,9 @@ export function TaskItem({
                       : day}
                   </DayTag>
                 )
+              )}
+              {column === "doing" && !board && (
+                <span className="font-medium text-foreground">Doing</span>
               )}
               {task.repeat && <span>{REPEAT_LABELS[task.repeat]}</span>}
               {list && !hideList && (
@@ -240,22 +266,29 @@ export function TaskItem({
         </label>
         {task.notes && <TaskNotes notes={task.notes} />}
       </div>
-      <Button
-        ref={editButton}
-        variant="ghost"
-        size="icon-xs"
-        className={cn(actionClass, readOnly && "invisible")}
-        aria-label={`Edit "${title}"`}
-        onClick={() => setEditing(true)}
-        disabled={busy}
-      >
-        <PencilIcon />
-      </Button>
+      {!board && (
+        <Button
+          ref={editButton}
+          variant="ghost"
+          size="icon-xs"
+          className={cn(actionClass, readOnly && "invisible")}
+          aria-label={`Edit "${title}"`}
+          onClick={() => setEditing(true)}
+          disabled={busy}
+        >
+          <PencilIcon />
+        </Button>
+      )}
       <TaskMenu
         task={task}
         today={today}
         className={cn(actionClass, readOnly && "invisible")}
         disabled={busy}
+        triggerRef={board && editButton}
+        column={column}
+        onColumn={handleColumn}
+        board={board}
+        onEdit={board && (() => setEditing(true))}
         onMove={handleMove}
         onDelete={handleDelete}
       />

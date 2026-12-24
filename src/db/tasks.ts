@@ -19,7 +19,8 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { lists, pages, tasks, type Page, type Task } from "@/db/schema";
+import { lists, pages, tasks, user, type Page, type Task } from "@/db/schema";
+import { insertBefore, type BoardMove } from "@/lib/board";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
 import type { TaskInput, TaskMove } from "@/lib/task-input";
@@ -59,8 +60,13 @@ const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
     : null,
 });
 
-const completedOn = (date: string, timeZone: string) =>
-  sql`(${tasks.completedAt} at time zone ${timeZone})::date = ${date}::date`;
+// Tasks nobody has moved yet share a position, and are sorted by date.
+const boardOrder = [
+  asc(tasks.position),
+  asc(tasks.dueDate),
+  asc(tasks.createdAt),
+  asc(tasks.id),
+];
 
 const completionDay = (timeZone: string) =>
   sql<
@@ -179,30 +185,31 @@ export async function searchTasks(
     .limit(limit);
 }
 
-/** Lists the open tasks of a list, followed by its tasks completed today. */
-export async function listTasksInList(
+/**
+ * Lists the tasks on the board, of one list or of all: those completed since
+ * `doneSince`, latest first, then the open ones in their order.
+ */
+export async function listBoardTasks(
   userId: string,
-  listId: string,
-  today: string,
+  listId: string | null,
+  doneSince: string,
   timeZone: string,
-): Promise<ListedTask[]> {
+): Promise<(ListedTask & { completedOn: string | null })[]> {
   return getDb()
-    .select(listedTask)
+    .select({ ...listedTask, completedOn: completionDay(timeZone) })
     .from(tasks)
     .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
-        eq(tasks.listId, listId),
-        or(isNull(tasks.completedAt), completedOn(today, timeZone)),
+        listId ? eq(tasks.listId, listId) : undefined,
+        or(
+          isNull(tasks.completedAt),
+          sql`(${tasks.completedAt} at time zone ${timeZone})::date >= ${doneSince}::date`,
+        ),
       ),
     )
-    .orderBy(
-      sql`${tasks.completedAt} is not null`,
-      asc(tasks.dueDate),
-      asc(tasks.createdAt),
-      asc(tasks.id),
-    );
+    .orderBy(sql`${tasks.completedAt} desc nulls last`, ...boardOrder);
 }
 
 /** Creates a task, for the given block if it is written in a page. */
@@ -295,6 +302,7 @@ export async function completeTask(
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
+    const { doing, position } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -308,6 +316,8 @@ export async function completeTask(
         repeat,
         repeatStart,
         repeatOf: id,
+        // Takes the place of this one in "To do".
+        position: doing ? 0 : position,
         // Skips dates that have already passed.
         dueDate: nextDueDate(
           repeat,
@@ -319,9 +329,62 @@ export async function completeTask(
   });
 }
 
-/** Reopens a task and removes the open task its completion created. */
-export async function reopenTask(userId: string, id: string): Promise<void> {
+/**
+ * Puts a task at a place in "To do" or "Doing", and reopens it if it was
+ * completed.
+ */
+export async function placeTask(
+  userId: string,
+  { id, column, beforeId }: BoardMove & { column: "todo" | "doing" },
+): Promise<void> {
+  const doing = column === "doing";
   await getDb().transaction(async (tx) => {
+    // Two moves at once would mix up the order.
+    await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, userId))
+      .for("update");
+    const [task] = await tx.select().from(tasks).where(ownTask(userId, id));
+    if (!task) {
+      return;
+    }
+    if (task.completedAt) {
+      await reopenTask(userId, id, tx);
+    }
+    const others = await tx
+      .select({ id: tasks.id })
+      .from(tasks)
+      .where(
+        and(
+          visibleTo(userId),
+          isNull(tasks.completedAt),
+          eq(tasks.doing, doing),
+        ),
+      )
+      .orderBy(...boardOrder);
+    const order = insertBefore(
+      others.map(({ id }) => id),
+      id,
+      beforeId,
+    );
+    await tx.update(tasks).set({ doing }).where(ownTask(userId, id));
+    // Counts from 1, so that new tasks come first.
+    await tx.execute(sql`
+      update tasks set position = ordered.position
+      from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
+      where tasks.id = ordered.id and tasks.user_id = ${userId}
+    `);
+  });
+}
+
+/** Reopens a task and removes the open task its completion created. */
+export async function reopenTask(
+  userId: string,
+  id: string,
+  db: Pick<ReturnType<typeof getDb>, "transaction"> = getDb(),
+): Promise<void> {
+  await db.transaction(async (tx) => {
     await tx
       .update(tasks)
       .set({ completedAt: null })
