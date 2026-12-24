@@ -45,7 +45,18 @@ describe("parseTask", () => {
     });
   });
 
+  it("accepts a task without a date", () => {
+    expect(parseTask({ title: "a", dueDate: null })).toMatchObject({
+      dueDate: null,
+    });
+  });
+
   it.each([
+    [
+      { title: "a", dueDate: null, repeat: "weekly" },
+      "A repeating task needs a due date.",
+    ],
+    [{ title: "a", dueDate: "" }, "Enter a valid due date."],
     [{ title: "a", dueDate: "2026-02-30" }, "Enter a valid due date."],
     [{ title: "a" }, "Enter a valid due date."],
     [{ title: "", dueDate: "2026-12-24" }, "Enter a task."],
@@ -88,6 +99,8 @@ describe("parseTaskMoves", () => {
 
   it("keeps only the ID and the date", () => {
     expect(parseTaskMoves([{ ...move, title: "a" }])).toEqual([move]);
+    const undated = { ...move, dueDate: null };
+    expect(parseTaskMoves([undated])).toEqual([undated]);
   });
 
   it.each([
@@ -95,6 +108,7 @@ describe("parseTaskMoves", () => {
     ["text"],
     [[null]],
     [[{ ...move, id: "1" }]],
+    [[{ id: move.id }]],
     [[move, { ...move, dueDate: "2026-02-30" }]],
     [Array(1001).fill(move)],
   ])("rejects anything else", (input) => {

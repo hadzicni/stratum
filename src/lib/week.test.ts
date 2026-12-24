@@ -111,11 +111,13 @@ describe("applyMoves", () => {
       ["a", TODAY],
       ["c", TODAY],
     ]);
+    const undated = applyMoves(tasks, [{ id: "b", dueDate: null }]);
+    expect(undated.find(({ id }) => id === "b")?.dueDate).toBeNull();
   });
 });
 
 describe("groupByDay", () => {
-  const task = (dueDate: string, completedOn: string | null = null) => ({
+  const task = (dueDate: string | null, completedOn: string | null = null) => ({
     dueDate,
     completedOn,
   });
@@ -138,8 +140,14 @@ describe("groupByDay", () => {
     expect(days[5]).toMatchObject({ overdue: [], open: [later], done: [] });
   });
 
+  it("leaves out open tasks without a date", () => {
+    for (const day of groupByDay([task(null)], week, TODAY)) {
+      expect(day).toMatchObject({ overdue: [], open: [], done: [] });
+    }
+  });
+
   it("keeps them on their day in an earlier week", () => {
-    const days = groupByDay([old], getWeek(old.dueDate), TODAY);
+    const days = groupByDay([old], getWeek("2026-12-18"), TODAY);
     expect(days[4]).toMatchObject({ overdue: [], open: [old] });
   });
 });

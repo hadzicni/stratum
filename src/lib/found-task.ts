@@ -27,6 +27,14 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** The task that was just searched for. */
+export const useFoundTaskId = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => foundId,
+    () => undefined,
+  );
+
 /** Whether the task was just searched for. If so, it scrolls into view. */
 export function useIsFoundTask(
   id: string,
@@ -49,10 +57,10 @@ export function useIsFoundTask(
   return found;
 }
 
-/** The view that shows a task: its page, or the day it is due. */
+/** The view that shows a task: its page, the day it is due, or the board. */
 export function getTaskHref(
   task: {
-    dueDate: string;
+    dueDate: string | null;
     completedAt: unknown;
     page: { id: string } | null;
   },
@@ -64,5 +72,5 @@ export function getTaskHref(
   if (task.completedAt) {
     return "/completed";
   }
-  return getDayHref(task.dueDate, today);
+  return task.dueDate ? getDayHref(task.dueDate, today) : "/";
 }

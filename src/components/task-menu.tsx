@@ -7,6 +7,7 @@ import {
   ArrowUpIcon,
   CalendarArrowUpIcon,
   CalendarIcon,
+  CalendarOffIcon,
   EllipsisIcon,
   PencilIcon,
   Trash2Icon,
@@ -39,7 +40,7 @@ export type BoardActions = {
 
 /** Moves a task to another column or date, or deletes it. */
 export function TaskMenu({
-  task: { title, dueDate, completedAt },
+  task: { title, dueDate, repeat, completedAt },
   today,
   className,
   disabled,
@@ -58,7 +59,7 @@ export function TaskMenu({
   onColumn: (column: ColumnId) => void;
   board?: BoardActions;
   onEdit: () => void;
-  onMove: (date: string) => void;
+  onMove: (date: string | null) => void;
   onDelete: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -84,6 +85,12 @@ export function TaskMenu({
         <CalendarIcon />
         Pick a day…
       </MenuItem>
+      {dueDate && !repeat && (
+        <MenuItem onClick={() => onMove(null)}>
+          <CalendarOffIcon />
+          No date
+        </MenuItem>
+      )}
     </>
   );
 

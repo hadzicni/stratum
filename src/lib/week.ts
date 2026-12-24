@@ -77,19 +77,22 @@ export function getWeekTitle(days: string[], today: string): string {
 
 /** Moves tasks before the server has, in the order it will return them. */
 export function applyMoves<
-  T extends { id: string; dueDate: string; createdAt: Date },
+  T extends { id: string; dueDate: string | null; createdAt: Date },
 >(tasks: T[], moves: TaskMove[]): T[] {
   const dates = new Map(moves.map(({ id, dueDate }) => [id, dueDate]));
   return tasks
-    .map((task) => ({ ...task, dueDate: dates.get(task.id) ?? task.dueDate }))
+    .map((task) => {
+      const dueDate = dates.get(task.id);
+      return dueDate === undefined ? task : { ...task, dueDate };
+    })
     .sort(
       (a, b) =>
-        a.dueDate.localeCompare(b.dueDate) ||
+        (a.dueDate ?? "").localeCompare(b.dueDate ?? "") ||
         a.createdAt.getTime() - b.createdAt.getTime(),
     );
 }
 
-type WeekTask = { dueDate: string; completedOn: string | null };
+type WeekTask = { dueDate: string | null; completedOn: string | null };
 
 export type Day<T> = {
   date: string;
@@ -101,7 +104,8 @@ export type Day<T> = {
 
 /**
  * Puts open tasks on the day they are due, and completed ones on the day they
- * were completed. What is left over from earlier weeks moves to today.
+ * were completed. What is left over from earlier weeks moves to today. A task that
+ * just lost its date is on no day.
  */
 export function groupByDay<T extends WeekTask>(
   tasks: T[],
@@ -111,7 +115,11 @@ export function groupByDay<T extends WeekTask>(
   return days.map((date) => ({
     date,
     overdue: tasks.filter(
-      (task) => date === today && !task.completedOn && task.dueDate < days[0],
+      (task) =>
+        date === today &&
+        !task.completedOn &&
+        task.dueDate !== null &&
+        task.dueDate < days[0],
     ),
     open: tasks.filter((task) => !task.completedOn && task.dueDate === date),
     done: tasks.filter((task) => task.completedOn === date),

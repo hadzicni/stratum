@@ -65,7 +65,7 @@ export function Week({
   const [dragged, setDragged] = useState<Task>();
   const [dropDate, setDropDate] = useState<string>();
 
-  function handleMove(moved: Task[], date: string) {
+  function handleMove(moved: Task[], date: string | null) {
     startMove(async () => {
       showMoves(moved.map(({ id }) => ({ id, dueDate: date })));
       await moveTasks(moved, date);
@@ -226,7 +226,7 @@ function WeekDay({
   fadeIn: boolean;
   isDropTarget: boolean;
   dropProps?: HTMLAttributes<HTMLElement>;
-  onMove: (tasks: Task[], date: string) => void;
+  onMove: (tasks: Task[], date: string | null) => void;
   onDrag: (task?: Task) => void;
   onOpen: () => void;
 }) {
@@ -235,7 +235,7 @@ function WeekDay({
   const listProps = { lists, today, hideDueDate: true };
   const openProps = {
     ...listProps,
-    onMove: (task: Task, to: string) => onMove([task], to),
+    onMove: (task: Task, to: string | null) => onMove([task], to),
     onDrag,
   };
   // What is left over, on today or on the day in the past it was due.

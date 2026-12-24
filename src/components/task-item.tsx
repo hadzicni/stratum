@@ -50,7 +50,7 @@ export type TaskItemProps = {
   /** Replaces deleting the task right away. */
   onDelete?: () => void;
   /** Replaces moving the task, to show it on its new date at once. */
-  onMove?: (task: Task, date: string) => void;
+  onMove?: (task: Task, date: string | null) => void;
   /** Shows the task as a card on the board. */
   board?: BoardActions;
   /** Makes the task draggable. Called without a task when the drag ends. */
@@ -93,10 +93,10 @@ export function TaskItem({
   const row = useRef<HTMLDivElement & HTMLLIElement>(null);
   const found = useIsFoundTask(id, row);
   const completed = column === "done";
-  const overdue = !completed && dueDate < today;
+  const overdue = !completed && dueDate !== null && dueDate < today;
   const completedOn = completed ? task.completedOn : null;
   const date = completedOn ?? dueDate;
-  const day = date === today ? "Today" : formatDueDate(date, today);
+  const day = date === today ? "Today" : date && formatDueDate(date, today);
 
   function handleToggle(next: boolean) {
     startToggle(async () => {
@@ -130,7 +130,7 @@ export function TaskItem({
     });
   }
 
-  function handleMove(date: string) {
+  function handleMove(date: string | null) {
     if (onMove) {
       onMove(task, date);
     } else {
@@ -203,7 +203,7 @@ export function TaskItem({
         <div className="flex items-start gap-3">
           <Checkbox
             className="mt-0.5"
-            data-weekday={getWeekday(date)}
+            data-weekday={date && getWeekday(date)}
             aria-labelledby={titleId}
             data-doing={column === "doing" ? "" : undefined}
             checked={completed}
@@ -235,6 +235,7 @@ export function TaskItem({
                   {formatDueDate(dueDate, today)}
                 </span>
               ) : (
+                date &&
                 !hideDueDate && (
                   <DayTag date={date}>
                     {completedOn

@@ -85,15 +85,18 @@ function NewTaskForm({
   const offerUndo = useOfferUndo();
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
-  // Unset until the user picks a date, so the default follows the day.
-  const [pickedDate, setPickedDate] = useState<string>();
+  // Unset until the user picks a date, so the default follows the day. Null is a
+  // choice too: the user picked "No date".
+  const [pickedDate, setPickedDate] = useState<string | null>();
   const [pickedListId, setPickedListId] = useState(currentListId ?? null);
   // The picked list may have been deleted in the meantime.
   const listId = lists.find(({ id }) => id === pickedListId)?.id ?? null;
   const [pickedRepeat, setPickedRepeat] = useState<Repeat | null>();
   // A picked date turns this off, so a title may also end with a date.
-  const quickAdd = pickedDate ? null : parseQuickAdd(title, today);
-  const dueDate = pickedDate ?? quickAdd?.dueDate ?? defaultDate;
+  const quickAdd =
+    pickedDate === undefined ? parseQuickAdd(title, today) : null;
+  const dueDate =
+    pickedDate === undefined ? (quickAdd?.dueDate ?? defaultDate) : pickedDate;
   // Null is a choice too: the user picked "Does not repeat".
   const repeat =
     pickedRepeat !== undefined ? pickedRepeat : (quickAdd?.repeat ?? null);
@@ -101,7 +104,7 @@ function NewTaskForm({
   const hint =
     quickAdd &&
     [
-      `Adds "${quickAdd.title}" for ${formatDueDate(dueDate, today)}`,
+      `Adds "${quickAdd.title}" for ${formatDueDate(quickAdd.dueDate, today)}`,
       repeat && REPEAT_LABELS[repeat].toLowerCase(),
     ]
       .filter(Boolean)
@@ -119,9 +122,12 @@ function NewTaskForm({
       });
       if (id) {
         onClose();
-        const day = dueDate === today ? "today" : formatDueDate(dueDate, today);
+        const day =
+          dueDate === today
+            ? "today"
+            : dueDate && formatDueDate(dueDate, today);
         offerUndo({
-          message: `Added "${newTitle}" for ${day}`,
+          message: `Added "${newTitle}" ${day ? `for ${day}` : "without a date"}`,
           undo: () => deleteTaskAction(id),
         });
       }

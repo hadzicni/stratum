@@ -23,6 +23,7 @@ import {
   getStep,
   type ColumnId,
 } from "@/lib/board";
+import { useFoundTaskId } from "@/lib/found-task";
 import { cn } from "@/lib/utils";
 
 type BoardTask = ListedTask & { completedOn: string | null };
@@ -52,11 +53,23 @@ export function Board({
   );
   const [, startMove] = useTransition();
   const [shown, setShown] = useState<ColumnId>("todo");
+  const foundId = useFoundTaskId();
+  const [lastFoundId, setLastFoundId] = useState<string>();
   const [dragged, setDragged] = useState<Task>();
   const [drop, setDrop] = useState<Drop>();
   const board = useRef<HTMLDivElement>(null);
   const focusId = useRef<string>(undefined);
   const headingId = useId();
+
+  // Small screens show the column of a task that was just searched for.
+  if (foundId !== lastFoundId) {
+    setLastFoundId(foundId);
+    const found = tasks.find(({ id }) => id === foundId);
+    if (found) {
+      setShown(getColumn(found));
+    }
+  }
+
   const columns = COLUMNS.map((column) => ({
     ...column,
     tasks: tasks.filter((task) => getColumn(task) === column.id),

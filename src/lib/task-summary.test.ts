@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { summarizeTasks } from "./task-summary";
 
 const TODAY = "2026-12-24";
-const task = (dueDate: string, state?: "done" | "deleted") => ({
+const task = (dueDate: string | null, state?: "done" | "deleted") => ({
   dueDate,
   completedAt: state === "done" ? new Date(0) : null,
   deletedAt: state === "deleted" ? new Date(0) : null,
@@ -25,6 +25,15 @@ describe("summarizeTasks", () => {
       next: "2026-12-28",
     });
     expect(summarizeTasks([task(TODAY)], TODAY).next).toBe(TODAY);
+  });
+
+  it("counts tasks without a date as open only", () => {
+    expect(summarizeTasks([task(null), task(TODAY)], TODAY)).toEqual({
+      total: 2,
+      open: 2,
+      overdue: 0,
+      next: TODAY,
+    });
   });
 
   it("has no next day when nothing or only overdue tasks are left", () => {

@@ -19,9 +19,10 @@ menu. By keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu a
 `Alt+F10` leads to the formatting. Changes save themselves. If a page was
 changed somewhere else in the meantime, Stratum asks which version to keep.
 
-A task in a page is a full task with a due date. It also appears in the views
+A task in a page is a full task. It also appears in the views
 below, with a link to its page. Removing it from the page deletes it, and undoing
-that brings it back. A checklist is for things that need no date.
+that brings it back. A checklist is for things that need neither a date nor a
+status.
 
 The app opens with the board. Its columns show the status of each task: "To do",
 "Doing" and "Done". Drag a task to another column, or up and down to put what
@@ -36,7 +37,11 @@ phone. Checking a task off moves it to "Done".
 A click on a task opens it in a dialog with its notes, status, date, repetition
 and list. Changes apply with "Save"; `Esc` discards them.
 
-The "Week" view shows the same tasks by date: seven days, each weekday in its
+A task needs no date. Choose "No date" in its dialog or menu, and it stays on the
+board, in lists, in its page and in the search, but out of the week. Only repeating
+tasks always have a date.
+
+The "Week" view shows the tasks with a date: seven days, each weekday in its
 own color. One day is open and lists its tasks; the others are strips with a
 circle for each open task, and a click opens them. It starts with today, which
 also lists what is left over from earlier weeks. The arrows lead to other weeks.

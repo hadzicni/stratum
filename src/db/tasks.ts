@@ -60,7 +60,8 @@ const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
     : null,
 });
 
-// Tasks nobody has moved yet share a position, and are sorted by date.
+// Tasks nobody has moved yet share a position, and are sorted by date. Those
+// without one come after them.
 const boardOrder = [
   asc(tasks.position),
   asc(tasks.dueDate),
@@ -75,8 +76,8 @@ const completionDay = (timeZone: string) =>
 
 /**
  * Lists the open tasks due from `from` to `to`, followed by the tasks completed on
- * these days. If `today` is one of them, open tasks from before are included.
- * `today` is the current calendar date in `timeZone`.
+ * these days. If `today` is one of them, open tasks from before are included. Tasks
+ * without a date never are. `today` is the current calendar date in `timeZone`.
  */
 export async function listTasksOfDays(
   userId: string,
@@ -98,7 +99,10 @@ export async function listTasksOfDays(
             includesToday ? undefined : gte(tasks.dueDate, from),
             lte(tasks.dueDate, to),
           ),
-          sql`(${tasks.completedAt} at time zone ${timeZone})::date between ${from}::date and ${to}::date`,
+          and(
+            isNotNull(tasks.dueDate),
+            sql`(${tasks.completedAt} at time zone ${timeZone})::date between ${from}::date and ${to}::date`,
+          ),
         ),
       ),
     )
@@ -250,8 +254,8 @@ export async function updateTask(
 }
 
 /**
- * Moves open tasks to other dates. Unlike with a new due date from the form, the
- * next dates of a repeating task stay the same.
+ * Moves open tasks to other dates, or takes their date away. Unlike with a new due
+ * date from the form, the next dates of a repeating task stay the same.
  */
 export async function moveTasks(
   userId: string,
@@ -272,13 +276,19 @@ export async function moveTasks(
       .orderBy(asc(tasks.id))
       .for("update");
     for (const { id, repeat, repeatStart, dueDate: from } of moved) {
-      const dueDate = dates.get(id)!;
+      const dueDate = dates.get(id) ?? null;
+      // Without a date there would be nothing to repeat.
+      if (repeat && !dueDate) {
+        continue;
+      }
       await tx
         .update(tasks)
         .set({
           dueDate,
           repeatStart:
             repeat &&
+            from &&
+            dueDate &&
             getStartAfterMove(repeat, repeatStart ?? from, from, dueDate),
         })
         .where(eq(tasks.id, id));
@@ -298,7 +308,7 @@ export async function completeTask(
       .set({ completedAt: new Date() })
       .where(and(ownTask(userId, id), isNull(tasks.completedAt)))
       .returning();
-    if (!task?.repeat) {
+    if (!task?.repeat || !task.dueDate) {
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
