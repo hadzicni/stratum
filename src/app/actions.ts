@@ -9,6 +9,7 @@ import {
   completeTask,
   createTask,
   deleteTasks,
+  duplicateTask,
   moveTasks,
   placeTask,
   reopenTask,
@@ -152,6 +153,20 @@ export async function setTaskCompletedAction(
     await reopenTask(user.id, id);
   }
   refresh();
+}
+
+/** Adds a copy of a task and returns its ID. */
+export async function duplicateTaskAction(
+  id: string,
+): Promise<string | undefined> {
+  const user = await requireUser();
+  if (!isId(id)) {
+    throw new Error("Invalid task ID.");
+  }
+  const { today } = await getToday();
+  const copyId = await duplicateTask(user.id, id, today);
+  refresh();
+  return copyId;
 }
 
 export async function deleteTaskAction(id: string): Promise<void> {

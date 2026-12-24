@@ -35,6 +35,7 @@ import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { pause } from "@/lib/motion";
 import { REPEAT_LABELS } from "@/lib/repeat";
+import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
@@ -90,6 +91,7 @@ export function TaskItem({
   const list = lists.find((list) => list.id === task.listId);
   const offerUndo = useOfferUndo();
   const moveTasks = useMoveTasks(today);
+  const duplicate = useDuplicateTask();
   const titleId = useId();
   const [column, showColumn] = useOptimistic(getColumn(task));
   const [, startToggle] = useTransition();
@@ -386,6 +388,7 @@ export function TaskItem({
         onColumn={handleColumn}
         board={board}
         onEdit={() => setOpen(true)}
+        onDuplicate={() => startToggle(() => duplicate(task))}
         onMove={handleMove}
         onDelete={handleDelete}
       />

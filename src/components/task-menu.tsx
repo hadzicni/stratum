@@ -9,6 +9,7 @@ import {
   CalendarIcon,
   CalendarOffIcon,
   CircleCheckBigIcon,
+  CopyIcon,
   EllipsisIcon,
   PencilIcon,
   Trash2Icon,
@@ -99,6 +100,7 @@ export function TaskMenu({
   onColumn,
   board,
   onEdit,
+  onDuplicate,
   onMove,
   onDelete,
 }: {
@@ -110,6 +112,7 @@ export function TaskMenu({
   onColumn: (column: ColumnId) => void;
   board?: BoardActions;
   onEdit: () => void;
+  onDuplicate: () => void;
   onMove: (date: string | null) => void;
   onDelete: () => void;
 }) {
@@ -146,6 +149,10 @@ export function TaskMenu({
           <MenuItem onClick={onEdit}>
             <PencilIcon />
             Edit
+          </MenuItem>
+          <MenuItem onClick={onDuplicate}>
+            <CopyIcon />
+            Duplicate
           </MenuItem>
           {board && (
             <MenuItem onClick={() => board.onSelect()}>

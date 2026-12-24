@@ -124,7 +124,7 @@ stays neutral. Depth, type and spacing do the work.
       day, and a day leads to its week. Tasks without a date do not appear.
 - [x] **Review of the week:** what got done on each day, what was left over and what
       comes next, with one click to move the rest.
-- [ ] **Duplicate a task:** from its menu, with notes, list and steps.
+- [x] **Duplicate a task:** from its menu, with notes, list and steps.
 
 ## 4. Pages
 
@@ -225,3 +225,6 @@ stays neutral. Depth, type and spacing do the work.
 - The review of a week is at `/week/review`. What is still open this week goes to the next
   Monday with one click, and what is left of an earlier week to today. Tasks without a
   date count as done there too, but are never left over.
+- The copy of a task is still to do, with its steps open, and lies below the task. It does
+  not repeat, since two series of the same task are rarely meant, and it is not in the
+  page of the task. A date in the past becomes today.

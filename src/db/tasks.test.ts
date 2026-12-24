@@ -14,6 +14,7 @@ import {
   countCompletedByDay,
   createTask,
   deleteTasks,
+  duplicateTask,
   listBoardTasks,
   listCompletedTasks,
   listCompletedTasksOfDays,
@@ -316,6 +317,68 @@ describe("listCompletedTasksOfDays and listOpenTasksUntil", () => {
       [],
     );
     expect(await listOpenTasksUntil(otherUserId, week.to)).toEqual([]);
+  });
+});
+
+describe("duplicateTask", () => {
+  const listTitles = async () =>
+    (await listBoardTasks(userId, null, "2026-01-01", ZURICH)).map(
+      ({ title }) => title,
+    );
+
+  it("adds a copy that is still to do, below the task", async () => {
+    const listId = await createList(userId, "Home");
+    await addTask("last", TODAY);
+    const task = await createTask(
+      userId,
+      input({
+        title: "twice",
+        notes: "Two of them",
+        dueDate: "2026-12-20",
+        repeat: "weekly",
+        listId,
+        steps: [{ id: "a", title: "One", done: true }],
+      }),
+    );
+    await placeTask(userId, { id: task.id, column: "todo", beforeId: null });
+    await addTask("first", TODAY);
+    await placeTask(userId, { id: task.id, column: "todo", beforeId: null });
+
+    const copyId = await duplicateTask(userId, task.id, TODAY);
+    const [copy] = await getDb()
+      .select()
+      .from(tasks)
+      .where(eq(tasks.id, copyId!));
+    expect(copy).toMatchObject({
+      title: "twice",
+      notes: "Two of them",
+      // It is not overdue from the start.
+      dueDate: TODAY,
+      repeat: null,
+      repeatStart: null,
+      listId,
+      steps: [{ id: "a", title: "One", done: false }],
+      completedAt: null,
+      doing: false,
+      blockId: null,
+    });
+    const order = await listBoardTasks(userId, null, "2026-01-01", ZURICH);
+    const at = order.findIndex(({ id }) => id === task.id);
+    expect(order[at + 1].id).toBe(copyId);
+  });
+
+  it("copies a completed task without a date", async () => {
+    const task = await addTask("again", null);
+    await completeTask(userId, task.id, TODAY);
+    const copyId = await duplicateTask(userId, task.id, TODAY);
+    expect(copyId).toBeDefined();
+    expect(await listTitles()).toEqual(["again", "again"]);
+  });
+
+  it("ignores the tasks of others", async () => {
+    const task = await addTask("mine", TODAY);
+    expect(await duplicateTask(otherUserId, task.id, TODAY)).toBeUndefined();
+    expect(await listTitles()).toEqual(["mine"]);
   });
 });
 
