@@ -152,7 +152,7 @@ stays neutral. Depth, type and spacing do the work.
       pages and switches the theme. Recent things come first.
 - [x] **All shortcuts:** `?` shows them, grouped by view, and only those that exist.
 - [x] **Go to a view:** `g` followed by a letter opens board, week, month and pages.
-- [ ] **Preview of links:** resting on a link to a page shows its beginning. It also
+- [x] **Preview of links:** resting on a link to a page shows its beginning. It also
       works by keyboard focus.
 
 ## 6. Data and account
@@ -259,3 +259,6 @@ stays neutral. Depth, type and spacing do the work.
 - There is no view of all pages, so `g` and `p` open the page that was open last, and
   pressing it again leads back to the one before. Someone who waits after `g` sees the
   letters.
+- The preview of a link is the page itself as a small sheet, not an excerpt of its text.
+  It appears once it is loaded, so it never shows that it loads. In the editor, a link
+  that is selected with the arrow keys counts as having the focus. A touch opens the page.

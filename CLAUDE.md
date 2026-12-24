@@ -144,7 +144,8 @@ with all of their days.
   checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`,
   among those of its group.
 - A link to a page or task (`pageMention`, `taskMention`) stores its ID, and
-  `LinksProvider` has what it shows. `pages.linkedPageIds` is written with the text, for "Linked from".
+  `LinksProvider` has what it shows. `WithPagePreview` around a link to a page shows the
+  beginning of it. `pages.linkedPageIds` is written with the text, for "Linked from".
 - Menus that open while typing, such as `/` and `[[`, are a `createTypedQuery()` with a
   `SuggestionMenu`.
 - The note of a day is a page with `pages.day`. `openDayNote()` creates it only when it is
