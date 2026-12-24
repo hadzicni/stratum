@@ -23,7 +23,7 @@ export type ExportedData = {
   tasks: Task[];
   /** The task that each block shows, by the ID of the block. */
   shownTasks: ReadonlyMap<string, Task>;
-  lists: { id: string; name: string }[];
+  lists: { id: string; name: string; icon: string | null }[];
   columns: Column[];
   templates: Pick<Template, "title" | "icon" | "content">[];
   timeZone: string;
@@ -130,6 +130,14 @@ export function createArchive({
       { ...template, title: getPageTitle(template) },
       getContext(path),
     );
+  }
+
+  if (lists.length > 0) {
+    files["lists.json"] = `${JSON.stringify(
+      lists.map(({ name, icon }) => ({ name, icon })),
+      null,
+      2,
+    )}\n`;
   }
 
   if (tasks.length > 0) {

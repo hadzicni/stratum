@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { statuses, user } from "@/db/schema";
+import { statuses, user, type lists } from "@/db/schema";
 import {
   getColumns,
   insertBefore,
@@ -40,7 +40,7 @@ export async function createFirstStatus(userId: string): Promise<void> {
     .values({ userId, title: "Doing", position: 1 });
 }
 
-/** Two changes to the order of cards or columns at once would mix it up. */
+/** Two changes to the order of cards, columns or lists at once would mix it up. */
 export const lockOrder = (tx: Pick<Db, "select">, userId: string) =>
   tx
     .select({ id: user.id })
@@ -58,11 +58,16 @@ const listStatusIds = async (tx: Pick<Db, "select">, userId: string) =>
       .orderBy(...statusOrder)
   ).map(({ id }) => id);
 
-const saveOrder = (tx: Pick<Db, "execute">, userId: string, order: string[]) =>
+export const saveOrder = (
+  tx: Pick<Db, "execute">,
+  table: typeof statuses | typeof lists,
+  userId: string,
+  order: string[],
+) =>
   tx.execute(sql`
-    update statuses set position = ordered.position
+    update ${table} set position = ordered.position
     from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
-    where statuses.id = ordered.id and statuses.user_id = ${userId}
+    where ${table.id} = ordered.id and ${table.userId} = ${userId}
   `);
 
 /**
@@ -84,7 +89,7 @@ export async function createStatus(
       .insert(statuses)
       .values({ userId, title, position: ids.length + 1 })
       .returning({ id: statuses.id });
-    await saveOrder(tx, userId, insertBefore(ids, id, beforeId));
+    await saveOrder(tx, statuses, userId, insertBefore(ids, id, beforeId));
     return id;
   });
 }
@@ -118,7 +123,7 @@ export async function moveStatus(
     await lockOrder(tx, userId);
     const ids = await listStatusIds(tx, userId);
     if (ids.includes(id)) {
-      await saveOrder(tx, userId, insertBefore(ids, id, beforeId));
+      await saveOrder(tx, statuses, userId, insertBefore(ids, id, beforeId));
     }
   });
 }

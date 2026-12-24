@@ -157,6 +157,9 @@ with all of their days.
   never an emoji. The ID comes from the name, so do not rename or remove one. In the editor,
   `CalloutWithView` draws it. In Markdown, it is `icon` above the title, and the word at the
   start of a callout (`toAlert()`).
+- A list has an icon of the same `PAGE_ICONS`; show it with `ListIcon` from
+  `@/components/list-icon`. `listLists()` returns the lists in the user's own order, which
+  every menu keeps.
 - Changes to the page tree lock the user's row first, so two moves at once cannot
   create a loop. Save text with `useAutosave()`, and pass what the user started
   from so that another tab is never overwritten unnoticed.

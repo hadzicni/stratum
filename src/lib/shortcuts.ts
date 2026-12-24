@@ -32,6 +32,7 @@ const EVERYWHERE: ShortcutGroup = {
       keys: [`g ${key}`],
     })),
     { does: "Go to the last page", keys: [`g ${LAST_PAGE_KEY}`] },
+    { does: "Move a list of the sidebar", keys: ["Alt+↑", "Alt+↓"] },
     { does: "Show all shortcuts", keys: ["?"] },
   ],
 };

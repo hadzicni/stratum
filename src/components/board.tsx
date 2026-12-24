@@ -549,7 +549,7 @@ export function Board({
   return (
     <>
       {list ? (
-        <ListHeader id={list.id} name={list.name} action={filterButton}>
+        <ListHeader list={list} action={filterButton}>
           <DueSummary {...summary} />
         </ListHeader>
       ) : (

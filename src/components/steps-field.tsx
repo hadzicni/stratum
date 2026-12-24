@@ -15,8 +15,9 @@ import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
 import { Glide } from "@/components/glide";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { moveBefore } from "@/lib/board";
 import { getDropIndex, startDrag } from "@/lib/drag";
-import { insertLines, moveStep, splitLines } from "@/lib/steps";
+import { insertLines, splitLines } from "@/lib/steps";
 import { MAX_STEPS, MAX_TITLE_LENGTH, type Step } from "@/lib/task-input";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +54,7 @@ export function StepsField({
   const shown =
     drag?.beforeId === undefined
       ? steps
-      : moveStep(steps, drag.id, drag.beforeId);
+      : moveBefore(steps, drag.id, drag.beforeId);
 
   const getField = (id: string) =>
     list.current?.querySelector<HTMLTextAreaElement>(
@@ -140,7 +141,7 @@ export function StepsField({
         key === "ArrowUp" ? steps[index - 1] : (steps[index + 2] ?? null);
       if (before !== undefined && (key === "ArrowUp" || steps[index + 1])) {
         focus.current = { id: step.id, at: field.selectionStart };
-        onChange(moveStep(steps, step.id, before?.id ?? null));
+        onChange(moveBefore(steps, step.id, before?.id ?? null));
         const place = index + (key === "ArrowUp" ? 0 : 2);
         setMoved(`Moved to ${place} of ${steps.length}`);
       }
@@ -194,7 +195,7 @@ export function StepsField({
         flushSync(() => {
           setDrag(undefined);
           if (beforeId !== undefined) {
-            onChange(moveStep(steps, id, beforeId));
+            onChange(moveBefore(steps, id, beforeId));
           }
         }),
     });

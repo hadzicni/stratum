@@ -155,6 +155,13 @@
       "when": 1798125303363,
       "tag": "0021_add_page_folders",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798126999818,
+      "tag": "0022_add_list_icons_and_order",
+      "breakpoints": true
     }
   ]
 }

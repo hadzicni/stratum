@@ -24,5 +24,11 @@ export function SidebarContent({ children }: { children: ReactNode }) {
 
 /** Reads the path itself, so that it only looks for the mark when that changes. */
 function MarkGlide({ content }: { content: RefObject<HTMLDivElement | null> }) {
-  return <Glide within={content} on={usePathname()} />;
+  return (
+    <Glide
+      within={content}
+      selector="[data-glide^=current]"
+      on={usePathname()}
+    />
+  );
 }

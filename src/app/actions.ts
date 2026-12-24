@@ -3,7 +3,13 @@
 import { refresh } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 
-import { createList, deleteList, renameList } from "@/db/lists";
+import {
+  createList,
+  deleteList,
+  moveList,
+  renameList,
+  setListIcon,
+} from "@/db/lists";
 import { createStatus, moveStatus, renameColumn } from "@/db/statuses";
 import {
   changeTasks,
@@ -26,6 +32,7 @@ import {
   type BoardMove,
   type ColumnId,
 } from "@/lib/board";
+import { findPageIcon } from "@/lib/page-icons";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import {
@@ -271,6 +278,34 @@ export async function renameListAction(
   await renameList(user.id, id, result.text);
   refresh();
   return {};
+}
+
+export async function setListIconAction(
+  id: string,
+  icon: string | null,
+): Promise<void> {
+  const user = await requireUser();
+  if (!isId(id)) {
+    throw new Error("Invalid list ID.");
+  }
+  if (icon !== null && !findPageIcon(icon)) {
+    throw new Error("Invalid icon.");
+  }
+  await setListIcon(user.id, id, icon);
+  refresh();
+}
+
+/** Puts a list before another one, or at the end. */
+export async function moveListAction(
+  id: string,
+  beforeId: string | null,
+): Promise<void> {
+  const user = await requireUser();
+  if (!isId(id) || (beforeId !== null && !isId(beforeId))) {
+    throw new Error("Invalid list ID.");
+  }
+  await moveList(user.id, id, beforeId);
+  refresh();
 }
 
 /** Deletes a list, keeps its tasks and leaves the page of the list. */

@@ -756,17 +756,6 @@ describe("the board", () => {
 });
 
 describe("lists", () => {
-  it("sorts by name, ignoring case", async () => {
-    await createList(userId, "b");
-    await createList(userId, "C");
-    await createList(userId, "A");
-    expect((await listLists(userId)).map(({ name }) => name)).toEqual([
-      "A",
-      "b",
-      "C",
-    ]);
-  });
-
   it("shows the open tasks of the list and those completed today", async () => {
     const home = await createList(userId, "Home");
     const work = await createList(userId, "Work");

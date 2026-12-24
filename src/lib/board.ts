@@ -110,6 +110,18 @@ export function insertBefore(
   return order;
 }
 
+/** Puts one of the items before another one, or at the end. */
+export function moveBefore<Item extends { id: string }>(
+  items: Item[],
+  id: string,
+  beforeId: string | null,
+): Item[] {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  return insertBefore([...byId.keys()], id, beforeId).flatMap(
+    (id) => byId.get(id) ?? [],
+  );
+}
+
 /** What the board shows before the server has answered. */
 export type BoardChange =
   | (BoardMove & { today: string })
