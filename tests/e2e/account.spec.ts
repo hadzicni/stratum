@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import {
   createUser,
   expect,
@@ -8,11 +10,37 @@ import {
   waitForSave,
 } from "./fixtures";
 
+async function openBirthDate(page: Page) {
+  const calendar = page.getByRole("dialog", { name: "Date of birth" });
+  await insist(
+    () =>
+      page
+        .getByRole("button", { name: /^Date of birth: / })
+        .click({ timeout: 1000 }),
+    () => expect(calendar).toBeVisible({ timeout: 2000 }),
+  );
+  return calendar;
+}
+
+async function pickBirthDate(
+  page: Page,
+  year: string,
+  month: string,
+  day: string,
+) {
+  const calendar = await openBirthDate(page);
+  await calendar.getByRole("combobox", { name: "Year" }).selectOption(year);
+  await calendar.getByRole("combobox", { name: "Month" }).selectOption(month);
+  await calendar.getByRole("button", { name: day }).click();
+  await expect(calendar).toBeHidden();
+}
+
 test("registers, signs out and signs in again", async ({ page }) => {
   const user = createUser();
   await page.goto("/register");
   await page.getByLabel("First name").fill(user.name);
   await page.getByLabel("Last name").fill(user.lastName);
+  await pickBirthDate(page, "1990", "May", "May 17th, 1990");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByLabel("Repeat password").fill(user.password);
@@ -20,6 +48,9 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/board");
 
   await page.getByRole("link", { name: "Ada Lovelace , profile" }).click();
+  await expect(
+    page.getByRole("button", { name: "Date of birth: May 17, 1990" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
 
@@ -209,42 +240,29 @@ userTest("offers one way to sign out the only device", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Sign out/ })).toHaveCount(1);
 });
 
-userTest("saves, corrects and removes a date of birth", async ({ page }) => {
+userTest("picks, corrects and removes a date of birth", async ({ page }) => {
   await page.goto("/profile");
-  const field = page.getByRole("textbox", { name: "Date of birth" });
-  const alert = page.getByRole("alert").filter({ hasText: "full date" });
+  const getField = (date: string) =>
+    page.getByRole("button", { name: `Date of birth: ${date}` });
 
   let saved = waitForSave(page);
-  await field.fill("1990-05-17");
+  await pickBirthDate(page, "1990", "May", "May 17th, 1990");
   await saved;
   await page.reload();
-  await expect(field).toHaveValue("1990-05-17");
-
-  await page.getByRole("button", { name: "Open calendar" }).click();
-  const calendar = page.getByRole("dialog", { name: "Date of birth" });
-  await calendar.getByRole("combobox", { name: "Year" }).selectOption("1988");
-  await calendar.getByRole("combobox", { name: "Month" }).selectOption("Feb");
-  saved = waitForSave(page);
-  await calendar.getByRole("button", { name: "February 29th, 1988" }).click();
-  await saved;
-  await expect(calendar).toBeHidden();
-  await page.reload();
-  await expect(field).toHaveValue("1988-02-29");
-
-  // A day that was deleted alone is no date, and leaves what was saved.
-  await field.click({ position: { x: 45, y: 20 } });
-  await page.keyboard.press("Backspace");
-  await field.blur();
-  await expect(alert).toBeVisible();
-  await page.reload();
-  await expect(field).toHaveValue("1988-02-29");
+  await expect(getField("May 17, 1990")).toBeVisible();
 
   saved = waitForSave(page);
-  await field.fill("");
+  await pickBirthDate(page, "1988", "Feb", "February 29th, 1988");
   await saved;
-  await expect(alert).toBeHidden();
   await page.reload();
-  await expect(field).toHaveValue("");
+  await expect(getField("February 29, 1988")).toBeVisible();
+
+  const calendar = await openBirthDate(page);
+  saved = waitForSave(page);
+  await calendar.getByRole("button", { name: "No date" }).click();
+  await saved;
+  await page.reload();
+  await expect(getField("No date")).toBeVisible();
 });
 
 userTest("starts with the view that was chosen", async ({ page }) => {

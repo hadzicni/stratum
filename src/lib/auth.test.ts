@@ -69,6 +69,19 @@ describe("sign-up", () => {
     ]);
   });
 
+  it("takes a date of birth, but keeps it out of the session", async () => {
+    const response = await post("/sign-up/email", {
+      ...account,
+      birthDate: "1990-05-17",
+    });
+    expect(response.status).toBe(200);
+    expect(await getDb().select().from(user)).toMatchObject([
+      { birthDate: "1990-05-17" },
+    ]);
+    const current = await getSession(toCookieHeader(response));
+    expect(current?.user).not.toHaveProperty("birthDate");
+  });
+
   it("does not show new users what is new", async () => {
     await post("/sign-up/email", account);
     expect(await getDb().select().from(user)).toMatchObject([
@@ -101,6 +114,9 @@ describe("sign-up", () => {
     [{ ...account, password: "short" }, "PASSWORD_TOO_SHORT"],
     [{ ...account, email: "not-an-email" }, "VALIDATION_ERROR"],
     [{ ...account, lastName: undefined }, "MISSING_FIELD"],
+    [{ ...account, birthDate: "1899-12-31" }, "VALIDATION_ERROR"],
+    [{ ...account, birthDate: "2999-01-01" }, "VALIDATION_ERROR"],
+    [{ ...account, birthDate: "" }, "VALIDATION_ERROR"],
   ])("rejects invalid input %#", async (input, code) => {
     const response = await post("/sign-up/email", input);
     expect(response.status).toBe(400);

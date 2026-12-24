@@ -2,17 +2,20 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
 
+import { BirthDatePicker } from "@/components/birth-date-picker";
 import { FormField } from "@/components/form-field";
 import { NewPasswordField } from "@/components/new-password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-error";
+import { useBrowserToday } from "@/lib/use-browser-today";
 import { MAX_USER_NAME_LENGTH } from "@/lib/user-name";
 
 function AuthForm({
@@ -110,6 +113,7 @@ async function register(formData: FormData) {
   const { error } = await authClient.signUp.email({
     name: firstName,
     lastName,
+    birthDate: String(formData.get("birth-date")) || undefined,
     email: String(formData.get("email")),
     password,
   });
@@ -135,6 +139,26 @@ export function LoginForm() {
   );
 }
 
+function OptionalBirthDate() {
+  const id = useId();
+  const [birthDate, setBirthDate] = useState<string | null>(null);
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium">
+        Date of birth{" "}
+        <span className="font-normal text-muted-foreground">(optional)</span>
+      </label>
+      <input type="hidden" name="birth-date" value={birthDate ?? ""} />
+      <BirthDatePicker
+        id={id}
+        value={birthDate}
+        today={useBrowserToday()}
+        onChange={setBirthDate}
+      />
+    </div>
+  );
+}
+
 export function RegisterForm() {
   return (
     <AuthForm
@@ -156,6 +180,7 @@ export function RegisterForm() {
           maxLength={MAX_USER_NAME_LENGTH}
         />
       </div>
+      <OptionalBirthDate />
       <FormField
         label="Email"
         name="email"

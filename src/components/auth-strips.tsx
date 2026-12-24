@@ -1,8 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-import { resolveTimeZone, toDateString } from "@/lib/today";
+import { useBrowserToday } from "@/lib/use-browser-today";
 import { cn } from "@/lib/utils";
 import { FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/week";
 
@@ -11,25 +9,12 @@ const WEEKDAYS = Array.from(
   (_, index) => (index + FIRST_DAY_OF_WEEK) % 7,
 );
 
-const nothingToSubscribe = () => () => {};
-
-/** Today where the browser is, which only the browser knows. */
-const readToday = () =>
-  toDateString(
-    new Date(),
-    resolveTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
-  );
-
 /**
  * The days of the week, hanging in from the top of the window. The one of today comes
  * down further and has its date. Decorative, so a screen reader leaves it out.
  */
 export function AuthStrips() {
-  const today = useSyncExternalStore(
-    nothingToSubscribe,
-    readToday,
-    () => undefined,
-  );
+  const today = useBrowserToday();
   return (
     <div
       aria-hidden="true"
