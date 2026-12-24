@@ -1,9 +1,8 @@
 import { DateSync } from "@/components/date-sync";
-import { EmptyLayer, TaskLayer } from "@/components/task-layer";
+import { DayGroup, EmptyState } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listCompletedTasks } from "@/db/tasks";
-import { formatDueDate } from "@/lib/due-date";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 
@@ -20,18 +19,14 @@ export async function CompletedView() {
     <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <EmptyLayer title="Nothing completed yet">
-          Tasks you check off are kept here, layer by layer.
-        </EmptyLayer>
+        <EmptyState title="Nothing completed yet">
+          Tasks you check off are kept here, day by day.
+        </EmptyState>
       )}
-      {[...days].map(([date, dayTasks], index) => (
-        <TaskLayer
-          key={date}
-          depth={index}
-          title={date === today ? "Today" : formatDueDate(date, today)}
-        >
+      {[...days].map(([date, dayTasks]) => (
+        <DayGroup key={date} date={date} today={today}>
           <TaskList tasks={dayTasks} lists={lists} today={today} hideDueDate />
-        </TaskLayer>
+        </DayGroup>
       ))}
     </div>
   );

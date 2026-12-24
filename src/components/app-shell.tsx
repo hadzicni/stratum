@@ -57,7 +57,7 @@ export function AppShell({
   }, [open]);
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh md:bg-sidebar">
       <a
         href="#content"
         className="fixed top-2 left-2 z-50 rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground not-focus:sr-only"
@@ -77,7 +77,7 @@ export function AppShell({
         aria-label="Sidebar"
         data-open={open}
         // Hidden also from the keyboard and screen readers while closed.
-        className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[translate,visibility] duration-250 ease-settle data-[open=true]:transition-[translate] max-md:data-[open=false]:invisible max-md:data-[open=false]:-translate-x-full md:sticky md:top-0 md:z-auto md:h-dvh md:w-64 md:border-r md:border-sidebar-border"
+        className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[translate,visibility] duration-250 ease-settle data-[open=true]:transition-[translate] max-md:data-[open=false]:invisible max-md:data-[open=false]:-translate-x-full md:sticky md:top-0 md:z-auto md:h-dvh md:w-64"
         onClick={(event) => {
           // Also covers links to the page that is already open.
           if ((event.target as Element).closest("a")) {
@@ -97,7 +97,10 @@ export function AppShell({
         </Button>
         {sidebar}
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col" inert={open}>
+      <div
+        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet"
+        inert={open}
+      >
         <header className="sticky top-0 z-20 flex h-13 items-center gap-1 border-b bg-background px-2 md:hidden">
           <Button
             ref={menuButton}

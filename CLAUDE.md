@@ -52,19 +52,21 @@ finishing a change. CI runs the same checks.
 
 ## Design
 
-Stratum means layer. The look is quiet and its own, neither a copy of Notion nor
-the default shadcn/ui style.
+The look is modern, calm and its own, neither a copy of Notion nor the default
+shadcn/ui style. It is built around the day: large dates carry the task views.
 
-- Surfaces are cool stone tones. The sidebar lies one layer below the content.
+- Neutrals lean towards blue. From `md` on, the content is a sheet (`rounded-sheet`,
+  `shadow-sheet`) that lies on the tinted background of the sidebar.
 - Blue (`primary`) marks what can be operated: links, buttons, checkboxes and
-  the current page. Do not use it as decoration.
+  the current page. Do not use it as decoration; only the panel next to the sign-in
+  form (`AuthPreview`) is blue.
 - Rust (`overdue`) is only for overdue tasks. Errors use `destructive`.
-- `stratum-1` to `stratum-5` are the layers from the surface down, as in the
-  drill core next to tasks (`TaskLayer`).
+- Tasks have round checkboxes, plain to-dos in a page square ones. `TaskGroup` puts
+  tasks under a title, `DayGroup` next to their date as in an agenda.
 - Schibsted Grotesk is the only typeface. Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
 - Motion only answers an action, and respects reduced motion.
-- An empty view says what belongs there (`EmptyLayer`). While a view loads, show its
+- An empty view says what belongs there (`EmptyState`). While a view loads, show its
   outline from `loading.tsx`.
 
 ## Conventions

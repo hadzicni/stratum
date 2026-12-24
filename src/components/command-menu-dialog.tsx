@@ -16,11 +16,11 @@ import {
   CalendarRangeIcon,
   CheckCheckIcon,
   CircleCheckIcon,
+  CircleIcon,
+  CirclePlusIcon,
   FilePlusIcon,
   ListIcon,
   SearchIcon,
-  SquareIcon,
-  SquarePlusIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -169,7 +169,7 @@ function Menu({
     const day = dueDate === today ? "Today" : formatDueDate(dueDate, today);
     return {
       id: "add-task",
-      icon: <SquarePlusIcon />,
+      icon: <CirclePlusIcon />,
       label: <>Add task &ldquo;{title}&rdquo;</>,
       detail: [day, repeat && REPEAT_LABELS[repeat].toLowerCase()]
         .filter(Boolean)
@@ -250,7 +250,7 @@ function Menu({
         title: "Tasks",
         options: foundTasks.map((task) => ({
           id: `task-${task.id}`,
-          icon: task.completedAt ? <CircleCheckIcon /> : <SquareIcon />,
+          icon: task.completedAt ? <CircleCheckIcon /> : <CircleIcon />,
           label: (
             <span
               className={
@@ -316,7 +316,7 @@ function Menu({
   const commands = [
     {
       name: "New task",
-      icon: SquarePlusIcon,
+      icon: CirclePlusIcon,
       run() {
         setText("");
         setAddingTask(true);
@@ -414,7 +414,7 @@ function Menu({
     <>
       <div className="flex shrink-0 items-center gap-3 border-b px-4">
         {addingTask ? (
-          <SquarePlusIcon className="size-4.5 shrink-0 text-muted-foreground" />
+          <CirclePlusIcon className="size-4.5 shrink-0 text-muted-foreground" />
         ) : (
           <SearchIcon className="size-4.5 shrink-0 text-muted-foreground" />
         )}

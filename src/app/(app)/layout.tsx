@@ -14,7 +14,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <main
             id="content"
             tabIndex={-1}
-            className="w-full max-w-3xl px-4 pt-7 pb-28 outline-none sm:px-8 md:pt-14 lg:ml-[clamp(0rem,5vw,6rem)]"
+            className="mx-auto w-full max-w-3xl px-4 pt-7 pb-28 outline-none sm:px-8 md:pt-18"
           >
             {children}
           </main>

@@ -1,7 +1,7 @@
 import { DateSync } from "@/components/date-sync";
 import { GroupedTasks } from "@/components/grouped-tasks";
 import { TaskForm } from "@/components/task-form";
-import { EmptyLayer } from "@/components/task-layer";
+import { EmptyState } from "@/components/task-group";
 import { listLists } from "@/db/lists";
 import { listTodayTasks } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
@@ -20,9 +20,9 @@ export async function TodayView() {
       <DateSync today={today} timeZone={storedTimeZone} />
       <TaskForm today={today} lists={lists} />
       {tasks.length === 0 ? (
-        <EmptyLayer title="Nothing is due today">
+        <EmptyState title="Nothing is due today">
           Add a task above, or write one inside a page.
-        </EmptyLayer>
+        </EmptyState>
       ) : (
         <GroupedTasks tasks={tasks} lists={lists} today={today} />
       )}

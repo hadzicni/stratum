@@ -24,6 +24,20 @@ export function formatDueDate(date: string, today: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** Splits a calendar date for an agenda, such as "24" and "Thu, Dec". */
+export function getDayParts(date: string, today: string) {
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(
+      new Date(`${date}T00:00:00Z`),
+    );
+  const year = date.slice(0, 4);
+  const month = format({ month: "short" });
+  return {
+    day: format({ day: "numeric" }),
+    rest: `${format({ weekday: "short" })}, ${month}${year === today.slice(0, 4) ? "" : ` ${year}`}`,
+  };
+}
+
 export function isTomorrow(date: string, today: string): boolean {
   return Date.parse(date) - Date.parse(today) === DAY_IN_MS;
 }

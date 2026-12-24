@@ -1,9 +1,9 @@
-import { TaskLayer } from "@/components/task-layer";
+import { TaskGroup } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import type { List, Task } from "@/db/schema";
 import { groupTasks } from "@/lib/task-groups";
 
-/** Shows tasks in layers from overdue to done. */
+/** Shows tasks in groups from overdue to done. */
 export function GroupedTasks({
   tasks,
   lists,
@@ -16,12 +16,12 @@ export function GroupedTasks({
   hideList?: boolean;
 }) {
   return (
-    <div>
-      {groupTasks(tasks, today).map(({ id, title, tasks }, index) => (
-        <TaskLayer
+    <div className="space-y-8">
+      {groupTasks(tasks, today).map(({ id, title, tasks }) => (
+        <TaskGroup
           key={id}
           title={title}
-          depth={index}
+          count={tasks.length}
           overdue={id === "overdue"}
         >
           <TaskList
@@ -31,7 +31,7 @@ export function GroupedTasks({
             hideList={hideList}
             hideDueDate={id !== "later"}
           />
-        </TaskLayer>
+        </TaskGroup>
       ))}
     </div>
   );

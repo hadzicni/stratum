@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 // The background of each theme.
-const themeColors = { light: "#f7f8f9", dark: "#1b2127" };
+const themeColors = { light: "#ffffff", dark: "#171b28" };
 
 export const viewport: Viewport = {
   themeColor: [

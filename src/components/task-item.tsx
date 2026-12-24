@@ -45,6 +45,9 @@ export type TaskItemProps = {
   onDelete?: () => void;
 };
 
+// What a task belongs to, set apart from its title.
+const tagClass = "rounded-md bg-secondary/70 px-1.5";
+
 // Shown while pointing at the task or moving through it with the keyboard.
 const actionClass =
   "opacity-0 group-focus-within/task:opacity-100 group-hover/task:opacity-100 pointer-coarse:size-8 pointer-coarse:opacity-100";
@@ -120,7 +123,9 @@ export function TaskItem({
       ref={row}
       data-task-row=""
       className={cn(
-        "group/task flex items-start gap-0.5 rounded-md px-2 py-1.5 transition-colors focus-within:bg-muted/60 hover:bg-muted/60",
+        "group/task flex items-start gap-0.5 rounded-lg px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
+        // The actions lie beside the column where there is room for them.
+        "xl:pointer-fine:-mr-14",
         found && "bg-accent",
         deleting && "opacity-50",
         readOnly && "hover:bg-transparent",
@@ -129,7 +134,7 @@ export function TaskItem({
       <div className="mr-1 min-w-0 flex-1 space-y-0.5">
         <label className="flex items-start gap-3">
           <Checkbox
-            className="mt-[0.1875rem]"
+            className="mt-0.5"
             aria-labelledby={titleId}
             checked={optimisticCompleted}
             onCheckedChange={handleToggle}
@@ -145,7 +150,7 @@ export function TaskItem({
             >
               {title}
             </span>
-            <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground sm:max-w-1/2 sm:shrink-0 sm:justify-end">
+            <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground sm:max-w-1/2 sm:shrink-0 sm:justify-end">
               {overdue ? (
                 <span className="text-overdue">
                   {!hideDueDate && "Overdue since "}
@@ -164,14 +169,19 @@ export function TaskItem({
               )}
               {task.repeat && <span>{REPEAT_LABELS[task.repeat]}</span>}
               {list && !hideList && (
-                <span className="wrap-anywhere">{list.name}</span>
+                <span className={cn(tagClass, "wrap-anywhere")}>
+                  {list.name}
+                </span>
               )}
               {page && (
                 <Link
                   href={`/pages/${page.id}`}
-                  className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground hover:underline [&_svg]:size-3.5"
+                  className={cn(
+                    tagClass,
+                    "flex min-w-0 items-center gap-1 transition-colors hover:bg-accent hover:text-accent-foreground [&_svg]:size-3.5",
+                  )}
                 >
-                  <PageIcon icon={page.icon} />
+                  <PageIcon icon={page.icon} className="-ml-0.5 text-sm" />
                   <span className="truncate">{getPageTitle(page)}</span>
                 </Link>
               )}

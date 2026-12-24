@@ -2,7 +2,7 @@ import { splitLinks } from "@/lib/links";
 
 export function TaskNotes({ notes }: { notes: string }) {
   return (
-    <p className="line-clamp-4 pl-[1.875rem] text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">
+    <p className="line-clamp-4 pl-8 text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">
       {splitLinks(notes).map(({ text, href }, index) =>
         href ? (
           <a

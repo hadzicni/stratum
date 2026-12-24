@@ -82,10 +82,15 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   return (
     <form action={submit}>
       <div
-        className={cn(composerClass, "group/composer")}
+        className={cn(composerClass, "group/composer relative")}
         // Shows the details while they matter, also after a detour.
         data-filled={title || pickedDate || pickedRepeat ? "" : undefined}
       >
+        {/* Announces the circle of the task that will be added. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-4 left-3.5 size-5 rounded-full border-[1.5px] border-dashed border-primary/65 max-sm:hidden"
+        />
         <TaskFields
           lists={lists}
           values={{ title, notes: "", dueDate, repeat, listId }}
@@ -101,6 +106,7 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
           }}
           titleLabel="New task"
           titleRef={titleRef}
+          titleClassName="sm:pl-11.5"
           placeholder='Add a task, like "Call Anna tomorrow"'
           errorId={messageId}
           invalid={state.error !== undefined}

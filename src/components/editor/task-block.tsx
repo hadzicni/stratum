@@ -232,7 +232,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
       <div className="flex items-baseline gap-3">
         <span
           aria-hidden="true"
-          className="mt-[0.1875rem] size-[1.125rem] shrink-0 self-start rounded-[5px] border-[1.5px] border-dashed border-primary/65"
+          className="mt-0.5 size-5 shrink-0 self-start rounded-full border-[1.5px] border-dashed border-primary/65"
         />
         <input
           ref={input}
