@@ -1,4 +1,5 @@
 import { Extension, type Editor } from "@tiptap/core";
+import type { ResolvedPos } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 
 /** What was typed after the opening characters, and the range of both. */
@@ -13,6 +14,8 @@ type Options = {
   /** Ends the query when the text after the opening characters matches. */
   end: RegExp;
   maxLength: number;
+  /** Whether a query can start at a position. */
+  isAllowed?: ($pos: ResolvedPos) => boolean;
 };
 
 /** Notices when something like "/" is typed, to offer what fits the text after it. */
@@ -22,6 +25,7 @@ export function createTypedQuery({
   start,
   end,
   maxLength,
+  isAllowed = () => true,
 }: Options) {
   const key = new PluginKey<TypedQuery | null>(name);
 
@@ -34,7 +38,8 @@ export function createTypedQuery({
       !empty ||
       $from.pos < from + opening.length ||
       from < $from.start() ||
-      $from.parent.type.spec.code
+      $from.parent.type.spec.code ||
+      !isAllowed($from)
     ) {
       return null;
     }

@@ -14,6 +14,7 @@ import {
   ListOrderedIcon,
   MinusIcon,
   PilcrowIcon,
+  TableIcon,
   TextQuoteIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -188,6 +189,17 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "note info hint box warning tip",
     isActive: (editor) => editor.isActive("callout"),
     apply: (chain) => chain.command(leaveBlock).setCallout(),
+  },
+  {
+    id: "table",
+    name: "Table",
+    group: "Blocks",
+    icon: TableIcon,
+    keywords: "grid rows columns cells spreadsheet",
+    apply: (chain) =>
+      chain
+        .command(leaveBlock)
+        .insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
   },
   {
     id: "pageLink",

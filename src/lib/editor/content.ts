@@ -20,6 +20,9 @@ const isIntegerBetween = (value: unknown, min: number, max: number) =>
 const isMention: AttributeCheck = ({ id, title }) =>
   isId(id) && typeof title === "string" && title.length <= MAX_TITLE_LENGTH;
 
+const isCell: AttributeCheck = ({ colspan, rowspan, colwidth }) =>
+  colspan === 1 && rowspan === 1 && colwidth === null;
+
 const CHECKS: Record<string, AttributeCheck> = {
   heading: ({ level }) => HEADING_LEVELS.includes(level),
   orderedList: ({ start, type }) =>
@@ -31,6 +34,8 @@ const CHECKS: Record<string, AttributeCheck> = {
   taskItem: ({ checked }) => typeof checked === "boolean",
   callout: ({ icon }) => typeof icon === "string" && parseEmoji(icon) === icon,
   toggle: ({ open }) => typeof open === "boolean",
+  tableCell: isCell,
+  tableHeader: isCell,
   task: ({ id, text }) =>
     (id === null || isId(id)) &&
     typeof text === "string" &&

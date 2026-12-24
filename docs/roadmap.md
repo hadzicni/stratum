@@ -141,7 +141,7 @@ stays neutral. Depth, type and spacing do the work.
       one. Three simple ones are there from the start.
 - [x] **Note of the day:** each day of the week can have one page, opened from its
       strip.
-- [ ] **Tables:** a block with rows and columns, which are added, moved and removed by
+- [x] **Tables:** a block with rows and columns, which are added, moved and removed by
       mouse, keyboard and on a phone. A wide table scrolls inside the page.
 - [ ] **Colored code:** a code block has a language and shows it in quiet colors that fit
       both themes.
@@ -244,3 +244,8 @@ stays neutral. Depth, type and spacing do the work.
 - The note of a day is a page like any other, but it is not in the sidebar, which would
   fill up with dates. The week, the month, the search and links lead to it. An empty one
   counts as none. In the trash it still belongs to its day, until that day gets another.
+- A cell of a table only has text, and cells are never joined: lists or tasks in it would
+  need a page of their own. What is pasted into it becomes lines of text. The header is
+  always the first row, also after another one was moved there.
+- The keys that move a block move the row or column inside a table, and at its edge the
+  whole table.

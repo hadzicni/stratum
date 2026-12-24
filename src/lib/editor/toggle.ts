@@ -13,6 +13,7 @@ import {
 } from "@tiptap/pm/state";
 
 import { moveBlock } from "@/lib/editor/move-block";
+import { isInTable } from "@/lib/editor/table";
 
 /** What to type at the start of a line for a toggle, before a space. */
 export const TOGGLE_SHORTCUT = ">>";
@@ -278,7 +279,10 @@ export const Toggle = Node.create({
     return [
       new InputRule({
         find: /^>>\s$/,
-        handler: ({ range, chain }) => {
+        handler: ({ state, range, chain }) => {
+          if (isInTable(state.selection.$from)) {
+            return null;
+          }
           chain().deleteRange(range).setToggle().run();
         },
       }),

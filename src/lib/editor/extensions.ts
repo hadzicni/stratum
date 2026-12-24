@@ -1,11 +1,18 @@
-import { mergeAttributes, Node, type Extensions } from "@tiptap/core";
+import {
+  InputRule,
+  mergeAttributes,
+  Node,
+  type Extensions,
+} from "@tiptap/core";
 import { Heading } from "@tiptap/extension-heading";
+import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
 import { Link } from "@tiptap/extension-link";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
 import { isSafeLink, parseLink } from "@/lib/editor/links";
+import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
@@ -29,6 +36,20 @@ const PageHeading = Heading.extend({
   renderHTML({ node }) {
     const { level } = node.attrs;
     return [`h${level + 1}`, { "data-heading": level }, 0];
+  },
+});
+
+/** A divider, which "---" does not add in a cell, since it would split the table. */
+const Divider = HorizontalRule.extend({
+  addInputRules() {
+    return (this.parent?.() ?? []).map(
+      ({ find, handler }) =>
+        new InputRule({
+          find,
+          handler: (props) =>
+            isInTable(props.state.selection.$from) ? null : handler(props),
+        }),
+    );
   },
 });
 
@@ -217,12 +238,14 @@ export const TaskMention = createMention("taskMention", "data-linked-task");
 export const contentExtensions: Extensions = [
   StarterKit.configure({
     heading: false,
+    horizontalRule: false,
     link: false,
     // Looks like a link, which it is not.
     underline: false,
     dropcursor: false,
   }),
   PageHeading.configure({ levels: [...HEADING_LEVELS] }),
+  Divider,
   PageLink.configure({
     openOnClick: false,
     defaultProtocol: "https",
@@ -234,6 +257,7 @@ export const contentExtensions: Extensions = [
   TaskItem.configure({ nested: true }),
   Callout,
   Toggle,
+  ...tableExtensions,
   TaskBlock,
   PageMention,
   TaskMention,

@@ -28,6 +28,11 @@ import {
 import { PageOutline } from "@/components/editor/page-outline";
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
+import { TableControls } from "@/components/editor/table-controls";
+import {
+  applyTableChange,
+  CurrentCell,
+} from "@/components/editor/table-motion";
 import { TaskBlockWithView } from "@/components/editor/task-block";
 import { TaskMentionWithView } from "@/components/editor/task-mention";
 import { takeCreatedPage } from "@/components/new-page";
@@ -37,6 +42,7 @@ import { linkQuery } from "@/lib/editor/link-menu";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
 import { replaceContent } from "@/lib/editor/replace-content";
 import { slashQuery } from "@/lib/editor/slash-menu";
+import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
 import { announcePageChange } from "@/lib/page-changes";
 import { useAutosave } from "@/lib/use-autosave";
 
@@ -68,16 +74,21 @@ const extensions = [
   linkQuery.extension,
   slashQuery.extension,
   BlockMotion,
+  CurrentCell,
+  TablePaste,
+  TableKeys.configure({ apply: applyTableChange }),
   CrossedOut,
   Selection,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),
   Placeholder.configure({
-    placeholder: ({ node }) =>
-      node.type.name === "heading"
-        ? "Heading"
-        : node.type.name === "paragraph"
-          ? "Write, or press / for blocks"
-          : "",
+    placeholder: ({ node, pos, editor }) =>
+      isInTable(editor.state.doc.resolve(pos + 1))
+        ? ""
+        : node.type.name === "heading"
+          ? "Heading"
+          : node.type.name === "paragraph"
+            ? "Write, or press / for blocks"
+            : "",
   }),
   Extension.create({
     name: "moveBlock",
@@ -251,6 +262,7 @@ export function PageEditor({
             <LinkMenu editor={editor} pageId={id} />
             <FormatToolbar editor={editor} />
             <BlockHandle editor={editor} />
+            <TableControls editor={editor} />
             <CalloutIconPicker editor={editor} />
           </>
         ) : (

@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/menu";
 import { TEXT_BLOCK_TYPES } from "@/lib/editor/block-types";
 import { isSafeLink } from "@/lib/editor/links";
+import { isInTable } from "@/lib/editor/table";
 import { getTextRange } from "@/lib/editor/text-range";
 import { cn, isTouch } from "@/lib/utils";
 
@@ -83,6 +84,7 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
           right: oneLine ? end.right : start.left,
         }),
         focused: editor.isFocused,
+        inTable: isInTable(selection.$from),
         block: TEXT_BLOCK_TYPES.findLast((type) => type.isActive!(editor))?.id,
         marks: MARKS.filter(({ name }) => editor.isActive(name)).map(
           ({ name }) => name as string,
@@ -246,36 +248,41 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
         </>
       ) : (
         <>
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="max-w-36 text-foreground"
-                  aria-label={`Turn into, now ${current?.name ?? "Text"}`}
-                />
-              }
-            >
-              <span className="truncate">{current?.name ?? "Text"}</span>
-              <ChevronDownIcon />
-            </MenuTrigger>
-            <MenuContent finalFocus={false}>
-              {TEXT_BLOCK_TYPES.map(({ id, name, icon: Icon, apply }) => (
-                <MenuItem
-                  key={id}
-                  onClick={() => {
-                    run(apply);
-                    requestAnimationFrame(() => focusEditor(editor));
-                  }}
+          {/* A cell only has text. */}
+          {!state.inTable && (
+            <>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="max-w-36 text-foreground"
+                      aria-label={`Turn into, now ${current?.name ?? "Text"}`}
+                    />
+                  }
                 >
-                  <Icon />
-                  {name}
-                </MenuItem>
-              ))}
-            </MenuContent>
-          </Menu>
-          <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
+                  <span className="truncate">{current?.name ?? "Text"}</span>
+                  <ChevronDownIcon />
+                </MenuTrigger>
+                <MenuContent finalFocus={false}>
+                  {TEXT_BLOCK_TYPES.map(({ id, name, icon: Icon, apply }) => (
+                    <MenuItem
+                      key={id}
+                      onClick={() => {
+                        run(apply);
+                        requestAnimationFrame(() => focusEditor(editor));
+                      }}
+                    >
+                      <Icon />
+                      {name}
+                    </MenuItem>
+                  ))}
+                </MenuContent>
+              </Menu>
+              <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
+            </>
+          )}
           {MARKS.map(({ name, label, icon: Icon, ...mark }) => (
             <Button
               key={name}

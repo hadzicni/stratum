@@ -650,8 +650,10 @@
       margin-top: 0.75rem;
     }
 
-    & > :is([data-callout], pre, blockquote):not(:first-child),
-    & > :is([data-callout], pre, blockquote) + :not([data-heading]) {
+    & > :is([data-callout], [data-table], pre, blockquote):not(:first-child),
+    &
+      > :is([data-callout], [data-table], pre, blockquote)
+      + :not([data-heading]) {
       margin-top: 1.5rem;
     }
 
@@ -686,7 +688,7 @@
     & [data-heading] + [data-heading]:not(:first-child) {
       margin-top: 1rem;
     }
-    & > [data-heading] + :is([data-callout], pre, blockquote) {
+    & > [data-heading] + :is([data-callout], [data-table], pre, blockquote) {
       margin-top: 0.875rem;
     }
 
@@ -900,6 +902,51 @@
       & code {
         @apply bg-transparent p-0 text-[1em];
       }
+    }
+
+    /* Quiet lines, and a header that is sunk into the page. */
+    & [data-table] {
+      @apply overflow-x-auto overflow-y-hidden rounded-xl;
+      box-shadow: 0 0 0 1px
+        color-mix(in oklab, var(--foreground) 10%, transparent);
+      & table {
+        @apply w-full border-separate border-spacing-0;
+      }
+      & :is(td, th) {
+        @apply max-w-80 min-w-28 px-3 py-2 text-left align-top text-[0.9375rem] leading-[1.55] font-normal;
+        border-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+        &:not(:last-child) {
+          border-right-width: 1px;
+        }
+        & > p + p {
+          margin-top: 0.375rem;
+        }
+      }
+      & tr:not(:last-child) > * {
+        border-bottom-width: 1px;
+      }
+      & th {
+        @apply bg-muted font-semibold;
+      }
+      & tr:first-child > :first-child {
+        @apply rounded-tl-xl;
+      }
+      & tr:first-child > :last-child {
+        @apply rounded-tr-xl;
+      }
+      & tr:last-child > :first-child {
+        @apply rounded-bl-xl;
+      }
+      & tr:last-child > :last-child {
+        @apply rounded-br-xl;
+      }
+      & .selectedCell {
+        background: color-mix(in oklab, var(--primary) 14%, transparent);
+      }
+    }
+    &.ProseMirror-focused [data-table] [data-current] {
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--foreground) 38%, transparent);
     }
 
     & hr {

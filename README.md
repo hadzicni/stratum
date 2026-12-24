@@ -18,14 +18,17 @@ saved with "Save as template" in its menu.
 Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 
-The text of a page consists of blocks: headings, lists, checklists, tasks,
-toggles, quotes, callouts, code and dividers. Press `/` for the list of blocks, or type the usual
-Markdown, such as `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
-The handle next to a block drags it to another place, and a click on it opens a
-menu. By keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and
-`Alt+F10` leads to the formatting. `Cmd+Enter` folds or
-unfolds a toggle, and `Tab` moves the line below one into it. Changes save themselves. If a page was
-changed somewhere else in the meantime, Stratum asks which version to keep.
+The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,
+tables, quotes, callouts, code and dividers. Press `/` for the list of blocks, or type
+the usual Markdown, such as `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
+The handle next to a block drags it to another place, and a click on it opens a menu. By
+keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and `Alt+F10` leads to
+the formatting. `Cmd+Enter` folds or unfolds a toggle, and `Tab` moves the line below
+one into it. In a table, `Tab` leads to the next cell and adds a row after the last one.
+The handles at its edge move a row or column and open a menu for it, the "+" next to it
+adds one, and by keyboard `Alt+Shift` with an arrow and `Cmd+/` do the same. Changes
+save themselves. If a page was changed somewhere else in the meantime, Stratum asks
+which version to keep.
 
 Type `[[` and a name to link to a task or another page, or to create the page. The link
 always shows the current title, and that of a task also completes and opens it. A page lists at its end which pages link to it.
