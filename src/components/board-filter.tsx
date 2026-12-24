@@ -34,11 +34,14 @@ export function FilterButton({
   filter,
   onChange,
   lists,
+  dues = ["today", "overdue"],
 }: {
   filter: BoardFilter;
   onChange: (filter: BoardFilter) => void;
   /** Empty on the board of a list. */
   lists: List[];
+  /** What can be chosen about the date. */
+  dues?: Due[];
 }) {
   const [open, setOpen] = useState(false);
   useShortcut("f", () => setOpen(true));
@@ -93,7 +96,7 @@ export function FilterButton({
           }
         />
         <MenuContent align="end">
-          {(Object.keys(DUE_LABELS) as Due[]).map((due) => (
+          {dues.map((due) => (
             <MenuCheckboxItem
               key={due}
               checked={filter.due.includes(due)}
@@ -104,7 +107,7 @@ export function FilterButton({
               {DUE_LABELS[due]}
             </MenuCheckboxItem>
           ))}
-          {listItems.length > 0 && <MenuSeparator />}
+          {dues.length > 0 && listItems.length > 0 && <MenuSeparator />}
           {listItems.map(({ id, name }) => (
             <MenuCheckboxItem
               key={id}

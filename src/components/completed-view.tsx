@@ -1,37 +1,76 @@
+import Link from "next/link";
+
 import { DateSync } from "@/components/date-sync";
 import { DoneStrips, STRIP_DAYS } from "@/components/done-strips";
 import { EmptyState } from "@/components/empty-state";
 import { DayGroup } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
+import { Button } from "@/components/ui/button";
 import { listLists } from "@/db/lists";
 import { listColumns } from "@/db/statuses";
 import { countCompletedByDay, listCompletedTasks } from "@/db/tasks";
+import { parseFilter } from "@/lib/board-filter";
+import { COMPLETED_STEP, getCompletedHref, parseShown } from "@/lib/completed";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import { addDays } from "@/lib/week";
 
-export async function CompletedView() {
+type Param = string | string[] | undefined;
+
+export async function CompletedView({
+  list,
+  show,
+}: {
+  /** The parts of the address, which may be anything. */
+  list: Param;
+  show: Param;
+}) {
   const user = await requireUser();
   const { today, timeZone, storedTimeZone } = await getToday();
-  const [tasks, lists, columns, counts] = await Promise.all([
-    listCompletedTasks(user.id, timeZone),
+  const [lists, columns] = await Promise.all([
     listLists(user.id),
     listColumns(user.id),
-    countCompletedByDay(user.id, addDays(today, 1 - STRIP_DAYS), timeZone),
   ]);
+  const listIds = parseFilter(
+    { get: (name) => (name === "list" && list ? String(list) : null) },
+    lists,
+  ).lists;
+  const shown = parseShown(show);
+  // One more says whether there are others.
+  const found = await listCompletedTasks(user.id, timeZone, shown + 1, listIds);
+  const tasks = found.slice(0, shown);
   const days = Map.groupBy(tasks, (task) => task.completedOn);
+  const stripStart = addDays(today, 1 - STRIP_DAYS);
+  const firstDay = tasks.at(-1)?.completedOn ?? today;
+  const counts = await countCompletedByDay(
+    user.id,
+    firstDay < stripStart ? firstDay : stripStart,
+    timeZone,
+    listIds,
+  );
+
+  const stripCounts = new Map(
+    [...counts].filter(([date]) => date >= stripStart),
+  );
 
   return (
     <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <EmptyState drawing="completed" title="Nothing completed yet">
+        <EmptyState
+          drawing="completed"
+          title={
+            listIds.length > 0
+              ? "Nothing here with this filter"
+              : "Nothing completed yet"
+          }
+        >
           Tasks you check off are kept here, day by day.
         </EmptyState>
       )}
-      {counts.size > 0 && (
+      {stripCounts.size > 0 && (
         <DoneStrips
-          counts={counts}
+          counts={stripCounts}
           listed={new Set(days.keys())}
           today={today}
         />
@@ -40,7 +79,8 @@ export async function CompletedView() {
         <DayGroup
           key={date}
           date={date}
-          today={today} // The list ends at some point, maybe in the middle of a day.
+          today={today}
+          // The list may end in the middle of a day.
           count={counts.get(date) ?? dayTasks.length}
         >
           <TaskList
@@ -52,6 +92,23 @@ export async function CompletedView() {
           />
         </DayGroup>
       ))}
+      {found.length > shown && (
+        <div className="mt-4 flex justify-center border-t pt-6">
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={
+              <Link
+                href={getCompletedHref(listIds, shown + COMPLETED_STEP)}
+                replace
+                scroll={false}
+              />
+            }
+          >
+            Show more
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import {
   addTask,
   expect,
   getColumn,
+  insist,
   openWith,
   userTest as test,
 } from "./fixtures";
@@ -211,4 +212,37 @@ test("moves a task to another day of the week", async ({ page }) => {
   await expect(from.getByText("Call Anna", { exact: true })).toBeHidden();
   await to.getByRole("button", { name: /1 open task/ }).click();
   await expect(to.getByText("Call Anna", { exact: true })).toBeVisible();
+});
+
+test("shows the completed tasks of one list", async ({ page }) => {
+  await page.goto("/board");
+  await page.getByRole("button", { name: "New list" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Work");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/lists\//);
+  for (const text of ["Send the invoice #Work", "Buy milk"]) {
+    await page.goto("/board");
+    await addTask(page, text);
+    const title = text.replace(" #Work", "");
+    await page
+      .getByRole("checkbox", { name: new RegExp(title) })
+      .first()
+      .click();
+    await expect(getColumn(page, "Done").getByText(title)).toBeVisible();
+  }
+
+  await page.goto("/completed");
+  const main = page.getByRole("main");
+  await expect(main.getByText("Buy milk", { exact: true })).toBeVisible();
+  const work = page.getByRole("menuitemcheckbox", { name: "Work" });
+  await insist(
+    () => page.keyboard.press("f"),
+    () => expect(work).toBeVisible({ timeout: 2000 }),
+  );
+  await work.click();
+  await expect(main.getByText("Buy milk", { exact: true })).toBeHidden();
+  await expect(
+    main.getByText("Send the invoice", { exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\?list=/);
 });
