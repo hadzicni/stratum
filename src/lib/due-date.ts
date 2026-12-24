@@ -22,6 +22,12 @@ export function parseDueDate(value: unknown): string | null {
   return date && date >= "2000-01-01" && date < "9000-01-01" ? date : null;
 }
 
+/** A time such as "14:30". PostgreSQL checks it too. */
+export const TIME_PATTERN = "^([01][0-9]|2[0-3]):[0-5][0-9]$";
+
+export const isDueTime = (value: unknown): value is string =>
+  typeof value === "string" && new RegExp(TIME_PATTERN).test(value);
+
 /** Names a part of a calendar date, such as its month. */
 const namePart = (
   date: string,
@@ -57,6 +63,15 @@ export const formatDueDate = (date: string, today: string): string =>
 /** Such as "24 Dec", with the year only if it differs from today's. */
 export const formatShortDate = (date: string, today: string): string =>
   writeDate(date, "short", !isSameYear(date, today));
+
+/** Such as "Today", "Today, 14:30" or "Fri, 25 Dec, 14:30". */
+export const formatDue = (
+  { dueDate, dueTime }: { dueDate: string; dueTime: string | null },
+  today: string,
+): string =>
+  [dueDate === today ? "Today" : formatDueDate(dueDate, today), dueTime]
+    .filter(Boolean)
+    .join(", ");
 
 /** Such as "Thursday, 24 December". */
 export const formatLongDate = (date: string): string =>

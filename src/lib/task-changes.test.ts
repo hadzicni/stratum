@@ -53,6 +53,7 @@ describe("parseTaskStates", () => {
     position: 3,
     completedAt: new Date(),
     dueDate: TODAY,
+    dueTime: "14:30",
     repeatStart: null,
     listId: null,
   };
@@ -69,6 +70,7 @@ describe("parseTaskStates", () => {
     { completedAt: "2026-12-24" },
     { completedAt: new Date("x") },
     { dueDate: "tomorrow" },
+    { dueTime: "25:00" },
     { listId: undefined },
   ])("rejects %j", (change) => {
     expect(parseTaskStates([{ ...state, ...change }])).toBeNull();

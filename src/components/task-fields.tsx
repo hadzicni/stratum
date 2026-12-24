@@ -7,6 +7,7 @@ import { DatePicker } from "@/components/date-picker";
 import { ListIcon } from "@/components/list-icon";
 import { RepeatEditor } from "@/components/repeat-editor";
 import { createStep, StepsField } from "@/components/steps-field";
+import { TimePicker } from "@/components/time-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -216,11 +217,18 @@ export function TaskFields({
             onChange({
               ...values,
               dueDate,
-              // Without a date there is nothing to repeat.
-              repeat: dueDate ? values.repeat : null,
+              // Without a date there is no time, and nothing to repeat.
+              ...(!dueDate && { dueTime: null, repeat: null }),
             })
           }
         />
+        {weekday !== null && (
+          <TimePicker
+            value={values.dueTime ?? null}
+            weekday={weekday}
+            onChange={(dueTime) => onChange({ ...values, dueTime })}
+          />
+        )}
         <Select
           items={repeatItems}
           value={repeat}

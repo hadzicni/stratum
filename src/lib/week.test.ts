@@ -94,21 +94,31 @@ describe("getWeekTitle", () => {
 
 describe("applyMoves", () => {
   it("moves only the given tasks and sorts them like the server", () => {
-    const task = (id: string, dueDate: string, minute: number) => ({
+    const task = (
+      id: string,
+      dueDate: string,
+      minute: number,
+      dueTime: string | null = null,
+    ) => ({
       id,
       dueDate,
+      dueTime,
       createdAt: new Date(2026, 11, 1, 0, minute),
     });
     const tasks = [
       task("a", "2026-12-21", 2),
       task("b", TODAY, 1),
       task("c", TODAY, 3),
+      task("d", TODAY, 4, "14:30"),
+      task("e", TODAY, 5, "09:00"),
     ];
     expect(
       applyMoves(tasks, [{ id: "a", dueDate: TODAY }]).map(
         ({ id, dueDate }) => [id, dueDate],
       ),
     ).toEqual([
+      ["e", TODAY],
+      ["d", TODAY],
       ["b", TODAY],
       ["a", TODAY],
       ["c", TODAY],

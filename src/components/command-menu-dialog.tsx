@@ -57,7 +57,7 @@ import type { PageSummary } from "@/db/pages";
 import type { List } from "@/db/schema";
 import { downloadEverything } from "@/lib/download";
 import type { Column } from "@/lib/board";
-import { formatDueDate, getAddedMessage } from "@/lib/due-date";
+import { formatDue, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
 import { parseListTag } from "@/lib/list-tag";
@@ -350,9 +350,7 @@ function Menu({
             detail: task.page && getPageTitle(task.page),
             tag: task.dueDate && (
               <DayTag date={task.dueDate}>
-                {task.dueDate === today
-                  ? "Today"
-                  : formatDueDate(task.dueDate, today)}
+                {formatDue({ ...task, dueDate: task.dueDate }, today)}
               </DayTag>
             ),
             run: () => showTask(task),

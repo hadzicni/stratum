@@ -16,6 +16,7 @@ import {
   deleteTasks,
   duplicateTask,
   listBoardTasks,
+  listAllTasks,
   listCompletedTasks,
   listCompletedTasksOfDays,
   listOpenTasksUntil,
@@ -233,6 +234,58 @@ describe("tasks without a date", () => {
     const { id } = await createTask(userId, input({ repeat: "weekly" }));
     await moveTasks(userId, [{ id, dueDate: null }]);
     expect(await listWeek()).toEqual(["a"]);
+  });
+});
+
+describe("tasks with a time", () => {
+  const addAt = (title: string, dueTime: string, values = {}) =>
+    createTask(userId, input({ title, dueTime, ...values }));
+  const find = async (id: string) =>
+    (await listAllTasks(userId)).find((task) => task.id === id);
+
+  it("come first on their day, in the order of the clock", async () => {
+    await addTask("any time", TODAY);
+    await addAt("afternoon", "14:30");
+    await addAt("morning", "09:00");
+    await addTask("before", "2026-12-23");
+    expect(await listTitles()).toEqual([
+      "before",
+      "morning",
+      "afternoon",
+      "any time",
+    ]);
+  });
+
+  it("keep it on another day, and lose it with the date", async () => {
+    const { id } = await addAt("a", "14:30");
+    await moveTasks(userId, [{ id, dueDate: "2026-12-28" }]);
+    expect(await find(id)).toMatchObject({ dueTime: "14:30" });
+
+    const before = await changeTasks(userId, [id], { dueDate: null }, TODAY);
+    expect(await find(id)).toMatchObject({ dueDate: null, dueTime: null });
+    await restoreTasks(userId, before, TODAY);
+    expect(await find(id)).toMatchObject({
+      dueDate: "2026-12-28",
+      dueTime: "14:30",
+    });
+  });
+
+  it("have it again in a copy and in the next one of a series", async () => {
+    const { id } = await addAt("a", "14:30", { repeat: "weekly" });
+    const copy = await duplicateTask(userId, id, TODAY);
+    await completeTask(userId, id, TODAY);
+    const all = await listAllTasks(userId);
+    expect(all).toHaveLength(3);
+    expect(all.every(({ dueTime }) => dueTime === "14:30")).toBe(true);
+    expect(await find(copy!)).toMatchObject({ dueDate: TODAY });
+  });
+
+  it("keep it if a change does not say anything about it", async () => {
+    const { id } = await addAt("a", "14:30");
+    await updateTask(userId, id, input({ title: "b" }));
+    expect(await find(id)).toMatchObject({ title: "b", dueTime: "14:30" });
+    await updateTask(userId, id, input({ dueTime: null }));
+    expect(await find(id)).toMatchObject({ dueTime: null });
   });
 });
 

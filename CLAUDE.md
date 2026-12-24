@@ -130,6 +130,10 @@ with all of their days.
   `getMonthHref()`.
 - A task may have no due date (`null`). It is on the board, but never in the week or the
   month, and cannot repeat.
+- A task with a date may have a time (`tasks.dueTime`, such as "14:30"), picked with
+  `TimePicker` and shown with `formatDue()`. It sorts the tasks of a day, those with one first,
+  in the queries (`dueOrder`) as in `applyMoves()`. A task is overdue by its day, never by
+  its time, and without a date it has no time.
 - `/` only leads to the view the user starts with, in `src/proxy.ts`. Link to the board
   with `/board`.
 - What belongs to the user is in `/profile`, and what belongs to the device in `/settings`.

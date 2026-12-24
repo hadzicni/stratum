@@ -42,7 +42,7 @@ export const toTaskText = (
   steps: task.steps,
   done: task.completedAt !== null,
   details: [
-    task.dueDate,
+    [task.dueDate, task.dueTime].filter(Boolean).join(" "),
     task.repeat && describeRepeat(task.repeat),
     ...names,
   ].filter((detail) => !!detail) as string[],
@@ -169,6 +169,7 @@ export function createArchive({
         title: task.title,
         status: columnTitles.get(getColumn(task)),
         dueDate: task.dueDate,
+        dueTime: task.dueTime,
         repeat: task.repeat,
         list: getListName(task) ?? null,
         notes: task.notes,

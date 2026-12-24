@@ -68,7 +68,12 @@ export function getWeekTitle(days: string[], today: string): string {
 
 /** Moves tasks before the server has, in the order it will return them. */
 export function applyMoves<
-  T extends { id: string; dueDate: string | null; createdAt: Date },
+  T extends {
+    id: string;
+    dueDate: string | null;
+    dueTime: string | null;
+    createdAt: Date;
+  },
 >(tasks: T[], moves: TaskMove[]): T[] {
   const dates = new Map(moves.map(({ id, dueDate }) => [id, dueDate]));
   return tasks
@@ -79,6 +84,8 @@ export function applyMoves<
     .sort(
       (a, b) =>
         (a.dueDate ?? "").localeCompare(b.dueDate ?? "") ||
+        // After all others.
+        (a.dueTime ?? "24:00").localeCompare(b.dueTime ?? "24:00") ||
         a.createdAt.getTime() - b.createdAt.getTime(),
     );
 }

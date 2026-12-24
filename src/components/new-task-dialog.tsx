@@ -95,6 +95,7 @@ function NewTaskForm({
   // choice too: the user picked "No date".
   const [pickedDate, setPickedDate] = useState<string | null>();
   const [pickedListId, setPickedListId] = useState<string | null>();
+  const [dueTime, setDueTime] = useState<string | null>(null);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
   // Once a list was picked, "#" is only text.
   const tag = parseListTag(title, pickedListId === undefined ? lists : []);
@@ -120,6 +121,7 @@ function NewTaskForm({
         title: newTitle,
         notes,
         dueDate,
+        dueTime,
         repeat,
         listId,
         steps,
@@ -157,7 +159,7 @@ function NewTaskForm({
       <TaskFields
         lists={lists}
         today={today}
-        values={{ title, notes, dueDate, repeat, listId, steps }}
+        values={{ title, notes, dueDate, dueTime, repeat, listId, steps }}
         onChange={(values) => {
           setTitle(values.title);
           setNotes(values.notes);
@@ -168,6 +170,7 @@ function NewTaskForm({
           if (values.dueDate !== dueDate) {
             setPickedDate(values.dueDate);
           }
+          setDueTime(values.dueTime ?? null);
           setRepeat(values.repeat);
         }}
         titleRef={titleRef}

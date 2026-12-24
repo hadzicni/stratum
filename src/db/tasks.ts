@@ -65,6 +65,7 @@ const taskState = {
   position: tasks.position,
   completedAt: tasks.completedAt,
   dueDate: tasks.dueDate,
+  dueTime: tasks.dueTime,
   repeatStart: tasks.repeatStart,
   listId: tasks.listId,
 };
@@ -87,14 +88,16 @@ const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
 
 type Transactions = Pick<ReturnType<typeof getDb>, "transaction">;
 
-// Tasks nobody has moved yet share a position, and are sorted by date. Those
-// without one come after them.
-const boardOrder = [
-  asc(tasks.position),
+// What has no date or time comes after what has one. `applyMoves()` sorts the same.
+const dueOrder = [
   asc(tasks.dueDate),
+  asc(tasks.dueTime),
   asc(tasks.createdAt),
   asc(tasks.id),
 ];
+
+// Tasks nobody has moved yet share a position, and are sorted by date.
+const boardOrder = [asc(tasks.position), ...dueOrder];
 
 const completionDay = (timeZone: string) =>
   sql<
@@ -143,12 +146,7 @@ export async function listTasksOfDays(
         ),
       ),
     )
-    .orderBy(
-      sql`${tasks.completedAt} is not null`,
-      asc(tasks.dueDate),
-      asc(tasks.createdAt),
-      asc(tasks.id),
-    );
+    .orderBy(sql`${tasks.completedAt} is not null`, ...dueOrder);
 }
 
 /** Counts the open tasks due after a date, with the first of their dates. */
@@ -212,7 +210,7 @@ export async function listOpenTasksUntil(
         lte(tasks.dueDate, date),
       ),
     )
-    .orderBy(asc(tasks.dueDate), asc(tasks.createdAt), asc(tasks.id));
+    .orderBy(...dueOrder);
 }
 
 /** Lists all tasks completed on some days, with or without a date, first one first. */
@@ -311,9 +309,7 @@ export async function searchTasks(
     .orderBy(
       sql`${tasks.completedAt} is not null`,
       desc(tasks.completedAt),
-      asc(tasks.dueDate),
-      asc(tasks.createdAt),
-      asc(tasks.id),
+      ...dueOrder,
     )
     .limit(limit);
 }
@@ -436,6 +432,8 @@ export async function moveTasks(
         .update(tasks)
         .set({
           dueDate,
+          // The time stays on another day, but means nothing without one.
+          ...(!dueDate && { dueTime: null }),
           repeatStart:
             repeat &&
             from &&
@@ -464,7 +462,7 @@ export async function completeTask(
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
-    const { statusId, position, steps } = task;
+    const { dueTime, statusId, position, steps } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -487,6 +485,7 @@ export async function completeTask(
           repeatStart,
           dueDate > today ? dueDate : today,
         ),
+        dueTime,
       })
       .onConflictDoNothing({ target: tasks.repeatOf });
   });
@@ -587,7 +586,7 @@ export async function duplicateTask(
     if (!task) {
       return undefined;
     }
-    const { title, notes, listId, dueDate, steps } = task;
+    const { title, notes, listId, dueDate, dueTime, steps } = task;
     const [copy] = await tx
       .insert(tasks)
       .values({
@@ -598,6 +597,7 @@ export async function duplicateTask(
         steps: steps.map((step) => ({ ...step, done: false })),
         // It would be overdue from the start.
         dueDate: dueDate && dueDate < today ? today : dueDate,
+        dueTime,
       })
       .returning({ id: tasks.id });
     if (getColumn(task) === "todo") {
@@ -766,6 +766,7 @@ export async function changeTasks(
         position,
         completedAt,
         dueDate: task.dueDate,
+        dueTime: task.dueTime,
         repeatStart: task.repeatStart,
         listId: task.listId,
       }));
@@ -780,7 +781,7 @@ export async function restoreTasks(
 ): Promise<void> {
   await getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
-    for (const { id, listId, dueDate, statusId, ...state } of states) {
+    for (const { id, listId, dueDate, dueTime, statusId, ...state } of states) {
       const { position } = state;
       const ownStatusId = await findStatusId(tx, userId, statusId ?? "todo");
       const own = and(eq(tasks.id, id), eq(tasks.userId, userId));
@@ -800,7 +801,7 @@ export async function restoreTasks(
         .set({
           ...state,
           // It may repeat by now, which needs a date.
-          dueDate: dueDate ?? (task?.repeat ? task.dueDate : null),
+          ...(dueDate || !task?.repeat ? { dueDate, dueTime } : {}),
           listId: toOwnList(userId, listId),
         })
         .where(own);

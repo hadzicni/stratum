@@ -1,6 +1,11 @@
 import type { Task } from "@/db/schema";
 import { isColumnId, type Column, type ColumnId } from "@/lib/board";
-import { formatDueDate, isTomorrow, parseDueDate } from "@/lib/due-date";
+import {
+  formatDueDate,
+  isDueTime,
+  isTomorrow,
+  parseDueDate,
+} from "@/lib/due-date";
 import { isId } from "@/lib/task-input";
 
 /** What can be changed in several tasks at once. */
@@ -18,6 +23,7 @@ export type TaskState = Pick<
   | "position"
   | "completedAt"
   | "dueDate"
+  | "dueTime"
   | "repeatStart"
   | "listId"
 >;
@@ -63,6 +69,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       position,
       completedAt,
       dueDate,
+      dueTime,
       repeatStart,
       listId,
     } = Object(state);
@@ -76,6 +83,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
         (completedAt instanceof Date && !Number.isNaN(completedAt.getTime()))
       ) ||
       !isDate(dueDate) ||
+      !(dueTime === null || isDueTime(dueTime)) ||
       !isDate(repeatStart) ||
       !isIdOrNull(listId)
     ) {
@@ -87,6 +95,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       position,
       completedAt,
       dueDate,
+      dueTime,
       repeatStart,
       listId,
     });
