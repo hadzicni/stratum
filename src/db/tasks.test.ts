@@ -909,6 +909,27 @@ describe("repeating tasks", () => {
     ]);
   });
 
+  it.each([
+    ["weekly:2:1,4", "2026-12-24", "2027-01-04"],
+    ["monthly:1:last", "2027-02-28", "2027-03-31"],
+  ] as const)(
+    "stores %s and finds its next date",
+    async (repeat, dueDate, next) => {
+      const { id } = await addRepeating({ repeat, dueDate });
+      await completeTask(userId, id, TODAY);
+      expect(await allTasks()).toMatchObject([
+        { dueDate, repeat },
+        { dueDate: next, repeat },
+      ]);
+    },
+  );
+
+  it("refuses a repetition that does not exist", async () => {
+    await expect(
+      addRepeating({ repeat: "weekly:0" as TaskInput["repeat"] }),
+    ).rejects.toThrow();
+  });
+
   it("starts a new series only if the date or repetition changes", async () => {
     const { id } = await addRepeating({
       repeat: "monthly",

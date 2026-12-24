@@ -120,12 +120,16 @@ is over.
 
 The "Completed" view lists the last 100 completed tasks.
 Each task can have notes with links.
+A task can repeat every day, weekday, week, month or year. "Custom…" makes it every so many
+of them, on several weekdays or on the last day of the month.
 Completing a repeating task creates it again for its next date. Moving one
 keeps the dates of the others: a task for every Monday stays on Mondays. Changing its
 date in the form starts a new series instead.
 
 A date at the end of a new task sets its due date, for example "Call Anna
-tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday"; "no date" leaves it out. `#`
+tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday", and so
+do "every 2 weeks on Mon and Thu", "every weekday" and "every month on the last day"; "no
+date" leaves it out. `#`
 and the name of a list puts the task there, as in "Call Anna tomorrow #Work", and `Tab`
 completes the name. This works wherever a task can be typed. Press `n` to
 start typing a new task. It is for today, or in the week for the open day,

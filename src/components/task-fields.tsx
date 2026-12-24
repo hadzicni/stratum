@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type Ref } from "react";
+import { useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { ListChecksIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
 import { ListIcon } from "@/components/list-icon";
+import { RepeatEditor } from "@/components/repeat-editor";
 import { createStep, StepsField } from "@/components/steps-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -16,7 +17,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { List } from "@/db/schema";
 import { isInProgress, type Column, type ColumnId } from "@/lib/board";
-import { REPEAT_LABELS, REPEATS, type Repeat } from "@/lib/repeat";
+import {
+  EVERY_WORKDAY,
+  getFirstDate,
+  getRepeatLabel,
+  readRepeat,
+  type Repeat,
+} from "@/lib/repeat";
 import {
   MAX_NOTES_LENGTH,
   MAX_TITLE_LENGTH,
@@ -26,9 +33,12 @@ import {
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
 
-const REPEAT_ITEMS: { value: Repeat | null; label: string }[] = [
-  { value: null, label: "Does not repeat" },
-  ...REPEATS.map((value) => ({ value, label: REPEAT_LABELS[value] })),
+const COMMON_REPEATS: Repeat[] = [
+  "daily",
+  EVERY_WORKDAY,
+  "weekly",
+  "monthly",
+  "yearly",
 ];
 
 type TaskFieldsProps = {
@@ -71,6 +81,26 @@ export function TaskFields({
     value: id,
     label: title,
   }));
+
+  const { repeat } = values;
+  const repeatItems: { value: Repeat | "custom" | null; label: string }[] = [
+    { value: null, label: "Does not repeat" },
+    ...COMMON_REPEATS.map((value) => ({ value, label: getRepeatLabel(value) })),
+    ...(repeat && !COMMON_REPEATS.includes(repeat)
+      ? [{ value: repeat, label: getRepeatLabel(repeat) }]
+      : []),
+    { value: "custom", label: "Custom…" },
+  ];
+  const [customizing, setCustomizing] = useState(false);
+  const repeatEvery = useRef<HTMLInputElement>(null);
+
+  function changeRepeat(repeat: Repeat | null, date = values.dueDate) {
+    onChange({
+      ...values,
+      repeat,
+      dueDate: repeat ? getFirstDate(readRepeat(repeat), date ?? today) : date,
+    });
+  }
 
   const steps = values.steps ?? [];
   const changeSteps = (steps: Step[]) => onChange({ ...values, steps });
@@ -192,23 +222,20 @@ export function TaskFields({
           }
         />
         <Select
-          items={REPEAT_ITEMS}
-          value={values.repeat}
-          onValueChange={(repeat) =>
-            onChange({
-              ...values,
-              repeat,
-              dueDate: values.dueDate ?? (repeat ? today : null),
-            })
-          }
+          items={repeatItems}
+          value={repeat}
+          onValueChange={(value: Repeat | "custom" | null) => {
+            setCustomizing(value === "custom");
+            changeRepeat(value === "custom" ? (repeat ?? "weekly") : value);
+          }}
         >
           <SelectTrigger
             icon={<RepeatIcon />}
             aria-label="Repeat"
-            className={cn(!values.repeat && "text-muted-foreground")}
+            className={cn(!repeat && "text-muted-foreground")}
           />
-          <SelectContent>
-            {REPEAT_ITEMS.map(({ value, label }) => (
+          <SelectContent finalFocus={() => repeatEvery.current ?? true}>
+            {repeatItems.map(({ value, label }) => (
               <SelectItem key={value} value={value}>
                 {label}
               </SelectItem>
@@ -252,6 +279,14 @@ export function TaskFields({
             <ListChecksIcon />
             Steps
           </button>
+        )}
+        {customizing && repeat && values.dueDate && (
+          <RepeatEditor
+            repeat={repeat}
+            dueDate={values.dueDate}
+            onChange={changeRepeat}
+            everyRef={repeatEvery}
+          />
         )}
       </div>
     </>
