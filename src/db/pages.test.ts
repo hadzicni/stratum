@@ -14,6 +14,7 @@ import {
   renamePage,
   restorePage,
   savePageContent,
+  searchPages,
   setPageFavorite,
   setPageIcon,
   trashPage,
@@ -222,6 +223,44 @@ describe("movePage", () => {
     expect(results.filter(Boolean)).toHaveLength(1);
     expect(await listPages(userId)).toHaveLength(5);
     expect(await printTree()).toMatch(/^(a\(a1 a2 b\)|b\(a\(a1 a2\)\)) c$/);
+  });
+});
+
+describe("searchPages", () => {
+  const write = async (title: string, text: string) => {
+    const id = await add(title);
+    await savePageContent(userId, id, {
+      baseRevision: 0,
+      content: { type: "doc", content: [] },
+      text,
+    });
+    return id;
+  };
+  const search = async (...words: string[]) =>
+    (await searchPages(userId, words, 10)).map(({ title }) => title);
+
+  it("needs every word in the title or text, titles first", async () => {
+    await write("Attic", "The roof leaks.");
+    await write("Roof terrace", "Larch boards");
+    await write("Lisbon", "Five days");
+    expect(await search("ROOF")).toEqual(["Roof terrace", "Attic"]);
+    expect(await search("roof", "larch")).toEqual(["Roof terrace"]);
+    expect(await search("%")).toEqual([]);
+    expect(await search()).toEqual([]);
+  });
+
+  it("shows the text around the first match, from a whole word on", async () => {
+    await write("Long", `${"before ".repeat(20)}needle ${"after ".repeat(40)}`);
+    const [{ excerpt }] = await searchPages(userId, ["needle"], 10);
+    expect(excerpt).toMatch(/^…(before )+needle (after )+/);
+    expect(excerpt.length).toBeLessThanOrEqual(161);
+  });
+
+  it("leaves out the trash and other users", async () => {
+    const id = await write("Roof", "");
+    expect(await searchPages(otherUserId, ["roof"], 10)).toEqual([]);
+    await trashPage(userId, id);
+    expect(await search("roof")).toEqual([]);
   });
 });
 

@@ -25,6 +25,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { formatDueDate } from "@/lib/due-date";
+import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,8 @@ export function TaskItem({
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
+  const row = useRef<HTMLDivElement & HTMLLIElement>(null);
+  const found = useIsFoundTask(id, row);
   const overdue = !optimisticCompleted && dueDate < today;
 
   useEffect(() => {
@@ -114,9 +117,11 @@ export function TaskItem({
 
   return (
     <Element
+      ref={row}
       data-task-row=""
       className={cn(
         "group/task flex items-start gap-0.5 rounded-md px-2 py-1.5 transition-colors focus-within:bg-muted/60 hover:bg-muted/60",
+        found && "bg-accent",
         deleting && "opacity-50",
         readOnly && "hover:bg-transparent",
       )}

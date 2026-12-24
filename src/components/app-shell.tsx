@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuIcon, SearchIcon, XIcon } from "lucide-react";
 
+import { useOpenOnClick } from "@/components/command-menu";
 import { Logo } from "@/components/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function AppShell({
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const openSearch = useOpenOnClick();
 
   useEffect(() => {
     if (open) {
@@ -111,6 +113,7 @@ export function AppShell({
           <Link
             href="/search"
             aria-label="Search"
+            {...openSearch}
             className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
           >
             <SearchIcon />

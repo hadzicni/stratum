@@ -3,9 +3,11 @@ import {
   asc,
   desc,
   eq,
+  ilike,
   isNotNull,
   isNull,
   max,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -17,6 +19,7 @@ import { syncPageTasks } from "@/db/page-tasks";
 import { pages, user, type Page } from "@/db/schema";
 import type { PageContent } from "@/lib/editor/content";
 import { getTaskIds } from "@/lib/editor/task-ids";
+import { toLikePattern } from "@/lib/search";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
@@ -82,6 +85,60 @@ export async function listPages(userId: string): Promise<PageSummary[]> {
     .from(pages)
     .where(visibleTo(userId))
     .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
+}
+
+/** A page found by its title or text, with the text around the first match. */
+export type FoundPage = Pick<Page, "id" | "title" | "icon"> & {
+  excerpt: string;
+};
+
+const EXCERPT_LENGTH = 160;
+const EXCERPT_BEFORE_MATCH = 40;
+
+/** Finds pages that contain all words, those with them in the title first. */
+export async function searchPages(
+  userId: string,
+  words: string[],
+  limit: number,
+): Promise<FoundPage[]> {
+  if (words.length === 0) {
+    return [];
+  }
+  const patterns = words.map(toLikePattern);
+  const inTitle = and(
+    ...patterns.map((pattern) => ilike(pages.title, pattern)),
+  );
+  const position = sql`strpos(lower(${pages.contentText}), lower(${words[0]}))`;
+  return getDb()
+    .select({
+      id: pages.id,
+      title: pages.title,
+      icon: pages.icon,
+      // Starts with a whole word.
+      excerpt: sql<string>`case
+        when ${position} > ${EXCERPT_BEFORE_MATCH} then '…' || regexp_replace(
+          substr(${pages.contentText}, ${position} - ${EXCERPT_BEFORE_MATCH}, ${EXCERPT_LENGTH}),
+          '^\\S*\\s+',
+          ''
+        )
+        else left(${pages.contentText}, ${EXCERPT_LENGTH})
+      end`,
+    })
+    .from(pages)
+    .where(
+      and(
+        visibleTo(userId),
+        ...patterns.map((pattern) =>
+          or(ilike(pages.title, pattern), ilike(pages.contentText, pattern)),
+        ),
+      ),
+    )
+    .orderBy(
+      sql`${inTitle} desc`,
+      asc(sql`lower(${pages.title})`),
+      asc(pages.id),
+    )
+    .limit(limit);
 }
 
 /** Returns a page, also one in the trash. */

@@ -92,6 +92,8 @@ the default shadcn/ui style.
   checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else
   is in the task. Saving the page deletes or restores tasks to match its blocks.
+- The command menu (`CommandMenu`) finds names in the browser and asks `/api/search` for
+  the rest. New views, lists of things and actions belong there too.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
