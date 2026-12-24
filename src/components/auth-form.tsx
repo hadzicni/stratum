@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -22,6 +28,21 @@ function AuthForm({
 }) {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+
+  // Next.js keeps hidden pages in the document, so clear the passwords when
+  // leaving.
+  useEffect(() => {
+    const fields = form.current!.querySelectorAll<HTMLInputElement>(
+      "input[type=password]",
+    );
+    return () => {
+      fields.forEach((field) => {
+        field.value = "";
+      });
+      setError(undefined);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +64,12 @@ function AuthForm({
 
   return (
     // POST keeps the password out of the URL if JavaScript is not ready yet.
-    <form method="post" onSubmit={handleSubmit} className="space-y-4">
+    <form
+      ref={form}
+      method="post"
+      onSubmit={handleSubmit}
+      className="space-y-4"
+    >
       {children}
       <p role="alert" className="text-sm text-destructive empty:hidden">
         {error}

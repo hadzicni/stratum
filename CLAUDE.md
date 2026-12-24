@@ -84,6 +84,9 @@ with all of their days.
 - Below `md`, there is no head: `PhoneBar` at the bottom leads to everything, and leaves
   while the user types. Below `sm`, every dialog is a sheet from the bottom that closes
   with a swipe. Ask `isCasualClose()` before something typed would be lost.
+- Next.js keeps the last views in the page, hidden. A selector that looks for something
+  open in the whole page leaves out what is in `[style*="display: none"]`, and what should
+  be closed when the user comes back closes in the cleanup of an effect, as `Dialog` does.
 - Tasks have round checkboxes, plain to-dos in a page square ones. `DayGroup`
   puts tasks next to their date as in an agenda.
 - Schibsted Grotesk is the typeface. Anybody is only for the large numbers of

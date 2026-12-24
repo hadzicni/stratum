@@ -192,7 +192,7 @@ export function shrinkInto(
   dialog: HTMLElement,
 ) {
   const calm = getTiming("calm");
-  if (!calm) {
+  if (!calm || !dialog.checkVisibility()) {
     return;
   }
   const progress = growing.get(dialog)?.getProgress() ?? 1;

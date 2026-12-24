@@ -204,6 +204,7 @@ export async function movePageAction(
   return { moved };
 }
 
+/** Moves the pages of an import to the trash, to undo it. */
 export async function trashPagesAction(ids: string[]): Promise<void> {
   const user = await requireUser();
   if (!Array.isArray(ids) || ids.length > MAX_IMPORT_FILES) {

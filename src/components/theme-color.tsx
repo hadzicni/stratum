@@ -17,5 +17,19 @@ export function ThemeColor({ light, dark }: { light: string; dark: string }) {
     }
   }, [resolvedTheme, light, dark]);
 
-  return null;
+  // Not in the `viewport` of the layout, which Next.js writes again for each view.
+  return (
+    <>
+      <meta
+        name="theme-color"
+        media="(prefers-color-scheme: light)"
+        content={light}
+      />
+      <meta
+        name="theme-color"
+        media="(prefers-color-scheme: dark)"
+        content={dark}
+      />
+    </>
+  );
 }

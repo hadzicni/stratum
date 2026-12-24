@@ -1,11 +1,44 @@
 "use client";
 
-import { useRef, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { Drawer as DialogPrimitive } from "@base-ui/react/drawer";
 
 import { cn } from "@/lib/utils";
 
-const Dialog = DialogPrimitive.Root;
+type RootProps = ComponentProps<typeof DialogPrimitive.Root>;
+
+/**
+ * Closes when Next.js hides the view it belongs to, so that it is not there again when
+ * the user comes back. Like after a click next to it, what was typed stays.
+ */
+function Dialog({ open, onOpenChange, ...props }: RootProps) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const handleHide = useEffectEvent(() => {
+    if (open) {
+      const details = { reason: "outside-press" };
+      onOpenChange?.(false, details as DialogPrimitive.Root.ChangeEventDetails);
+    }
+  });
+
+  useEffect(() => {
+    // Strict Mode runs effects twice, without hiding anything.
+    clearTimeout(timer.current);
+    return () => {
+      timer.current = setTimeout(() => handleHide());
+    };
+  }, []);
+
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} {...props} />
+  );
+}
+
 const DialogClose = DialogPrimitive.Close;
 
 /**

@@ -10,24 +10,23 @@
  * hidden, and those do not count.
  */
 @custom-variant wide (&:has([data-wide]:not([style*="display: none"])));
+/* While tasks are selected in the view. */
+@custom-variant selecting (&:is(:root:has([data-selection]:not([style*="display: none"] *)) *));
 
 /*
  * Everything is neutral except the days: each weekday has its own color. Rust is
  * reserved for overdue tasks.
  */
 @theme inline {
-  --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
   --font-date: var(--font-date);
   --color-day: var(--day, var(--primary));
   --color-day-tint: var(--day-tint);
   --color-day-line: var(--day-line);
   --color-day-open: var(--day-open);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
@@ -40,13 +39,11 @@
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
@@ -181,13 +178,11 @@
   --background: #ffffff;
   --foreground: oklch(0.24 0.012 260);
   --card: #ffffff;
-  --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
   --primary: oklch(0.24 0.012 260);
   --primary-foreground: #ffffff;
   --secondary: oklch(0.945 0.004 260);
-  --secondary-foreground: var(--foreground);
   --muted: oklch(0.967 0.003 260);
   --muted-foreground: oklch(0.5 0.012 260);
   --accent: oklch(0.935 0.005 260);
@@ -201,11 +196,9 @@
   --sidebar: oklch(0.982 0.002 260);
   --sidebar-foreground: oklch(0.37 0.012 260);
   --sidebar-primary: var(--foreground);
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: oklch(0.945 0.004 260);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: oklch(0.915 0.004 260);
-  --sidebar-ring: var(--ring);
   --raised:
     0 1px 2px rgb(20 22 28 / 0.06), 0 12px 36px -8px rgb(20 22 28 / 0.2);
   --resting:
@@ -248,7 +241,6 @@
   --ring: oklch(0.93 0.006 260);
   --sidebar: oklch(0.165 0.006 260);
   --sidebar-foreground: oklch(0.8 0.01 260);
-  --sidebar-primary-foreground: oklch(0.2 0.008 260);
   --sidebar-accent: oklch(0.24 0.008 260);
   --sidebar-border: oklch(0.28 0.008 260);
   --raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -6px rgb(0 0 0 / 0.55);
@@ -293,7 +285,13 @@
         scrollbar-gutter: auto;
       }
       /* What is behind a dialog does not cover the room of the scrollbar. */
-      &:has([data-shade]:not([data-ending-style])) {
+      &:has(
+        [data-shade]:not(
+          [data-ending-style],
+          [style*="display: none"] *,
+          [style*="display: none"]
+        )
+      ) {
         background: color-mix(
           in srgb,
           rgb(from var(--color-shade) r g b / 1) 45%,
@@ -637,7 +635,7 @@
 
   /* The keyboard of a phone needs the room, and so does the text. The actions for
      selected tasks take the place of the bar. */
-  :root:has([data-selection]) .phone-bar,
+  :root:has([data-selection]:not([style*="display: none"] *)) .phone-bar,
   :root:has(
       :is(input, textarea, [contenteditable="true"]):focus:not(
           [type="checkbox"],

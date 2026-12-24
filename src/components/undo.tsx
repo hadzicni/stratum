@@ -78,7 +78,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-60 flex justify-center px-6 transition-[translate] duration-calm ease-settle max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] max-md:px-3 in-[:root:has([data-selection])]:md:-translate-y-14"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-60 flex justify-center px-6 transition-[translate] duration-calm ease-settle max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] max-md:px-3 md:selecting:-translate-y-14"
       >
         {offer && (
           <div

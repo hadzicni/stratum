@@ -79,6 +79,9 @@ export function WithPagePreview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, id]);
 
+  // Next.js keeps hidden pages, where it would still be open later.
+  useEffect(() => () => setOpen(false), []);
+
   return (
     <PreviewCard.Root open={open && preview !== null} onOpenChange={setOpen}>
       <PreviewCard.Trigger

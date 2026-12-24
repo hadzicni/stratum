@@ -60,6 +60,14 @@ export function AppShell({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open]);
 
+  useEffect(() => {
+    // The sidebar is next to the content then, for example on a turned tablet.
+    const wide = window.matchMedia("(width >= 48rem)");
+    const close = () => setOpen(false);
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+
   return (
     <div data-shell="" className="flex min-h-dvh md:bg-sidebar">
       <a
