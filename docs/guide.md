@@ -1,0 +1,210 @@
+# Guide
+
+What you can do in Stratum, view by view. On Windows and Linux, `Cmd` is `Ctrl`.
+
+- [Getting around](#getting-around)
+- [Pages](#pages)
+- [Writing](#writing)
+- [Tasks](#tasks)
+- [Board](#board)
+- [Week and month](#week-and-month)
+- [Completed](#completed)
+- [Search and commands](#search-and-commands)
+- [Shortcuts](#shortcuts)
+- [Profile and settings](#profile-and-settings)
+- [Your data](#your-data)
+
+## Getting around
+
+The sidebar leads to every view. On a phone, a bar at the bottom leads to the board, the week, a
+new task, the search and the sidebar.
+
+The app opens with the board, unless the settings say otherwise. It follows the light or dark mode
+of the system. The button at the bottom of the sidebar switches between the two, and the settings
+go back to the system.
+
+## Pages
+
+Pages have a title and an icon and can contain any number of other pages. The sidebar shows them as
+a tree, where they can be dragged to another place. The menu next to each page does the same by
+keyboard and on a phone.
+
+- **Folders** keep pages together. A folder has a name but no text, and can contain pages and other
+  folders. A click on it in the sidebar folds it, and "Open" in its menu shows what is inside, with
+  the last edit next to each page.
+- **About a page:** the menu at the top says when it was created and last edited. In a wide window,
+  that is in a column next to the text, together with the open tasks, the headings, the pages
+  inside and the pages that link to it.
+- **Favorites:** pages marked with the star also appear under "Favorites".
+- **Templates:** an empty page can start from one of three that are there, or from any page that was
+  saved with "Save as template" in its menu.
+- **Duplicate** copies a page with the pages inside it. Its tasks become new, open tasks.
+- **Copy link** copies the address of a page.
+- **Trash:** deleted pages and tasks stay there until they are restored or deleted for good, one by
+  one or all at once with "Empty trash".
+
+## Writing
+
+The text of a page consists of blocks: headings, lists, checklists, tasks, toggles, tables, quotes,
+callouts, code and dividers. Press `/` for the list of blocks, or type the usual Markdown, such as
+`#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
+
+The handle next to a block drags it to another place, and a click on it opens a menu. By keyboard,
+`Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and `Alt+F10` leads to the formatting.
+
+- **Toggles:** `Cmd+Enter` folds or unfolds one, and `Tab` moves the line below one into it.
+- **Tables:** `Tab` leads to the next cell and adds a row after the last one. The handles at the edge
+  move a row or column and open a menu for it, and the "+" next to it adds one. By keyboard,
+  `Alt+Shift` with an arrow and `Cmd+/` do the same.
+- **Code** is shown in the colors of its language, which is chosen at its corner or typed as in
+  ` ```ts `. `Tab` indents it.
+
+**Links:** type `[[` and a name to link to a task or another page, or to create the page. The link
+always shows the current title, and that of a task also completes and opens it. While the pointer
+rests on a link to a page, or the link is selected, the beginning of the page appears next to it. A
+page also lists which pages link to it.
+
+**Saving:** changes save themselves, and the corner says when that was. If a page was changed
+somewhere else in the meantime, Stratum asks which version to keep.
+
+## Tasks
+
+Press `n` to start typing a new task. `#` and the name of a list puts the task there, as in
+"Call Anna #Work", and `Tab` completes the name. This works wherever a task can be typed.
+
+A click on a task opens it in a dialog with its notes, status, date, repetition and list. Notes can
+have links. Changes apply with "Save", and `Esc` discards them. Below, it says when the task was
+created, last edited and completed.
+
+### Dates and times
+
+A task needs no date, and starts without one until you pick it from the calendar. Only in the week,
+a new task is for the open day. "No date" in the dialog or menu takes the date away again. Such a
+task is on the board, in lists, in its page and in the search, but not in the week or the month.
+
+A task with a date can have a time, such as 14:30, which is picked next to the date. It then comes
+before the others of its day, in the order of the clock, and keeps the time when it moves to
+another day or repeats. It is not overdue before the day is over.
+
+### Repeating tasks
+
+A task can repeat every day, weekday, week, month or year. "Custom…" makes it every so many of them,
+on several weekdays or on the last day of the month. Repeating tasks always have a date.
+
+Completing one creates it again for its next date. Moving one keeps the dates of the others: a task
+for every Monday stays on Mondays. Changing its date in the dialog starts a new series instead.
+
+### Steps
+
+A task can have steps, and its card shows how many are done. `Enter` adds the next step and
+`Backspace` removes an empty one. Pasting a list adds one for each line. `Alt+↑/↓` moves a step, as
+does the handle next to it. Checking a step saves it at once. The next task of a repeating one
+starts with all steps open.
+
+### Tasks in a page
+
+A task in a page is a full task. It also appears in the other views, with a link to its page.
+Removing it from the page deletes it, and undoing that brings it back. A checklist is for things
+that need neither a date nor a status.
+
+## Board
+
+The columns show the status of each task: "To do", "Doing" and "Done". Drag a task to another
+column, or up and down to put what matters most at the top. "Done" goes back seven days. On a phone,
+the board shows one column at a time.
+
+- **Lists:** a list such as "Home" or "Work" is a board with only its tasks. A click on the icon next
+  to its name changes it. In the sidebar, drag the lists into your own order, or move the one that
+  has the focus with `Alt` and an arrow.
+- **Statuses** are up to you. `+` next to the last column adds one, such as "Waiting" or "Review". The
+  menu at the top of a column renames it, moves it or deletes it, which puts its tasks back into
+  "To do". The first and the last column can have another name, but always stay: new tasks start in
+  one, and completed ones end in the other. There is room for eight columns, and all lists share
+  them.
+- **In other views,** a task that is neither to do nor done has a dot in its circle, with the name of
+  the status next to it. The menu next to a task changes its status everywhere, also by keyboard and
+  on a phone. Checking a task off moves it to "Done".
+- **Filter** (`f`) shows only certain lists, only what is due today or only what is overdue. A click
+  on "2 due today" or "1 overdue" above the board does the same. The filter is in the address, so it
+  can be a bookmark.
+- **Several tasks at once:** select their cards with `Cmd` and a click, with `x`, or with "Select" in
+  the menu of a card. `Shift` selects everything in between, with a click or `↑/↓`. While something
+  is selected, a click on any other card adds it, and a bar at the bottom changes the status, date or
+  list of all of them or deletes them. One "Undo" takes it back.
+
+## Week and month
+
+The **week** shows the tasks with a date: seven days, each weekday in its own color. One day is open
+and lists its tasks. The others are strips with a circle for each open task, and a click opens them.
+It starts with today, which also lists what is left over from earlier weeks. The arrows lead to
+other weeks. Completed tasks stay on the day they were completed.
+
+- Drag a task onto another day to move it, or use its menu in any view. "Left over" moves everything
+  from earlier days to today at once. Each move to another day can be undone.
+- "Write a note" in the open day creates a page for it. A small sheet marks the days that have one,
+  also in the month.
+- "Review" looks back on the week: what got done on each day, what is still open and what comes next.
+  One click moves the rest to the next Monday, or to today for a week that is over.
+
+The **month** shows the same strips with all of its weeks. A click on a day opens it in the week, its
+"+" adds a task on it, and a task can be dragged to another day. With the keyboard, the arrows go
+from day to day, and `Alt` with an arrow moves the task that has the focus.
+
+## Completed
+
+This view lists what got done, day by day: the last 100 tasks, and with "Show more" those before.
+"Filter" (`f`) shows only certain lists.
+
+## Search and commands
+
+`Cmd+K` opens the search from anywhere, and so does `/`. It finds pages by their title and text,
+tasks by their title, notes and steps, and lists by their name, and jumps to them.
+
+Whatever you type can also become a new page or a task. `→` shows what can be done with a task or
+page that was found: change its status or its date, or move the page into another one. What you used
+last comes first, on whichever device it was. While text in a page is selected, `Cmd+K` adds a link
+instead.
+
+## Shortcuts
+
+`?` shows all shortcuts, those of the current view first. The most useful ones:
+
+| Keys                          | Where      | What they do                    |
+| ----------------------------- | ---------- | ------------------------------- |
+| `Cmd+K` or `/`                | Everywhere | Search and commands             |
+| `n`                           | Everywhere | New task                        |
+| `g` then `b`, `w`, `m` or `p` | Everywhere | Board, week, month or last page |
+| `↑` `↓` `←` `→`               | Board      | Go from card to card            |
+| `1` to `8`                    | Board      | Move the card to that column    |
+| `Alt+↑/↓`                     | Board      | Move the card up or down        |
+| `Enter`, `d` or `x`           | Board      | Open, duplicate or select       |
+| `f`                           | Board      | Filter                          |
+| `/`                           | Page       | Insert a block                  |
+| `[[`                          | Page       | Link to a page or task          |
+| `Alt+Shift+↑/↓`               | Page       | Move the block                  |
+
+## Profile and settings
+
+You create an account with email and password and only see your own pages and tasks. Signing in lasts
+30 days, or without "Stay signed in" until the browser is closed.
+
+The **profile**, behind the name in the sidebar, is about you: a picture, the first and last name, the
+date of birth if you want to say it, the email, the password, the devices that are signed in and all
+data to take along. All devices can be signed out there, and the account can be deleted with
+everything in it.
+
+The **settings** next to it belong to the device: the theme, how dense the cards are and which view
+opens first. "About" at their end has the version with what is new in it, the source code and the
+shortcuts.
+
+After an update, a small card says so once, on whichever device comes first, and opens the list of
+what is new. A tab that was open during the update offers to reload.
+
+## Your data
+
+- **Download as Markdown** in the menu of a page saves it as a file.
+- **Download everything** in the profile saves an archive with all pages in folders, the templates, and
+  the tasks as Markdown and JSON, together with your picture and date of birth. In Markdown, the icon
+  of a page is a value above its title, which an import reads again.
+- **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
+  apps. They can also be dropped into the profile.
