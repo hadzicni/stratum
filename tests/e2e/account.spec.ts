@@ -64,6 +64,26 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/board");
 });
 
+test("stays signed in only if that is wanted", async ({ page, baseURL }) => {
+  const user = createUser();
+  await signUp(page, baseURL!, user);
+  for (const stay of [true, false]) {
+    await page.context().clearCookies();
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(user.email);
+    await page.getByLabel("Password").fill(user.password);
+    const checkbox = page.getByRole("checkbox", { name: /^Stay signed in/ });
+    await expect(checkbox).toBeChecked();
+    await checkbox.setChecked(stay);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("/board");
+    const cookies = await page.context().cookies();
+    const session = cookies.find(({ name }) => name.endsWith("session_token"));
+    // Without a date, it is gone once the browser is closed.
+    expect(session?.expires === -1).toBe(!stay);
+  }
+});
+
 test("says when a new password is long enough", async ({ page }) => {
   await page.goto("/register");
   // Next.js keeps the view before it, hidden, which has such a field too.

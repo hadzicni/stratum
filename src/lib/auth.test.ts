@@ -14,6 +14,7 @@ import {
 
 import { getAuth } from "./auth";
 import { version } from "./repository";
+import { SESSION_DAYS } from "./session-days";
 
 const ORIGIN = "http://localhost:3000";
 const account = {
@@ -175,6 +176,24 @@ describe("sign-in", () => {
     expect(await response.json()).toMatchObject({
       code: "INVALID_EMAIL_OR_PASSWORD",
     });
+  });
+
+  it.each([
+    { rememberMe: true, maxAge: `Max-Age=${SESSION_DAYS * 86_400}`, days: 30 },
+    // The browser forgets it, and the server does after a day.
+    { rememberMe: false, maxAge: undefined, days: 1 },
+  ])("stays signed in if wanted: $rememberMe", async (expected) => {
+    const { rememberMe, maxAge, days } = expected;
+    const response = await post("/sign-in/email", { ...account, rememberMe });
+    const cookie = response.headers
+      .getSetCookie()
+      .find((cookie) => cookie.startsWith("better-auth.session_token="));
+    expect(cookie?.split("; ").find((part) => /^max-age/i.test(part))).toBe(
+      maxAge,
+    );
+    const session = await getSession(toCookieHeader(response));
+    const left = session!.session.expiresAt.getTime() - Date.now();
+    expect(left / 86_400_000).toBeCloseTo(days, 1);
   });
 
   it("rejects a forged session cookie", async () => {
