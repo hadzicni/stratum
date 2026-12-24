@@ -144,7 +144,7 @@ with all of their days.
   takes seconds.
 - Compare `completedAt` with `completedFrom()` and `completedUntil()`, which use its index.
 - Every query on user data filters by `userId`. Task queries use `visibleTo()`,
-  which also hides deleted tasks.
+  which also hides deleted tasks, and page queries `visiblePages()`.
 - Changes to the page tree lock the user's row first, so two moves at once cannot
   create a loop. Save text with `useAutosave()`, and pass what the user started
   from so that another tab is never overwritten unnoticed.
@@ -199,6 +199,9 @@ with all of their days.
   `restoreTasksAction()` puts back. `SelectionBar` offers it for the selected cards.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
   the series of a repeating task. `updateTask()` starts a new one.
+- A row that has the focus gives it to the next one when it leaves (`useKeptFocus()`, and
+  `keepFocus()` on the board). The copy that fades out is `inert`: leave it out when
+  looking for a row.
 - A click on a task opens `TaskDialog`, wherever `TaskItem` shows it. Both dialogs share
   `TaskFields`.
 - New tasks are added in `NewTaskDialog`, which opens from anywhere with `useNewTask()`.

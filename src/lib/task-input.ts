@@ -122,25 +122,6 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
 /** Null takes the date away. */
 export type TaskMove = { id: string; dueDate: string | null };
 
-const MAX_MOVES = 1000;
-
-/** Validates which tasks a client wants to move to which dates. */
-export function parseTaskMoves(input: unknown): TaskMove[] | null {
-  if (!Array.isArray(input) || input.length > MAX_MOVES) {
-    return null;
-  }
-  const moves: TaskMove[] = [];
-  for (const move of input) {
-    const { id, dueDate } = Object(move);
-    const date = parseDueDate(dueDate);
-    if (!isId(id) || (!date && dueDate !== null)) {
-      return null;
-    }
-    moves.push({ id, dueDate: date });
-  }
-  return moves;
-}
-
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

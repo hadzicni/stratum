@@ -172,7 +172,7 @@ stays neutral. Depth, type and spacing do the work.
       index. Measured before and after with a large demo account.
 - [x] **One look:** all views next to each other in both themes and at 320 px, with the
       differences in spacing, type and motion removed.
-- [ ] **Review:** all changes since the start of the round are read once more for bugs,
+- [x] **Review:** all changes since the start of the round are read once more for bugs,
       missing `userId` filters, unchecked input and duplicated code, and what was found
       is fixed.
 
@@ -210,6 +210,8 @@ stays neutral. Depth, type and spacing do the work.
   complete the task.
 - While the name of a list is typed after `#`, the first one that fits already counts, so
   `Enter` never has to wait for the whole name. In the dialog, the ones that fit are shown.
+- When a date is picked in the dialog of a new task, a typed "every week" moves from the
+  title to the repetition. It is still meant, but the title is not searched any more.
 - While cards are selected, every click selects, their circles show it instead of the
   status, and they cannot be dragged. Several tasks moved to another column come first in
   it, so undoing it does not have to touch the others.

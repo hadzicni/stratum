@@ -85,8 +85,8 @@ describe("getWeekTitle", () => {
     ["2026-12-01", "Nov 30 – Dec 6"],
     ["2027-01-06", "Jan 4 – 10, 2027"],
   ])("names the week of %s", (date, title) => {
-    // The spaces around the dash are thin ones.
-    expect(getWeekTitle(getWeek(date), TODAY).replace(/\s/g, " ")).toBe(title);
+    // With normal spaces, as every browser must show the same as the server.
+    expect(getWeekTitle(getWeek(date), TODAY)).toBe(title);
   });
 });
 

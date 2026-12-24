@@ -3,6 +3,7 @@ import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { selectShown } from "@/db/page-tasks";
 import { pages, tasks, templates } from "@/db/schema";
+import { visiblePage } from "@/db/visible-pages";
 import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
 import { parsePageContent } from "@/lib/editor/content";
 import {
@@ -64,13 +65,7 @@ export async function saveTemplate(
         content: pages.content,
       })
       .from(pages)
-      .where(
-        and(
-          eq(pages.id, pageId),
-          eq(pages.userId, userId),
-          isNull(pages.deletedAt),
-        ),
-      );
+      .where(visiblePage(userId, pageId));
     if (!page?.content || isEmptyContent(page.content)) {
       return null;
     }
@@ -134,13 +129,7 @@ export async function applyTemplate(
     const [page] = await tx
       .select()
       .from(pages)
-      .where(
-        and(
-          eq(pages.id, pageId),
-          eq(pages.userId, userId),
-          isNull(pages.deletedAt),
-        ),
-      )
+      .where(visiblePage(userId, pageId))
       .for("update");
     if (!page || !isEmptyContent(page.content)) {
       return false;

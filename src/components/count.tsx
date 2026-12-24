@@ -27,6 +27,8 @@ export function Count({
     <span
       className={cn("count", className)}
       data-down={current < previous ? "" : undefined}
+      // Otherwise it would roll again whenever the view is shown again.
+      onAnimationEnd={() => setShown({ current })}
     >
       <span key={`old-${previous}-${current}`} data-old="" aria-hidden="true">
         {previous}

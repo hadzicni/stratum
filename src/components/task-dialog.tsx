@@ -207,7 +207,11 @@ function TaskForm({
   );
 
   return (
-    <form ref={form} action={submit}>
+    <form
+      ref={form}
+      action={submit}
+      onSubmit={(event) => pending && event.preventDefault()}
+    >
       <TaskFields
         lists={lists}
         today={today}

@@ -1,7 +1,7 @@
-import { and, between, eq, isNotNull, isNull, max, sql } from "drizzle-orm";
+import { and, between, eq, isNotNull, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { changeTree } from "@/db/pages";
+import { changeTree, getNextPosition } from "@/db/pages";
 import { pages } from "@/db/schema";
 import { getDayNoteTitle, type DayNote } from "@/lib/day-note";
 
@@ -56,17 +56,13 @@ export async function openDayNote(
       .update(pages)
       .set({ day: null })
       .where(and(ofDay, isNotNull(pages.deletedAt)));
-    const [{ last }] = await tx
-      .select({ last: max(pages.position) })
-      .from(pages)
-      .where(and(eq(pages.userId, userId), isNull(pages.parentId)));
     const [{ id }] = await tx
       .insert(pages)
       .values({
         userId,
         day,
         title: getDayNoteTitle(day),
-        position: (last ?? -1) + 1,
+        position: await getNextPosition(tx, userId, null),
       })
       .returning({ id: pages.id });
     return { id, created: true };

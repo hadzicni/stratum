@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { asc, isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { listLists } from "@/db/lists";
@@ -6,10 +6,8 @@ import { selectShown } from "@/db/page-tasks";
 import { pages, tasks } from "@/db/schema";
 import { countTasks, listAllTasks } from "@/db/tasks";
 import { listTemplates } from "@/db/templates";
+import { visiblePages } from "@/db/visible-pages";
 import type { ExportedData } from "@/lib/markdown/archive";
-
-const visiblePages = (userId: string) =>
-  and(eq(pages.userId, userId), isNull(pages.deletedAt));
 
 /** Reads everything outside the trash that belongs to a user. */
 export async function getExportedData(
