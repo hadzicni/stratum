@@ -57,7 +57,7 @@ function MenuContent({
 }
 
 export const itemClass =
-  "flex h-8 cursor-default items-center gap-2.5 rounded-sm px-2 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground pointer-coarse:h-10 data-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+  "flex h-8 items-center gap-2.5 rounded-sm px-2 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground pointer-coarse:h-10 data-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
 function MenuItem({
   className,

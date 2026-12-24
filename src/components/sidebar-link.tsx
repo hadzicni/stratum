@@ -35,12 +35,7 @@ export const SidebarTrigger = ({
     nativeButton={false}
     render={<div />}
     aria-current={current ? "page" : undefined}
-    className={cn(
-      sidebarItemClass,
-      currentClass,
-      "cursor-default select-none",
-      className,
-    )}
+    className={cn(sidebarItemClass, currentClass, "select-none", className)}
   >
     {current && <CurrentMark name="current" />}
     {icon}

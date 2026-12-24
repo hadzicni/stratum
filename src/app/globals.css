@@ -276,6 +276,19 @@
   body {
     @apply bg-background text-base text-foreground;
   }
+  /* Tailwind leaves the arrow over buttons. A utility for something to drag still wins. */
+  :is(
+    button,
+    label:has(:is([type="checkbox"], [type="radio"]):enabled),
+    [type="checkbox"],
+    [type="radio"],
+    [role="button"],
+    [role="checkbox"],
+    [role="option"],
+    [role^="menuitem"]
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
   /* Next to the sheet, the scrollbar lies on the background of the sidebar. Its room is
      always kept there, so that views with and without one are at the same place. */
   @media (width >= 48rem) {

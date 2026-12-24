@@ -190,7 +190,7 @@ export function SuggestionMenu({
                     id={`${id}-${suggestion.id}`}
                     role="option"
                     aria-selected={position === index}
-                    className="flex h-8 cursor-default items-center gap-2.5 rounded-sm px-2 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+                    className="flex h-8 items-center gap-2.5 rounded-sm px-2 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
                     onPointerMove={() => setChoice({ text, index: position })}
                     onClick={() => pick(suggestion)}
                   >
