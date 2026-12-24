@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { FormField } from "@/components/form-field";
+import { NewPasswordField } from "@/components/new-password-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,7 +16,6 @@ import {
 import { useOfferUndo } from "@/components/undo";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-error";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 /** Returns an error message, or undefined once the password is changed. */
 async function changePassword(formData: FormData): Promise<string | undefined> {
@@ -122,14 +122,7 @@ export function ChangePassword({ email }: { email: string }) {
               type="password"
               autoComplete="current-password"
             />
-            <FormField
-              label="New password"
-              name="new-password"
-              type="password"
-              autoComplete="new-password"
-              minLength={MIN_PASSWORD_LENGTH}
-              hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
-            />
+            <NewPasswordField label="New password" name="new-password" />
             <FormField
               label="Repeat new password"
               name="repeated-password"

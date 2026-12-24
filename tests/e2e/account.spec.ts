@@ -176,6 +176,7 @@ test("changes the password, which signs in from then on", async ({
   );
   await current.fill(user.password);
   await dialog.getByLabel("New password", { exact: true }).fill(newPassword);
+  await expect(dialog.getByRole("status")).toHaveText("Long enough");
   await dialog.getByLabel("Repeat new password").fill("something else");
 
   // A click next to the dialog may only have missed it.
