@@ -17,3 +17,11 @@ describe("findBlockTypes", () => {
     expect(ids("xyz")).toEqual([]);
   });
 });
+
+describe("BLOCK_TYPES", () => {
+  it("keeps the blocks of a group together", () => {
+    const groups = BLOCK_TYPES.map(({ group }) => group);
+    const starts = groups.filter((group, index) => group !== groups[index - 1]);
+    expect(starts).toEqual([...new Set(groups)]);
+  });
+});

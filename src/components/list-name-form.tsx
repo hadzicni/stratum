@@ -6,8 +6,11 @@ import type { SaveResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MAX_LIST_NAME_LENGTH } from "@/lib/task-input";
+import { cn } from "@/lib/utils";
 
 type ListNameFormProps = {
+  /** Where the name is the title of the view, which it then looks like. */
+  asTitle?: boolean;
   name?: string;
   submitLabel: string;
   /** Closes the form itself once the name is saved. */
@@ -19,6 +22,7 @@ type ListNameFormProps = {
 type FormState = SaveResult & { name?: string };
 
 export function ListNameForm({
+  asTitle,
   name,
   submitLabel,
   save,
@@ -33,6 +37,18 @@ export function ListNameForm({
     { name },
   );
 
+  const field = {
+    name: "name",
+    "aria-label": "List name",
+    "aria-describedby": errorId,
+    "aria-invalid": state.error !== undefined || undefined,
+    autoComplete: "off",
+    autoFocus: true,
+    required: true,
+    maxLength: MAX_LIST_NAME_LENGTH,
+    defaultValue: state.name,
+  };
+
   return (
     <form
       action={submit}
@@ -43,19 +59,21 @@ export function ListNameForm({
         }
       }}
     >
-      <div className="flex flex-wrap gap-1.5">
-        <Input
-          className="h-9 min-w-40 flex-1"
-          name="name"
-          aria-label="List name"
-          aria-describedby={errorId}
-          aria-invalid={state.error !== undefined || undefined}
-          autoComplete="off"
-          autoFocus
-          required
-          maxLength={MAX_LIST_NAME_LENGTH}
-          defaultValue={state.name}
-        />
+      <div
+        className={cn(
+          "flex flex-wrap gap-1.5",
+          asTitle && "items-start gap-3 sm:flex-nowrap",
+        )}
+      >
+        {asTitle ? (
+          // Only a line below it, so that the title stays in its place.
+          <input
+            {...field}
+            className="min-w-0 flex-1 bg-transparent text-title font-bold shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)] max-sm:basis-full"
+          />
+        ) : (
+          <Input {...field} className="h-9 min-w-40 flex-1" />
+        )}
         <Button type="submit" disabled={pending}>
           {submitLabel}
         </Button>

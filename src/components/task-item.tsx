@@ -157,7 +157,7 @@ export function TaskItem({
             >
               {title}
             </span>
-            <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground @md/task:max-w-1/2 @md/task:shrink-0 @md/task:justify-end">
+            <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground @md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end">
               {overdue ? (
                 <span className="text-overdue">
                   {!hideDueDate && "Overdue since "}

@@ -19,12 +19,12 @@ export async function TrashView() {
     );
   }
   return (
-    <ul className="-mx-2">
+    <ul className="-mx-2 max-sm:space-y-2">
       {pages.map((page) => (
         <TrashItem
           key={page.id}
           page={page}
-          deletedOn={
+          deletedDay={
             page.deletedOn === today
               ? "today"
               : formatDueDate(page.deletedOn, today)

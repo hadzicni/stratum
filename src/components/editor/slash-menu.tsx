@@ -11,7 +11,10 @@ import { getSlashQuery } from "@/lib/editor/slash-menu";
 import { cn } from "@/lib/utils";
 
 const WIDTH = 256;
-const MAX_HEIGHT = 320;
+const MAX_HEIGHT = 480;
+/** With less room than this below the line, the menu may open above it. */
+const MIN_HEIGHT = 280;
+const EDGE = 12;
 
 /** Offers blocks while the user types a "/" and the start of a name. */
 export function SlashMenu({ editor }: { editor: Editor }) {
@@ -25,20 +28,24 @@ export function SlashMenu({ editor }: { editor: Editor }) {
       }
       const coords = editor.view.coordsAtPos(query.from);
       const { top, bottom, left } = toFrame(editor, coords);
-      const above =
-        coords.bottom + MAX_HEIGHT > window.innerHeight &&
-        coords.top > MAX_HEIGHT;
+      const roomBelow = window.innerHeight - coords.bottom - EDGE;
+      const roomAbove = coords.top - EDGE;
+      const above = roomBelow < MIN_HEIGHT && roomAbove > roomBelow;
       return {
         query,
         left: clampLeft(editor, left, WIDTH),
         top,
         bottom,
         above,
+        maxHeight: Math.min(MAX_HEIGHT, above ? roomAbove : roomBelow),
       };
     },
   });
   const text = state?.query.text ?? "";
   const types = state ? findBlockTypes(text) : [];
+  const groups = text
+    ? [["Found", types] as const]
+    : [...Map.groupBy(types, ({ group }) => group)];
   // The choice starts at the top again whenever the text changes.
   const [choice, setChoice] = useState({ text, index: 0 });
   const index = choice.text === text ? choice.index : 0;
@@ -114,7 +121,7 @@ export function SlashMenu({ editor }: { editor: Editor }) {
       )}
       style={{
         width: WIDTH,
-        maxHeight: MAX_HEIGHT,
+        maxHeight: state.maxHeight,
         left: state.left,
         top: state.above ? state.top - 6 : state.bottom + 6,
       }}
@@ -123,28 +130,42 @@ export function SlashMenu({ editor }: { editor: Editor }) {
     >
       {types.length > 0 ? (
         <div role="listbox" id={id} aria-label="Blocks">
-          {types.map((type, position) => {
-            const { name, icon: Icon, shortcut } = type;
-            return (
-              <div
-                key={type.id}
-                id={`${id}-${type.id}`}
-                role="option"
-                aria-selected={position === index}
-                className="flex h-9 cursor-default items-center gap-2.5 rounded-sm px-2 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:h-11"
-                onPointerMove={() => setChoice({ text, index: position })}
-                onClick={() => insert(type)}
-              >
-                <Icon className="size-4 shrink-0 text-muted-foreground" />
-                {name}
-                {shortcut && (
-                  <kbd className="ml-auto font-sans text-xs text-muted-foreground pointer-coarse:hidden">
-                    {shortcut}
-                  </kbd>
-                )}
-              </div>
-            );
-          })}
+          {groups.map(([group, members]) => (
+            <div key={group} role="group" aria-label={group}>
+              {/* A search shows few blocks, the best match first. */}
+              {!text && (
+                <p
+                  aria-hidden="true"
+                  className="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground"
+                >
+                  {group}
+                </p>
+              )}
+              {members.map((type) => {
+                const { name, icon: Icon, shortcut } = type;
+                const position = types.indexOf(type);
+                return (
+                  <div
+                    key={type.id}
+                    id={`${id}-${type.id}`}
+                    role="option"
+                    aria-selected={position === index}
+                    className="flex h-8 cursor-default items-center gap-2.5 rounded-sm px-2 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:h-11"
+                    onPointerMove={() => setChoice({ text, index: position })}
+                    onClick={() => insert(type)}
+                  >
+                    <Icon className="size-4 shrink-0 text-muted-foreground" />
+                    {name}
+                    {shortcut && (
+                      <kbd className="ml-auto font-sans text-xs text-muted-foreground pointer-coarse:hidden">
+                        {shortcut}
+                      </kbd>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       ) : (
         <p className="px-2 py-1.5 text-sm text-muted-foreground">

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ChainedCommands, Editor } from "@tiptap/core";
-import { TextSelection } from "@tiptap/pm/state";
+import { AllSelection, TextSelection } from "@tiptap/pm/state";
 import { useEditorState } from "@tiptap/react";
 import {
   BoldIcon,
@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/menu";
 import { TEXT_BLOCK_TYPES } from "@/lib/editor/block-types";
 import { isSafeLink } from "@/lib/editor/links";
+import { getTextRange } from "@/lib/editor/text-range";
 import { cn } from "@/lib/utils";
 
 const MARKS = [
@@ -58,11 +59,13 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
     editor,
     selector: ({ editor }) => {
       const { selection, doc } = editor.state;
-      const { from, to, empty } = selection;
+      const all = selection instanceof AllSelection;
+      const { from, to } = (all && getTextRange(doc)) || selection;
+      const { empty } = selection;
       const href: unknown = editor.getAttributes("link").href;
       const hasLink = typeof href === "string";
       if (
-        !(selection instanceof TextSelection) ||
+        !(all || selection instanceof TextSelection) ||
         editor.isActive("codeBlock") ||
         (empty ? !hasLink : !doc.textBetween(from, to).trim())
       ) {
@@ -71,6 +74,8 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
       const start = editor.view.coordsAtPos(from, 1);
       const end = editor.view.coordsAtPos(to, -1);
       const oneLine = Math.abs(start.top - end.top) < 4;
+      // Stays in sight when the selection ends further down.
+      const bottom = Math.min(end.bottom, window.innerHeight - HEIGHT - 20);
       return {
         empty,
         href: hasLink ? href : "",
@@ -78,7 +83,7 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
         above: !isTouch() && start.top > HEADER_HEIGHT + HEIGHT,
         ...toFrame(editor, {
           top: start.top,
-          bottom: end.bottom,
+          bottom,
           left: start.left,
           right: oneLine ? end.right : start.left,
         }),
@@ -130,8 +135,15 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
     return null;
   }
 
+  // Everything also includes what lies around the text, which has no format.
+  function selectText(chain: ChainedCommands) {
+    const { selection, doc } = editor.state;
+    const range = selection instanceof AllSelection && getTextRange(doc);
+    return range ? chain.setTextSelection(range) : chain;
+  }
+
   const run = (change: (chain: ChainedCommands) => ChainedCommands) =>
-    change(editor.chain().focus()).run();
+    change(selectText(editor.chain().focus())).run();
 
   function closeLink() {
     setLinking(false);

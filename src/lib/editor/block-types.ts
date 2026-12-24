@@ -21,6 +21,8 @@ import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 export type BlockType = {
   id: string;
   name: string;
+  /** What the menus list it under. */
+  group: "Text" | "Tasks and lists" | "Blocks";
   icon: LucideIcon;
   /** Other words to find it by. */
   keywords: string;
@@ -72,6 +74,7 @@ const heading = (
 ): BlockType => ({
   id: `heading${level}`,
   name: `Heading ${level}`,
+  group: "Text",
   icon,
   keywords: `title h${level} ${keywords}`,
   shortcut: "#".repeat(level),
@@ -79,11 +82,12 @@ const heading = (
   apply: (chain) => chain.command(leaveBlock).setHeading({ level }),
 });
 
-/** The blocks to choose from, in the order the menus show them. */
+/** The blocks to choose from, group by group, as the menus show them. */
 export const BLOCK_TYPES: BlockType[] = [
   {
     id: "text",
     name: "Text",
+    group: "Text",
     icon: PilcrowIcon,
     keywords: "paragraph plain",
     isActive: (editor) =>
@@ -93,20 +97,42 @@ export const BLOCK_TYPES: BlockType[] = [
       ),
     apply: (chain) => chain.command(leaveBlock),
   },
+  heading(1, Heading1Icon, "large"),
+  heading(2, Heading2Icon, "medium"),
+  heading(3, Heading3Icon, "small"),
+  {
+    id: "quote",
+    name: "Quote",
+    group: "Text",
+    icon: TextQuoteIcon,
+    keywords: "blockquote citation",
+    shortcut: ">",
+    isActive: (editor) => editor.isActive("blockquote"),
+    apply: (chain) => chain.command(leaveBlock).setBlockquote(),
+  },
   {
     id: "task",
     name: "Task",
+    group: "Tasks and lists",
     icon: CalendarCheckIcon,
     keywords: "todo to-do due date today upcoming",
     isActive: (editor) => editor.isActive("task"),
     apply: (chain) => chain.command(leaveBlock).command(setTask),
   },
-  heading(1, Heading1Icon, "large"),
-  heading(2, Heading2Icon, "medium"),
-  heading(3, Heading3Icon, "small"),
+  {
+    id: "checklist",
+    name: "Checklist",
+    group: "Tasks and lists",
+    icon: ListChecksIcon,
+    keywords: "todo check box",
+    shortcut: "[]",
+    isActive: (editor) => editor.isActive("taskList"),
+    apply: (chain) => chain.command(leaveBlock).toggleTaskList(),
+  },
   {
     id: "bulletList",
     name: "Bulleted list",
+    group: "Tasks and lists",
     icon: ListIcon,
     keywords: "unordered ul points",
     shortcut: "-",
@@ -116,6 +142,7 @@ export const BLOCK_TYPES: BlockType[] = [
   {
     id: "orderedList",
     name: "Numbered list",
+    group: "Tasks and lists",
     icon: ListOrderedIcon,
     keywords: "ordered ol",
     shortcut: "1.",
@@ -123,26 +150,9 @@ export const BLOCK_TYPES: BlockType[] = [
     apply: (chain) => chain.command(leaveBlock).toggleOrderedList(),
   },
   {
-    id: "checklist",
-    name: "Checklist",
-    icon: ListChecksIcon,
-    keywords: "todo check box",
-    shortcut: "[]",
-    isActive: (editor) => editor.isActive("taskList"),
-    apply: (chain) => chain.command(leaveBlock).toggleTaskList(),
-  },
-  {
-    id: "quote",
-    name: "Quote",
-    icon: TextQuoteIcon,
-    keywords: "blockquote citation",
-    shortcut: ">",
-    isActive: (editor) => editor.isActive("blockquote"),
-    apply: (chain) => chain.command(leaveBlock).setBlockquote(),
-  },
-  {
     id: "callout",
     name: "Callout",
+    group: "Blocks",
     icon: LightbulbIcon,
     keywords: "note info hint box warning tip",
     isActive: (editor) => editor.isActive("callout"),
@@ -151,6 +161,7 @@ export const BLOCK_TYPES: BlockType[] = [
   {
     id: "code",
     name: "Code",
+    group: "Blocks",
     icon: CodeIcon,
     keywords: "codeblock pre snippet",
     shortcut: "```",
@@ -160,6 +171,7 @@ export const BLOCK_TYPES: BlockType[] = [
   {
     id: "divider",
     name: "Divider",
+    group: "Blocks",
     icon: MinusIcon,
     keywords: "line separator horizontal rule hr",
     shortcut: "---",

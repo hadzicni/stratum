@@ -75,6 +75,22 @@ export function LoadingPage() {
   );
 }
 
+/** The outline of the account. */
+export function LoadingAccount() {
+  return (
+    <div role="status" className="loading">
+      <span className="sr-only">Loading account…</span>
+      <div aria-hidden="true" className="flex items-center gap-4">
+        <Bar className="size-14 rounded-full" />
+        <div className="space-y-3">
+          <Bar className="w-32" />
+          <Bar className="w-48" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The outline of a section in the sidebar. */
 export function LoadingNav({ title }: { title: string }) {
   return (
