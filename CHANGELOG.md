@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/hadzicni/stratum/compare/v0.5.0...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* allow tasks without a date that are only on the board ([#40](https://github.com/hadzicni/stratum/issues/40)) ([c09a2c9](https://github.com/hadzicni/stratum/commit/c09a2c9763fe74f4f95dc87302201cab62739070))
+* finish the design of pages and the remaining views ([#35](https://github.com/hadzicni/stratum/issues/35)) ([fd518fc](https://github.com/hadzicni/stratum/commit/fd518fc42afda9fb579a9b0a90c18ab97f939188))
+* make a task board the start page and show the status everywhere ([#38](https://github.com/hadzicni/stratum/issues/38)) ([7075ad4](https://github.com/hadzicni/stratum/commit/7075ad4cd667d8c72a850553da66979d5d1377bb))
+* move tasks to another day by dragging or from a menu ([#37](https://github.com/hadzicni/stratum/issues/37)) ([6c96ec0](https://github.com/hadzicni/stratum/commit/6c96ec040b405d381b1deaae82c2fa8768501775))
+* open a task in a dialog when it is clicked ([#39](https://github.com/hadzicni/stratum/issues/39)) ([3a0ceb5](https://github.com/hadzicni/stratum/commit/3a0ceb57f28335a02cce0f7f5a1489112802bccd))
+
 ## [0.5.0](https://github.com/hadzicni/stratum/compare/v0.4.0...v0.5.0) (2026-12-24)
 
 
