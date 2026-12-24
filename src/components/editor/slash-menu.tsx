@@ -78,7 +78,7 @@ export function SlashMenu({ editor }: { editor: Editor }) {
   });
 
   useEffect(() => {
-    if (!open) {
+    if (!open || editor.isDestroyed) {
       return;
     }
     // Comes before the editor, which skips keys that are already handled.
@@ -96,7 +96,7 @@ export function SlashMenu({ editor }: { editor: Editor }) {
   // The cursor stays in the text, so the text field points to the choice.
   const activeId = open && types.length > 0 ? `${id}-${types[index].id}` : null;
   useEffect(() => {
-    if (!activeId) {
+    if (!activeId || editor.isDestroyed) {
       return;
     }
     const { dom } = editor.view;

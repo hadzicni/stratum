@@ -3,6 +3,11 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/*
+ * Around a view with `data-wide`. Next.js keeps the views before it in the page,
+ * hidden, and those do not count.
+ */
+@custom-variant wide (&:has([data-wide]:not([style*="display: none"])));
 
 /*
  * Everything is neutral except the days: each weekday has its own color. Rust is
@@ -256,6 +261,41 @@
   /* A view transition would otherwise catch clicks while it runs. */
   ::view-transition {
     pointer-events: none;
+  }
+  /*
+   * From one view to the next: the old one clears, the new one settles on the
+   * sheet. Everything around it stays as it is, and is not a picture.
+   */
+  ::view-transition-group(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+  ::view-transition-image-pair(.view) {
+    isolation: auto;
+  }
+  ::view-transition-old(.view) {
+    /* It stays where it was, also when the page was scrolled. */
+    top: calc(var(--scrolled, 0) * -1px);
+    display: block;
+    animation: view-out var(--transition-duration-quick) linear both;
+  }
+  ::view-transition-new(.view) {
+    animation: view-in var(--transition-duration-travel) var(--ease-settle) 60ms
+      both;
+  }
+  @keyframes view-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes view-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,

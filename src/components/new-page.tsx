@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { createPageAction } from "@/app/page-actions";
+import { VIEW_CHANGE } from "@/components/view-link";
 
 let createdId: string | undefined;
 
@@ -24,7 +25,7 @@ export function useCreatePage() {
       const { id } = await createPageAction(parentId, title);
       if (id) {
         createdId = title ? id : undefined;
-        router.push(`/pages/${id}`);
+        router.push(`/pages/${id}`, { transitionTypes: [VIEW_CHANGE] });
       }
     });
 

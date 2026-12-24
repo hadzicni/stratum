@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useEffect, useState, useTransition } from "react";
-import Link from "next/link";
 import { EllipsisIcon, SmilePlusIcon, StarIcon } from "lucide-react";
 
 import {
@@ -19,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ViewLink } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import type { Page } from "@/db/schema";
 import { getAncestors, getPageTitle } from "@/lib/page-tree";
@@ -52,7 +52,7 @@ export function PageHeader({
           {ancestors.map((ancestor, index) => (
             <Fragment key={ancestor.id}>
               {index > 0 && <span aria-hidden="true">/</span>}
-              <Link
+              <ViewLink
                 href={`/pages/${ancestor.id}`}
                 className="flex min-w-0 items-center gap-1 rounded-sm underline-offset-4 hover:text-foreground hover:underline"
               >
@@ -62,7 +62,7 @@ export function PageHeader({
                 <span className="max-w-40 truncate">
                   {getPageTitle(ancestor)}
                 </span>
-              </Link>
+              </ViewLink>
             </Fragment>
           ))}
         </nav>

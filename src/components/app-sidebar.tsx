@@ -1,28 +1,29 @@
 import { Suspense } from "react";
-import Link from "next/link";
 
 import { AppVersion } from "@/components/app-version";
 import { LoadingNav } from "@/components/loading";
 import { Logo } from "@/components/logo";
+import { SidebarContent } from "@/components/sidebar-content";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
 import { UserPages } from "@/components/user-pages";
+import { ViewLink } from "@/components/view-link";
 import { ViewLinks, ViewNav } from "@/components/view-nav";
 
 export function AppSidebar() {
   return (
     <>
       <div className="flex h-13 shrink-0 items-center px-4 md:h-16">
-        <Link
+        <ViewLink
           href="/"
           className="flex items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight text-foreground"
         >
           <Logo className="size-5.5" />
           Stratum
-        </Link>
+        </ViewLink>
       </div>
-      <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 pt-1 pb-6">
+      <SidebarContent>
         <Suspense fallback={<ViewLinks />}>
           <ViewNav />
         </Suspense>
@@ -32,7 +33,7 @@ export function AppSidebar() {
         <Suspense fallback={<LoadingNav title="Lists" />}>
           <UserLists />
         </Suspense>
-      </div>
+      </SidebarContent>
       <footer className="flex shrink-0 items-center gap-1 px-2 pt-2 pb-1">
         <Suspense fallback={<div className="flex-1" />}>
           <UserMenu />

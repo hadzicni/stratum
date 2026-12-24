@@ -10,7 +10,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import Link from "next/link";
 
 import {
   deleteTaskAction,
@@ -25,6 +24,7 @@ import { TaskMenu, type BoardActions } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
 import { useOfferUndo } from "@/components/undo";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type ColumnId } from "@/lib/board";
@@ -254,7 +254,7 @@ export function TaskItem({
                 </span>
               )}
               {page && (
-                <Link
+                <ViewLink
                   href={`/pages/${page.id}`}
                   draggable={false}
                   className={cn(
@@ -264,7 +264,7 @@ export function TaskItem({
                 >
                   <PageIcon icon={page.icon} className="-ml-0.5 text-sm" />
                   <span className="truncate">{getPageTitle(page)}</span>
-                </Link>
+                </ViewLink>
               )}
             </span>
           </span>

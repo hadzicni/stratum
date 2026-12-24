@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
-import Link from "next/link";
 
+import { ViewLink } from "@/components/view-link";
 import { cn } from "@/lib/utils";
 
 export const sidebarItemClass =
@@ -11,28 +11,38 @@ export function SidebarLink({
   current,
   icon,
   hint,
+  mark = "current",
   className,
   children,
   ...props
-}: Omit<ComponentProps<typeof Link>, "children"> & {
+}: Omit<ComponentProps<typeof ViewLink>, "children"> & {
   current: boolean;
   icon?: ReactNode;
   hint?: ReactNode;
+  /** The name of the mark that glides here. Two at once need different ones. */
+  mark?: string;
   children: ReactNode;
 }) {
   return (
-    <Link
+    <ViewLink
       aria-current={current ? "page" : undefined}
       className={cn(
         sidebarItemClass,
-        "aria-[current=page]:bg-card aria-[current=page]:font-medium aria-[current=page]:text-sidebar-primary aria-[current=page]:shadow-[0_1px_2px_rgb(26_45_66/0.1)] aria-[current=page]:[&_svg]:text-sidebar-primary",
+        "relative aria-[current=page]:bg-transparent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-primary aria-[current=page]:[&_svg]:text-sidebar-primary",
         className,
       )}
       {...props}
     >
+      {current && (
+        <span
+          aria-hidden="true"
+          data-glide={mark}
+          className="absolute inset-0 -z-10 rounded-lg bg-card shadow-[0_1px_2px_rgb(26_45_66/0.1)]"
+        />
+      )}
       {icon}
       <span className="truncate">{children}</span>
       {hint}
-    </Link>
+    </ViewLink>
   );
 }

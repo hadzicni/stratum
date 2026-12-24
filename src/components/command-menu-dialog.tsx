@@ -35,6 +35,7 @@ import { useNewTask } from "@/components/new-task";
 import { PageIcon } from "@/components/page-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
+import { VIEW_CHANGE } from "@/components/view-link";
 import type { List } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
@@ -158,7 +159,7 @@ function Menu({
 
   function goTo(href: Parameters<typeof router.push>[0]) {
     close();
-    router.push(href);
+    router.push(href, { transitionTypes: [VIEW_CHANGE] });
   }
 
   const toPageOption = (

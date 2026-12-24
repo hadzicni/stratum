@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+
+import { getInset, getOffset, type Box } from "./glide";
+
+const box = (left: number, top: number, width = 100, height = 40): Box => ({
+  left,
+  top,
+  width,
+  height,
+});
+
+describe("getOffset", () => {
+  it("leads from the new place back to the old one", () => {
+    expect(getOffset(box(10, 20), box(200, 5))).toEqual({
+      x: -190,
+      y: 15,
+      scale: 1,
+    });
+  });
+
+  it("keeps the size of what is only a little wider", () => {
+    expect(getOffset(box(0, 0, 110), box(0, 0, 100)).scale).toBe(1);
+  });
+
+  it("grows from what was much smaller", () => {
+    expect(getOffset(box(0, 0, 10), box(0, 0, 20)).scale).toBe(0.5);
+  });
+
+  it("does not divide by an empty width", () => {
+    expect(getOffset(box(0, 0, 10), box(0, 0, 0)).scale).toBe(1);
+  });
+});
+
+describe("getInset", () => {
+  const frame = box(0, 100, 300, 200);
+
+  it("cuts nothing off what lies inside", () => {
+    expect(getInset(box(10, 120), frame)).toBe("inset(0px 0px 0px 0px)");
+  });
+
+  it("cuts off what scrolled out of the frame", () => {
+    expect(getInset(box(10, 90), frame)).toBe("inset(10px 0px 0px 0px)");
+    expect(getInset(box(250, 280), frame)).toBe("inset(0px 50px 20px 0px)");
+  });
+
+  it("returns null for what is out of sight", () => {
+    expect(getInset(box(10, 20), frame)).toBeNull();
+    expect(getInset(box(400, 120), frame)).toBeNull();
+  });
+});

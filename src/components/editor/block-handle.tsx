@@ -146,6 +146,9 @@ export function BlockHandle({ editor }: { editor: Editor }) {
   });
 
   useEffect(() => {
+    if (editor.isDestroyed) {
+      return;
+    }
     const frame = getFrame(editor);
     const onPointerLeave = () => handlePointerLeave();
     const onTransaction = ({

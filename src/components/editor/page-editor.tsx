@@ -129,6 +129,8 @@ export function PageEditor({
     throw new Error("The page was not saved.");
   });
 
+  // Destroyed while Next.js hides the page. When it is shown again, effects run once
+  // more with the old editor before there is a new one, so they check for that.
   const editor = useEditor({
     extensions,
     immediatelyRender: false,
@@ -168,13 +170,13 @@ export function PageEditor({
     }
   });
   useEffect(() => {
-    if (editor) {
+    if (editor && !editor.isDestroyed) {
       showNewer({ revision, content });
     }
   }, [editor, revision, content]);
 
   useEffect(() => {
-    if (editor && takeCreatedPage(id)) {
+    if (editor && !editor.isDestroyed && takeCreatedPage(id)) {
       editor.commands.focus();
     }
   }, [editor, id]);

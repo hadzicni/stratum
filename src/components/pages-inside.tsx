@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 
 import { useCreatePage } from "@/components/new-page";
 import { PageIcon } from "@/components/page-icon";
 import { Button } from "@/components/ui/button";
+import { ViewLink } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import { getPageTitle } from "@/lib/page-tree";
 
@@ -37,13 +37,13 @@ export function PagesInside({
       <ul className="-mx-2">
         {pages.map((page) => (
           <li key={page.id}>
-            <Link
+            <ViewLink
               href={`/pages/${page.id}`}
               className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
             >
               <PageIcon icon={page.icon} />
               <span className="truncate">{getPageTitle(page)}</span>
-            </Link>
+            </ViewLink>
           </li>
         ))}
       </ul>

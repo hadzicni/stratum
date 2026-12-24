@@ -16,7 +16,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <main
               id="content"
               tabIndex={-1}
-              className="mx-auto w-full max-w-3xl px-4 pt-7 pb-28 outline-none has-data-wide:max-w-none has-data-wide:px-3 has-data-wide:pt-3 sm:px-8 md:pt-18 md:has-data-wide:px-1 md:has-data-wide:pt-2 lg:has-data-wide:h-[calc(100dvh-1rem)] lg:has-data-wide:min-h-120 lg:has-data-wide:pb-1"
+              className="mx-auto w-full max-w-3xl px-4 pt-7 pb-28 outline-none sm:px-8 md:pt-18 wide:max-w-none wide:px-3 wide:pt-3 md:wide:px-1 md:wide:pt-2 lg:wide:h-[calc(100dvh-1rem)] lg:wide:min-h-120 lg:wide:pb-1"
             >
               {children}
             </main>

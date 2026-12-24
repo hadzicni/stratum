@@ -6,15 +6,17 @@ import {
   useEffectEvent,
   useRef,
   useState,
+  ViewTransition,
   type ReactNode,
 } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuIcon, SearchIcon, XIcon } from "lucide-react";
 
 import { useOpenOnClick } from "@/components/command-menu";
 import { Logo } from "@/components/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ViewChange } from "@/components/view-change";
+import { VIEW_CHANGE, ViewLink } from "@/components/view-link";
 import { cn } from "@/lib/utils";
 
 /**
@@ -66,6 +68,7 @@ export function AppShell({
       </a>
       <Suspense>
         <NavigationListener onNavigate={() => setOpen(false)} />
+        <ViewChange />
       </Suspense>
       <div
         aria-hidden="true"
@@ -77,7 +80,7 @@ export function AppShell({
         aria-label="Sidebar"
         data-open={open}
         // Hidden also from the keyboard and screen readers while closed.
-        className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[translate,visibility] duration-calm ease-settle data-[open=true]:transition-[translate] max-md:data-[open=false]:invisible max-md:data-[open=false]:-translate-x-full md:sticky md:top-0 md:z-auto md:h-dvh md:w-64"
+        className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[translate,visibility] duration-calm ease-settle data-[open=true]:transition-[translate] max-md:[view-transition-name:sidebar] max-md:data-[open=false]:invisible max-md:data-[open=false]:-translate-x-full md:sticky md:top-0 md:z-auto md:h-dvh md:w-64"
         onClick={(event) => {
           // Also covers links to the page that is already open.
           if ((event.target as Element).closest("a")) {
@@ -98,10 +101,10 @@ export function AppShell({
         {sidebar}
       </aside>
       <div
-        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet md:has-data-wide:bg-transparent md:has-data-wide:shadow-none"
+        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet md:transition-[background-color,box-shadow] md:duration-calm md:wide:bg-transparent md:wide:shadow-none"
         inert={open}
       >
-        <header className="sticky top-0 z-20 flex h-13 items-center gap-1 border-b bg-background px-2 md:hidden">
+        <header className="sticky top-0 z-20 flex h-13 items-center gap-1 border-b bg-background px-2 [view-transition-name:header] md:hidden">
           <Button
             ref={menuButton}
             variant="ghost"
@@ -112,23 +115,29 @@ export function AppShell({
           >
             <MenuIcon />
           </Button>
-          <Link
+          <ViewLink
             href="/"
             className="mr-auto flex items-center gap-2 rounded-sm font-semibold tracking-tight"
           >
             <Logo className="size-5" />
             Stratum
-          </Link>
-          <Link
+          </ViewLink>
+          <ViewLink
             href="/search"
             aria-label="Search"
             {...openSearch}
             className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
           >
             <SearchIcon />
-          </Link>
+          </ViewLink>
         </header>
-        {children}
+        {/* The sidebar and the sheet stay, and only what lies on it changes. */}
+        <ViewTransition
+          default="none"
+          update={{ [VIEW_CHANGE]: "view", default: "none" }}
+        >
+          <div className="flex-1">{children}</div>
+        </ViewTransition>
       </div>
     </div>
   );

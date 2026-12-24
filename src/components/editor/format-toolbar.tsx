@@ -93,6 +93,9 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
 
   // Appears only once the selection is made, not while it grows.
   useEffect(() => {
+    if (editor.isDestroyed) {
+      return;
+    }
     const { dom } = editor.view;
     const start = () => setSelecting(true);
     const end = () => setSelecting(false);
@@ -108,6 +111,9 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
 
   const available = state !== null;
   useEffect(() => {
+    if (editor.isDestroyed) {
+      return;
+    }
     function handleKeyDown(event: globalThis.KeyboardEvent) {
       if (
         available &&
