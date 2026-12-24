@@ -1,5 +1,6 @@
 import type { Node, ResolvedPos } from "@tiptap/pm/model";
 import {
+  NodeSelection,
   Selection,
   type EditorState,
   type Transaction,
@@ -99,9 +100,10 @@ export function moveBlock(
   const tr = state.tr.insert(to, moved);
   deleteBlock(tr, tr.mapping.map(from));
   const pos = tr.mapping.slice(1).map(to, 1);
-  return tr
-    .setSelection(Selection.near(tr.doc.resolve(pos + 1)))
-    .scrollIntoView();
+  const selection = moved.isAtom
+    ? NodeSelection.create(tr.doc, pos)
+    : Selection.near(tr.doc.resolve(pos + 1));
+  return tr.setSelection(selection).scrollIntoView();
 }
 
 /** Deletes the block at a position, with the lists that it leaves empty. */
