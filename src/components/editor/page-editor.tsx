@@ -320,7 +320,7 @@ export function PageEditor({
         ) : (
           children
         )}
-        <SaveStatus status={status} problem={problem} />
+        <SaveStatus id={id} status={status} problem={problem} />
       </div>
       {editor && <PageOutline key={editor.instanceId} editor={editor} />}
     </div>
