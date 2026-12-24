@@ -19,5 +19,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api/auth/|api/health$|login$|_next/).*)"],
+  matcher: [
+    "/((?!api/auth/|api/health$|login$|_next/|favicon\\.ico$|icon\\.svg$|apple-icon\\.png$).*)",
+  ],
 };
