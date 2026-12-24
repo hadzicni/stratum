@@ -68,8 +68,8 @@ with all of their days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
   columns of the board. A task in "Doing" has a dot in its circle, and the word next to it
   outside of the board.
-- The app icon is an open day between two others, in fixed colors. Keep `Logo`,
-  `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
+- The app icon is a circle in two halves that have moved apart, like layers of rock, white on
+  black in both themes. Keep `Logo`, `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
 - A card has its title and below it one line, which starts with the date and never wraps.
   "Doing" is the column that stands out, and "Done" steps back.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
