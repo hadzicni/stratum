@@ -225,6 +225,8 @@
   --day-tint-shade: 0.95 0.022;
   --day-line-shade: 0.92 0.03;
   --day-open-shade: 0.985 0.007;
+  /* Code, about half as colorful as the days. */
+  --code-shade: 0.46 0.065;
 }
 
 .dark {
@@ -261,6 +263,7 @@
   --day-tint-shade: 0.25 0.024;
   --day-line-shade: 0.3 0.032;
   --day-open-shade: 0.205 0.011;
+  --code-shade: 0.8 0.06;
 }
 
 @layer base {
@@ -359,6 +362,12 @@
     animation: strip-in var(--transition-duration-travel) var(--ease-settle)
       calc(var(--delay) + 90ms) both;
   }
+  @keyframes code-colored {
+    from {
+      color: var(--foreground);
+    }
+  }
+
   @keyframes strip-out {
     to {
       opacity: 0;
@@ -894,13 +903,47 @@
     }
     & pre {
       /* Sunk into the page. */
-      @apply overflow-x-auto rounded-xl bg-muted px-4 py-3.5 text-sm leading-relaxed;
+      @apply relative overflow-hidden rounded-xl bg-muted text-sm leading-relaxed;
       box-shadow: inset 0 0 0 1px
         color-mix(in oklab, var(--foreground) 5%, transparent);
       white-space: pre;
       overflow-wrap: normal;
       & code {
-        @apply bg-transparent p-0 text-[1em];
+        @apply block overflow-x-auto rounded-none bg-transparent py-3.5 pr-30 pl-4 text-[1em];
+        /* The styles of the editor let it wrap otherwise. */
+        white-space: pre;
+      }
+      /* The name of the language, over the end of a long first line. */
+      &[data-language]::after {
+        content: attr(data-language);
+        @apply pointer-events-none absolute top-[0.7rem] right-2 flex h-7 items-center rounded-md bg-muted px-2 font-sans text-xs text-muted-foreground;
+        /* Covers what is next to it, up to the edge of the block. */
+        box-shadow:
+          -0.5rem 0 0.5rem var(--muted),
+          0.5rem 0 var(--muted);
+      }
+      & [data-token] {
+        color: oklch(var(--code-shade) var(--code-hue));
+      }
+      & [data-token="comment"] {
+        color: var(--muted-foreground);
+      }
+      & [data-token="keyword"] {
+        --code-hue: 305;
+      }
+      & [data-token="name"] {
+        --code-hue: 245;
+      }
+      & [data-token="string"] {
+        --code-hue: 155;
+      }
+      & [data-token="value"] {
+        --code-hue: 60;
+      }
+      /* Its language has just loaded. */
+      &[data-colored] [data-token] {
+        animation: code-colored var(--transition-duration-travel)
+          var(--ease-settle) backwards;
       }
     }
 

@@ -3,6 +3,7 @@ import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
 import { PageMentionLink } from "@/components/editor/page-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
+import { StaticCode } from "@/components/editor/static-code";
 import { StaticToggle } from "@/components/editor/static-toggle";
 import { TaskMentionLink } from "@/components/editor/task-mention";
 import { TaskItem } from "@/components/task-item";
@@ -79,6 +80,12 @@ export function PageContent({
               ),
               taskMention: ({ node: { attrs } }) => (
                 <TaskMentionLink id={attrs.id} title={attrs.title} readOnly />
+              ),
+              codeBlock: ({ node }) => (
+                <StaticCode
+                  code={node.textContent}
+                  language={node.attrs.language}
+                />
               ),
               toggle: ({ node, children }) => (
                 <StaticToggle initiallyOpen={node.attrs.open}>

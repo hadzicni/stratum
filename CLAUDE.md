@@ -63,6 +63,8 @@ with all of their days.
   decoration. Show a date with `DayTag`, and a task's circle in the color of its date. Only the sign-in shows days without meaning one: an example week next to the form (`AuthPreview`), or its strips above it on a small screen (`AuthStrips`).
 - How strong these colors are is set once per theme in `globals.css`
   (`--day-shade`, `--day-tint-shade`). Keep them quiet.
+- Code is the only other thing with color: `data-token` has one of four hues in
+  `--code-shade`, which stays about half as strong as the days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
   columns of the board. A task in "Doing" has a dot in its circle, and the word next to it
   outside of the board.
@@ -152,6 +154,8 @@ with all of their days.
 - A table is changed only by the pure functions in `src/lib/editor/table.ts`, which say
   where each cell came from, so that `applyTableChange()` can let it slide. A cell only
   has text: an input rule that adds a block must check `isInTable()`.
+- The colors of code are decorations (`CodeColors`, `StaticCode`) and never stored. A
+  language is loaded when a page has it. Add one in `LANGUAGES` and `LOADERS`.
 - What a toggle hides must never have the cursor in it: `reveal()` unfolds it then.
   `getBlocks()` and the outline leave hidden blocks out.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else
