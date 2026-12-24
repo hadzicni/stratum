@@ -15,7 +15,7 @@ beforeEach(async () => {
   await getDb().delete(user);
   [{ id: userId }] = await getDb()
     .insert(user)
-    .values({ name: "User", email: "user@example.com" })
+    .values({ firstName: "User", lastName: "Name", email: "user@example.com" })
     .returning({ id: user.id });
 });
 

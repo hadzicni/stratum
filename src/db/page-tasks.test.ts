@@ -89,8 +89,8 @@ beforeEach(async () => {
   const users = await getDb()
     .insert(user)
     .values([
-      { name: "User", email: "user@example.com" },
-      { name: "Other", email: "other@example.com" },
+      { firstName: "User", lastName: "Name", email: "user@example.com" },
+      { firstName: "Other", lastName: "Name", email: "other@example.com" },
     ])
     .returning({ id: user.id });
   [userId, otherUserId] = users.map(({ id }) => id);

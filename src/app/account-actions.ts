@@ -18,13 +18,17 @@ import { requireUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
 import { parseUserName } from "@/lib/user-name";
 
-export async function renameUserAction(name: string): Promise<void> {
+export async function renameUserAction(
+  first: string,
+  last: string,
+): Promise<void> {
   const user = await requireUser();
-  const parsed = parseUserName(name);
-  if (!parsed) {
+  const firstName = parseUserName(first);
+  const lastName = parseUserName(last);
+  if (!firstName || !lastName) {
     throw new Error("Invalid name.");
   }
-  await renameUser(user.id, parsed);
+  await renameUser(user.id, { firstName, lastName });
   refresh();
 }
 

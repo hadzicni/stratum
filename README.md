@@ -8,7 +8,7 @@ nest inside each other.
 The sidebar leads to every view. On a phone, a bar at the bottom leads to the board,
 the week, a new task, the search and the sidebar.
 
-The profile, behind the name in the sidebar, is about the user: a picture, the name, the
+The profile, behind the name in the sidebar, is about the user: a picture, the first and last name, the
 date of birth if they want to say it, the email, the password, the devices that are signed in and all data to take along. The account can be
 deleted there with everything in it. The settings next to it belong to the device: the
 theme, how dense the cards are and which view opens first. "About" at their end has the

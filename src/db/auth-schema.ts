@@ -23,7 +23,9 @@ const updatedAt = timestamp("updated_at", { withTimezone: true })
 
 export const user = pgTable("user", {
   id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
+  // What Better Auth calls the name, see `getAuth()`.
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
