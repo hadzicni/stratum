@@ -39,6 +39,17 @@ test("saves what is written, and shows its task on the board", async ({
   ).toBeVisible();
 });
 
+test("copies the link to a page", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/board");
+  await createPage(page, "Notes");
+  await page.getByRole("button", { name: "Page actions" }).click();
+  await page.getByRole("menuitem", { name: "Copy link" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(page.url());
+});
+
 test("asks which version to keep after writing on two devices", async ({
   page,
   browser,

@@ -10,6 +10,7 @@ import {
   FolderOpenIcon,
   FolderPlusIcon,
   LayoutTemplateIcon,
+  LinkIcon,
   PencilIcon,
   PlusIcon,
   StarIcon,
@@ -34,6 +35,7 @@ import type { PageSummary } from "@/db/pages";
 import { downloadPage } from "@/lib/download";
 import { getLastEdit } from "@/lib/page-changes";
 import { getStepTarget, type MoveTarget } from "@/lib/page-tree";
+import { useCopyLink } from "@/lib/use-copy-link";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { useSaveTemplate } from "@/lib/use-save-template";
 import { useServerChange } from "@/lib/use-server-change";
@@ -64,6 +66,7 @@ export function PageMenu({
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
   const newFolder = useNewFolder();
+  const copyLink = useCopyLink();
   const duplicatePage = useDuplicatePage();
   const saveTemplate = useSaveTemplate();
   const trashPage = useTrashPage();
@@ -107,6 +110,10 @@ export function PageMenu({
           >
             {favorite ? <StarOffIcon /> : <StarIcon />}
             {favorite ? "Remove from favorites" : "Add to favorites"}
+          </MenuItem>
+          <MenuItem onClick={() => copyLink(page.id)}>
+            <LinkIcon />
+            Copy link
           </MenuItem>
           <MenuItem onClick={() => startChange(() => duplicatePage(page))}>
             <CopyPlusIcon />

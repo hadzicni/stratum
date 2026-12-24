@@ -9,6 +9,7 @@ import {
   CornerLeftUpIcon,
   FileDownIcon,
   FileSymlinkIcon,
+  LinkIcon,
   SquareArrowOutUpRightIcon,
   StarIcon,
   StarOffIcon,
@@ -38,6 +39,7 @@ import { findByName, getSearchWords } from "@/lib/search";
 import type { TasksChange } from "@/lib/task-changes";
 import { useChangeTasks } from "@/lib/use-change-tasks";
 import { downloadPage } from "@/lib/download";
+import { useCopyLink } from "@/lib/use-copy-link";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { useServerChange } from "@/lib/use-server-change";
 import { useTrashPage } from "@/lib/use-trash-page";
@@ -193,6 +195,7 @@ export function PageActions({
   onClose,
 }: ActionsProps & { page: PageSummary; onMove: () => void }) {
   const [text, setText] = useState("");
+  const copyLink = useCopyLink();
   const duplicatePage = useDuplicatePage();
   const trashPage = useTrashPage();
   const [, startChange] = useServerChange();
@@ -245,6 +248,15 @@ export function PageActions({
                 name: favorite ? "Remove from favorites" : "Add to favorites",
                 icon: favorite ? <StarOffIcon /> : <StarIcon />,
                 run: () => run(() => setPageFavoriteAction(page.id, !favorite)),
+              },
+              {
+                id: "copy-link",
+                name: "Copy link",
+                icon: <LinkIcon />,
+                run() {
+                  onClose();
+                  void copyLink(page.id);
+                },
               },
               {
                 id: "duplicate",
