@@ -2,26 +2,53 @@
 
 What comes next, in the order to build it. Each item says when it is done.
 
+## Start
+
+The computer needs the setup from the `README.md`, a running Docker and a `gh` that is
+signed in. Then paste this into Claude Code, in the folder of the repository:
+
+```text
+/goal Every item in docs/roadmap.md is built, ticked and merged into main, or skipped with a reason. Follow "How to work" in that file and CLAUDE.md, and read both again at the start of each phase and after the conversation was summarized. If the round was interrupted, continue with the first open item.
+
+Quality: Stratum should feel refined, calm and its own, never like a template. Motion is clearly noticeable and smooth, but never loud. Look at every visible change in the browser and improve it until it looks really good. An item is not done just because it works.
+
+You may do this without asking me: push feature branches, open pull requests with the template of the repository, and squash-merge your own pull requests into main once CI passed. You may wait for CI with gh. Never push to main directly, never force-push, never bypass a check, and never merge the release pull request or create a tag. No new packages. Do not delete or weaken tests to make them pass. Leave other accounts in the database and pull requests that are not yours alone. If a question comes up, do not wait for me: choose the simplest solution that fits and write it under "Decisions".
+
+Show in the conversation, for each item: the output of the checks, what was tried in the browser, and the merged pull request. At the end show: the open items of docs/roadmap.md (only skipped ones with a reason), the output of pnpm lint, pnpm format:check, pnpm test and pnpm build on an up-to-date main, a successful CI run of the latest commit on main, no open pull request except the release, and a clean git status.
+
+Otherwise stop after 300 turns and report what is done and what is missing.
+```
+
 ## How to work
 
-- Build one item at a time, in this order. Tick it here in the same commit.
-- One commit per item, or a few if it has clear parts, in Conventional Commits.
-- One branch per phase, started from the branch of the phase before:
-  `feat/motion`, `feat/look`, `feat/tasks`, `feat/pages`, `feat/navigation`,
-  `feat/data` and `feat/finish`. Nothing is pushed.
-- `CLAUDE.md` applies, above all its rules for design, queries and migrations.
-- No new packages. If an item cannot be built well without one, skip it and write
-  the reason below it.
+- Build one item at a time, in this order. Small items of the same kind may share a
+  pull request.
+- For each item:
+  1. Start a feature branch from a freshly fetched `origin/main`.
+  2. Build it and tick it here in the same pull request.
+  3. Read the whole diff once more, as a reviewer would, and fix what you find.
+  4. Push, and open a pull request that follows the template. Its title becomes the
+     line in the changelog, so it says what is new for the user. Tick only the checks
+     that were really done.
+  5. Wait until CI passed, then squash-merge it. If CI fails, fix the cause.
+- At the end of each phase, check that CI also passed on `main` before going on.
+- The pull request of release-please stays open. Merging it is the release, which is
+  not part of this round.
+- `CLAUDE.md` applies, above all its rules for design, queries and migrations. All
+  migrations of the round must work with the last released version, since they are
+  deployed together.
+- No new packages. If an item cannot be built well without one, skip it, leave it
+  unticked and write the reason below it.
 - Where something is left open, choose the simplest solution that fits the app, and
   write it down under "Decisions".
 - An item is done when:
   - its logic has tests,
-  - `pnpm lint`, `pnpm format:check` and `pnpm test` pass, and `pnpm build` at the end
-    of each phase,
+  - `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` pass,
   - it was tried in the browser in light and dark mode, at 320 px and by keyboard,
   - `README.md` and `CLAUDE.md` describe it where they need to.
-- For the browser, create a demo account with a random password on the local database,
-  and delete it at the end of each phase. Leave all other accounts alone.
+- If no development server is running, start one. For the browser, create a demo
+  account with a random password on the local database, and delete it at the end of
+  each phase. Leave all other accounts alone.
 
 ## 1. Motion
 
@@ -144,8 +171,12 @@ stays neutral. Depth, type and spacing do the work.
       index. Measured before and after with a large demo account.
 - [ ] **One look:** all views next to each other in both themes and at 320 px, with the
       differences in spacing, type and motion removed.
-- [ ] **Review:** the whole diff is read once more for bugs, missing `userId` filters,
-      unchecked input and duplicated code, and what was found is fixed.
+- [ ] **Review:** all changes since the start of the round are read once more for bugs,
+      missing `userId` filters, unchecked input and duplicated code, and what was found
+      is fixed.
+- [ ] **Ready to release:** the migrations run on a database of the last released
+      version with data in it, and the pull request of release-please lists everything
+      that is new.
 
 ## Not in this round
 
