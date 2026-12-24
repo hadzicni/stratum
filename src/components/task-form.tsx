@@ -3,13 +3,14 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 
 import { addTaskAction, type SaveResult } from "@/app/actions";
-import { TaskFields } from "@/components/task-fields";
+import { composerClass, TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
 import type { List } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
 import { useShortcut } from "@/lib/use-shortcut";
+import { cn } from "@/lib/utils";
 
 type TaskFormProps = {
   today: string;
@@ -79,8 +80,12 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   );
 
   return (
-    <form action={submit} className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+    <form action={submit}>
+      <div
+        className={cn(composerClass, "group/composer")}
+        // Shows the details while they matter, also after a detour.
+        data-filled={title || pickedDate || pickedRepeat ? "" : undefined}
+      >
         <TaskFields
           lists={lists}
           values={{ title, notes: "", dueDate, repeat, listId }}
@@ -99,15 +104,22 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
           placeholder='Add a task, like "Call Anna tomorrow"'
           errorId={messageId}
           invalid={state.error !== undefined}
-        />
-        <Button type="submit" disabled={pending}>
-          Add
-        </Button>
+          detailsClassName="hidden group-focus-within/composer:flex group-data-filled/composer:flex"
+        >
+          <Button
+            type="submit"
+            size="sm"
+            className="ml-auto"
+            disabled={pending}
+          >
+            Add
+          </Button>
+        </TaskFields>
       </div>
       <p
         id={messageId}
         aria-live="polite"
-        className="text-sm text-muted-foreground empty:hidden data-error:text-destructive"
+        className="mt-2 px-1 text-sm text-muted-foreground empty:hidden data-error:text-destructive"
         data-error={state.error ? "" : undefined}
       >
         {state.error ?? hint ?? message}

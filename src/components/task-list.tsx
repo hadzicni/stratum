@@ -6,7 +6,7 @@ type TaskListProps = Omit<TaskItemProps, "task"> & {
 
 export function TaskList({ tasks, ...props }: TaskListProps) {
   return (
-    <ul className="divide-y">
+    <ul className="-mx-2">
       {tasks.map((task) => (
         <TaskItem key={task.id} task={task} {...props} />
       ))}

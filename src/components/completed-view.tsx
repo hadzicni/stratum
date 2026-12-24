@@ -1,4 +1,5 @@
 import { DateSync } from "@/components/date-sync";
+import { TaskLayer } from "@/components/task-layer";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listCompletedTasks } from "@/db/tasks";
@@ -16,18 +17,19 @@ export async function CompletedView() {
   const days = Map.groupBy(tasks, (task) => task.completedOn);
 
   return (
-    <div className="space-y-8">
+    <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <p className="text-sm text-muted-foreground">No completed tasks yet.</p>
+        <p className="text-muted-foreground">No completed tasks yet.</p>
       )}
-      {[...days].map(([date, dayTasks]) => (
-        <section key={date} aria-labelledby={`completed-${date}`}>
-          <h2 id={`completed-${date}`} className="text-sm font-medium">
-            {date === today ? "Today" : formatDueDate(date, today)}
-          </h2>
+      {[...days].map(([date, dayTasks], index) => (
+        <TaskLayer
+          key={date}
+          depth={index}
+          title={date === today ? "Today" : formatDueDate(date, today)}
+        >
           <TaskList tasks={dayTasks} lists={lists} today={today} hideDueDate />
-        </section>
+        </TaskLayer>
       ))}
     </div>
   );

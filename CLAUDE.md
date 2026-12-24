@@ -1,7 +1,11 @@
 # Stratum
 
-A deliberately simple, professional task manager. Prefer the simplest solution
-that works.
+A calm workspace for one person, similar to Notion: nested pages with a block
+editor, and tasks that also appear in the Today and Upcoming views. Prefer the
+simplest solution that works.
+
+Not planned for now: databases with properties, images and files, sharing and
+editing together.
 
 @AGENTS.md
 
@@ -9,7 +13,7 @@ that works.
 
 - Next.js (App Router, Cache Components enabled), React, TypeScript (strict)
 - Tailwind CSS v4, configured in `src/app/globals.css` (no Tailwind config file)
-- shadcn/ui (`base-nova` style on Base UI, neutral base color)
+- shadcn/ui on Base UI, restyled for Stratum; adjust newly added components
 - `next-themes` for light and dark mode, following the system setting
   until the user switches
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
@@ -42,6 +46,21 @@ finishing a change. CI runs the same checks.
 - `src/lib`: shared utilities
 - `src/db`: schema, database client and queries
 - `drizzle`: generated migrations; never edit one that has been applied
+
+## Design
+
+Stratum means layer. The look is quiet and its own, neither a copy of Notion nor
+the default shadcn/ui style.
+
+- Surfaces are cool stone tones. The sidebar lies one layer below the content.
+- Blue (`primary`) marks what can be operated: links, buttons, checkboxes and
+  the current page. Do not use it as decoration.
+- Rust (`overdue`) is only for overdue tasks. Errors use `destructive`.
+- `stratum-1` to `stratum-5` are the layers from the surface down, as in the
+  drill core next to tasks (`TaskLayer`).
+- Schibsted Grotesk is the only typeface. Use the text sizes of the theme.
+- Everything works at a width of 320 px, by keyboard, and in both themes.
+- Motion only answers an action, and respects reduced motion.
 
 ## Conventions
 

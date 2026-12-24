@@ -1,21 +1,29 @@
 import Link from "next/link";
 
 import { SignOutButton } from "@/components/sign-out-button";
+import { sidebarItemClass } from "@/components/sidebar-link";
 import { requireUser } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 export async function UserMenu() {
   const user = await requireUser();
 
   return (
-    <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+    <>
       <Link
         href="/account"
         aria-label={`${user.name}, account`}
-        className="truncate rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className={cn(sidebarItemClass, "w-auto flex-1")}
       >
-        {user.name}
+        <span
+          aria-hidden="true"
+          className="grid size-5 shrink-0 place-items-center rounded-sm bg-stratum-5 text-xs font-semibold text-white"
+        >
+          {[...user.name][0]?.toUpperCase()}
+        </span>
+        <span className="truncate">{user.name}</span>
       </Link>
       <SignOutButton />
-    </div>
+    </>
   );
 }

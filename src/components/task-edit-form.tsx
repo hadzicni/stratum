@@ -3,7 +3,7 @@
 import { useActionState, useId, useState } from "react";
 
 import { updateTaskAction, type SaveResult } from "@/app/actions";
-import { TaskFields } from "@/components/task-fields";
+import { composerClass, TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { List, Task } from "@/db/schema";
@@ -45,7 +45,7 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
         }
       }}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className={composerClass}>
         <TaskFields
           lists={lists}
           values={values}
@@ -56,7 +56,7 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
           invalid={state.error !== undefined}
         />
         <Textarea
-          className="basis-full"
+          className="rounded-none border-0 border-t border-border bg-transparent px-3.5 hover:border-border focus-visible:border-border focus-visible:outline-none"
           aria-label="Notes"
           placeholder="Notes"
           maxLength={MAX_NOTES_LENGTH}
@@ -70,10 +70,12 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
             }
           }}
         />
-        <Button type="submit" disabled={pending}>
+      </div>
+      <div className="flex gap-1.5">
+        <Button type="submit" size="sm" disabled={pending}>
           Save
         </Button>
-        <Button variant="ghost" onClick={onClose} disabled={pending}>
+        <Button variant="ghost" size="sm" onClick={onClose} disabled={pending}>
           Cancel
         </Button>
       </div>

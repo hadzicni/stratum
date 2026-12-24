@@ -8,7 +8,7 @@ export function AppVersion() {
       target="_blank"
       rel="noreferrer"
       aria-label={`v${version} release notes`}
-      className="rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="rounded-sm text-xs text-muted-foreground underline-offset-4 hover:underline"
     >
       v{version}
     </a>

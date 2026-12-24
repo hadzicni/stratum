@@ -1,6 +1,9 @@
 # Stratum
 
-A deliberately simple, professional task manager.
+A calm workspace for pages and tasks. Stratum means layer: tasks lie in layers
+by day, and pages will nest inside each other.
+
+The sidebar leads to every view. On a phone it opens with the menu button.
 
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today. The "Upcoming" view lists open tasks due later, grouped by day.
@@ -18,8 +21,8 @@ Press `/` to open it.
 Users create an account with email and password and only see their own tasks. A
 click on the name opens the account page, where they can change the password.
 
-The app follows the light or dark mode of the system. The button in the header
-switches between the two.
+The app follows the light or dark mode of the system. The button at the bottom of
+the sidebar switches between the two.
 
 ## Stack
 
@@ -76,7 +79,7 @@ version, `feat` the minor version and breaking changes the major version.
 3. Merge it to publish the tag and the
    [GitHub release](https://github.com/hadzicni/stratum/releases).
 
-The app shows its version next to its name and links to the release notes.
+The app shows its version at the bottom of the sidebar and links to the release notes.
 
 ## Deployment
 

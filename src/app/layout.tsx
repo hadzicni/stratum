@@ -1,16 +1,26 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Schibsted_Grotesk } from "next/font/google";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const schibstedGrotesk = Schibsted_Grotesk({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: "Stratum",
-  description: "A deliberately simple, professional task manager.",
+  description: "A calm workspace for pages and tasks.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f8f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b2127" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -18,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // next-themes sets the theme class on <html> before hydration.
     <html
       lang="en"
-      className={cn("font-sans antialiased", geist.variable)}
+      className={cn("font-sans antialiased", schibstedGrotesk.variable)}
       suppressHydrationWarning
     >
       <body>

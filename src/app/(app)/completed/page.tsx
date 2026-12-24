@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 
 import { LoadingTasks } from "@/components/loading-tasks";
 import { CompletedView } from "@/components/completed-view";
+import { ViewTitle } from "@/components/view-title";
 
 export const metadata: Metadata = { title: "Completed · Stratum" };
 
 export default function CompletedPage() {
   return (
     <>
-      <h1 className="sr-only">Completed</h1>
+      <ViewTitle>Completed</ViewTitle>
       <Suspense fallback={<LoadingTasks />}>
         <CompletedView />
       </Suspense>

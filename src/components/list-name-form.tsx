@@ -36,15 +36,16 @@ export function ListNameForm({
   return (
     <form
       action={submit}
-      className="w-full space-y-2"
+      className="w-full space-y-1.5"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           onClose();
         }
       }}
     >
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-1.5">
         <Input
+          className="h-9 min-w-40 flex-1"
           name="name"
           aria-label="List name"
           aria-describedby={errorId}

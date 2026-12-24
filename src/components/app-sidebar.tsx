@@ -1,0 +1,42 @@
+import { Suspense } from "react";
+import Link from "next/link";
+
+import { AppVersion } from "@/components/app-version";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { UserLists } from "@/components/user-lists";
+import { UserMenu } from "@/components/user-menu";
+import { ViewLinks, ViewNav } from "@/components/view-nav";
+
+export function AppSidebar() {
+  return (
+    <>
+      <div className="flex h-13 shrink-0 items-center px-4 md:h-16">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight text-foreground"
+        >
+          <Logo className="size-5.5" />
+          Stratum
+        </Link>
+      </div>
+      <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 pt-1 pb-6">
+        <Suspense fallback={<ViewLinks />}>
+          <ViewNav />
+        </Suspense>
+        <Suspense>
+          <UserLists />
+        </Suspense>
+      </div>
+      <footer className="flex shrink-0 items-center gap-1 border-t border-sidebar-border p-2">
+        <Suspense fallback={<div className="flex-1" />}>
+          <UserMenu />
+        </Suspense>
+        <ThemeToggle />
+      </footer>
+      <div className="px-4 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <AppVersion />
+      </div>
+    </>
+  );
+}
