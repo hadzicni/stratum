@@ -438,6 +438,17 @@
   }
 
   /* The number of a day in the week. It grows when the day opens. */
+  /* What got done settles into its strip, one layer on the other. */
+  .layer {
+    animation: layer-in var(--transition-duration-travel) var(--ease-settle)
+      calc(var(--layer) * 40ms) backwards;
+  }
+  @keyframes layer-in {
+    from {
+      opacity: 0;
+      translate: 0 -2.5rem;
+    }
+  }
   .date-number {
     font: 600 1.625rem / 1 var(--font-date);
     font-stretch: 80%;

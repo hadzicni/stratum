@@ -122,7 +122,7 @@ stays neutral. Depth, type and spacing do the work.
       overdue. The filter is in the address.
 - [x] **Month:** a third view with one cell per day. A task can be dragged to another
       day, and a day leads to its week. Tasks without a date do not appear.
-- [ ] **Review of the week:** what got done on each day, what was left over and what
+- [x] **Review of the week:** what got done on each day, what was left over and what
       comes next, with one click to move the rest.
 - [ ] **Duplicate a task:** from its menu, with notes, list and steps.
 
@@ -222,3 +222,6 @@ stays neutral. Depth, type and spacing do the work.
   click on a day leads to its week, and one on a task opens it. On small screens, a day
   shows a dot for each open task, and tasks are moved in the week. A task cannot be
   dragged to a day in the past, as in the week.
+- The review of a week is at `/week/review`. What is still open this week goes to the next
+  Monday with one click, and what is left of an earlier week to today. Tasks without a
+  date count as done there too, but are never left over.

@@ -16,6 +16,8 @@ import {
   deleteTasks,
   listBoardTasks,
   listCompletedTasks,
+  listCompletedTasksOfDays,
+  listOpenTasksUntil,
   listTasksOfDays,
   moveTasks,
   placeTask,
@@ -279,6 +281,41 @@ describe("listCompletedTasks", () => {
     ]);
     expect(await listCompletedTasks(userId, ZURICH, 1)).toHaveLength(1);
     expect(await listCompletedTasks(otherUserId, ZURICH)).toEqual([]);
+  });
+});
+
+describe("listCompletedTasksOfDays and listOpenTasksUntil", () => {
+  it("list what a review of the week needs", async () => {
+    const done = (title: string, completedAt: string) => ({
+      ...input({ title, dueDate: null }),
+      userId,
+      completedAt: new Date(completedAt),
+    });
+    await getDb()
+      .insert(tasks)
+      .values([
+        done("Monday", "2026-12-20T23:30:00Z"),
+        done("Sunday before", "2026-12-20T22:30:00Z"),
+        done("Sunday", "2026-12-27T22:30:00Z"),
+        done("Monday after", "2026-12-27T23:30:00Z"),
+      ]);
+    await addTask("long ago", "2026-01-01");
+    await addTask("last day", "2026-12-27");
+    await addTask("too late", "2026-12-28");
+    const week = { from: "2026-12-21", to: "2026-12-27" };
+
+    expect(await listCompletedTasksOfDays(userId, week, ZURICH)).toMatchObject([
+      { title: "Monday", completedOn: week.from },
+      { title: "Sunday", completedOn: week.to },
+    ]);
+    expect(await listOpenTasksUntil(userId, week.to)).toMatchObject([
+      { title: "long ago" },
+      { title: "last day" },
+    ]);
+    expect(await listCompletedTasksOfDays(otherUserId, week, ZURICH)).toEqual(
+      [],
+    );
+    expect(await listOpenTasksUntil(otherUserId, week.to)).toEqual([]);
   });
 });
 

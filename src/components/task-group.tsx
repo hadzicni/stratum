@@ -15,7 +15,7 @@ export function DayGroup({
   date: string;
   today: string;
   /** How many tasks were done on that day. */
-  count: number;
+  count?: number;
   children: ReactNode;
 }) {
   const headingId = useId();
@@ -43,9 +43,11 @@ export function DayGroup({
         >
           {name ?? rest}
         </span>
-        <span className="block text-xs text-day sm:text-sm">
-          <Count value={count} /> done
-        </span>
+        {count !== undefined && (
+          <span className="block text-xs text-day sm:text-sm">
+            <Count value={count} /> done
+          </span>
+        )}
       </h2>
       {children}
     </section>

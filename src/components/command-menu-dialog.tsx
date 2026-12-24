@@ -20,6 +20,7 @@ import {
   CircleIcon,
   CirclePlusIcon,
   FilePlusIcon,
+  LayersIcon,
   ListIcon,
   SearchIcon,
   SettingsIcon,
@@ -61,6 +62,7 @@ const MAX_NAMES = 6;
 const VIEWS = [
   { href: "/board", name: "Board", icon: SquareKanbanIcon },
   { href: "/week", name: "Week", icon: CalendarRangeIcon },
+  { href: "/week/review", name: "Review of the week", icon: LayersIcon },
   { href: "/month", name: "Month", icon: CalendarDaysIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
