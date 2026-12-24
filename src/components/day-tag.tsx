@@ -1,0 +1,27 @@
+import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+import { getWeekday } from "@/lib/week";
+
+/** A date in the color of its weekday. */
+export function DayTag({
+  date,
+  className,
+  children,
+}: {
+  date: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      data-weekday={getWeekday(date)}
+      className={cn(
+        "rounded-md bg-day-tint px-1.5 font-medium text-day",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}

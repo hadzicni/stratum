@@ -20,6 +20,7 @@ import {
   type TaskInput,
 } from "@/lib/task-input";
 import { cn } from "@/lib/utils";
+import { getWeekday } from "@/lib/week";
 
 const REPEAT_ITEMS: { value: Repeat | null; label: string }[] = [
   { value: null, label: "Does not repeat" },
@@ -67,8 +68,9 @@ export function TaskFields({
           // Turns into the circle of a task as soon as there is one.
           <span
             aria-hidden="true"
+            data-weekday={getWeekday(values.dueDate)}
             className={cn(
-              "pointer-events-none absolute top-5.5 left-5 size-5 rounded-full border-[1.5px] border-primary/65 transition-colors",
+              "pointer-events-none absolute top-5.5 left-5 size-5 rounded-full border-[1.5px] border-day/75 transition-colors",
               !values.title.trim() && "border-dashed",
             )}
           />

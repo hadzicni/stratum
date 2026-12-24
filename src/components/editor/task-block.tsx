@@ -19,6 +19,7 @@ import {
 
 import { restoreTaskAction } from "@/app/actions";
 import { addPageTaskAction } from "@/app/page-actions";
+import { DayTag } from "@/components/day-tag";
 import { usePageTasks } from "@/components/editor/page-tasks";
 import { focusEditor, isTouch } from "@/components/editor/position";
 import { TaskItem } from "@/components/task-item";
@@ -31,6 +32,7 @@ import { getTaskIds } from "@/lib/editor/task-ids";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { getWeekday } from "@/lib/week";
 
 /**
  * The tasks seen in this tab, by block. A block that was just added or pasted
@@ -232,7 +234,8 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
       <div className="flex items-baseline gap-3">
         <span
           aria-hidden="true"
-          className="mt-0.5 size-5 shrink-0 self-start rounded-full border-[1.5px] border-dashed border-primary/65"
+          data-weekday={getWeekday(dueDate)}
+          className="mt-0.5 size-5 shrink-0 self-start rounded-full border-[1.5px] border-dashed border-day/75"
         />
         <input
           ref={input}
@@ -254,9 +257,11 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           onBlur={add}
         />
         {title.trim() && (
-          <span className="shrink-0 text-sm text-muted-foreground sm:mr-14">
-            {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
-            {repeat && `, ${REPEAT_LABELS[repeat].toLowerCase()}`}
+          <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground sm:mr-14">
+            <DayTag date={dueDate}>
+              {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
+            </DayTag>
+            {repeat && REPEAT_LABELS[repeat]}
           </span>
         )}
       </div>

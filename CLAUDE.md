@@ -58,17 +58,18 @@ shadcn/ui style. It is built around the week: seven strips, one of them open.
 - Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
   element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
   `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
-  decoration. Only the panel next to the sign-in form (`AuthPreview`) shows the week.
+  decoration. Show a date with `DayTag`, and a task's circle in the color of its date. Only the panel next to the sign-in form (`AuthPreview`) shows the week.
 - How strong these colors are is set once per theme in `globals.css`
   (`--day-shade`, `--day-tint-shade`). Keep them quiet.
 - Everything else is neutral, also `primary`: buttons, links and the current page.
-- Rust (`overdue`) is only for overdue tasks. Errors use `destructive`.
+- Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
+  `DayTag`. Errors use `destructive`.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
   the background of the sidebar. The week lies on that background itself.
 - Tasks have round checkboxes, plain to-dos in a page square ones. `TaskGroup` puts
   tasks under a title, `DayGroup` next to their date as in an agenda.
-- Schibsted Grotesk is the typeface. Anybody is only for the numbers of the days in
-  the week (`date-number`). Use the text sizes of the theme.
+- Schibsted Grotesk is the typeface. Anybody is only for the large numbers of
+  days (`date-number`). Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
 - Motion only answers an action, and respects reduced motion.
 - An empty view says what belongs there (`EmptyState`). While a view loads, show its

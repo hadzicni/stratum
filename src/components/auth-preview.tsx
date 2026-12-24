@@ -56,7 +56,7 @@ export function AuthPreview() {
               >
                 {title}
               </span>
-              <span className="ml-auto text-sm text-muted-foreground">
+              <span className="ml-auto rounded-md bg-day-tint px-1.5 text-sm font-medium text-day empty:hidden">
                 {detail}
               </span>
             </li>
