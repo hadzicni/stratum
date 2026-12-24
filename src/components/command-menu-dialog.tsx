@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  startTransition,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { startTransition, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
@@ -19,14 +10,29 @@ import {
   FilePlusIcon,
   LayersIcon,
   ListIcon,
+  MoonIcon,
   NotebookPenIcon,
   SearchIcon,
   SettingsIcon,
   SquareKanbanIcon,
+  SunIcon,
+  SunMoonIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useTheme } from "next-themes";
 
 import { addTaskAction, deleteTaskAction } from "@/app/actions";
+import type { FoundTask } from "@/app/api/search/route";
+import {
+  MovePageActions,
+  PageActions,
+  TaskActions,
+} from "@/components/command-actions";
+import {
+  CommandList,
+  type Option,
+  type Section,
+} from "@/components/command-list";
 import { useCommandMenu } from "@/components/command-menu";
 import { useOpenDayNote } from "@/components/day-note";
 import { DayTag } from "@/components/day-tag";
@@ -38,20 +44,19 @@ import { TaskIcon } from "@/components/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
+import type { PageSummary } from "@/db/pages";
 import type { List } from "@/db/schema";
 import { formatDueDate, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
 import { parseQuickAdd } from "@/lib/quick-add";
-import { useRecentPages } from "@/lib/recent-pages";
+import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
 import { REPEAT_LABELS } from "@/lib/repeat";
-import {
-  containsWords,
-  findByName,
-  getSearchWords,
-  SEARCH_MAX_LENGTH,
-} from "@/lib/search";
+import { containsWords, findByName, getSearchWords } from "@/lib/search";
+import { getToggledTheme } from "@/lib/theme";
 import { useSearch } from "@/lib/use-search";
+import { useSetTheme } from "@/lib/use-set-theme";
+import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
 
 const MAX_RECENT = 5;
@@ -67,37 +72,55 @@ const VIEWS = [
   { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
 
-type Option = {
-  id: string;
-  icon: ReactNode;
-  label: ReactNode;
-  /** A second line, or a detail at the end of the first one. */
-  excerpt?: ReactNode;
-  detail?: ReactNode;
-  /** Follows the detail, and is never cut off. */
-  tag?: ReactNode;
-  run: () => void;
-};
+type MenuProps = { pages: PageSummary[]; lists: List[]; today: string };
 
-type Section = { title: string; titleHidden?: boolean; options: Option[] };
+/** The found task or page whose actions are shown. */
+type Subject = { task: FoundTask } | { page: PageSummary; moving?: boolean };
 
-type MenuProps = { pages: PageNode[]; lists: List[]; today: string };
+/** One level up, from where a page moves to its actions, and from there to all. */
+const getParent = (subject: Subject): Subject | undefined =>
+  "page" in subject && subject.moving ? { page: subject.page } : undefined;
 
-/** Finds pages and tasks, goes to views, and adds something new. */
+/** Finds pages and tasks and changes them, goes to views, and adds something new. */
 export function CommandMenu(props: MenuProps) {
   const { open, setOpen } = useCommandMenu();
-  const currentId = /^\/pages\/([^/]+)/.exec(usePathname())?.[1];
-  const recentIds = useRecentPages(currentId).filter((id) => id !== currentId);
+  const currentId = /^\/(?:pages|lists)\/([^/]+)/.exec(usePathname())?.[1];
+  const recentIds = useRecent(currentId).filter((id) => id !== currentId);
+  const [text, setText] = useState("");
+  const [subject, setSubject] = useState<Subject>();
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(open, { reason }) => {
+        if (!open && subject && reason === "escape-key") {
+          setSubject(getParent(subject));
+        } else {
+          setOpen(open);
+        }
+      }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          setText("");
+          setSubject(undefined);
+        }
+      }}
+    >
       <DialogContent
         title="Search and commands"
         titleHidden
         initialFocus={true}
         className="max-sm:h-full sm:max-w-xl"
       >
-        <Menu {...props} recentIds={recentIds} close={() => setOpen(false)} />
+        <Menu
+          {...props}
+          recentIds={recentIds}
+          text={text}
+          onText={setText}
+          subject={subject}
+          onSubject={setSubject}
+          close={() => setOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -108,22 +131,32 @@ function Menu({
   lists,
   today,
   recentIds,
+  text,
+  onText,
+  subject,
+  onSubject,
   close,
-}: MenuProps & { recentIds: string[]; close: () => void }) {
-  const id = useId();
+}: MenuProps & {
+  recentIds: string[];
+  text: string;
+  onText: (text: string) => void;
+  subject?: Subject;
+  onSubject: (subject?: Subject) => void;
+  close: () => void;
+}) {
   const router = useRouter();
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
   const newTask = useNewTask();
   const { openDayNote } = useOpenDayNote();
-  const [text, setText] = useState("");
+  const { resolvedTheme, systemTheme, theme } = useTheme();
+  const setTheme = useSetTheme();
   const words = getSearchWords(text);
   const query = words.join(" ");
   const found = useSearch(query);
   const searching = found.query !== query;
-  // Unset until the user moves the choice, so that it stays at the top.
-  const [chosen, setChosen] = useState<{ text: string; id: string }>();
-  const enterFor = useRef<string>(undefined);
+  /** The option whose actions the user has been in, which slide in and out. */
+  const [lastId, setLastId] = useState<string>();
 
   function goTo(href: Parameters<typeof router.push>[0]) {
     close();
@@ -140,7 +173,32 @@ function Menu({
     detail: getAncestors(pages, page.id).map(getPageTitle).join(" / "),
     excerpt: excerpt && <HighlightedText text={excerpt} words={words} />,
     run: () => goTo(`/pages/${page.id}`),
+    more: () => {
+      const subject = pages.find(({ id }) => id === page.id);
+      if (subject) {
+        showActions({ page: subject }, `${prefix}-${page.id}`);
+      }
+    },
   });
+
+  const toListOption = ({ id, name }: List): Option => ({
+    id: `list-${id}`,
+    icon: <ListIcon />,
+    label: <HighlightedText text={name} words={words} />,
+    detail: "List",
+    run: () => goTo(`/lists/${id}`),
+  });
+
+  function showActions(subject: Subject, optionId: string) {
+    setLastId(optionId);
+    onSubject(subject);
+  }
+
+  function showTask(task: FoundTask) {
+    rememberRecent(task.id);
+    setFoundTask(task.id);
+    goTo(getTaskHref(task, today));
+  }
 
   function getTaskOption(): Option {
     const { title, dueDate, repeat, listId } = {
@@ -193,22 +251,30 @@ function Menu({
   function getSections(): Section[] {
     if (!query) {
       const recent = recentIds
-        .flatMap((id) => pages.find((page) => page.id === id) ?? [])
+        .flatMap((id): Option[] => {
+          const page = pages.find((page) => page.id === id);
+          const list = lists.find((list) => list.id === id);
+          return page
+            ? [toPageOption(page, { prefix: "page" })]
+            : list
+              ? [toListOption(list)]
+              : [];
+        })
         .slice(0, MAX_RECENT);
       return [
-        {
-          title: "Recent pages",
-          options: recent.map((page) => toPageOption(page, { prefix: "page" })),
-        },
+        { title: "Recent", options: recent },
         { title: "Go to", options: VIEWS.map(toViewOption) },
-        {
-          title: "New",
-          options: commands.map(toCommandOption),
-        },
+        { title: "Do", options: commands.map(toCommandOption) },
       ];
     }
 
-    const named = findByName(pages, words, getPageTitle).slice(0, MAX_NAMES);
+    const byRecent = <T,>(items: readonly T[], getId: (item: T) => string) =>
+      sortByRecent(items, recentIds, getId);
+    const named = findByName(
+      byRecent(pages, ({ id }) => id),
+      words,
+      getPageTitle,
+    ).slice(0, MAX_NAMES);
     const namedIds = new Set(named.map(({ id }) => id));
     // While a search runs, only what still fits remains from the last one.
     const foundPages = found.pages.filter(
@@ -216,8 +282,11 @@ function Menu({
         !namedIds.has(id) &&
         (!searching || containsWords(`${title} ${excerpt}`, words)),
     );
-    const foundTasks = found.tasks.filter(
-      ({ title }) => !searching || containsWords(title, words),
+    const foundTasks = byRecent(
+      found.tasks.filter(
+        ({ title }) => !searching || containsWords(title, words),
+      ),
+      ({ id }) => id,
     );
     return [
       {
@@ -227,16 +296,16 @@ function Menu({
       {
         title: "Go to",
         options: [
-          ...findByName(VIEWS, words, ({ name }) => name).map(toViewOption),
-          ...findByName(lists, words, ({ name }) => name).map(
-            ({ id, name }): Option => ({
-              id: `list-${id}`,
-              icon: <ListIcon />,
-              label: <HighlightedText text={name} words={words} />,
-              detail: "List",
-              run: () => goTo(`/lists/${id}`),
-            }),
-          ),
+          ...findByName(
+            byRecent(VIEWS, ({ name }) => name),
+            words,
+            ({ name }) => name,
+          ).map(toViewOption),
+          ...findByName(
+            byRecent(lists, ({ id }) => id),
+            words,
+            ({ name }) => name,
+          ).map(toListOption),
         ],
       },
       {
@@ -262,10 +331,8 @@ function Menu({
                   : formatDueDate(task.dueDate, today)}
               </DayTag>
             ),
-            run() {
-              setFoundTask(task.id);
-              goTo(getTaskHref(task, today));
-            },
+            run: () => showTask(task),
+            more: () => showActions({ task }, `task-${task.id}`),
           };
         }),
       },
@@ -276,11 +343,13 @@ function Menu({
         ),
       },
       {
-        title: "New",
+        title: "Do",
         options: [
-          ...findByName(commands, words, ({ name }) => name).map(
-            toCommandOption,
-          ),
+          ...findByName(
+            byRecent(commands, ({ name }) => name),
+            words,
+            ({ name }) => name,
+          ).map(toCommandOption),
           getTaskOption(),
           {
             id: "add-page",
@@ -333,6 +402,26 @@ function Menu({
         openDayNote(today);
       },
     },
+    {
+      name: `Switch to the ${resolvedTheme === "dark" ? "light" : "dark"} theme`,
+      icon: resolvedTheme === "dark" ? SunIcon : MoonIcon,
+      run() {
+        close();
+        setTheme(getToggledTheme(resolvedTheme, systemTheme));
+      },
+    },
+    ...(theme === "system"
+      ? []
+      : [
+          {
+            name: "Use the theme of the system",
+            icon: SunMoonIcon,
+            run() {
+              close();
+              setTheme("system");
+            },
+          },
+        ]),
   ];
 
   const toCommandOption = ({
@@ -343,7 +432,10 @@ function Menu({
     id: `command-${name}`,
     icon: <Icon />,
     label: <HighlightedText text={name} words={words} />,
-    run,
+    run() {
+      rememberRecent(name);
+      run();
+    },
   });
 
   const toViewOption = ({
@@ -354,160 +446,64 @@ function Menu({
     id: `view-${name}`,
     icon: <Icon />,
     label: <HighlightedText text={name} words={words} />,
-    run: () => goTo(href),
+    run() {
+      rememberRecent(name);
+      goTo(href);
+    },
   });
 
-  const sections = getSections().filter(({ options }) => options.length > 0);
-  const options = sections.flatMap((section) => section.options);
-  const picked =
-    chosen?.text === text
-      ? options.find((option) => option.id === chosen.id)
-      : undefined;
-  const active = picked ?? options.at(0);
-  const activeId = active && `${id}-${active.id}`;
-
-  useEffect(() => {
-    if (activeId) {
-      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-    }
-  }, [activeId]);
-
-  // Someone who types fast presses Enter before the results are there.
-  const runLate = useEffectEvent(() => {
-    if (enterFor.current === text) {
-      active?.run();
-    }
-  });
-  useEffect(() => {
-    if (!searching) {
-      runLate();
-    }
-  }, [searching]);
-
-  function choose(option: Option) {
-    setChosen({ text, id: option.id });
+  const level = !subject ? 0 : "page" in subject && subject.moving ? 2 : 1;
+  const [shown, setShown] = useState({ level, side: "left" });
+  if (shown.level !== level) {
+    setShown({ level, side: level > shown.level ? "right" : "left" });
   }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing) {
-      return;
-    }
-    const { key } = event;
-    if (key === "ArrowDown" || key === "ArrowUp") {
-      if (active) {
-        const step = key === "ArrowDown" ? 1 : -1;
-        const index = options.indexOf(active) + step + options.length;
-        choose(options[index % options.length]);
-      }
-    } else if (key === "Enter") {
-      if (picked || !searching || active?.id.startsWith("page-")) {
-        active?.run();
-      } else {
-        enterFor.current = text;
-      }
-    } else {
-      return;
-    }
-    event.preventDefault();
-  }
-
+  const actions = {
+    onBack: () => onSubject(subject && getParent(subject)),
+    onClose: close,
+  };
   return (
-    <>
-      <div className="flex shrink-0 items-center gap-3 border-b px-4">
-        <SearchIcon className="size-4.5 shrink-0 text-muted-foreground" />
-        <input
-          role="combobox"
-          aria-label="Search and commands"
-          aria-expanded={options.length > 0}
-          aria-controls={id}
-          aria-activedescendant={activeId}
-          aria-autocomplete="list"
-          className="h-13 min-w-0 flex-1 bg-transparent text-[1rem] outline-none placeholder:text-muted-foreground"
-          placeholder="Search, or type something new"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="go"
-          maxLength={SEARCH_MAX_LENGTH}
-          value={text}
-          onChange={(event) => {
-            setText(event.currentTarget.value);
-            enterFor.current = undefined;
-          }}
-          onKeyDown={handleKeyDown}
+    <div
+      key={level}
+      data-side={shown.side}
+      className={cn("flex min-h-0 flex-col", lastId && "command-level")}
+    >
+      {subject && "task" in subject ? (
+        <TaskActions
+          task={subject.task}
+          lists={lists}
+          today={today}
+          open={() => showTask(subject.task)}
+          {...actions}
         />
-        <button
-          type="button"
-          className="-mr-1 shrink-0 rounded-sm px-1.5 py-1 text-xs text-muted-foreground hover:text-foreground pointer-coarse:text-sm"
-          onClick={close}
-        >
-          <span className="pointer-coarse:hidden">Esc</span>
-          <span className="hidden pointer-coarse:inline">Close</span>
-        </button>
-      </div>
-      <div
-        id={id}
-        role="listbox"
-        aria-label="Results"
-        className="min-h-0 overflow-y-auto overscroll-contain p-2 empty:hidden"
-        // Keeps the focus in the field.
-        onMouseDown={(event) => event.preventDefault()}
-      >
-        {sections.map(({ title, titleHidden, options }) => (
-          <div
-            key={title}
-            role="group"
-            aria-labelledby={`${id}-${title}`}
-            className={titleHidden ? undefined : "not-first:mt-2"}
-          >
-            <div
-              id={`${id}-${title}`}
-              className={
-                titleHidden
-                  ? "sr-only"
-                  : "px-2 py-1 text-sm font-medium text-muted-foreground"
-              }
-            >
-              {title}
-            </div>
-            {options.map((option) => (
-              <div
-                key={option.id}
-                id={`${id}-${option.id}`}
-                role="option"
-                aria-selected={option === active}
-                className="flex min-h-9 cursor-default scroll-my-2 items-center gap-2.5 rounded-md px-2 py-1.5 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
-                onPointerMove={() => choose(option)}
-                onClick={option.run}
-              >
-                <span className="grid size-5 shrink-0 place-items-center">
-                  {option.icon}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline gap-3">
-                    <span className="min-w-0 flex-1 truncate">
-                      {option.label}
-                    </span>
-                    {option.detail && (
-                      <span className="max-w-2/5 shrink-0 truncate text-sm text-muted-foreground">
-                        {option.detail}
-                      </span>
-                    )}
-                    {option.tag && (
-                      <span className="shrink-0 text-sm">{option.tag}</span>
-                    )}
-                  </span>
-                  {option.excerpt && (
-                    <span className="block truncate text-sm text-muted-foreground">
-                      {option.excerpt}
-                    </span>
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </>
+      ) : subject?.moving ? (
+        <MovePageActions
+          page={subject.page}
+          pages={pages}
+          recentIds={recentIds}
+          {...actions}
+        />
+      ) : subject ? (
+        <PageActions
+          page={subject.page}
+          open={() => goTo(`/pages/${subject.page.id}`)}
+          onMove={() => onSubject({ page: subject.page, moving: true })}
+          {...actions}
+        />
+      ) : (
+        <CommandList
+          label="Search and commands"
+          placeholder="Search, or type something new"
+          text={text}
+          onText={onText}
+          sections={getSections()}
+          searching={searching}
+          // Pages are found by name without the search.
+          isCertain={({ id }) => id.startsWith("page-")}
+          autoFocus={lastId !== undefined}
+          initialId={lastId}
+          onClose={close}
+        />
+      )}
+    </div>
   );
 }

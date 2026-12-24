@@ -15,11 +15,7 @@ import { useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 import { PlusIcon } from "lucide-react";
 
-import {
-  changeTasksAction,
-  moveOnBoardAction,
-  restoreTasksAction,
-} from "@/app/actions";
+import { moveOnBoardAction } from "@/app/actions";
 import { FilterButton } from "@/components/board-filter";
 import { DueSummary, TodayHead } from "@/components/board-head";
 import { Count } from "@/components/count";
@@ -30,7 +26,6 @@ import { useNewTask } from "@/components/new-task";
 import { SelectionBar } from "@/components/selection-bar";
 import { TaskItem } from "@/components/task-item";
 import { Button } from "@/components/ui/button";
-import { useOfferUndo } from "@/components/undo";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -54,7 +49,8 @@ import {
 import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
 import type { Box } from "@/lib/glide";
-import { describeChange, type TasksChange } from "@/lib/task-changes";
+import type { TasksChange } from "@/lib/task-changes";
+import { useChangeTasks } from "@/lib/use-change-tasks";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
@@ -182,7 +178,7 @@ export function Board({
   // What gets the focus once the board has changed: the card itself or its menu.
   const focus = useRef<{ id: string; on: "card" | "menu" }>(undefined);
   const headingId = useId();
-  const offerUndo = useOfferUndo();
+  const changeTasks = useChangeTasks({ today, lists });
   const [selection, setSelection] = useState<{
     ids: string[];
     /** Where a range starts: the card that was selected last. */
@@ -270,14 +266,7 @@ export function Board({
     clearSelection();
     startMove(async () => {
       showChange({ ids, change, today });
-      const before = await changeTasksAction(ids, change);
-      const titles = before.map(
-        ({ id }) => selected.find((task) => task.id === id)!.title,
-      );
-      offerUndo({
-        message: describeChange(titles, change, { today, lists }),
-        undo: before.length > 0 ? () => restoreTasksAction(before) : undefined,
-      });
+      await changeTasks(selected, change);
     });
   }
 

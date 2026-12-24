@@ -22,7 +22,7 @@ import type { LinkedPage } from "@/db/pages";
 import { formatDueDate } from "@/lib/due-date";
 import { LINK_OPENING, linkQuery } from "@/lib/editor/link-menu";
 import { getPageTitle } from "@/lib/page-tree";
-import { useRecentPages } from "@/lib/recent-pages";
+import { useRecent } from "@/lib/recent";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import { useSearch } from "@/lib/use-search";
 
@@ -45,7 +45,7 @@ export function LinkMenu({
   const words = getSearchWords(text);
   const { tasks } = useSearch(words.join(" "));
   const pages = allPages.filter(({ id, trashed }) => id !== pageId && !trashed);
-  const recentIds = useRecentPages(pageId);
+  const recentIds = useRecent(pageId);
 
   const insert = (
     type: "pageMention" | "taskMention",

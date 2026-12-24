@@ -13,7 +13,7 @@ const TASK_CANDIDATES = 50;
 
 export type FoundTask = Pick<
   ListedTask,
-  "id" | "title" | "dueDate" | "doing" | "completedAt" | "page"
+  "id" | "title" | "dueDate" | "repeat" | "doing" | "completedAt" | "page"
 >;
 
 export type SearchResponse = { pages: FoundPage[]; tasks: FoundTask[] };
@@ -39,10 +39,11 @@ export async function GET(request: NextRequest): Promise<Response> {
       pages,
       tasks: best
         .slice(0, MAX_TASKS)
-        .map(({ id, title, dueDate, doing, completedAt, page }) => ({
+        .map(({ id, title, dueDate, repeat, doing, completedAt, page }) => ({
           id,
           title,
           dueDate,
+          repeat,
           doing,
           completedAt,
           page,
