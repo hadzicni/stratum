@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { getInset, getLead, getOffset, type Box } from "./glide";
+import {
+  getInset,
+  getLayer,
+  getLead,
+  getOffset,
+  needsCopy,
+  type Box,
+} from "./glide";
 
 const box = (left: number, top: number, width = 100, height = 40): Box => ({
   left,
@@ -65,5 +72,30 @@ describe("getLead", () => {
 
   it("is missing when nothing moves", () => {
     expect(getLead([])).toBeUndefined();
+  });
+});
+
+describe("getLayer", () => {
+  it("puts what was moved over the others", () => {
+    expect(getLayer(false, true)).toEqual({ zIndex: 2 });
+    expect(getLayer(false, false)).toEqual({ zIndex: 1 });
+  });
+
+  it("leaves what lies behind text there", () => {
+    expect(getLayer(true, true)).toEqual({});
+  });
+});
+
+describe("needsCopy", () => {
+  const spot = { clip: null, behind: false };
+
+  it("takes a copy for another size or list", () => {
+    expect(needsCopy(spot, spot, 1)).toBe(false);
+    expect(needsCopy(spot, spot, 0.5)).toBe(true);
+    expect(needsCopy(spot, { ...spot, clip: {} as Element }, 1)).toBe(true);
+  });
+
+  it("never lays a copy of what is behind text over it", () => {
+    expect(needsCopy(spot, { ...spot, behind: true }, 0.5)).toBe(false);
   });
 });
