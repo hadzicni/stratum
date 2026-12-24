@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { AppVersion } from "@/components/app-version";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { UndoDelete } from "@/components/undo-delete";
 import { UserLists } from "@/components/user-lists";
@@ -16,9 +17,12 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </span>
           <AppVersion />
         </div>
-        <Suspense>
-          <UserMenu />
-        </Suspense>
+        <div className="flex min-w-0 items-center gap-1 text-muted-foreground">
+          <Suspense>
+            <UserMenu />
+          </Suspense>
+          <ThemeToggle />
+        </div>
       </header>
       <div className="space-y-6">
         <div className="space-y-3">
