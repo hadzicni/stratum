@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 import { getDb } from "@/db";
+import { describeDatabase } from "@/lib/start-info";
 
 /** How many migrations the database has, which is none before the first one. */
 async function countMigrations(): Promise<number> {
@@ -13,12 +14,13 @@ async function countMigrations(): Promise<number> {
 }
 
 /**
- * Applies pending migrations from the drizzle folder in the working directory.
+ * Says which database it is and applies pending migrations from the drizzle folder in the working directory.
  * Exits on failure, because Next.js would keep running without serving requests
  * and the container would not be restarted.
  */
 export async function runMigrations(): Promise<void> {
   try {
+    console.info(await describeDatabase());
     const before = await countMigrations();
     await migrate(getDb(), { migrationsFolder: "drizzle" });
     const applied = (await countMigrations()) - before;
@@ -26,7 +28,7 @@ export async function runMigrations(): Promise<void> {
       `Database is up to date, applied ${applied} ${applied === 1 ? "migration" : "migrations"}`,
     );
   } catch (error) {
-    console.error("Database migrations failed", error);
+    console.error("The database is not ready", error);
     process.exit(1);
   }
 }

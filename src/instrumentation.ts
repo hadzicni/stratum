@@ -7,6 +7,8 @@ export async function register() {
     installLog();
     const { version } = await import("@/lib/repository");
     console.info(`Stratum ${version} is starting`);
+    const { describeRuntime } = await import("@/lib/start-info");
+    console.info(describeRuntime());
     if (process.env.MIGRATE_ON_START === "true") {
       const { runMigrations } = await import("@/db/migrate");
       await runMigrations();
@@ -18,7 +20,7 @@ export async function register() {
         ? ` at http://localhost:${process.env.PORT}`
         : "";
     console.info(
-      `Stratum is ready${address}, registration is ${isSignUpEnabled() ? "open" : "closed"}`,
+      `Stratum is ready${address} after ${process.uptime().toFixed(1)} s, registration is ${isSignUpEnabled() ? "open" : "closed"}`,
     );
   }
 }
