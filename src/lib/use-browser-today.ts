@@ -4,11 +4,10 @@ import { resolveTimeZone, toDateString } from "@/lib/today";
 
 const nothingToSubscribe = () => () => {};
 
-const readToday = () =>
-  toDateString(
-    new Date(),
-    resolveTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
-  );
+export const getBrowserTimeZone = (): string =>
+  resolveTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+const readToday = () => toDateString(new Date(), getBrowserTimeZone());
 
 /**
  * Today where the browser is, for a page that is the same for everyone. Unknown until

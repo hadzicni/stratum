@@ -1,0 +1,2 @@
+ALTER TABLE "pages" ADD COLUMN "edited_at" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+ALTER TABLE "tasks" ADD COLUMN "edited_at" timestamp with time zone DEFAULT now() NOT NULL;

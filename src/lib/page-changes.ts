@@ -9,8 +9,18 @@ type Message = { id: string; from: string };
 let tab: string | undefined;
 let sender: BroadcastChannel | undefined;
 
-/** Tells the other tabs of this browser that a page has changed. */
+/** When this tab last saved a page. Saving the text does not load the page anew. */
+const saves = new Map<string, Date>();
+
+/** The time of the last edit, given the one that the page was loaded with. */
+export function getLastEdit(id: string, loaded: Date): Date {
+  const saved = saves.get(id);
+  return saved && saved > loaded ? saved : loaded;
+}
+
+/** Remembers that a page was saved, and tells the other tabs of this browser. */
 export function announcePageChange(id: string): void {
+  saves.set(id, new Date());
   tab ??= crypto.randomUUID();
   sender ??= new BroadcastChannel(CHANNEL);
   sender.postMessage({ id, from: tab } satisfies Message);
