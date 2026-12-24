@@ -14,6 +14,8 @@ export type PageTasks = {
 type PageTasksContext = PageTasks & {
   /** Whether the server does not know yet which blocks the page has. */
   unsaved: boolean;
+  /** Puts a task that was added in the place of the line it was typed into. */
+  onAdded: (title: string, blockId: string) => void;
 };
 
 const Context = createContext<PageTasksContext | undefined>(undefined);

@@ -184,7 +184,14 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
           type: "heading",
           // The title of the page is the only first heading.
           depth: Math.min(attrs.level + 1, 6) as 2,
-          children: toInline(content, context),
+          // A line break at the end would make it a paragraph.
+          children: toInline(
+            content.slice(
+              0,
+              content.findLastIndex(({ type }) => type !== "hardBreak") + 1,
+            ),
+            context,
+          ),
         },
       ];
     case "bulletList":
@@ -215,7 +222,7 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
     }
     case "toggle": {
       const [title, ...hidden] = content;
-      const name = escapeHtml(getText(title, context));
+      const name = toHtml(toInline(title?.content ?? [], context));
       const tag =
         title?.type === "heading" ? `h${title.attrs?.level + 1}` : undefined;
       return [
@@ -243,20 +250,28 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
   }
 }
 
+/** Writes line breaks as HTML, since they would end the row of a table. */
+const withoutBreaks = <T extends PhrasingContent>(nodes: T[]) =>
+  nodes.map((node): PhrasingContent => {
+    if (node.type === "break") {
+      return { type: "html", value: "<br>" };
+    }
+    return "children" in node
+      ? ({ ...node, children: withoutBreaks(node.children) } as PhrasingContent)
+      : node;
+  });
+
 function toTable(rows: JSONContent[], context: MarkdownContext): Block {
   const children = rows.map(({ content = [] }): TableRow => ({
     type: "tableRow",
     children: content.map((cell) => ({
       type: "tableCell",
-      // A line break would end the row.
-      children: (cell.content ?? [])
-        .flatMap((line, index): PhrasingContent[] => [
+      children: withoutBreaks(
+        (cell.content ?? []).flatMap((line, index): PhrasingContent[] => [
           ...(index > 0 ? [{ type: "break" } as const] : []),
           ...toInline(line.content ?? [], context),
-        ])
-        .map((child) =>
-          child.type === "break" ? { type: "html", value: "<br>" } : child,
-        ),
+        ]),
+      ),
     })),
   }));
   const hasHeader = rows[0]?.content?.every(
@@ -389,21 +404,31 @@ function toLeaf(
   }
 }
 
-/** The text without its marks, for where Markdown has no effect. */
-const getText = (
-  node: JSONContent | undefined,
-  context: MarkdownContext,
-): string =>
-  (node?.content ?? [])
-    .flatMap((child) => toLeaf(child, context))
-    .map((leaf) =>
-      "value" in leaf
-        ? leaf.value
-        : leaf.type === "link"
-          ? leaf.children.map((name) => ("value" in name ? name.value : ""))
-          : " ",
-    )
-    .flat()
+const HTML_TAGS = { strong: "strong", emphasis: "em", delete: "del" } as const;
+
+/** Writes a text as HTML, for where Markdown has no effect. */
+const toHtml = (nodes: PhrasingContent[]): string =>
+  nodes
+    .map((node) => {
+      switch (node.type) {
+        case "text":
+          return escapeHtml(node.value);
+        case "inlineCode":
+          return `<code>${escapeHtml(node.value)}</code>`;
+        case "link": {
+          const url = escapeHtml(node.url).replaceAll('"', "&quot;");
+          return `<a href="${url}">${toHtml(node.children)}</a>`;
+        }
+        case "strong":
+        case "emphasis":
+        case "delete": {
+          const tag = HTML_TAGS[node.type];
+          return `<${tag}>${toHtml(node.children)}</${tag}>`;
+        }
+        default:
+          return " ";
+      }
+    })
     .join("");
 
 const escapeHtml = (value: string) =>

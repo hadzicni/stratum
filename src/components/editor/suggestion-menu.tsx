@@ -57,7 +57,7 @@ export function SuggestionMenu({
   const state = useEditorState({
     editor,
     selector: ({ editor }) => {
-      const query = getQuery(editor.state);
+      const query = !editor.isDestroyed && getQuery(editor.state);
       if (!query) {
         return null;
       }

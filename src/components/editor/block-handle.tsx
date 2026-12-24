@@ -45,6 +45,7 @@ import {
   MenuSeparator,
   Submenu,
 } from "@/components/ui/menu";
+import { getTaskIds } from "@/lib/editor/block-ids";
 import { TEXT_BLOCK_TYPES, type BlockType } from "@/lib/editor/block-types";
 import {
   deleteBlock,
@@ -338,7 +339,13 @@ export function BlockHandle({ editor }: { editor: Editor }) {
     editor.view.dispatch(editor.state.tr.insertText("/"));
   }
 
-  const node = handle && editor.state.doc.nodeAt(handle.pos);
+  const { doc } = editor.state;
+  // The handle may still be where a block just went.
+  const node =
+    handle && handle.pos < doc.content.size ? doc.nodeAt(handle.pos) : null;
+  // A copy would show the same tasks.
+  const hasTasks =
+    !!node && getTaskIds({ content: [node.toJSON()] }).length > 0;
   const block = handle && node ? { pos: handle.pos, node } : undefined;
 
   function turnInto(type: BlockType) {
@@ -464,7 +471,7 @@ export function BlockHandle({ editor }: { editor: Editor }) {
             <ArrowDownIcon />
             Move down
           </MenuItem>
-          {node?.type.name !== "task" && (
+          {node?.type.name !== "task" && !hasTasks && (
             <MenuItem
               onClick={() =>
                 block &&

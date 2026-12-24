@@ -54,6 +54,9 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
   const state = useEditorState({
     editor,
     selector: ({ editor }) => {
+      if (editor.isDestroyed) {
+        return null;
+      }
       const { selection, doc } = editor.state;
       const all = selection instanceof AllSelection;
       const { from, to } = (all && getTextRange(doc)) || selection;

@@ -144,7 +144,7 @@ function insertNewTask(editor: Editor, pos: number) {
 
 /** A line to type a new task into. */
 function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
-  const { pageId, today, lists } = usePageTasks();
+  const { pageId, today, lists, onAdded } = usePageTasks();
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState<string>(node.attrs.text);
@@ -157,12 +157,30 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
 
   useEffect(() => {
     // Not when the page opens with this line as its first.
-    if (selected && editor.view.dom.contains(document.activeElement)) {
+    if (
+      selected &&
+      !editor.isDestroyed &&
+      editor.view.dom.contains(document.activeElement)
+    ) {
       // After the editor, which takes the focus back in the next frame.
       const frame = requestAnimationFrame(() => input.current?.focus());
       return () => cancelAnimationFrame(frame);
     }
   }, [selected, editor]);
+
+  /** Keeps what is typed in the page, so that it is still there after leaving it. */
+  function handleChange(text: string) {
+    setTitle(text);
+    setError(undefined);
+    const pos = getPos();
+    if (pos !== undefined) {
+      editor.view.dispatch(
+        editor.state.tr
+          .setNodeAttribute(pos, "text", text)
+          .setMeta("addToHistory", false),
+      );
+    }
+  }
 
   function add() {
     if (adding || !title.trim()) {
@@ -182,15 +200,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
         return;
       }
       seenTasks.set(blockId, result.task);
-      const pos = getPos();
-      if (pos !== undefined) {
-        // Undoing then removes the task instead of asking for it again.
-        editor.view.dispatch(
-          editor.state.tr
-            .setNodeMarkup(pos, undefined, { id: blockId, text: "" })
-            .setMeta("addToHistory", false),
-        );
-      }
+      onAdded(title, blockId);
     });
   }
 
@@ -246,10 +256,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           maxLength={MAX_TITLE_LENGTH}
           value={title}
           readOnly={adding}
-          onChange={(event) => {
-            setTitle(event.currentTarget.value);
-            setError(undefined);
-          }}
+          onChange={(event) => handleChange(event.currentTarget.value)}
           onKeyDown={handleKeyDown}
           onBlur={add}
         />

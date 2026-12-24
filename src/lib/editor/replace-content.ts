@@ -1,6 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
 import type { EditorState, Transaction } from "@tiptap/pm/state";
+import { ReplaceStep } from "@tiptap/pm/transform";
 
 /**
  * Shows other content without saving it. Only what differs is replaced, so that
@@ -20,8 +21,16 @@ export function replaceContent(
   }
   // Repeated text can make both ends overlap.
   const overlap = Math.max(0, start - Math.min(end.a, end.b));
+  // Exactly there. "tr.replace()" may look for a place that fits better, which adds
+  // cells to a table.
   return tr
-    .replace(start, end.a + overlap, next.slice(start, end.b + overlap))
+    .step(
+      new ReplaceStep(
+        start,
+        end.a + overlap,
+        next.slice(start, end.b + overlap),
+      ),
+    )
     .setMeta("addToHistory", false)
     .setMeta("preventUpdate", true);
 }
