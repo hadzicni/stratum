@@ -71,7 +71,9 @@ keeps the dates of the others: a task for every Monday stays on Mondays. Changin
 date in the form starts a new series instead.
 
 A date at the end of a new task sets its due date, for example "Call Anna
-tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday". Press `n` to
+tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday"; "no date" leaves it out. `#`
+and the name of a list puts the task there, as in "Call Anna tomorrow #Work", and `Tab`
+completes the name. This works wherever a task can be typed. Press `n` to
 start typing a new task. It is for today, or in the week for the open day,
 unless you choose another one.
 

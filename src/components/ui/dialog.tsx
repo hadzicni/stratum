@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import { Drawer as DialogPrimitive } from "@base-ui/react/drawer";
 
 import { cn } from "@/lib/utils";
@@ -32,12 +32,16 @@ function DialogContent({
   titleHidden?: boolean;
   description?: ReactNode;
 }) {
+  const popup = useRef<HTMLDivElement>(null);
   return (
     <DialogPrimitive.VirtualKeyboardProvider>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-shade opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
         <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex justify-center max-sm:items-end max-sm:pt-10 max-sm:pb-[var(--drawer-keyboard-inset,0px)] sm:items-start sm:px-4 sm:pt-[12dvh] sm:pb-[12dvh]">
           <DialogPrimitive.Popup
+            ref={popup}
+            // The first field, but without opening the keyboard of a phone.
+            initialFocus={(by) => by !== "touch" || popup.current}
             className={cn(
               "dialog relative z-50 flex max-h-full w-full pop flex-col rounded-t-sheet bg-popover pb-[env(safe-area-inset-bottom)] text-popover-foreground shadow-raised outline-none [--pop-y:0.75rem] sm:max-w-md sm:rounded-xl",
               className,

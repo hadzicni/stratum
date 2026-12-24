@@ -1,10 +1,15 @@
 import { parseDueDate } from "./due-date";
 import type { Repeat } from "./repeat";
 
+type NamedList = { id: string; name: string };
+
 export type QuickAdd = {
   title: string;
-  dueDate: string;
+  /** Null for "no date", and missing if the text does not say it. */
+  dueDate?: string | null;
   repeat: Repeat | null;
+  /** Missing if the text names no list. */
+  listId?: string;
 };
 
 const WEEKDAYS = [
@@ -86,9 +91,85 @@ const PATTERNS = PHRASES.map(
     [new RegExp(`^(?<title>.*?\\S) ${phrase}$`, "i"), resolve] as const,
 );
 
-/** Finds a due date or repetition at the end of a task, or returns null. */
-export function parseQuickAdd(text: string, today: string): QuickAdd | null {
+const NO_DATE = /^(.*?\S) (?:no|without a) date$/i;
+
+/**
+ * Finds a list such as "#Work" in a new task, and a due date or repetition at its end.
+ * Returns null if there is neither.
+ */
+export function parseQuickAdd(
+  text: string,
+  /** Null to leave dates in the title. */
+  today: string | null,
+  lists: NamedList[] = [],
+): QuickAdd | null {
   const input = text.trim().replace(/\s+/g, " ");
+  const tag = findList(input, lists);
+  const rest = tag?.rest ?? input;
+  const when = today && parseDate(rest, today);
+  return tag || when
+    ? { title: rest, repeat: null, ...(when || {}), listId: tag?.id }
+    : null;
+}
+
+/** Finds "#" and the name of a list, also one that has spaces. */
+function findList(
+  input: string,
+  lists: NamedList[],
+): { id?: string; rest: string } | null {
+  // "Work trips" goes before "Work".
+  const byLength = lists.toSorted((a, b) => b.name.length - a.name.length);
+  for (const { index } of input.matchAll(/(?<!\S)#/g)) {
+    const after = `${input.slice(index + 1)} `;
+    const list = byLength.find(({ name }) =>
+      after.toLowerCase().startsWith(`${normalize(name)} `),
+    );
+    if (list) {
+      const end = index + 1 + normalize(list.name).length;
+      const rest = `${input.slice(0, index).trim()} ${input.slice(end).trim()}`;
+      // Without anything else, it is the title.
+      return rest.trim() ? { id: list.id, rest: rest.trim() } : null;
+    }
+  }
+  // While the name is being typed, it is the first one that fits.
+  const [first] = suggestLists(input, lists);
+  const [typed, start] = LIST_START.exec(input) ?? [""];
+  const rest = input.slice(0, -typed.length).trim();
+  return first && rest ? { id: start ? first.id : undefined, rest } : null;
+}
+
+const normalize = (name: string) =>
+  name.trim().replace(/\s+/g, " ").toLowerCase();
+
+const LIST_START = /(?<!\S)#([^#]*)$/;
+
+/** The lists that the "#" at the end of a text could become. */
+export function suggestLists<T extends NamedList>(
+  text: string,
+  lists: T[],
+): T[] {
+  const start = LIST_START.exec(text)?.[1].toLowerCase();
+  return start === undefined
+    ? []
+    : lists.filter(
+        ({ name }) =>
+          normalize(name).startsWith(start) && normalize(name) !== start,
+      );
+}
+
+/** Writes the name of a list in place of what was typed after the "#". */
+export function completeList(text: string, { name }: NamedList): string {
+  return text.replace(LIST_START, () => `#${name} `);
+}
+
+function parseDate(
+  input: string,
+  today: string,
+): Omit<QuickAdd, "listId"> | null {
+  const title = NO_DATE.exec(input)?.[1];
+  if (title) {
+    return { title, dueDate: null, repeat: null };
+  }
   for (const [pattern, resolve] of PATTERNS) {
     const groups = pattern.exec(input)?.groups;
     if (!groups) {

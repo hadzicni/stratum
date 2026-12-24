@@ -78,3 +78,13 @@ export function formatLongDate(date: string): string {
     day: "numeric",
   }).format(new Date(`${date}T00:00:00Z`));
 }
+
+export function getAddedMessage(
+  title: string,
+  dueDate: string | null,
+  today: string,
+): string {
+  const day =
+    dueDate === today ? "today" : dueDate && formatDueDate(dueDate, today);
+  return `Added "${title}" ${day ? `for ${day}` : "without a date"}`;
+}
