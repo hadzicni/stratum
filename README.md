@@ -21,7 +21,8 @@ Pages have a title and an icon and can contain any number of other pages. The si
 place; the menu next to each page does the same by keyboard and on a phone.
 Folders keep pages together. A folder has a name but no text, and can contain pages and other
 folders. A click on it in the sidebar folds it, and "Open" in its menu shows what is inside.
-The menu at the top of a page says when it was last edited.
+The menu at the top of a page says when it was created and last edited, and a folder shows the
+last edit next to each of its pages.
 A page can be duplicated with the pages inside it. Its tasks become new, open tasks.
 An empty page can start from a template: one of three that are there, or any page that was
 saved with "Save as template" in its menu.
@@ -77,7 +78,7 @@ phone. Checking a task off moves it to "Done".
 
 A click on a task opens it in a dialog with its notes, status, date, repetition
 and list. Changes apply with "Save"; `Esc` discards them. Below, it says when the task was
-last edited.
+created, last edited and completed.
 
 A task can have steps, and its card shows how many are done. `Enter` adds the next step
 and `Backspace` removes an empty one; pasting a list adds one for each line.

@@ -14,7 +14,7 @@ import {
 import { TrashedPageNotice } from "@/components/trashed-page-notice";
 import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
-import { listBacklinks, listLinkedPages } from "@/db/pages";
+import { listBacklinks, listEditsInside, listLinkedPages } from "@/db/pages";
 import {
   getLinkedPageIds,
   getLinkedTaskIds,
@@ -32,7 +32,7 @@ export async function PageView({ id }: { id: string }) {
   if (!isId(id)) {
     notFound();
   }
-  const [page, pages, lists, columns, { today, storedTimeZone }] =
+  const [page, pages, lists, columns, { today, timeZone, storedTimeZone }] =
     await Promise.all([
       getUserPage(user.id, id),
       getUserPages(user.id),
@@ -46,9 +46,13 @@ export async function PageView({ id }: { id: string }) {
   const { content, revision, deletedAt } = page;
   const inside = pages.filter(({ parentId }) => parentId === id);
   if (page.isFolder) {
-    const backlinks = await listBacklinks(user.id, id);
+    const [backlinks, edits] = await Promise.all([
+      listBacklinks(user.id, id),
+      listEditsInside(user.id, id),
+    ]);
     return (
       <article className="max-w-2xl">
+        <DateSync today={today} timeZone={storedTimeZone} />
         {deletedAt && <TrashedPageNotice id={id} isFolder />}
         <PageHeader
           page={page}
@@ -56,7 +60,13 @@ export async function PageView({ id }: { id: string }) {
           today={today}
           readOnly={!!deletedAt}
         />
-        {!deletedAt && <FolderContents id={id} pages={inside} />}
+        {!deletedAt && (
+          <FolderContents
+            id={id}
+            pages={inside}
+            edits={{ byId: edits, today, timeZone }}
+          />
+        )}
         {backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
       </article>
     );

@@ -106,7 +106,7 @@ test("finds a page by its text", async ({ page }) => {
   );
 });
 
-test("says when a page was last edited", async ({ page }) => {
+test("says when a page was created", async ({ page }) => {
   await page.goto("/board");
   await createPage(page, "Notes");
   const saved = waitForSave(page);
@@ -114,6 +114,6 @@ test("says when a page was last edited", async ({ page }) => {
   await saved;
   await page.getByRole("button", { name: "Page actions" }).click();
   await expect(
-    page.getByRole("menu").getByText(/^Edited today at \d\d:\d\d$/),
+    page.getByRole("menu").getByText(/^Created today at \d\d:\d\d$/),
   ).toBeVisible();
 });

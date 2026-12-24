@@ -11,6 +11,7 @@ import {
   deletePageForever,
   getPage,
   listBacklinks,
+  listEditsInside,
   listInside,
   listLinkedPages,
   listPages,
@@ -434,6 +435,22 @@ describe("the last edit", () => {
     expect(await wasEdited(trashPage(userId, id))).toBe(false);
     expect(await wasEdited(restorePage(userId, id))).toBe(false);
   });
+});
+
+it("lists the last edits of the pages in a folder", async () => {
+  const folder = (await createPage(userId, {
+    title: "Trips",
+    parentId: null,
+    isFolder: true,
+  }))!;
+  const norway = await add("Norway", folder);
+  await add("Fjords", norway);
+  await trashPage(userId, await add("Deleted", folder));
+  await createPage(userId, { parentId: folder, isFolder: true });
+  const edits = await listEditsInside(userId, folder);
+  const { editedAt } = (await getPage(userId, norway))!;
+  expect([...edits]).toEqual([[norway, editedAt]]);
+  expect(await listEditsInside(otherUserId, folder)).toEqual(new Map());
 });
 
 describe("access by another user", () => {

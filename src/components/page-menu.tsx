@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { setPageFavoriteAction } from "@/app/page-actions";
-import { LastEdit } from "@/components/last-edit";
+import { HistoryLines } from "@/components/history-lines";
 import { MovePageDialog } from "@/components/move-page-dialog";
 import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
@@ -47,7 +47,7 @@ export function PageMenu({
   onMove,
   onAddInside,
   onOpen,
-  edited,
+  history,
 }: {
   page: PageSummary;
   pages: PageSummary[];
@@ -57,10 +57,10 @@ export function PageMenu({
   onAddInside?: () => void;
   /** Opens a folder, where a click on it only unfolds it. */
   onOpen?: () => void;
-  /** Says when the page was last edited. */
-  edited?: ComponentProps<typeof LastEdit>;
+  /** Says when the page was created and last edited. */
+  history?: ComponentProps<typeof HistoryLines>;
 }) {
-  const editId = useId();
+  const historyId = useId();
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
   const newFolder = useNewFolder();
@@ -74,7 +74,7 @@ export function PageMenu({
     <>
       <Menu>
         <MenuTrigger render={trigger} />
-        <MenuContent aria-describedby={edited && editId}>
+        <MenuContent aria-describedby={history && historyId}>
           {onOpen && (
             <MenuItem onClick={onOpen}>
               <FolderOpenIcon />
@@ -140,7 +140,9 @@ export function PageMenu({
             <Trash2Icon />
             Move to trash
           </MenuItem>
-          {edited && <PageEdit id={editId} pageId={page.id} {...edited} />}
+          {history && (
+            <PageHistory id={historyId} pageId={page.id} {...history} />
+          )}
         </MenuContent>
       </Menu>
       <MovePageDialog
@@ -159,18 +161,18 @@ export function PageMenu({
   );
 }
 
-/** The time is only looked up while the menu is open, because typing changes it. */
-function PageEdit({
+/** The last edit is only looked up while the menu is open, because typing changes it. */
+function PageHistory({
   id,
   pageId,
-  at,
-  today,
-}: ComponentProps<typeof LastEdit> & { id: string; pageId: string }) {
+  editedAt,
+  ...history
+}: ComponentProps<typeof HistoryLines> & { id: string; pageId: string }) {
   return (
     <>
       <MenuSeparator />
-      <p id={id} className="px-2 py-1.5 text-sm text-muted-foreground">
-        <LastEdit at={getLastEdit(pageId, at)} today={today} />
+      <p id={id} className="grid px-2 py-1.5 text-sm text-muted-foreground">
+        <HistoryLines {...history} editedAt={getLastEdit(pageId, editedAt)} />
       </p>
     </>
   );
