@@ -9,10 +9,10 @@ import {
 } from "react";
 
 import { FormField } from "@/components/form-field";
+import { NewPasswordField } from "@/components/new-password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-error";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { MAX_USER_NAME_LENGTH } from "@/lib/user-name";
 
 function AuthForm({
@@ -162,14 +162,7 @@ export function RegisterForm() {
         type="email"
         autoComplete="username"
       />
-      <FormField
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        minLength={MIN_PASSWORD_LENGTH}
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
-      />
+      <NewPasswordField label="Password" name="password" />
       <FormField
         label="Repeat password"
         name="repeated-password"

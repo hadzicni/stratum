@@ -33,6 +33,32 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/board");
 });
 
+test("says when a new password is long enough", async ({ page }) => {
+  await page.goto("/register");
+  // Next.js keeps the view before it, hidden, which has such a field too.
+  const password = page
+    .getByLabel("Password", { exact: true })
+    .filter({ visible: true });
+  const enough = page.getByText("Long enough");
+
+  await password.fill("x".repeat(11));
+  await expect(enough).not.toBeAttached();
+  await password.press("x");
+  await expect(enough).toBeAttached();
+  await password.press("Backspace");
+  await expect(enough).not.toBeAttached();
+
+  // Nothing is left of it when the user comes back.
+  await password.press("x");
+  await expect(enough).toBeAttached();
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await page.waitForURL("/login");
+  await page.getByRole("link", { name: "Create one" }).click();
+  await page.waitForURL("/register");
+  await expect(password).toHaveValue("");
+  await expect(enough).not.toBeAttached();
+});
+
 test("shows nothing to someone who is not signed in", async ({ page }) => {
   for (const path of ["/board", "/week", "/profile"]) {
     await page.goto(path);

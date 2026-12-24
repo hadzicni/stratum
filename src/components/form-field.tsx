@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ComponentProps } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 
@@ -8,7 +8,7 @@ export function FormField({
   label,
   hint,
   ...props
-}: ComponentProps<typeof Input> & { label: string; hint?: string }) {
+}: ComponentProps<typeof Input> & { label: string; hint?: ReactNode }) {
   // Generated because Next.js keeps the previous page's form in the document.
   const id = useId();
   const hintId = useId();
