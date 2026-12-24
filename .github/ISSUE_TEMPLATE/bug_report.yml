@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Leave out passwords, secrets and anything private from your pages and tasks, also in screenshots and logs.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: Also say what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the board
+        2. Drag a task to "Doing"
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is at the bottom of the sidebar. For a development version, add the commit.
+      placeholder: v0.5.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages
+      description: From the browser console or the logs of the container, if there are any.
+      render: text

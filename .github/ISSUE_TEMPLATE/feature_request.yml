@@ -1,0 +1,25 @@
+name: Feature request
+description: Something is missing or could be better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Stratum is a calm workspace for one person. Not planned for now: databases with properties, images and files, sharing and editing together.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: Describe the situation, and what makes it hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: The simplest version that would help you.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do instead?
+      description: A workaround, or another app that does it well.
