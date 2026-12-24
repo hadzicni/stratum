@@ -20,7 +20,7 @@ tested. Remove this section if there is nothing to say.
 
 ## Checks
 
-- [ ] `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` pass
+- [ ] `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm test:e2e` pass
 - [ ] New logic has tests, and a fixed bug has one that failed before
 - [ ] Changes to the interface work at 320 px, by keyboard, and in light and dark mode
 - [ ] Migrations work while the previous version is still running

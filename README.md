@@ -190,6 +190,7 @@ Then open <http://localhost:3000> and create an account.
 | `pnpm build`        | Create a production build              |
 | `pnpm start`        | Serve the production build             |
 | `pnpm test`         | Run the tests (needs the database)     |
+| `pnpm test:e2e`     | Build the app and test it in a browser |
 | `pnpm db:generate`  | Create a migration from schema changes |
 | `pnpm db:migrate`   | Apply pending migrations               |
 | `pnpm lint`         | Run ESLint                             |

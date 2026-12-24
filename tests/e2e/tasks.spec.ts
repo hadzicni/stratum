@@ -1,0 +1,121 @@
+import {
+  addTask,
+  expect,
+  getColumn,
+  openWith,
+  userTest as test,
+} from "./fixtures";
+
+test("drags a card to another column, where it stays", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Call Anna tomorrow");
+  const card = getColumn(page, "To do").getByText("Call Anna", { exact: true });
+  await expect(card).toBeVisible();
+
+  const from = (await card.boundingBox())!;
+  const to = (await getColumn(page, "Doing").boundingBox())!;
+  await page.mouse.move(from.x + 5, from.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + 80, { steps: 10 });
+  await page.mouse.up();
+
+  const moved = getColumn(page, "Doing").getByText("Call Anna");
+  await expect(moved).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(moved).toBeVisible();
+});
+
+test("moves a card by keyboard", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Call Anna");
+  await getColumn(page, "To do")
+    .getByRole("button", { name: "Call Anna", exact: true })
+    .focus();
+  await page.keyboard.press("3");
+  await expect(getColumn(page, "Done").getByText("Call Anna")).toBeVisible();
+});
+
+test("brings a deleted task back", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Call Anna");
+  const card = getColumn(page, "To do").getByText("Call Anna", { exact: true });
+  await page.getByRole("button", { name: 'Actions for "Call Anna"' }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(card).toBeHidden();
+  // Until then, "Undo" is still about adding it.
+  await expect(page.getByText('Deleted "Call Anna"')).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(card).toBeVisible();
+});
+
+test("keeps a new task that was typed when the click goes next to it", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  await openWith(page, "n", "New task");
+  const title = page.getByRole("textbox", { name: "Task" });
+  await title.fill("Call Anna");
+  await page.mouse.click(5, 5);
+  await expect(title).toHaveValue("Call Anna");
+  await expect(title).toBeFocused();
+});
+
+test("repeats a task on the last day of every other month", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  const dialog = await openWith(page, "n", "New task");
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Send the invoice");
+  const repeat = dialog.getByRole("combobox", { name: "Repeat" });
+  await repeat.click();
+  await page.getByRole("option", { name: "Custom…" }).click();
+  const every = dialog.getByRole("spinbutton", { name: "Repeat every" });
+  await expect(every).toBeFocused();
+  await every.fill("2");
+  await dialog.getByRole("combobox", { name: "Unit" }).click();
+  await page.getByRole("option", { name: "months" }).click();
+  await dialog.getByRole("combobox", { name: "Day of the month" }).click();
+  await page.getByRole("option", { name: "on the last day" }).click();
+  await expect(repeat).toHaveText("Every 2 months on the last day");
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(dialog).toBeHidden();
+
+  const todo = getColumn(page, "To do");
+  await todo.getByRole("checkbox").click();
+  await expect(
+    getColumn(page, "Done").getByText("Send the invoice"),
+  ).toBeVisible();
+  // The next one is there already.
+  await expect(todo.getByText("Send the invoice")).toBeVisible();
+  await expect(todo.getByTitle("Every 2 months on the last day")).toBeVisible();
+});
+
+test("moves a task to another day of the week", async ({ page }) => {
+  // A week from now, so that no day of it has passed.
+  const monday = new Date();
+  monday.setUTCDate(monday.getUTCDate() + 8 + ((7 - monday.getUTCDay()) % 7));
+  const toDate = (days: number) =>
+    new Date(monday.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`/week?day=${toDate(0)}`);
+  await addTask(page, "Call Anna");
+  // While the view loads, a hidden copy of it may be in the page too.
+  const getDay = (date: string) =>
+    page.locator(`[data-date="${date}"]`).filter({ visible: true });
+  const from = getDay(toDate(0));
+  const to = getDay(toDate(1));
+  const box = (await from
+    .getByText("Call Anna", { exact: true })
+    .boundingBox())!;
+  const target = (await to.boundingBox())!;
+  await page.mouse.move(box.x + 5, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + 40, {
+    steps: 10,
+  });
+  await page.mouse.up();
+
+  await expect(from.getByText("Call Anna", { exact: true })).toBeHidden();
+  await to.getByRole("button", { name: /1 open task/ }).click();
+  await expect(to.getByText("Call Anna", { exact: true })).toBeVisible();
+});

@@ -51,6 +51,49 @@ jobs:
           TEST_DATABASE_URL: postgresql://stratum:stratum@localhost:5432/stratum_test
       - run: pnpm build
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: stratum
+          POSTGRES_PASSWORD: stratum
+          POSTGRES_DB: stratum_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U stratum -d stratum_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: mise.toml
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test:e2e
+        env:
+          TEST_DATABASE_URL: postgresql://stratum:stratum@localhost:5432/stratum_test
+
+      # Shows what the browser did, step by step.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -65,7 +108,7 @@ jobs:
   # merged.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, docker]
+    needs: [check, e2e, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
