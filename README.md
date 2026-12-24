@@ -1,3 +1,5 @@
+<img src="src/app/icon.svg" alt="Stratum logo" width="72" height="72">
+
 # Stratum
 
 A calm workspace for pages and tasks. Tasks move across a board, and pages
