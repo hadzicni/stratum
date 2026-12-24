@@ -145,6 +145,8 @@ with all of their days.
   `LinksProvider` has what it shows. `pages.linkedPageIds` is written with the text, for "Linked from".
 - Menus that open while typing, such as `/` and `[[`, are a `createTypedQuery()` with a
   `SuggestionMenu`.
+- `mapContent()` changes the blocks of a page one by one, for copies and templates. A
+  template (`src/lib/templates.ts`) has tasks without an ID, which are only text.
 - What a toggle hides must never have the cursor in it: `reveal()` unfolds it then.
   `getBlocks()` and the outline leave hidden blocks out.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else

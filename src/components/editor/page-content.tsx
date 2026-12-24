@@ -45,6 +45,14 @@ export function PageContent({
                 </li>
               ),
               task: ({ node }) => {
+                if (!node.attrs.id) {
+                  return (
+                    <div className="node-task flex gap-3 px-2 py-1.5">
+                      <span className="mt-0.75 size-5 shrink-0 rounded-full border-[1.5px] border-muted-foreground/60" />
+                      {node.attrs.text}
+                    </div>
+                  );
+                }
                 const task = tasks.find(
                   ({ blockId }) => blockId === node.attrs.id,
                 );

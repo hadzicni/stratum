@@ -13,6 +13,8 @@ Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another
 place; the menu next to each page does the same by keyboard and on a phone.
 A page can be duplicated with the pages inside it. Its tasks become new, open tasks.
+An empty page can start from a template: one of three that are there, or any page that was
+saved with "Save as template" in its menu.
 Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 

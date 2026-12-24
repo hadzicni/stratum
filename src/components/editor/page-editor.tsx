@@ -244,7 +244,7 @@ export function PageEditor({
             >
               <div className="relative">
                 <EditorContent editor={editor} />
-                <EmptyPageStarters editor={editor} />
+                <EmptyPageStarters editor={editor} pageId={id} />
               </div>
             </PageTasksProvider>
             <SlashMenu editor={editor} />

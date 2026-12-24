@@ -18,11 +18,20 @@ import {
   type SaveResult,
 } from "@/db/pages";
 import type { Task } from "@/db/schema";
+import {
+  applyTemplate,
+  getTemplate,
+  listTemplates,
+  saveTemplate,
+  setTemplateDeleted,
+  type SavedTemplate,
+} from "@/db/templates";
 import { parsePageContent } from "@/lib/editor/content";
 import { parseEmoji, parsePageTitle } from "@/lib/page-input";
 import { getToday } from "@/lib/request-date";
 import { getUser, requireUser } from "@/lib/session";
 import { isId, parseTask, type TaskInput } from "@/lib/task-input";
+import { BUILT_IN_TEMPLATES, type Template } from "@/lib/templates";
 
 function requireId(id: unknown): asserts id is string {
   if (!isId(id)) {
@@ -194,5 +203,59 @@ export async function deletePageForeverAction(id: string): Promise<void> {
   const user = await requireUser();
   requireId(id);
   await deletePageForever(user.id, id);
+  refresh();
+}
+
+const PREVIEW_BLOCKS = 12;
+
+/** Lists the templates of the user with the start of their text. */
+export async function listTemplatesAction(): Promise<Template[]> {
+  const user = await requireUser();
+  const templates = await listTemplates(user.id);
+  return templates.map((template) => ({
+    ...template,
+    content: {
+      ...template.content,
+      content: template.content.content?.slice(0, PREVIEW_BLOCKS),
+    },
+  }));
+}
+
+/** Saves a page as a template. Returns null if there is nothing on it. */
+export async function saveTemplateAction(
+  pageId: string,
+): Promise<SavedTemplate | null> {
+  const user = await requireUser();
+  requireId(pageId);
+  return saveTemplate(user.id, pageId);
+}
+
+export async function deleteTemplateAction(id: string): Promise<void> {
+  const user = await requireUser();
+  requireId(id);
+  await setTemplateDeleted(user.id, id, true);
+}
+
+export async function restoreTemplateAction(id: string): Promise<void> {
+  const user = await requireUser();
+  requireId(id);
+  await setTemplateDeleted(user.id, id, false);
+}
+
+/** Fills an empty page from a template of the user or one that everyone has. */
+export async function applyTemplateAction(
+  pageId: string,
+  templateId: string,
+): Promise<void> {
+  const user = await requireUser();
+  requireId(pageId);
+  let template = BUILT_IN_TEMPLATES.find(({ id }) => id === templateId);
+  if (!template) {
+    requireId(templateId);
+    template = await getTemplate(user.id, templateId);
+  }
+  if (template) {
+    await applyTemplate(user.id, pageId, template);
+  }
   refresh();
 }
