@@ -2,6 +2,7 @@ import { MAX_PAGE_TITLE_LENGTH } from "@/lib/page-input";
 export type PageNode = {
   id: string;
   parentId: string | null;
+  isFolder?: boolean;
   title: string;
   icon: string | null;
   /** The date that the page is the note of. */

@@ -7,6 +7,8 @@ import {
   CopyPlusIcon,
   CornerUpRightIcon,
   FileDownIcon,
+  FolderOpenIcon,
+  FolderPlusIcon,
   LayoutTemplateIcon,
   PencilIcon,
   PlusIcon,
@@ -17,6 +19,7 @@ import {
 
 import { setPageFavoriteAction } from "@/app/page-actions";
 import { MovePageDialog } from "@/components/move-page-dialog";
+import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
 import { RenamePageDialog } from "@/components/rename-page-dialog";
 import {
@@ -34,13 +37,14 @@ import { useSaveTemplate } from "@/lib/use-save-template";
 import { useServerChange } from "@/lib/use-server-change";
 import { useTrashPage } from "@/lib/use-trash-page";
 
-/** Everything that can be done with a page. */
+/** Everything that can be done with a page or folder. */
 export function PageMenu({
   page,
   pages,
   trigger,
   onMove,
   onAddInside,
+  onOpen,
 }: {
   page: PageSummary;
   pages: PageSummary[];
@@ -48,9 +52,12 @@ export function PageMenu({
   onMove: (id: string, target: MoveTarget) => void;
   /** Called when a page is created inside this one. */
   onAddInside?: () => void;
+  /** Opens a folder, where a click on it only unfolds it. */
+  onOpen?: () => void;
 }) {
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
+  const newFolder = useNewFolder();
   const duplicatePage = useDuplicatePage();
   const saveTemplate = useSaveTemplate();
   const trashPage = useTrashPage();
@@ -62,6 +69,12 @@ export function PageMenu({
       <Menu>
         <MenuTrigger render={trigger} />
         <MenuContent>
+          {onOpen && (
+            <MenuItem onClick={onOpen}>
+              <FolderOpenIcon />
+              Open
+            </MenuItem>
+          )}
           <MenuItem
             onClick={() => {
               onAddInside?.();
@@ -71,6 +84,12 @@ export function PageMenu({
             <PlusIcon />
             Add page inside
           </MenuItem>
+          {page.isFolder && (
+            <MenuItem onClick={() => newFolder(page.id)}>
+              <FolderPlusIcon />
+              Add folder inside
+            </MenuItem>
+          )}
           <MenuItem onClick={() => setDialog("rename")}>
             <PencilIcon />
             Rename
@@ -87,14 +106,18 @@ export function PageMenu({
             <CopyPlusIcon />
             Duplicate
           </MenuItem>
-          <MenuItem onClick={() => startChange(() => saveTemplate(page))}>
-            <LayoutTemplateIcon />
-            Save as template
-          </MenuItem>
-          <MenuItem onClick={() => downloadPage(page.id)}>
-            <FileDownIcon />
-            Download as Markdown
-          </MenuItem>
+          {!page.isFolder && (
+            <>
+              <MenuItem onClick={() => startChange(() => saveTemplate(page))}>
+                <LayoutTemplateIcon />
+                Save as template
+              </MenuItem>
+              <MenuItem onClick={() => downloadPage(page.id)}>
+                <FileDownIcon />
+                Download as Markdown
+              </MenuItem>
+            </>
+          )}
           <MenuSeparator />
           {/* The note of a day stays with its day. */}
           {!page.day && (

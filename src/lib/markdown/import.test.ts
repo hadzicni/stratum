@@ -7,13 +7,14 @@ import type { ImportFile } from "./import-limits";
 const files = (texts: Record<string, string>): ImportFile[] =>
   Object.entries(texts).map(([path, text]) => ({ path, text }));
 
-/** Writes the tree as text, such as "Trip(Budget) Books". */
+/** Writes the tree as text, such as "Trip(Budget) Books". A folder ends with "/". */
 function print(pages: PlannedPage[], parentId: string | null = null): string {
   return pages
     .filter((page) => page.parentId === parentId)
-    .map(({ id, title }) => {
+    .map(({ id, isFolder, title }) => {
       const inside = print(pages, id);
-      return inside ? `${title}(${inside})` : title;
+      const name = isFolder ? `${title}/` : title;
+      return inside ? `${name}(${inside})` : name;
     })
     .join(" ");
 }
@@ -40,7 +41,7 @@ describe("planImport", () => {
     );
   });
 
-  it("makes a page of a folder that has none, but not of one around everything", async () => {
+  it("keeps a folder that has no page, but not one around everything", async () => {
     expect(
       print(
         (
@@ -51,7 +52,7 @@ describe("planImport", () => {
           })
         ).pages,
       ),
-    ).toBe("Home work(ideas(One) Plan)");
+    ).toBe("Home work/(ideas/(One) Plan)");
   });
 
   it("knows the IDs that other apps add to names", async () => {
@@ -124,7 +125,13 @@ describe("planImport", () => {
   });
 
   it("reads the pages of an export again", async () => {
-    const page = { icon: null, content: null, day: null, parentId: null };
+    const page = {
+      isFolder: false,
+      icon: null,
+      content: null,
+      day: null,
+      parentId: null,
+    };
     const archive = createArchive({
       pages: [
         { ...page, id: "a", title: "Trip", icon: "🏔️" },
@@ -141,5 +148,30 @@ describe("planImport", () => {
 
     expect(print(pages)).toBe("Trip(Budget: 1/2)");
     expect(pages[0].icon).toBe("🏔️");
+  });
+
+  it("reads the only folder of an export again, and links to it", async () => {
+    const { pages } = await plan({
+      "pages/Work/Plan.md": "[All](../Work/)",
+      "pages/Work/Ideas/One.md": "",
+    });
+
+    expect(print(pages)).toBe("Work/(Ideas/(One) Plan)");
+    expect(
+      pages.find(({ title }) => title === "Plan")?.content?.content?.[0]
+        .content,
+    ).toEqual([
+      { type: "pageMention", attrs: { id: pages[0].id, title: "All" } },
+    ]);
+  });
+
+  it("leaves out a folder with nothing that can be read", async () => {
+    const { pages, failed } = await plan({
+      "Work/Long.md": "x".repeat(600_000),
+      "Home.md": "",
+    });
+
+    expect(print(pages)).toBe("Home");
+    expect(failed).toEqual(["Long"]);
   });
 });

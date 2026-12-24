@@ -9,6 +9,7 @@ import { isId } from "@/lib/task-input";
 export type NewPage = {
   id: string;
   parentId: string | null;
+  isFolder: boolean;
   /** The place among the pages with the same parent. */
   position: number;
   title: string;
@@ -32,9 +33,15 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
   for (const page of value) {
     // Others are answered in between.
     await new Promise((resolve) => setImmediate(resolve));
-    const { id, parentId, icon, content, ...rest } = Object(
-      page,
-    ) as Partial<PlannedPage>;
+    // A tab from before an update knows no folders.
+    const {
+      id,
+      parentId,
+      isFolder = false,
+      icon,
+      content,
+      ...rest
+    } = Object(page) as Partial<PlannedPage>;
     const title = parsePageTitle(rest.title);
     const position = parentId === undefined ? undefined : counts.get(parentId);
     if (
@@ -43,6 +50,8 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
       parentId === undefined ||
       position === undefined ||
       "error" in title ||
+      typeof isFolder !== "boolean" ||
+      (isFolder && content !== null) ||
       (icon !== null && parseEmoji(icon) !== icon)
     ) {
       return null;
@@ -59,6 +68,7 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
     pages.push({
       id,
       parentId,
+      isFolder,
       position,
       title: title.text,
       icon: icon as string | null,

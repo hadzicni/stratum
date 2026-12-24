@@ -4,11 +4,14 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { buildPageTree, type PageNode, type PageTree } from "@/lib/page-tree";
 
 import { getDb } from "./index";
+import { duplicatePage } from "./page-copies";
+import { createPageTask } from "./page-tasks";
 import {
   createPage,
   deletePageForever,
   getPage,
   listBacklinks,
+  listInside,
   listLinkedPages,
   listPages,
   listTrash,
@@ -22,6 +25,7 @@ import {
   trashPage,
 } from "./pages";
 import { pages, user } from "./schema";
+import { applyTemplate } from "./templates";
 
 let userId: string;
 let otherUserId: string;
@@ -97,8 +101,20 @@ describe("listBacklinks and listLinkedPages", () => {
     expect(linked).toHaveLength(2);
     expect(linked).toEqual(
       expect.arrayContaining([
-        { id: kept, title: "kept", icon: null, trashed: false },
-        { id: trashed, title: "trashed", icon: null, trashed: true },
+        {
+          id: kept,
+          isFolder: false,
+          title: "kept",
+          icon: null,
+          trashed: false,
+        },
+        {
+          id: trashed,
+          isFolder: false,
+          title: "trashed",
+          icon: null,
+          trashed: true,
+        },
       ]),
     );
     expect(await listLinkedPages(otherUserId, ids)).toEqual([]);
@@ -432,5 +448,81 @@ describe("access by another user", () => {
     await expect(
       getDb().insert(pages).values({ userId: otherUserId, parentId: a }),
     ).rejects.toThrow();
+  });
+});
+
+describe("folders", () => {
+  const addFolder = async (title: string, parentId: string | null = null) =>
+    (await createPage(userId, { title, parentId, isFolder: true }))!;
+  const content = { type: "doc", content: [{ type: "paragraph" }] };
+
+  it("hold pages and other folders", async () => {
+    const work = await addFolder("Work");
+    const plans = await addFolder("Plans", work);
+    const page = await add("Page");
+
+    expect(
+      await movePage(userId, page, { parentId: plans, beforeId: null }),
+    ).toBe(true);
+    // Not into itself, as with pages.
+    expect(
+      await movePage(userId, work, { parentId: plans, beforeId: null }),
+    ).toBe(false);
+    expect(await printTree()).toBe("Work(Plans(Page))");
+    expect(
+      (await listPages(userId)).map(({ title, isFolder }) => [title, isFolder]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["Work", true],
+        ["Plans", true],
+        ["Page", false],
+      ]),
+    );
+    expect(await listInside(userId, work, 5)).toMatchObject([{ id: plans }]);
+    expect(await listInside(otherUserId, work, 5)).toEqual([]);
+  });
+
+  it("have no text and no tasks", async () => {
+    const id = await addFolder("Work");
+
+    expect(
+      await savePageContent(userId, id, { baseRevision: 0, content, text: "" }),
+    ).toEqual({ status: "missing" });
+    expect(
+      await createPageTask(
+        userId,
+        { pageId: id, blockId: crypto.randomUUID() },
+        {
+          title: "Task",
+          notes: "",
+          dueDate: null,
+          repeat: null,
+          listId: null,
+        },
+      ),
+    ).toBeNull();
+    expect(
+      await applyTemplate(userId, id, { title: "Week", icon: null, content }),
+    ).toBe(false);
+  });
+
+  it("take what is inside them to the trash and back", async () => {
+    const work = await addFolder("Work");
+    await add("Page", await addFolder("Plans", work));
+    await trashPage(userId, work);
+
+    // Only pages are counted.
+    expect(await trash()).toEqual([["Work", 1]]);
+    await restorePage(userId, work);
+    expect(await printTree()).toBe("Work(Plans(Page))");
+  });
+
+  it("stay folders in a copy", async () => {
+    const work = await addFolder("Work");
+    await add("Page", work);
+    const copy = await duplicatePage(userId, work, "2026-12-24");
+
+    expect(await printTree()).toBe("Work(Page) Work (copy)(Page)");
+    expect(await getPage(userId, copy!)).toMatchObject({ isFolder: true });
   });
 });

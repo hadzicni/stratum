@@ -10,6 +10,7 @@ import {
   CircleUserIcon,
   FilePlusIcon,
   FolderDownIcon,
+  FolderPlusIcon,
   FolderUpIcon,
   KeyboardIcon,
   LayersIcon,
@@ -43,6 +44,7 @@ import { useOpenDayNote } from "@/components/day-note";
 import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
 import { useCreatePage } from "@/components/new-page";
+import { useNewFolder } from "@/components/new-folder";
 import { useNewTask } from "@/components/new-task";
 import { PageIcon } from "@/components/page-icon";
 import { useShortcuts } from "@/components/shortcuts";
@@ -173,6 +175,7 @@ function Menu({
   const router = useRouter();
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
+  const newFolder = useNewFolder();
   const newTask = useNewTask();
   const shortcuts = useShortcuts();
   const whatsNew = useWhatsNew();
@@ -197,7 +200,7 @@ function Menu({
     { prefix, excerpt }: { prefix: string; excerpt?: string },
   ): Option => ({
     id: `${prefix}-${page.id}`,
-    icon: <PageIcon icon={page.icon} />,
+    icon: <PageIcon icon={page.icon} isFolder={page.isFolder} />,
     label: <HighlightedText text={getPageTitle(page)} words={words} />,
     detail: getAncestors(pages, page.id).map(getPageTitle).join(" / "),
     excerpt: excerpt && <HighlightedText text={excerpt} words={words} />,
@@ -422,6 +425,14 @@ function Menu({
       run() {
         close();
         createPage(null);
+      },
+    },
+    {
+      name: "New folder",
+      icon: FolderPlusIcon,
+      run() {
+        close();
+        newFolder(null);
       },
     },
     {

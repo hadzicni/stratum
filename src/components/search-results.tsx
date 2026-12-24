@@ -56,13 +56,17 @@ export async function SearchResults({ query }: { query: unknown }) {
         <section>
           <h2 className="mb-1.5 text-lg font-semibold tracking-tight">Pages</h2>
           <ul className="-mx-2">
-            {pages.map(({ id, title, icon, excerpt }) => (
+            {pages.map(({ id, isFolder, title, icon, excerpt }) => (
               <li key={id}>
                 <ViewLink
                   href={`/pages/${id}`}
                   className="flex gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
                 >
-                  <PageIcon icon={icon} className="mt-0.5" />
+                  <PageIcon
+                    icon={icon}
+                    isFolder={isFolder}
+                    className="mt-0.5"
+                  />
                   <span className="min-w-0">
                     <span className="block truncate font-medium">
                       <HighlightedText

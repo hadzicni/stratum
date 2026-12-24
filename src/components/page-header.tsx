@@ -30,7 +30,7 @@ import { useServerChange } from "@/lib/use-server-change";
 
 // As high as a line of the title.
 const iconClass =
-  "size-9 text-[1.875rem] md:-mt-0.5 md:size-12 md:text-[2.5rem]";
+  "size-9 text-[1.875rem] md:-mt-0.5 md:size-12 md:text-[2.5rem] [&_svg]:size-7 md:[&_svg]:size-9 [&_svg]:stroke-[1.5] [&_svg]:text-muted-foreground";
 
 export function PageHeader({
   page,
@@ -43,7 +43,9 @@ export function PageHeader({
   today: string;
   readOnly: boolean;
 }) {
-  const { id, title, icon, day } = page;
+  const { id, isFolder, title, icon, day } = page;
+  // A folder without an emoji has the icon of all folders.
+  const hasIcon = icon !== null || isFolder;
   const ancestors = getAncestors(pages, id);
   const favorite = page.favoritedAt !== null;
   const [pickingIcon, setPickingIcon] = useState(false);
@@ -73,8 +75,12 @@ export function PageHeader({
                 href={`/pages/${ancestor.id}`}
                 className="flex min-w-0 items-center gap-1 rounded-sm underline-offset-4 hover:text-foreground hover:underline"
               >
-                {ancestor.icon && (
-                  <PageIcon icon={ancestor.icon} className="text-sm" />
+                {(ancestor.icon || ancestor.isFolder) && (
+                  <PageIcon
+                    icon={ancestor.icon}
+                    isFolder={ancestor.isFolder}
+                    className="text-sm [&_svg]:size-3.5"
+                  />
                 )}
                 <span className="max-w-40 truncate">
                   {getPageTitle(ancestor)}
@@ -125,17 +131,19 @@ export function PageHeader({
       <div
         className={cn(
           "relative flex items-start",
-          icon ? "gap-2.5 md:gap-3 xl:-ml-15" : "flex-col",
+          hasIcon ? "gap-2.5 md:gap-3 xl:-ml-15" : "flex-col",
         )}
       >
         {readOnly ? (
-          icon && <PageIcon icon={icon} className={iconClass} />
+          hasIcon && (
+            <PageIcon icon={icon} isFolder={isFolder} className={iconClass} />
+          )
         ) : (
           <Popover open={pickingIcon} onOpenChange={setPickingIcon}>
             <PopoverTrigger
               aria-label={icon ? `Change icon ${icon}` : "Add icon"}
               render={
-                icon ? (
+                hasIcon ? (
                   <button
                     type="button"
                     className="shrink-0 rounded-xl transition-colors hover:bg-muted"
@@ -149,8 +157,12 @@ export function PageHeader({
                 )
               }
             >
-              {icon ? (
-                <PageIcon icon={icon} className={iconClass} />
+              {hasIcon ? (
+                <PageIcon
+                  icon={icon}
+                  isFolder={isFolder}
+                  className={iconClass}
+                />
               ) : (
                 <>
                   <SmilePlusIcon />

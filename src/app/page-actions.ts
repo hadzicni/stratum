@@ -64,6 +64,29 @@ export async function createPageAction(
   return { id };
 }
 
+/** Creates an empty folder. Returns no ID if the page or folder around it is gone. */
+export async function createFolderAction(
+  parentId: string | null,
+  title: string,
+): Promise<{ id?: string; error?: string }> {
+  const user = await requireUser();
+  requireOptionalId(parentId);
+  const result = parsePageTitle(title);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+  if (!result.text) {
+    return { error: "Enter a name." };
+  }
+  const id = await createPage(user.id, {
+    parentId,
+    title: result.text,
+    isFolder: true,
+  });
+  refresh();
+  return id ? { id } : { error: "What is around it was deleted." };
+}
+
 /** Returns the page of a day, which is created if there is none. */
 export async function openDayNoteAction(
   day: string,

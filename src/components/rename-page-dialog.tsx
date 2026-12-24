@@ -46,14 +46,15 @@ export function RenamePageDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Rename page">
+      <DialogContent title={page.isFolder ? "Rename folder" : "Rename page"}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             name="title"
-            aria-label="Title"
+            aria-label={page.isFolder ? "Name" : "Title"}
             aria-describedby={errorId}
             placeholder={UNTITLED}
             autoComplete="off"
+            required={page.isFolder}
             maxLength={MAX_PAGE_TITLE_LENGTH}
             defaultValue={page.title}
             onFocus={(event) => event.currentTarget.select()}

@@ -7,13 +7,21 @@ import { DeleteForeverDialog } from "@/components/delete-forever-dialog";
 import { Button } from "@/components/ui/button";
 import { useServerChange } from "@/lib/use-server-change";
 
-export function TrashedPageNotice({ id }: { id: string }) {
+export function TrashedPageNotice({
+  id,
+  isFolder,
+}: {
+  id: string;
+  isFolder: boolean;
+}) {
   const [restoring, startRestore] = useServerChange();
   const [deleting, setDeleting] = useState(false);
 
   return (
     <div className="mb-8 flex flex-wrap items-center gap-2 rounded-lg bg-muted py-2 pr-2 pl-4">
-      <p className="mr-auto">This page is in the trash.</p>
+      <p className="mr-auto">
+        This {isFolder ? "folder" : "page"} is in the trash.
+      </p>
       <Button
         variant="ghost"
         size="sm"
@@ -31,6 +39,7 @@ export function TrashedPageNotice({ id }: { id: string }) {
       </Button>
       <DeleteForeverDialog
         id={id}
+        isFolder={isFolder}
         open={deleting}
         onOpenChange={setDeleting}
         leavePage

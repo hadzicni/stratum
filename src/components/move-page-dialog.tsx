@@ -17,7 +17,7 @@ import {
 const optionClass =
   "flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent focus-visible:-outline-offset-2 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
-/** Lets the user pick the page that a page moves into. */
+/** Lets the user pick the page or folder that a page moves into. */
 export function MovePageDialog({
   page,
   pages,
@@ -70,8 +70,8 @@ function Targets({
   return (
     <>
       <Input
-        aria-label="Search pages"
-        placeholder="Move into page"
+        aria-label="Search pages and folders"
+        placeholder="Move into page or folder"
         autoComplete="off"
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
@@ -100,7 +100,7 @@ function Targets({
                 className={optionClass}
                 onClick={() => onMove(target.id)}
               >
-                <PageIcon icon={target.icon} />
+                <PageIcon icon={target.icon} isFolder={target.isFolder} />
                 <span className="truncate">{getPageTitle(target)}</span>
                 {path.length > 0 && (
                   <span className="ml-auto max-w-1/2 shrink-0 truncate text-sm text-muted-foreground">
@@ -113,7 +113,7 @@ function Targets({
         })}
         {targets.length === 0 && (
           <li className="px-2 py-1.5 text-muted-foreground">
-            {word ? "No page found." : "There is no other page to move into."}
+            {word ? "Nothing found." : "There is nothing else to move into."}
           </li>
         )}
       </ul>

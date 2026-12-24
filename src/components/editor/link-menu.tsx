@@ -83,7 +83,7 @@ export function LinkMenu({
       range.to <= doc.content.size &&
       doc.textBetween(range.from, range.to, "\n", "\n");
     insertPage(
-      { id, title, icon: null, trashed: false },
+      { id, isFolder: false, title, icon: null, trashed: false },
       typed === LINK_OPENING + title
         ? range
         : { from: selection.from, to: selection.from },
@@ -92,7 +92,7 @@ export function LinkMenu({
 
   const toSuggestion = (page: LinkedPage): Suggestion => ({
     id: page.id,
-    icon: <PageIcon icon={page.icon} />,
+    icon: <PageIcon icon={page.icon} isFolder={page.isFolder} />,
     name: getPageTitle(page),
     pick: (range) => insertPage(page, range),
   });

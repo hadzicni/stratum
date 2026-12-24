@@ -9,6 +9,7 @@ import { resolveLink } from "@/lib/markdown/paths";
 export type PlannedPage = {
   id: string;
   parentId: string | null;
+  isFolder: boolean;
   title: string;
   icon: string | null;
   content: JSONContent | null;
@@ -25,6 +26,7 @@ type Entry = {
   id: string;
   parent: Entry | null;
   name: string;
+  path: string;
   /** Missing for a folder that has no page. */
   file?: ImportFile;
 };
@@ -35,15 +37,13 @@ const { compare } = new Intl.Collator("en", { numeric: true });
 const BUSY_FOR_MS = 30;
 
 /**
- * Makes a page of each file, inside the page or folder that its path has it in. This is
- * done in the browser, because some Markdown takes very long to read.
+ * Makes a page of each file, inside the page or folder that its path has it in. A folder
+ * with a page of the same name next to it is that page. This is done in the browser, because some Markdown takes very long to read.
  */
 export async function planImport(files: ImportFile[]): Promise<PlannedImport> {
   const entries = createEntries(withoutSharedFolder(files));
   const inside = Map.groupBy(entries, ({ parent }) => parent);
-  const idsByPath = new Map(
-    entries.flatMap(({ file, id }) => (file ? [[file.path, id]] : [])),
-  );
+  const idsByPath = new Map(entries.map(({ path, id }) => [path, id]));
   const pages: PlannedPage[] = [];
   const failed: string[] = [];
   let since = performance.now();
@@ -61,12 +61,17 @@ export async function planImport(files: ImportFile[]): Promise<PlannedImport> {
       }
       // What is inside a page that failed still needs its place.
       if (page || inside.has(entry)) {
-        pages.push({
+        const count = pages.push({
           ...(page ?? pageFromMarkdown("", entry.name)),
           id: entry.id,
           parentId: parent?.id ?? null,
+          isFolder: !entry.file,
         });
         await addInside(entry);
+        if (!entry.file && pages.length === count) {
+          // Nothing in the folder could be read.
+          pages.pop();
+        }
       }
     }
   }
@@ -88,6 +93,7 @@ function createEntries(files: ImportFile[]): Entry[] {
       id: crypto.randomUUID(),
       parent: null,
       name: withoutIds(path.slice(path.lastIndexOf("/") + 1)),
+      path: file?.path ?? path,
       file,
     };
     // "a.md" and "a.txt" are two pages, and so are two files from different archives.
@@ -117,7 +123,7 @@ function createEntries(files: ImportFile[]): Entry[] {
     add(file.path.replace(PAGE_FILE, ""), file);
   }
   for (const entry of [...entries.values()]) {
-    entry.parent = getParent(entry.file!.path);
+    entry.parent = getParent(entry.path);
   }
   return [...entries.values()];
 }
@@ -140,6 +146,14 @@ function withoutSharedFolder(files: ImportFile[]): ImportFile[] {
   ) {
     const pages = current.filter(({ path }) => /(^|\/)pages\//.test(path));
     current = pages.length > 0 ? pages : current;
+    // What is in "pages" keeps its folders, even if it is only one.
+    const [root] = /^(.*?\/)?pages\//.exec(current[0]?.path) ?? [];
+    if (root && current.every(({ path }) => path.startsWith(root))) {
+      return current.map(({ path, text }) => ({
+        path: path.slice(root.length),
+        text,
+      }));
+    }
   }
   for (;;) {
     const [first] = current;

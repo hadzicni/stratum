@@ -1,4 +1,4 @@
-import { asc, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { listLists } from "@/db/lists";
@@ -20,6 +20,7 @@ export async function getExportedData(
         .select({
           id: pages.id,
           parentId: pages.parentId,
+          isFolder: pages.isFolder,
           title: pages.title,
           icon: pages.icon,
           content: pages.content,
@@ -44,12 +45,12 @@ export async function getExportedData(
   };
 }
 
-/** Counts what an export has. */
+/** Counts the pages, without folders, and the tasks that an export has. */
 export async function countExported(
   userId: string,
 ): Promise<{ pages: number; tasks: number }> {
   const [pageCount, taskCount] = await Promise.all([
-    getDb().$count(pages, visiblePages(userId)),
+    getDb().$count(pages, and(visiblePages(userId), eq(pages.isFolder, false))),
     countTasks(userId),
   ]);
   return { pages: pageCount, tasks: taskCount };

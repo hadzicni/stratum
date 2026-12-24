@@ -18,6 +18,8 @@ the list of what is new. A tab that was open during the update offers to reload.
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another
 place; the menu next to each page does the same by keyboard and on a phone.
+Folders keep pages together. A folder has a name but no text, and can contain pages and other
+folders. A click on it in the sidebar folds it, and "Open" in its menu shows what is inside.
 A page can be duplicated with the pages inside it. Its tasks become new, open tasks.
 An empty page can start from a template: one of three that are there, or any page that was
 saved with "Save as template" in its menu.

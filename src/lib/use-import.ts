@@ -68,7 +68,7 @@ export function useImport() {
 
 async function send(files: File[]): Promise<
   | {
-      /** The number of all new pages. */
+      /** The number of new pages, without the folders. */
       count: number;
       /** The new pages at the top level. */
       ids: string[];
@@ -95,7 +95,7 @@ async function send(files: File[]): Promise<
     }
   }
   return {
-    count: pages.length,
+    count: pages.filter(({ isFolder }) => !isFolder).length,
     ids: pages.filter(({ parentId }) => !parentId).map(({ id }) => id),
     failed,
   };

@@ -9,22 +9,25 @@ import {
   type CSSProperties,
   type DragEvent,
 } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Collapsible } from "@base-ui/react/collapsible";
 import {
   ChevronRightIcon,
   EllipsisIcon,
+  FolderPlusIcon,
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
 
 import { movePageAction } from "@/app/page-actions";
+import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
 import { PageIcon } from "@/components/page-icon";
 import { PageMenu } from "@/components/page-menu";
-import { SidebarLink } from "@/components/sidebar-link";
+import { SidebarLink, SidebarTrigger } from "@/components/sidebar-link";
 import { SidebarSection } from "@/components/sidebar-section";
 import { Button } from "@/components/ui/button";
+import { VIEW_CHANGE } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import { useExpandedPages } from "@/lib/expanded-pages";
 import {
@@ -47,6 +50,7 @@ type Drop = { id: string; place: DropPlace };
 
 export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   const pathname = usePathname();
+  const router = useRouter();
   const currentId = pathname.startsWith("/pages/")
     ? pathname.slice("/pages/".length)
     : undefined;
@@ -57,11 +61,12 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
       movePageInList(current, id, target),
   );
   const tree = useMemo(() => buildPageTree(pages), [pages]);
-  const nested = tree.some((page) => page.children.length > 0);
+  const nested = tree.some((page) => page.isFolder || page.children.length > 0);
   const favorites = pages
     .filter((page) => page.favoritedAt)
     .sort((a, b) => a.favoritedAt!.getTime() - b.favoritedAt!.getTime());
   const { createPage, creating } = useCreatePage();
+  const newFolder = useNewFolder();
   const { expanded, setExpanded } = useExpandedPages();
   // The tree unfolds when the user asks for it, not when it is loaded.
   const [unfolds, setUnfolds] = useState(false);
@@ -113,21 +118,39 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
     >
       {nodes.map((page) => {
         const title = getPageTitle(page);
-        const open = expanded.has(page.id) && page.children.length > 0;
+        // A folder also opens when it is empty.
+        const folds = page.isFolder || page.children.length > 0;
+        const open = expanded.has(page.id) && folds;
+        const itemClass =
+          // The ring is inside, since what unfolds cuts off what is around it.
+          "gap-2 focus-visible:-outline-offset-2 pl-[calc(var(--indent)+var(--gutter)+0.5rem)] group-hover/page:pr-14 group-has-focus-visible/page:pr-14 group-has-data-popup-open/page:pr-14 pointer-coarse:pr-10!";
+        const indent = (level: number) =>
+          ({
+            "--indent": `${Math.min(level, MAX_INDENT_LEVEL) * 0.875}rem`,
+          }) as CSSProperties;
+        const chevron = (
+          <ChevronRightIcon
+            className={cn(
+              "size-3.5 transition-transform duration-calm",
+              open && "rotate-90",
+            )}
+          />
+        );
         const drop = drag.drop?.id === page.id ? drag.drop.place : undefined;
         return (
-          <Collapsible.Root key={page.id} open={open} render={<li />}>
+          <Collapsible.Root
+            key={page.id}
+            open={open}
+            onOpenChange={(open) => unfold([page.id], open)}
+            render={<li />}
+          >
             <div
               className={cn(
                 "group/page relative flex items-center rounded-md",
                 drag.draggedId === page.id && "opacity-40",
                 drop === "inside" && "bg-accent",
               )}
-              style={
-                {
-                  "--indent": `${Math.min(level, MAX_INDENT_LEVEL) * 0.875}rem`,
-                } as CSSProperties
-              }
+              style={indent(level)}
               {...drag.getRowProps(page.id)}
             >
               {drop && drop !== "inside" && (
@@ -139,39 +162,69 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   )}
                 />
               )}
-              {page.children.length > 0 && (
-                <button
-                  type="button"
-                  aria-label={
-                    open ? `Collapse "${title}"` : `Expand "${title}"`
-                  }
-                  aria-expanded={open}
-                  className="absolute left-[calc(var(--indent)+0.25rem)] z-10 grid h-6 w-5 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-sidebar-accent-foreground pointer-coarse:left-(--indent) pointer-coarse:h-10 pointer-coarse:w-8"
-                  onClick={() => unfold([page.id], !open)}
+              {page.isFolder ? (
+                // The whole row folds it.
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[calc(var(--indent)+0.25rem)] z-10 grid h-6 w-5 place-items-center text-muted-foreground pointer-coarse:left-(--indent) pointer-coarse:h-10 pointer-coarse:w-8"
                 >
-                  <ChevronRightIcon
-                    className={cn(
-                      "size-3.5 transition-transform duration-calm",
-                      open && "rotate-90",
-                    )}
-                  />
-                </button>
+                  {chevron}
+                </span>
+              ) : (
+                folds && (
+                  <button
+                    type="button"
+                    aria-label={
+                      open ? `Collapse "${title}"` : `Expand "${title}"`
+                    }
+                    aria-expanded={open}
+                    className="absolute left-[calc(var(--indent)+0.25rem)] z-10 grid h-6 w-5 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-sidebar-accent-foreground pointer-coarse:left-(--indent) pointer-coarse:h-10 pointer-coarse:w-8"
+                    onClick={() => unfold([page.id], !open)}
+                  >
+                    {chevron}
+                  </button>
+                )
               )}
-              <SidebarLink
-                href={`/pages/${page.id}`}
-                current={page.id === currentId}
-                icon={<PageIcon icon={page.icon} className="-ml-0.5" />}
-                draggable={false}
-                className="gap-2 pl-[calc(var(--indent)+var(--gutter)+0.5rem)] group-hover/page:pr-14 group-has-focus-visible/page:pr-14 group-has-data-popup-open/page:pr-14 pointer-coarse:pr-10!"
-              >
-                {title}
-              </SidebarLink>
+              {page.isFolder ? (
+                <SidebarTrigger
+                  current={page.id === currentId}
+                  icon={
+                    <PageIcon
+                      icon={page.icon}
+                      isFolder
+                      open={open}
+                      className="-ml-0.5"
+                    />
+                  }
+                  className={itemClass}
+                >
+                  {title}
+                </SidebarTrigger>
+              ) : (
+                <SidebarLink
+                  href={`/pages/${page.id}`}
+                  current={page.id === currentId}
+                  icon={<PageIcon icon={page.icon} className="-ml-0.5" />}
+                  draggable={false}
+                  className={itemClass}
+                >
+                  {title}
+                </SidebarLink>
+              )}
               <div className="absolute right-1 flex opacity-0 group-hover/page:opacity-100 group-has-focus-visible/page:opacity-100 group-has-data-popup-open/page:opacity-100 pointer-coarse:opacity-100">
                 <PageMenu
                   page={page}
                   pages={pages}
                   onMove={handleMove}
                   onAddInside={() => unfold([page.id], true)}
+                  onOpen={
+                    page.isFolder
+                      ? () =>
+                          router.push(`/pages/${page.id}`, {
+                            transitionTypes: [VIEW_CHANGE],
+                          })
+                      : undefined
+                  }
                   trigger={
                     <Button
                       variant="ghost"
@@ -200,7 +253,16 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
               </div>
             </div>
             <Collapsible.Panel className="unfold">
-              {renderPages(page.children, level + 1)}
+              {page.children.length > 0 ? (
+                renderPages(page.children, level + 1)
+              ) : (
+                <p
+                  style={indent(level + 1)}
+                  className="py-1 pl-[calc(var(--indent)+var(--gutter)+2.125rem)] text-sm text-muted-foreground"
+                >
+                  Nothing inside yet
+                </p>
+              )}
             </Collapsible.Panel>
           </Collapsible.Root>
         );
@@ -218,7 +280,13 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
               href={`/pages/${page.id}`}
               current={page.id === currentId}
               mark="current-favorite"
-              icon={<PageIcon icon={page.icon} className="-ml-0.5" />}
+              icon={
+                <PageIcon
+                  icon={page.icon}
+                  isFolder={page.isFolder}
+                  className="-ml-0.5"
+                />
+              }
               className="gap-2"
             >
               {getPageTitle(page)}
@@ -229,23 +297,35 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
       <SidebarSection
         title="Pages"
         action={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label="New page"
-            title="New page"
-            disabled={creating}
-            onClick={() => createPage(null)}
-          >
-            <PlusIcon />
-          </Button>
+          <div className="flex">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="New folder"
+              title="New folder"
+              onClick={() => newFolder(null)}
+            >
+              <FolderPlusIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="New page"
+              title="New page"
+              disabled={creating}
+              onClick={() => createPage(null)}
+            >
+              <PlusIcon />
+            </Button>
+          </div>
         }
       >
         {tree.length > 0 ? (
           renderPages(tree, 0)
         ) : (
           <p className="px-2 text-sm text-muted-foreground">
-            Pages hold your notes and can contain other pages.
+            Pages hold your notes and can contain other pages. Folders keep them
+            together.
           </p>
         )}
         <SidebarLink
