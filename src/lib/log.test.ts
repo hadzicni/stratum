@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -145,6 +147,31 @@ describe("getFrames", () => {
     expect(
       getFrames({ message, stack: "Error: Other\n    at a.ts:1:1" }),
     ).toEqual([]);
+  });
+});
+
+describe("quiet-start.mjs", () => {
+  it("only leaves out what Next.js prints when it starts", () => {
+    const lines = [
+      "\u001b[1m▲ Next.js 16.5.3\u001b[22m",
+      "- Local:         http://localhost:3000",
+      "- Network:       http://0.0.0.0:3000",
+      "✓ Ready in 0ms",
+      "✓ Running next.config took 0.5ms",
+      "- Localized",
+      "Ready for more",
+    ];
+    const output = execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "./docker/quiet-start.mjs",
+        "--eval",
+        `${JSON.stringify(lines)}.forEach((line) => console.log(line)); console.log(1);`,
+      ],
+      { encoding: "utf8", env: { ...process.env, FORCE_COLOR: "0" } },
+    );
+    expect(output).toBe("- Localized\nReady for more\n1\n");
   });
 });
 

@@ -7,7 +7,7 @@
 .claude
 .next
 node_modules
-docker
+docker/postgres
 tests
 *.md
 # The app shows what is new.
