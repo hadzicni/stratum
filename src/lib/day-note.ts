@@ -1,4 +1,4 @@
-import { formatLongDate } from "@/lib/due-date";
+import { formatFullDate, formatLongDate } from "@/lib/due-date";
 
 /** The page of a day, as the week and the month show it. */
 export type DayNote = {
@@ -8,12 +8,8 @@ export type DayNote = {
   excerpt: string;
 };
 
-/** Names the page of a day, such as "December 24, 2026". */
-export const getDayNoteTitle = (day: string): string =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    dateStyle: "long",
-  }).format(new Date(`${day}T00:00:00Z`));
+/** Names the page of a day, such as "24 December 2026". */
+export const getDayNoteTitle = formatFullDate;
 
 export const getDayNoteLabel = (day: string): string =>
   `Note of ${formatLongDate(day)}`;

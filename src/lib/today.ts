@@ -31,10 +31,11 @@ export function toDateString(instant: Date, timeZone: string): string {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-/** Formats the time of an instant in a time zone, such as "7:16 PM". */
+/** Formats the time of an instant in a time zone, such as "19:16". */
 export const formatTime = (instant: Date, timeZone: string): string =>
   new Intl.DateTimeFormat("en-US", {
     timeZone,
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   }).format(instant);

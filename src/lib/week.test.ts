@@ -82,10 +82,12 @@ describe("getWeekTitle", () => {
     [TODAY, "This week"],
     ["2026-12-31", "Next week"],
     ["2026-12-17", "Last week"],
-    ["2026-12-01", "Nov 30 – Dec 6"],
-    ["2027-01-06", "Jan 4 – 10, 2027"],
+    ["2026-12-01", "30 Nov – 6 Dec"],
+    ["2026-12-10", "7 – 13 Dec"],
+    ["2027-01-06", "4 – 10 Jan 2027"],
+    ["2026-01-01", "29 Dec 2025 – 4 Jan 2026"],
+    ["2028-01-01", "27 Dec 2027 – 2 Jan 2028"],
   ])("names the week of %s", (date, title) => {
-    // With normal spaces, as every browser must show the same as the server.
     expect(getWeekTitle(getWeek(date), TODAY)).toBe(title);
   });
 });

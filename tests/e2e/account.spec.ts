@@ -40,7 +40,7 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.goto("/register");
   await page.getByLabel("First name").fill(user.name);
   await page.getByLabel("Last name").fill(user.lastName);
-  await pickBirthDate(page, "1990", "May", "May 17th, 1990");
+  await pickBirthDate(page, "1990", "May", "17 May 1990");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByLabel("Repeat password").fill(user.password);
@@ -49,7 +49,7 @@ test("registers, signs out and signs in again", async ({ page }) => {
 
   await page.getByRole("link", { name: "Ada Lovelace , profile" }).click();
   await expect(
-    page.getByRole("button", { name: "Date of birth: May 17, 1990" }),
+    page.getByRole("button", { name: "Date of birth: 17 May 1990" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
@@ -246,16 +246,16 @@ userTest("picks, corrects and removes a date of birth", async ({ page }) => {
     page.getByRole("button", { name: `Date of birth: ${date}` });
 
   let saved = waitForSave(page);
-  await pickBirthDate(page, "1990", "May", "May 17th, 1990");
+  await pickBirthDate(page, "1990", "May", "17 May 1990");
   await saved;
   await page.reload();
-  await expect(getField("May 17, 1990")).toBeVisible();
+  await expect(getField("17 May 1990")).toBeVisible();
 
   saved = waitForSave(page);
-  await pickBirthDate(page, "1988", "Feb", "February 29th, 1988");
+  await pickBirthDate(page, "1988", "Feb", "29 February 1988");
   await saved;
   await page.reload();
-  await expect(getField("February 29, 1988")).toBeVisible();
+  await expect(getField("29 February 1988")).toBeVisible();
 
   const calendar = await openBirthDate(page);
   saved = waitForSave(page);

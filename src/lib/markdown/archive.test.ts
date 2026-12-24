@@ -66,7 +66,7 @@ describe("createArchive", () => {
         page("a", "Trip", { icon: "luggage" }),
         page("b", "Trip"),
         page("a1", "Budget", { parentId: "a", content: mention("b") }),
-        page("n", "December 24, 2026", { day: "2026-12-24" }),
+        page("n", "24 December 2026", { day: "2026-12-24" }),
         page("u", ""),
       ],
     });
@@ -75,7 +75,7 @@ describe("createArchive", () => {
       "pages/Trip.md": "---\nicon: luggage\n---\n\n# Trip\n",
       "pages/Trip 2.md": "# Trip\n",
       "pages/Trip/Budget.md": "# Budget\n\n[Trip](../Trip%202.md)\n",
-      "pages/Days/2026-12-24.md": "# December 24, 2026\n",
+      "pages/Days/2026-12-24.md": "# 24 December 2026\n",
       "pages/Untitled.md": "# Untitled\n",
     });
   });

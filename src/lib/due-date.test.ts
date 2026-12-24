@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatDueDate,
+  formatFullDate,
+  formatLongDate,
   formatShortDate,
   fromLocalDate,
   getDayParts,
@@ -40,15 +42,22 @@ describe("parseDueDate", () => {
 
 describe("formatDueDate", () => {
   it("shows the year only if it differs", () => {
-    expect(formatDueDate("2026-12-25", "2026-12-24")).toBe("Fri, Dec 25");
-    expect(formatDueDate("2027-01-01", "2026-12-24")).toBe("Fri, Jan 1, 2027");
+    expect(formatDueDate("2026-12-25", "2026-12-24")).toBe("Fri, 25 Dec");
+    expect(formatDueDate("2027-01-01", "2026-12-24")).toBe("Fri, 1 Jan 2027");
   });
 });
 
 describe("formatShortDate", () => {
   it("leaves out the weekday, and the year if it is this one", () => {
-    expect(formatShortDate("2026-12-21", "2026-12-24")).toBe("Dec 21");
-    expect(formatShortDate("2025-12-21", "2026-01-02")).toBe("Dec 21, 2025");
+    expect(formatShortDate("2026-12-21", "2026-12-24")).toBe("21 Dec");
+    expect(formatShortDate("2025-12-21", "2026-01-02")).toBe("21 Dec 2025");
+  });
+});
+
+describe("formatLongDate and formatFullDate", () => {
+  it("write out the month", () => {
+    expect(formatLongDate("2026-12-04")).toBe("Friday, 4 December");
+    expect(formatFullDate("1990-05-07")).toBe("7 May 1990");
   });
 });
 
