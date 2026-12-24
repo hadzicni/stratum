@@ -139,7 +139,7 @@ export function TaskItem({
             <span
               id={titleId}
               className={cn(
-                "min-w-0 wrap-anywhere",
+                "min-w-0 wrap-anywhere transition-colors",
                 optimisticCompleted && "text-muted-foreground line-through",
               )}
             >

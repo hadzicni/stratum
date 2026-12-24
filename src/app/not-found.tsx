@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Logo } from "@/components/logo";
+import { buttonVariants } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Not found · Stratum" };
+
+/** For addresses that lead nowhere, outside of the app with its sidebar. */
+export default function NotFoundPage() {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 px-6 pb-20">
+      <Logo className="mb-2 size-9" />
+      <h1 className="text-title font-bold">Nothing here</h1>
+      <p className="max-w-md text-muted-foreground">
+        This address leads nowhere. The link may be incomplete.
+      </p>
+      <Link href="/" className={buttonVariants()}>
+        Go to Today
+      </Link>
+    </main>
+  );
+}

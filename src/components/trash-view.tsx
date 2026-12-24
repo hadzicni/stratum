@@ -1,3 +1,4 @@
+import { EmptyLayer } from "@/components/task-layer";
 import { TrashItem } from "@/components/trash-item";
 import { listTrash } from "@/db/pages";
 import { formatDueDate } from "@/lib/due-date";
@@ -10,7 +11,12 @@ export async function TrashView() {
   const pages = await listTrash(user.id, timeZone);
 
   if (pages.length === 0) {
-    return <p className="text-muted-foreground">The trash is empty.</p>;
+    return (
+      <EmptyLayer title="The trash is empty">
+        A page you delete waits here, together with its tasks and the pages
+        inside it.
+      </EmptyLayer>
+    );
   }
   return (
     <ul className="-mx-2">

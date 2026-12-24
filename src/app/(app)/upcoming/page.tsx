@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingTasks } from "@/components/loading-tasks";
+import { LoadingTasks } from "@/components/loading";
 import { UpcomingView } from "@/components/upcoming-view";
 import { ViewTitle } from "@/components/view-title";
 

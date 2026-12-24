@@ -44,7 +44,7 @@ export function PageHeader({
 
   return (
     <header className="group/header">
-      <div className="mb-4 flex min-h-8 items-center gap-1 md:mb-6">
+      <div className="mb-3 flex min-h-8 items-center gap-1 max-md:-mt-4 md:mb-6">
         <nav
           aria-label="Path"
           className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground"

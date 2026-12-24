@@ -4,6 +4,7 @@ import { DateSync } from "@/components/date-sync";
 import { GroupedTasks } from "@/components/grouped-tasks";
 import { ListHeader } from "@/components/list-header";
 import { TaskForm } from "@/components/task-form";
+import { EmptyLayer } from "@/components/task-layer";
 import { listLists } from "@/db/lists";
 import { listTasksInList } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
@@ -26,7 +27,9 @@ export async function ListView({ id }: { id: string }) {
       <ListHeader id={id} name={list.name} />
       <TaskForm today={today} lists={lists} currentListId={id} />
       {tasks.length === 0 ? (
-        <p className="text-muted-foreground">No open tasks in this list.</p>
+        <EmptyLayer title="No open tasks in this list">
+          Tasks you add above belong to it right away.
+        </EmptyLayer>
       ) : (
         <GroupedTasks tasks={tasks} lists={lists} today={today} hideList />
       )}

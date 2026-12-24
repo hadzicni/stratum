@@ -58,6 +58,12 @@ export function AppShell({
 
   return (
     <div className="flex min-h-dvh">
+      <a
+        href="#content"
+        className="fixed top-2 left-2 z-50 rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground not-focus:sr-only"
+      >
+        Skip to content
+      </a>
       <Suspense>
         <NavigationListener onNavigate={() => setOpen(false)} />
       </Suspense>

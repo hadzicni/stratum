@@ -64,6 +64,8 @@ the default shadcn/ui style.
 - Schibsted Grotesk is the only typeface. Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
 - Motion only answers an action, and respects reduced motion.
+- An empty view says what belongs there (`EmptyLayer`). While a view loads, show its
+  outline from `loading.tsx`.
 
 ## Conventions
 

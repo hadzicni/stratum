@@ -3,11 +3,13 @@ import type { NextRequest } from "next/server";
 import { searchPages, type FoundPage } from "@/db/pages";
 import { searchTasks, type ListedTask } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
-import { getSearchWords } from "@/lib/search";
+import { containsWords, getSearchWords } from "@/lib/search";
 import { getUser } from "@/lib/session";
 
 const MAX_PAGES = 10;
 const MAX_TASKS = 7;
+// Read first, so that tasks with the words in their title can move to the top.
+const TASK_CANDIDATES = 50;
 
 export type FoundTask = Pick<
   ListedTask,
@@ -26,18 +28,24 @@ export async function GET(request: NextRequest): Promise<Response> {
   const { timeZone } = await getToday();
   const [pages, tasks] = await Promise.all([
     searchPages(user.id, words, MAX_PAGES),
-    searchTasks(user.id, words, timeZone, MAX_TASKS),
+    searchTasks(user.id, words, timeZone, TASK_CANDIDATES),
   ]);
+  const inTitle = Map.groupBy(tasks, ({ title }) =>
+    containsWords(title, words),
+  );
+  const best = [...(inTitle.get(true) ?? []), ...(inTitle.get(false) ?? [])];
   return Response.json(
     {
       pages,
-      tasks: tasks.map(({ id, title, dueDate, completedAt, page }) => ({
-        id,
-        title,
-        dueDate,
-        completedAt,
-        page,
-      })),
+      tasks: best
+        .slice(0, MAX_TASKS)
+        .map(({ id, title, dueDate, completedAt, page }) => ({
+          id,
+          title,
+          dueDate,
+          completedAt,
+          page,
+        })),
     } satisfies SearchResponse,
     { headers: { "Cache-Control": "private, no-store" } },
   );
