@@ -112,6 +112,7 @@ export function TaskItem({
         <TaskEditForm
           task={task}
           lists={lists}
+          today={today}
           onClose={() => setEditing(false)}
         />
       </Element>

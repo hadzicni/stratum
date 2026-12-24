@@ -1,16 +1,24 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import type { ReactNode, Ref, RefObject } from "react";
 
+import { DatePicker } from "@/components/date-picker";
 import { Input } from "@/components/ui/input";
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
 import type { List } from "@/db/schema";
 import { REPEAT_LABELS, REPEATS, type Repeat } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH, type TaskInput } from "@/lib/task-input";
 import { cn } from "@/lib/utils";
+
+const REPEAT_ITEMS: { value: Repeat | null; label: string }[] = [
+  { value: null, label: "Does not repeat" },
+  ...REPEATS.map((value) => ({ value, label: REPEAT_LABELS[value] })),
+];
 
 /** The frame around the fields of a task. */
 export const composerClass =
@@ -20,6 +28,7 @@ type TaskFieldsProps = {
   values: TaskInput;
   onChange: (values: TaskInput) => void;
   lists: List[];
+  today: string;
   titleLabel: string;
   titleRef?: Ref<HTMLInputElement>;
   titleClassName?: string;
@@ -28,6 +37,8 @@ type TaskFieldsProps = {
   errorId: string;
   invalid: boolean;
   detailsClassName?: string;
+  /** Holds the open calendar and options, so that the focus stays inside. */
+  popupContainer?: RefObject<HTMLElement | null>;
   /** Shown after the details, such as a submit button. */
   children?: ReactNode;
 };
@@ -36,6 +47,7 @@ export function TaskFields({
   values,
   onChange,
   lists,
+  today,
   titleLabel,
   titleRef,
   titleClassName,
@@ -44,8 +56,14 @@ export function TaskFields({
   errorId,
   invalid,
   detailsClassName,
+  popupContainer,
   children,
 }: TaskFieldsProps) {
+  const listItems: { value: string | null; label: string }[] = [
+    { value: null, label: "No list" },
+    ...lists.map(({ id, name }) => ({ value: id, label: name })),
+  ];
+
   return (
     <>
       <Input
@@ -73,51 +91,42 @@ export function TaskFields({
           detailsClassName,
         )}
       >
-        <Input
-          className="h-8 w-auto px-2.5 md:text-sm"
-          type="date"
-          aria-label="Due date"
-          required
-          min="2000-01-01"
-          max="9999-12-31"
+        <DatePicker
+          label="Due date"
           value={values.dueDate}
-          onChange={(event) =>
-            onChange({ ...values, dueDate: event.currentTarget.value })
-          }
+          today={today}
+          onChange={(dueDate) => onChange({ ...values, dueDate })}
+          container={popupContainer}
         />
-        <NativeSelect
-          aria-label="Repeat"
-          value={values.repeat ?? ""}
-          onChange={(event) =>
-            onChange({
-              ...values,
-              repeat: (event.currentTarget.value || null) as Repeat | null,
-            })
-          }
+        <Select
+          items={REPEAT_ITEMS}
+          value={values.repeat}
+          onValueChange={(repeat) => onChange({ ...values, repeat })}
         >
-          <NativeSelectOption value="">Does not repeat</NativeSelectOption>
-          {REPEATS.map((repeat) => (
-            <NativeSelectOption key={repeat} value={repeat}>
-              {REPEAT_LABELS[repeat]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        {lists.length > 0 && (
-          <NativeSelect
-            className="max-w-40"
-            aria-label="List"
-            value={values.listId ?? ""}
-            onChange={(event) =>
-              onChange({ ...values, listId: event.currentTarget.value || null })
-            }
-          >
-            <NativeSelectOption value="">No list</NativeSelectOption>
-            {lists.map((list) => (
-              <NativeSelectOption key={list.id} value={list.id}>
-                {list.name}
-              </NativeSelectOption>
+          <SelectTrigger aria-label="Repeat" />
+          <SelectContent container={popupContainer}>
+            {REPEAT_ITEMS.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
             ))}
-          </NativeSelect>
+          </SelectContent>
+        </Select>
+        {lists.length > 0 && (
+          <Select
+            items={listItems}
+            value={values.listId}
+            onValueChange={(listId) => onChange({ ...values, listId })}
+          >
+            <SelectTrigger aria-label="List" className="max-w-40" />
+            <SelectContent container={popupContainer}>
+              {listItems.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
         {children}
       </div>

@@ -24,6 +24,21 @@ export function formatDueDate(date: string, today: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** Turns a calendar date into midnight of that day, for a date picker. */
+export function toLocalDate(date: string): Date {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** Turns the day that a date picker returns back into a calendar date. */
+export function fromLocalDate(date: Date): string {
+  return [
+    String(date.getFullYear()).padStart(4, "0"),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 /** Splits a calendar date for an agenda, such as "24" and "Thu, Dec". */
 export function getDayParts(date: string, today: string) {
   const format = (options: Intl.DateTimeFormatOptions) =>
