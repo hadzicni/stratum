@@ -193,3 +193,18 @@ userTest("saves, corrects and removes a date of birth", async ({ page }) => {
   await page.reload();
   await expect(field).toHaveValue("");
 });
+
+userTest("starts with the view that was chosen", async ({ page }) => {
+  await page.goto("/settings");
+  const month = page
+    .getByRole("radiogroup", { name: "Start with" })
+    .getByRole("radio", { name: "Month" });
+  const saved = waitForSave(page);
+  await month.check();
+  await saved;
+
+  await page.goto("/");
+  await expect(page).toHaveURL("/month");
+  await page.goto("/settings");
+  await expect(month).toBeChecked();
+});

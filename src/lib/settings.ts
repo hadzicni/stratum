@@ -12,7 +12,7 @@ export const SETTINGS_MAX_AGE = 60 * 60 * 24 * 400;
 export const DENSITIES = ["comfortable", "compact"] as const;
 export type Density = (typeof DENSITIES)[number];
 
-export const START_VIEWS = ["board", "week"] as const;
+export const START_VIEWS = ["board", "week", "month"] as const;
 export type StartView = (typeof START_VIEWS)[number];
 
 export type Settings = { density: Density; start: StartView };

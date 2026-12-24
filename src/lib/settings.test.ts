@@ -24,6 +24,7 @@ describe("parseSettings", () => {
 describe("getStartHref", () => {
   it("only leads to a view of the app", () => {
     expect(getStartHref("week")).toBe("/week");
+    expect(getStartHref("month")).toBe("/month");
     expect(getStartHref(undefined)).toBe("/board");
     expect(getStartHref("/evil.example")).toBe("/board");
   });
