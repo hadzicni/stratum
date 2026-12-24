@@ -83,6 +83,8 @@ the tasks with a date, as seven strips, one of them open.
   use other durations. Popups share `pop`, and a number that changes is a `Count`.
 - What keeps its name in `data-glide` moves to its new place when the `Glide` around it
   renders again. Link to another view with `ViewLink`, which shows the change.
+- Drag tasks with `startDrag()`: a copy follows the pointer, the list shows the gap, and
+  the copy settles into it.
 - An empty view says what belongs there (`EmptyState`), and a missing one leads back
   (`NotFoundMessage`). While a view loads, show its
   outline from `loading.tsx`.

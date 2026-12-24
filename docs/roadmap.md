@@ -67,7 +67,7 @@ its own, and nothing bounces for show.
 - [x] **Cards on the board:** a card glides to its new place when it is moved, by menu,
       keyboard or drag, and the others make room. Adding, deleting and undoing are
       shown the same way.
-- [ ] **Dragging:** the column opens a gap where the card will land, and the card
+- [x] **Dragging:** the column opens a gap where the card will land, and the card
       settles into it.
 - [x] **Checking off:** the circle fills, the check mark is drawn and a line runs
       through the title. Then the card leaves. It feels good, but takes no longer than
@@ -199,6 +199,9 @@ stays neutral. Depth, type and spacing do the work.
   and `travel` for what goes from one place to another. More would look like chance.
 - Going to another view is animated, and going back with the browser is not: it shows
   the view as it was left, also how far it was scrolled.
+- Tasks are dragged with pointer events instead of the drag and drop of HTML, which has
+  a picture that cannot settle and does not work with a finger. A finger holds a card
+  for a moment to drag it.
 - Motion that follows the layout is a small engine of our own (`src/lib/glide.ts`)
   instead of a package: it only needs to compare places before and after a change.
 - Tables and colored code are part of the round, since new packages are fine now.

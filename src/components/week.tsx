@@ -3,12 +3,13 @@
 import {
   useId,
   useOptimistic,
+  useRef,
   useState,
   useTransition,
-  type DragEvent,
-  type HTMLAttributes,
+  type PointerEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
@@ -18,6 +19,7 @@ import { TaskList } from "@/components/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import { startDrag } from "@/lib/drag";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
@@ -46,6 +48,20 @@ type WeekProps = {
   later: { count: number; next: string | null };
 };
 
+/** The circle and the title, small enough to see the days below. */
+function createChip(row: HTMLElement) {
+  const chip = document.createElement("div");
+  chip.className =
+    "flex max-w-64 items-start gap-2.5 rounded-lg bg-card py-2 pr-4 pl-3";
+  chip.append(
+    ...["[role=checkbox]", "[role=button]"].map(
+      (part) => row.querySelector(part)!.cloneNode(true) as HTMLElement,
+    ),
+  );
+  chip.lastElementChild!.classList.add("line-clamp-2");
+  return chip;
+}
+
 /** Seven days, one of them open. The address says which. */
 export function Week({
   dates,
@@ -62,7 +78,8 @@ export function Week({
   // Nothing should move before the user opens a day.
   const [moved, setMoved] = useState(false);
 
-  const [dragged, setDragged] = useState<Task>();
+  const week = useRef<HTMLDivElement>(null);
+  const [draggedId, setDraggedId] = useState<string>();
   const [dropDate, setDropDate] = useState<string>();
 
   function handleMove(moved: Task[], date: string | null) {
@@ -72,37 +89,32 @@ export function Week({
     });
   }
 
-  function handleDrag(task?: Task) {
-    setDragged(task);
-    setDropDate(undefined);
-  }
-
-  // The open day already shows the task, and a day in the past is over.
-  function getDropProps(date: string) {
-    if (!dragged || date === openDate || date < today) {
-      return;
-    }
-    const accept = (event: DragEvent) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
-      setDropDate(date);
-    };
-    return {
-      // Without it, a quick drop would be missed.
-      onDragEnter: accept,
-      onDragOver: accept,
-      onDragLeave: (event: DragEvent) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setDropDate((current) => (current === date ? undefined : current));
-        }
+  function handlePointerDown(event: PointerEvent<HTMLElement>, task: Task) {
+    const row = event.currentTarget;
+    startDrag<string>(event.nativeEvent, row, {
+      name: `task-${task.id}`,
+      root: week.current!,
+      createCopy: () => createChip(row),
+      findTarget: ({ x, y }) => {
+        const date = document
+          .elementFromPoint(x, y)
+          ?.closest<HTMLElement>("[data-date]")?.dataset.date;
+        // The open day already shows the task, and a day in the past is over.
+        return date && date !== openDate && date >= today ? date : undefined;
       },
-      onDrop: (event: DragEvent) => {
-        event.preventDefault();
-        // The task leaves this day, and with it the end of the drag.
-        handleDrag();
-        handleMove([dragged], date);
+      onTarget: (date) => {
+        setDraggedId(task.id);
+        setDropDate(date);
       },
-    };
+      onEnd: (date) =>
+        flushSync(() => {
+          setDraggedId(undefined);
+          setDropDate(undefined);
+          if (date) {
+            handleMove([task], date);
+          }
+        }),
+    });
   }
 
   // The same weekday in another week, or today in this one.
@@ -138,7 +150,10 @@ export function Week({
           <NewTaskButton />
         </div>
       </header>
-      <div className="@container/week flex flex-col gap-1 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-1.5">
+      <div
+        ref={week}
+        className="@container/week flex flex-col gap-1 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-1.5"
+      >
         {days.map((day) => (
           <WeekDay
             key={day.date}
@@ -153,9 +168,9 @@ export function Week({
             open={day.date === openDate}
             fadeIn={moved}
             isDropTarget={day.date === dropDate}
-            dropProps={getDropProps(day.date)}
+            draggedId={draggedId}
             onMove={handleMove}
-            onDrag={handleDrag}
+            onPointerDown={handlePointerDown}
             onOpen={() => {
               setMoved(true);
               window.history.replaceState(
@@ -212,9 +227,9 @@ function WeekDay({
   open,
   fadeIn,
   isDropTarget,
-  dropProps,
+  draggedId,
   onMove,
-  onDrag,
+  onPointerDown,
   onOpen,
 }: {
   day: Day<WeekTask>;
@@ -225,9 +240,9 @@ function WeekDay({
   open: boolean;
   fadeIn: boolean;
   isDropTarget: boolean;
-  dropProps?: HTMLAttributes<HTMLElement>;
+  draggedId?: string;
   onMove: (tasks: Task[], date: string | null) => void;
-  onDrag: (task?: Task) => void;
+  onPointerDown: (event: PointerEvent<HTMLElement>, task: Task) => void;
   onOpen: () => void;
 }) {
   const contentId = useId();
@@ -236,7 +251,8 @@ function WeekDay({
   const openProps = {
     ...listProps,
     onMove: (task: Task, to: string | null) => onMove([task], to),
-    onDrag,
+    onPointerDown,
+    draggedId,
   };
   // What is left over, on today or on the day in the past it was due.
   const leftOver = date < today ? openTasks : overdue;
@@ -253,10 +269,10 @@ function WeekDay({
 
   return (
     <section
+      data-date={date}
       data-weekday={getWeekday(date)}
       data-open={open ? "" : undefined}
       data-drop={isDropTarget ? "" : undefined}
-      {...dropProps}
       className="group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl bg-day-tint px-4 transition-[flex-grow,background-color] duration-travel ease-settle not-data-open:hover:bg-day-line data-drop:bg-day-line data-drop:inset-ring-2 data-drop:inset-ring-day lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:bg-day-open data-open:px-0 data-open:inset-ring data-open:inset-ring-day-line lg:data-open:grow-8"
     >
       <h2 className="group-data-open/day:px-5 group-data-open/day:pt-5 lg:px-2.5 lg:pt-4 lg:group-data-open/day:px-7 lg:group-data-open/day:pt-6 xl:px-3.5 xl:group-data-open/day:px-9">

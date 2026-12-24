@@ -140,7 +140,14 @@ function stop(element: Element) {
 }
 
 /** Takes an element to its new place on a copy, also out of a list that scrolls. */
-function fly(name: string, { element, box }: Spot, from: Box, timing: Timing) {
+function fly(
+  name: string,
+  { element, box }: Spot,
+  from: Box,
+  timing: Timing,
+  /** How it is scaled and turned at first, around its middle. */
+  pose?: string,
+) {
   const copy = copyAbove(element, box);
   const { x, y, scale } = getOffset(from, box);
   const end = () => {
@@ -149,7 +156,7 @@ function fly(name: string, { element, box }: Spot, from: Box, timing: Timing) {
     stop(element);
   };
   flights.set(name, { copy, end });
-  copy.style.transformOrigin = "0 0";
+  copy.style.transformOrigin = pose ? "center" : "0 0";
   // Lifted off the page on the way.
   copy.animate(
     {
@@ -160,7 +167,9 @@ function fly(name: string, { element, box }: Spot, from: Box, timing: Timing) {
   start(
     copy,
     [
-      { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+      {
+        transform: `translate(${x}px, ${y}px) ${pose ?? `scale(${scale})`}`,
+      },
       { transform: "none" },
     ],
     timing,
@@ -285,5 +294,45 @@ export function glideFrom(before: Spots, root: ParentNode, selector?: string) {
         leave(spot, calm);
       }
     }
+  }
+}
+
+/** Lifts a copy off the page, to follow the pointer. */
+export function liftCopy(
+  element: HTMLElement,
+  /** Something smaller to show at the pointer instead. */
+  small: HTMLElement | undefined,
+  pointer: { x: number; y: number },
+): { copy: HTMLElement; box: Box } {
+  let box = toBox(element.getBoundingClientRect());
+  if (small) {
+    small.style.position = "fixed";
+    document.body.append(small);
+    const { width, height } = small.getBoundingClientRect();
+    small.remove();
+    box = { left: pointer.x - 18, top: pointer.y - height / 2, width, height };
+  }
+  const copy = copyAbove(small ?? element, box);
+  copy.dataset.lifted = "";
+  return { copy, box };
+}
+
+/** Puts a lifted copy down where the element with this name is now. */
+export function settle(
+  name: string,
+  root: ParentNode,
+  copy: HTMLElement,
+  from: Box,
+  pose: string,
+) {
+  copy.remove();
+  const timing = getTiming("travel");
+  const selector = `[data-glide="${name}"]`;
+  // It may just have begun to appear there.
+  root.querySelectorAll(selector).forEach(stop);
+  const spot = findSpots(root, selector, false).get(name);
+  if (timing && spot && isInSight(spot)) {
+    flights.get(name)?.end();
+    fly(name, spot, from, timing, pose);
   }
 }
