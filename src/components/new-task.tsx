@@ -12,23 +12,42 @@ import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useShortcut } from "@/lib/use-shortcut";
 
-type State = { open: boolean; setOpen: (open: boolean) => void };
+type State = {
+  open: boolean;
+  /** The day it was opened for, if any. */
+  date?: string;
+  setOpen: (open: boolean) => void;
+  openFor: (date: string) => void;
+};
 
-const Context = createContext<State>({ open: false, setOpen: () => {} });
+const Context = createContext<State>({
+  open: false,
+  setOpen: () => {},
+  openFor: () => {},
+});
 
 export const useNewTask = () => useContext(Context);
 
 /** Lets the whole app open the dialog for a new task, also with N. */
 export function NewTaskProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-
-  useShortcut("n", () => setOpen(true));
-
-  return (
-    <Context value={useMemo(() => ({ open, setOpen }), [open])}>
-      {children}
-    </Context>
+  const [{ open, date }, setState] = useState<Pick<State, "open" | "date">>({
+    open: false,
+  });
+  const value = useMemo<State>(
+    () => ({
+      open,
+      date,
+      // The day stays while the dialog closes.
+      setOpen: (open) =>
+        setState((state) => (open ? { open } : { ...state, open })),
+      openFor: (date) => setState({ open: true, date }),
+    }),
+    [open, date],
   );
+
+  useShortcut("n", () => value.setOpen(true));
+
+  return <Context value={value}>{children}</Context>;
 }
 
 /** Next to the title of a view. On a phone, the bar at the bottom has it. */

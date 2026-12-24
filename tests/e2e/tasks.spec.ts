@@ -130,6 +130,32 @@ test("gives a new task a date only in the week", async ({ page }) => {
   await expect(page.getByText('Added "Buy milk" for today')).toBeVisible();
 });
 
+test("adds a task on a day of the month", async ({ page }) => {
+  await page.goto("/month");
+  // None of its days has passed.
+  await page.getByRole("link", { name: "Next month" }).click();
+  const day = page
+    .getByRole("listitem")
+    .filter({
+      has: page.getByRole("button", { name: /^Add a task on .+, 15 / }),
+    })
+    .filter({ visible: true });
+  await expect(day).toHaveCount(1);
+  await day.hover();
+  await day.getByRole("button", { name: /^Add a task on / }).click();
+  const dialog = page.getByRole("dialog", { name: "New task" });
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Call Anna");
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(day.getByText("Call Anna", { exact: true })).toBeVisible();
+
+  // The day is not kept for the next one.
+  await openWith(page, "n", "New task");
+  await expect(
+    dialog.getByRole("button", { name: "Due date: No date" }),
+  ).toBeVisible();
+});
+
 test("sorts the tasks of a day by their time", async ({ page }) => {
   await page.goto("/week");
   await addTask(page, "Any time");

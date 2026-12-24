@@ -130,7 +130,8 @@ with all of their days.
   `getMonthHref()`.
 - A new task has no due date (`null`) until the user picks one. It is on the board then, but
   never in the week or the month, and cannot repeat. Only in the week and on a board that
-  shows what is due today, it starts with a date (`getDefaultDate()`).
+  shows what is due today, it starts with a date (`getDefaultDate()`). `openFor()` of
+  `useNewTask()` opens the dialog for a certain day.
 - A task with a date may have a time (`tasks.dueTime`, such as "14:30"), picked with
   `TimePicker` and shown with `formatDue()`. It sorts the tasks of a day, those with one first,
   in the queries (`dueOrder`) as in `applyMoves()`. A task is overdue by its day, never by

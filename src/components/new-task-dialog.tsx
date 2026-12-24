@@ -46,13 +46,13 @@ function getDefaultDate(
 }
 
 export function NewTaskDialog(props: NewTaskProps) {
-  const { open, setOpen } = useNewTask();
+  const { open, date, setOpen } = useNewTask();
   const titleRef = useRef<HTMLTextAreaElement>(null);
   // A task added from the page of a list belongs to it.
   const pathname = usePathname();
   const currentListId = /^\/lists\/([^/]+)/.exec(pathname)?.[1];
   const params = useSearchParams();
-  const defaultDate = getDefaultDate(pathname, params, props.today);
+  const defaultDate = date ?? getDefaultDate(pathname, params, props.today);
 
   return (
     <Dialog
