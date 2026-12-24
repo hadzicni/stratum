@@ -1,0 +1,370 @@
+"use client";
+
+import { startTransition, useState } from "react";
+import {
+  CalendarArrowUpIcon,
+  CalendarOffIcon,
+  CopyPlusIcon,
+  CornerDownRightIcon,
+  CornerLeftUpIcon,
+  FileSymlinkIcon,
+  SquareArrowOutUpRightIcon,
+  StarIcon,
+  StarOffIcon,
+  Trash2Icon,
+} from "lucide-react";
+
+import type { FoundTask } from "@/app/api/search/route";
+import {
+  movePageAction,
+  restorePageAction,
+  setPageFavoriteAction,
+  trashPageAction,
+} from "@/app/page-actions";
+import { CommandList, type Option } from "@/components/command-list";
+import { DayTag } from "@/components/day-tag";
+import { HighlightedText } from "@/components/highlighted-text";
+import { PageIcon } from "@/components/page-icon";
+import { TaskIcon } from "@/components/task-icon";
+import { useOfferUndo } from "@/components/undo";
+import type { PageSummary } from "@/db/pages";
+import type { List } from "@/db/schema";
+import { COLUMNS, getColumn } from "@/lib/board";
+import { formatDueDate } from "@/lib/due-date";
+import {
+  getAncestors,
+  getPageTitle,
+  getSubtreeIds,
+  listInTreeOrder,
+} from "@/lib/page-tree";
+import { parseQuickAdd } from "@/lib/quick-add";
+import { sortByRecent } from "@/lib/recent";
+import { findByName, getSearchWords } from "@/lib/search";
+import type { TasksChange } from "@/lib/task-changes";
+import { useChangeTasks } from "@/lib/use-change-tasks";
+import { useDuplicatePage } from "@/lib/use-duplicate-page";
+import { addDays } from "@/lib/week";
+
+/** An option that is found by its name. */
+type Action = Omit<Option, "label"> & { name: string };
+
+type ActionsProps = {
+  open: () => void;
+  onBack: () => void;
+  onClose: () => void;
+};
+
+/** Keeps what the text finds, or everything while there is none. */
+function findActions(actions: Action[], text: string): Option[] {
+  const words = getSearchWords(text);
+  const found = words.length
+    ? findByName(actions, words, ({ name }) => name)
+    : actions;
+  return found.map(({ name, ...option }) => ({
+    ...option,
+    label: <HighlightedText text={name} words={words} />,
+  }));
+}
+
+/** Changes the status or the date of a task that was found. */
+export function TaskActions({
+  task,
+  lists,
+  today,
+  open,
+  onBack,
+  onClose,
+}: ActionsProps & { task: FoundTask; lists: List[]; today: string }) {
+  const [text, setText] = useState("");
+  const changeTasks = useChangeTasks({ today, lists });
+  const column = getColumn(task);
+
+  function change(change: TasksChange) {
+    onClose();
+    startTransition(() => changeTasks([task], change));
+  }
+
+  const toDateAction = (name: string, date: string): Action => ({
+    id: `date-${name}`,
+    name,
+    icon: <CalendarArrowUpIcon />,
+    tag: <DayTag date={date}>{formatDueDate(date, today)}</DayTag>,
+    run: () => change({ dueDate: date }),
+  });
+
+  // Read like the end of a new task, so that every date works that works there.
+  const typed =
+    !task.completedAt &&
+    text.trim() &&
+    parseQuickAdd(`x ${text}`, today)?.dueDate;
+  const dates = [
+    { name: "Today", date: today },
+    { name: "Tomorrow", date: addDays(today, 1) },
+    { name: "Next week", date: addDays(today, 7) },
+  ].filter(({ date }) => date !== task.dueDate);
+  const named = findActions(
+    dates.map(({ name, date }) => toDateAction(name, date)),
+    text,
+  );
+
+  return (
+    <CommandList
+      label={`Actions for "${task.title}"`}
+      placeholder="Status or date, such as Friday"
+      subject={{ icon: <TaskIcon task={task} />, title: task.title, onBack }}
+      text={text}
+      onText={setText}
+      empty="Nothing fits. Try a status or a date."
+      sections={[
+        {
+          title: "Date",
+          options:
+            typed && !named.length
+              ? [
+                  {
+                    ...toDateAction("typed", typed),
+                    label: "Move to this day",
+                  },
+                ]
+              : [],
+        },
+        {
+          title: "Status",
+          options: findActions(
+            COLUMNS.filter(({ id }) => id !== column).map(({ id, title }) => ({
+              id,
+              name: title,
+              icon: (
+                <TaskIcon
+                  task={{
+                    dueDate: task.dueDate,
+                    doing: id === "doing",
+                    completedAt: id === "done" ? new Date() : null,
+                  }}
+                />
+              ),
+              run: () => change({ column: id }),
+            })),
+            text,
+          ),
+        },
+        {
+          title: "Move to",
+          options: task.completedAt
+            ? []
+            : [
+                ...named,
+                ...(task.dueDate && !task.repeat
+                  ? findActions(
+                      [
+                        {
+                          id: "no-date",
+                          name: "No date",
+                          icon: <CalendarOffIcon />,
+                          run: () => change({ dueDate: null }),
+                        },
+                      ],
+                      text,
+                    )
+                  : []),
+              ],
+        },
+        {
+          title: "Task",
+          options: findActions(
+            [
+              {
+                id: "open",
+                name: "Show the task",
+                icon: <SquareArrowOutUpRightIcon />,
+                run: open,
+              },
+              {
+                id: "delete",
+                name: "Delete",
+                icon: <Trash2Icon />,
+                run: () => change({ deleted: true }),
+              },
+            ],
+            text,
+          ),
+        },
+      ]}
+      onClose={onClose}
+    />
+  );
+}
+
+/** Copies or marks a page that was found, or leads to where it can move. */
+export function PageActions({
+  page,
+  open,
+  onMove,
+  onBack,
+  onClose,
+}: ActionsProps & { page: PageSummary; onMove: () => void }) {
+  const [text, setText] = useState("");
+  const duplicatePage = useDuplicatePage();
+  const offerUndo = useOfferUndo();
+  const title = getPageTitle(page);
+  const favorite = page.favoritedAt !== null;
+
+  function run(action: () => Promise<void>) {
+    onClose();
+    startTransition(action);
+  }
+
+  return (
+    <CommandList
+      label={`Actions for "${title}"`}
+      placeholder="Find an action"
+      subject={{ icon: <PageIcon icon={page.icon} />, title, onBack }}
+      text={text}
+      onText={setText}
+      empty="Nothing fits."
+      sections={[
+        {
+          title: "Page",
+          titleHidden: true,
+          options: findActions(
+            [
+              {
+                id: "open",
+                name: "Open",
+                icon: <CornerDownRightIcon />,
+                run: open,
+              },
+              // The note of a day stays with its day.
+              ...(page.day
+                ? []
+                : [
+                    {
+                      id: "move",
+                      name: "Move into another page",
+                      icon: <FileSymlinkIcon />,
+                      run: onMove,
+                      more: onMove,
+                    },
+                  ]),
+              {
+                id: "favorite",
+                name: favorite ? "Remove from favorites" : "Add to favorites",
+                icon: favorite ? <StarOffIcon /> : <StarIcon />,
+                run: () => run(() => setPageFavoriteAction(page.id, !favorite)),
+              },
+              {
+                id: "duplicate",
+                name: "Duplicate",
+                icon: <CopyPlusIcon />,
+                run: () => run(() => duplicatePage(page)),
+              },
+              {
+                id: "trash",
+                name: "Move to trash",
+                icon: <Trash2Icon />,
+                run: () =>
+                  run(async () => {
+                    await trashPageAction(page.id);
+                    offerUndo({
+                      message: `Moved "${title}" to the trash`,
+                      undo: () => restorePageAction(page.id),
+                    });
+                  }),
+              },
+            ],
+            text,
+          ),
+        },
+      ]}
+      onClose={onClose}
+    />
+  );
+}
+
+/** Lets the user choose the page that a page moves into. */
+export function MovePageActions({
+  page,
+  pages,
+  recentIds,
+  onBack,
+  onClose,
+}: Omit<ActionsProps, "open"> & {
+  page: PageSummary;
+  pages: PageSummary[];
+  recentIds: string[];
+}) {
+  const [text, setText] = useState("");
+  const offerUndo = useOfferUndo();
+  const title = getPageTitle(page);
+  const words = getSearchWords(text);
+  const excluded = getSubtreeIds(pages, page.id);
+  const targets = listInTreeOrder(pages).filter(
+    ({ id, day }) => !excluded.has(id) && id !== page.parentId && !day,
+  );
+  const found = sortByRecent(
+    words.length ? findByName(targets, words, getPageTitle) : targets,
+    recentIds,
+    ({ id }) => id,
+  );
+
+  function moveTo(target: PageSummary | null) {
+    const siblings = pages.filter(({ parentId }) => parentId === page.parentId);
+    const next = siblings[siblings.indexOf(page) + 1];
+    onClose();
+    startTransition(async () => {
+      const { moved } = await movePageAction(page.id, target?.id ?? null, null);
+      offerUndo(
+        moved
+          ? {
+              message: target
+                ? `Moved "${title}" into "${getPageTitle(target)}"`
+                : `Moved "${title}" to the top level`,
+              undo: async () => {
+                await movePageAction(page.id, page.parentId, next?.id ?? null);
+              },
+            }
+          : { message: "The page was not moved." },
+      );
+    });
+  }
+
+  return (
+    <CommandList
+      label={`Move "${title}" into`}
+      placeholder="Move into page"
+      subject={{ icon: <PageIcon icon={page.icon} />, title, onBack }}
+      text={text}
+      onText={setText}
+      empty={words.length ? "No page found." : "There is no page to move into."}
+      sections={[
+        {
+          title: "Move into",
+          options: [
+            ...(page.parentId && !words.length
+              ? [
+                  {
+                    id: "top",
+                    icon: <CornerLeftUpIcon />,
+                    label: "Top level",
+                    run: () => moveTo(null),
+                  },
+                ]
+              : []),
+            ...found.map((target) => ({
+              id: target.id,
+              icon: <PageIcon icon={target.icon} />,
+              label: (
+                <HighlightedText text={getPageTitle(target)} words={words} />
+              ),
+              detail: getAncestors(pages, target.id)
+                .map(getPageTitle)
+                .join(" / "),
+              run: () => moveTo(target),
+            })),
+          ],
+        },
+      ]}
+      onClose={onClose}
+    />
+  );
+}

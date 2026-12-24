@@ -148,7 +148,7 @@ stays neutral. Depth, type and spacing do the work.
 
 ## 5. Navigation
 
-- [ ] **Command menu:** it also changes the status and the date of a found task, moves
+- [x] **Command menu:** it also changes the status and the date of a found task, moves
       pages and switches the theme. Recent things come first.
 - [ ] **All shortcuts:** `?` shows them, grouped by view, and only those that exist.
 - [ ] **Go to a view:** `g` followed by a letter opens board, week, month and pages.
@@ -252,3 +252,7 @@ stays neutral. Depth, type and spacing do the work.
 - Code has only four colors and a gray one for comments, about half as strong as those of
   the days, so that no one takes them for a day. A language is never guessed: it is chosen,
   or typed after the three backticks.
+- In the command menu, the right arrow key shows what can be done with a task or page,
+  one level deeper, and `Esc` leads back one level. A date is typed as in a new task.
+  What is recent is remembered in the browser only, also views and commands, but a name
+  that starts with what was typed still comes first.

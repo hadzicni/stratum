@@ -112,7 +112,9 @@ unless you choose another one.
 `Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
 and text, tasks by their title, notes and steps, and lists by their name, and jumps to
 them. Whatever you type can also become a new page or a task, such as "Call Anna
-tomorrow". While text in a page is selected, `Cmd+K` adds a link instead.
+tomorrow". `→` shows what can be done with a task or page that was found: change its
+status, type a date such as "Friday", or move the page into another one. What you used
+last comes first. While text in a page is selected, `Cmd+K` adds a link instead.
 `/` opens the search too.
 
 Users create an account with email and password and only see their own tasks. A
