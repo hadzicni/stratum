@@ -45,12 +45,19 @@ describe("getShownMonth", () => {
     expect(getShownMonth("2027-02", TODAY)).toBe("2027-02");
   });
 
-  it.each([undefined, "", "2027", "2027-13", "2027-2", "0000-01", ["2027-01"]])(
-    "shows this month for %j",
-    (month) => {
-      expect(getShownMonth(month, TODAY)).toBe("2026-12");
-    },
-  );
+  it.each([
+    undefined,
+    "",
+    "2027",
+    "2027-13",
+    "2027-2",
+    "0000-01",
+    "8999-12",
+    "9999-12",
+    ["2027-01"],
+  ])("shows this month for %j", (month) => {
+    expect(getShownMonth(month, TODAY)).toBe("2026-12");
+  });
 });
 
 describe("getMonthHref and getMonthTitle", () => {

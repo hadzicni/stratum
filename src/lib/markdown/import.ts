@@ -1,29 +1,22 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { parsePageContent } from "@/lib/editor/content";
+import { MAX_CONTENT_LENGTH, parsePageContent } from "@/lib/editor/content";
 import { pageFromMarkdown } from "@/lib/markdown/from-markdown";
-import {
-  MAX_IMPORT_FILES,
-  MAX_IMPORT_LENGTH,
-  PAGE_FILE,
-  type ImportFile,
-} from "@/lib/markdown/import-limits";
+import { PAGE_FILE, type ImportFile } from "@/lib/markdown/import-limits";
 import { resolveLink } from "@/lib/markdown/paths";
 
-export type NewPage = {
+/** A page as it is sent. The order among those with the same parent is theirs. */
+export type PlannedPage = {
   id: string;
   parentId: string | null;
-  /** The place among the pages with the same parent. */
-  position: number;
   title: string;
   icon: string | null;
   content: JSONContent | null;
-  text: string;
 };
 
 export type PlannedImport = {
   /** Each page comes after the one it is in. */
-  pages: NewPage[];
+  pages: PlannedPage[];
   /** The names of files that could not be read. */
   failed: string[];
 };
@@ -38,41 +31,47 @@ type Entry = {
 
 const { compare } = new Intl.Collator("en", { numeric: true });
 
-/** Makes a page of each file, inside the page or folder that its path has it in. */
-export function planImport(files: ImportFile[]): PlannedImport {
+/** How long the browser may be busy before it can draw again. */
+const BUSY_FOR_MS = 30;
+
+/**
+ * Makes a page of each file, inside the page or folder that its path has it in. This is
+ * done in the browser, because some Markdown takes very long to read.
+ */
+export async function planImport(files: ImportFile[]): Promise<PlannedImport> {
   const entries = createEntries(withoutSharedFolder(files));
   const inside = Map.groupBy(entries, ({ parent }) => parent);
   const idsByPath = new Map(
     entries.flatMap(({ file, id }) => (file ? [[file.path, id]] : [])),
   );
-  const pages: NewPage[] = [];
+  const pages: PlannedPage[] = [];
   const failed: string[] = [];
-  const addInside = (parent: Entry | null) =>
-    inside
-      .get(parent)
-      ?.sort((a, b) => compare(a.name, b.name))
-      .forEach((entry, position) => {
-        const page = readPage(entry, idsByPath);
-        if (!page) {
-          failed.push(entry.name);
-        }
-        // What is inside a page that failed still needs its place.
-        if (page || inside.has(entry)) {
-          pages.push({
-            ...(page ?? {
-              title: entry.name,
-              icon: null,
-              content: null,
-              text: "",
-            }),
-            id: entry.id,
-            parentId: parent?.id ?? null,
-            position,
-          });
-          addInside(entry);
-        }
-      });
-  addInside(null);
+  let since = performance.now();
+
+  async function addInside(parent: Entry | null) {
+    const entries = inside.get(parent)?.sort((a, b) => compare(a.name, b.name));
+    for (const entry of entries ?? []) {
+      if (performance.now() - since > BUSY_FOR_MS) {
+        await new Promise((resolve) => setTimeout(resolve));
+        since = performance.now();
+      }
+      const page = readPage(entry, idsByPath);
+      if (!page) {
+        failed.push(entry.name);
+      }
+      // What is inside a page that failed still needs its place.
+      if (page || inside.has(entry)) {
+        pages.push({
+          ...(page ?? pageFromMarkdown("", entry.name)),
+          id: entry.id,
+          parentId: parent?.id ?? null,
+        });
+        await addInside(entry);
+      }
+    }
+  }
+
+  await addInside(null);
   return { pages, failed };
 }
 
@@ -91,8 +90,8 @@ function createEntries(files: ImportFile[]): Entry[] {
       name: withoutIds(path.slice(path.lastIndexOf("/") + 1)),
       file,
     };
-    // "a.md" and "a.txt" are two pages.
-    entries.set(entries.has(path) ? file!.path : path, entry);
+    // "a.md" and "a.txt" are two pages, and so are two files from different archives.
+    entries.set(entries.has(path) ? entry.id : path, entry);
     if (!byName.has(withoutIds(path))) {
       byName.set(withoutIds(path), entry);
     }
@@ -126,7 +125,12 @@ function createEntries(files: ImportFile[]): Entry[] {
 /** Leaves out folders that everything is in, and what an export has besides pages. */
 function withoutSharedFolder(files: ImportFile[]): ImportFile[] {
   let current = files.map(({ path, text }) => ({
-    path: path.normalize("NFC"),
+    path: path
+      .normalize("NFC")
+      .replaceAll("\0", "")
+      .split("/")
+      .filter((part) => part && part !== ".")
+      .join("/"),
     text,
   }));
   if (
@@ -154,7 +158,10 @@ function withoutSharedFolder(files: ImportFile[]): ImportFile[] {
 function readPage(
   { name, file }: Entry,
   idsByPath: ReadonlyMap<string, string>,
-): Pick<NewPage, "title" | "icon" | "content" | "text"> | null {
+): Pick<PlannedPage, "title" | "icon" | "content"> | null {
+  if (file && file.text.length > MAX_CONTENT_LENGTH) {
+    return null;
+  }
   try {
     const page = pageFromMarkdown(file?.text ?? "", name, {
       getPageId(url) {
@@ -165,43 +172,12 @@ function readPage(
       },
     });
     if (!page.content) {
-      return { ...page, text: "" };
+      return page;
     }
     const result = parsePageContent(JSON.stringify(page.content));
-    return "error" in result ? null : { ...page, ...result };
+    return "error" in result ? null : { ...page, content: result.content };
   } catch {
     // Something nested deeper than can be read.
     return null;
   }
-}
-
-/** Checks files as sent by a browser. */
-export function parseImportFiles(value: unknown): ImportFile[] | null {
-  if (
-    !Array.isArray(value) ||
-    value.length === 0 ||
-    value.length > MAX_IMPORT_FILES
-  ) {
-    return null;
-  }
-  const files: ImportFile[] = [];
-  let length = 0;
-  for (const file of value) {
-    const { path, text } = (file ?? {}) as Partial<ImportFile>;
-    if (
-      typeof path !== "string" ||
-      typeof text !== "string" ||
-      path.length > 1000 ||
-      !PAGE_FILE.test(path)
-    ) {
-      return null;
-    }
-    length += text.length;
-    const parts = path.split("/").filter((part) => part && part !== ".");
-    if (parts.length === 0 || parts.length > 20 || length > MAX_IMPORT_LENGTH) {
-      return null;
-    }
-    files.push({ path: parts.join("/"), text });
-  }
-  return files;
 }

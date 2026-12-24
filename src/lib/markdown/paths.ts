@@ -12,8 +12,9 @@ export function toFileName(title: string): string {
   ]
     .slice(0, MAX_LENGTH)
     .join("")
-    // Windows does not take a dot or space at the end, and one at the start hides.
-    .replace(/^[. ]+|[. ]+$/g, "");
+    // Windows does not take a dot or space at the end, and one at the start hides. With
+    // ".md", a file could have the name of the folder of another page.
+    .replace(/^[. ]+|(\.md|[. ])+$/gi, "");
   return name || UNTITLED;
 }
 

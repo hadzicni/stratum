@@ -177,10 +177,20 @@ const ENTITIES: Record<string, string> = {
   nbsp: " ",
 };
 
+/** Without a pattern, which would take long for a lot of spaces. */
+const joinLines = (value: string) =>
+  value
+    .split("\n")
+    .map((line, index, { length }) => {
+      const end = index < length - 1 ? line.trimEnd() : line;
+      return index > 0 ? end.trimStart() : end;
+    })
+    .join(" ");
+
 const stripHtml = (value: string) =>
   value
     .replace(/<!--[^]*?(?:-->|$)/g, "")
-    .replace(/<\/?[a-z][^>]*>/gi, " ")
+    .replace(/<\/?[a-z][^<>]*>/gi, " ")
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name])
     .replace(/\s+/g, " ")
     .trim();
@@ -388,7 +398,7 @@ function toInline(children: PhrasingContent[], state: State): JSONContent[] {
     for (const node of nodes) {
       switch (node.type) {
         case "text":
-          addText(node.value.replace(/\s*\n\s*/g, " "), marks);
+          addText(joinLines(node.value), marks);
           break;
         case "inlineCode":
           // Nothing else can be on code.

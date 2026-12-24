@@ -17,8 +17,11 @@ type AttributeCheck = (attrs: Attrs) => boolean;
 const isIntegerBetween = (value: unknown, min: number, max: number) =>
   Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
 
-const isMention: AttributeCheck = ({ id, title }) =>
-  isId(id) && typeof title === "string" && title.length <= MAX_TITLE_LENGTH;
+/** Counts like the check of a title, where an emoji is one character. */
+const isTitle = (value: unknown) =>
+  typeof value === "string" && [...value].length <= MAX_TITLE_LENGTH;
+
+const isMention: AttributeCheck = ({ id, title }) => isId(id) && isTitle(title);
 
 const isCell: AttributeCheck = ({ colspan, rowspan, colwidth }) =>
   colspan === 1 && rowspan === 1 && colwidth === null;
@@ -36,10 +39,7 @@ const CHECKS: Record<string, AttributeCheck> = {
   toggle: ({ open }) => typeof open === "boolean",
   tableCell: isCell,
   tableHeader: isCell,
-  task: ({ id, text }) =>
-    (id === null || isId(id)) &&
-    typeof text === "string" &&
-    text.length <= MAX_TITLE_LENGTH,
+  task: ({ id, text }) => (id === null || isId(id)) && isTitle(text),
   pageMention: isMention,
   taskMention: isMention,
   link: ({ href }) => isSafeLink(href),
@@ -60,11 +60,19 @@ function isTooDeep(value: unknown): boolean {
 }
 
 /** Removes characters that PostgreSQL cannot store. */
+const clean = (text: string) => text.toWellFormed().replaceAll("\0", "\uFFFD");
+
 function cleanText(node: JSONContent): JSONContent {
   return {
     ...node,
-    ...(node.text !== undefined && {
-      text: node.text.toWellFormed().replaceAll("\0", "\uFFFD"),
+    ...(node.text !== undefined && { text: clean(node.text) }),
+    ...(node.attrs && {
+      attrs: Object.fromEntries(
+        Object.entries(node.attrs).map(([name, value]) => [
+          name,
+          typeof value === "string" ? clean(value) : value,
+        ]),
+      ),
     }),
     ...(node.content && { content: node.content.map(cleanText) }),
   };
@@ -106,11 +114,11 @@ export function parsePageContent(
     });
     return {
       content: cleanText(doc.toJSON()),
-      text: cleanText({
-        text: doc.textBetween(0, doc.content.size, "\n", ({ type }) =>
+      text: clean(
+        doc.textBetween(0, doc.content.size, "\n", ({ type }) =>
           type.name === "hardBreak" ? "\n" : "",
         ),
-      }).text!,
+      ),
     };
   } catch {
     return { error: "Invalid page content." };

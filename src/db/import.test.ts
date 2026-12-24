@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import { planImport } from "@/lib/markdown/import";
+import { parseNewPages } from "@/lib/markdown/new-pages";
 import { buildPageTree } from "@/lib/page-tree";
 
 import { importPages } from "./import";
@@ -24,12 +25,12 @@ afterAll(async () => {
 
 it("adds pages after the others, which can be found and are linked", async () => {
   await createPage(userId, { parentId: null, title: "Before" });
-  const { pages } = planImport([
+  const { pages } = await planImport([
     { path: "Trip.md", text: "# 🏔️ Trip\n\nBy train" },
     { path: "Trip/Budget.md", text: "# Budget\n\nFor the [trip](../Trip.md)" },
     { path: "Books.md", text: "" },
   ]);
-  await importPages(userId, pages);
+  await importPages(userId, (await parseNewPages(pages))!);
 
   const tree = buildPageTree(await listPages(userId));
   expect(tree.map(({ title }) => title)).toEqual(["Before", "Books", "Trip"]);

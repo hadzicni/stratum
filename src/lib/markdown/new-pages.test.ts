@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+
+import { parseNewPages } from "./new-pages";
+
+const id = (digit: number) =>
+  `a0000000-0000-4000-8000-00000000000${digit}` as const;
+const page = { parentId: null, title: "Trip", icon: null, content: null };
+const text = (value: string) => ({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: value }] }],
+});
+
+describe("parseNewPages", () => {
+  it("gives each page its place and its words", async () => {
+    expect(
+      await parseNewPages([
+        { ...page, id: id(1), icon: "🏔️" },
+        { ...page, id: id(2), parentId: id(1), content: text("By train") },
+        { ...page, id: id(3), title: " Books " },
+        { ...page, id: id(4), parentId: id(1) },
+      ]),
+    ).toMatchObject([
+      { id: id(1), position: 0, icon: "🏔️", text: "" },
+      { id: id(2), position: 0, parentId: id(1), text: "By train" },
+      { id: id(3), position: 1, title: "Books" },
+      { id: id(4), position: 1, parentId: id(1) },
+    ]);
+  });
+
+  it.each([
+    ["nothing", []],
+    ["no list", { id: id(1) }],
+    ["no page", [null]],
+    ["an invalid ID", [{ ...page, id: "1" }]],
+    ["the same ID twice", Array(2).fill({ ...page, id: id(1) })],
+    ["an unknown parent", [{ ...page, id: id(1), parentId: id(2) }]],
+    ["a page in itself", [{ ...page, id: id(1), parentId: id(1) }]],
+    ["no parent", [{ ...page, id: id(1), parentId: undefined }]],
+    ["a long title", [{ ...page, id: id(1), title: "x".repeat(201) }]],
+    ["a word as icon", [{ ...page, id: id(1), icon: "x" }]],
+    ["no icon", [{ ...page, id: id(1), icon: undefined }]],
+    ["an unknown block", [{ ...page, id: id(1), content: { type: "x" } }]],
+    ["no content", [{ ...page, id: id(1), content: undefined }]],
+    ["too many", Array(2001).fill({ ...page, id: id(1) })],
+  ])("refuses %s", async (_, value) => {
+    expect(await parseNewPages(value)).toBeNull();
+  });
+});

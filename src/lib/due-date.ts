@@ -1,7 +1,10 @@
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-/** Returns a calendar date (YYYY-MM-DD) from the year 2000 on, or null. */
+/**
+ * Returns a calendar date (YYYY-MM-DD) from the year 2000 on, or null. It ends early
+ * enough to count on from the last one, since a year has four digits.
+ */
 export function parseDueDate(value: unknown): string | null {
   if (typeof value !== "string" || !DATE_PATTERN.test(value)) {
     return null;
@@ -10,7 +13,7 @@ export function parseDueDate(value: unknown): string | null {
   // Date turns days that do not exist, such as February 30, into other days.
   const exists =
     !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-  return exists && value >= "2000-01-01" ? value : null;
+  return exists && value >= "2000-01-01" && value < "9000-01-01" ? value : null;
 }
 
 /** Formats a calendar date, with the year only if it differs from today's. */

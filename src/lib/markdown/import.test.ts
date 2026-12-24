@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { createArchive } from "./archive";
-import { parseImportFiles, planImport, type NewPage } from "./import";
+import { planImport, type PlannedPage } from "./import";
 import type { ImportFile } from "./import-limits";
 
 const files = (texts: Record<string, string>): ImportFile[] =>
   Object.entries(texts).map(([path, text]) => ({ path, text }));
 
 /** Writes the tree as text, such as "Trip(Budget) Books". */
-function print(pages: NewPage[], parentId: string | null = null): string {
+function print(pages: PlannedPage[], parentId: string | null = null): string {
   return pages
     .filter((page) => page.parentId === parentId)
-    .sort((a, b) => a.position - b.position)
     .map(({ id, title }) => {
       const inside = print(pages, id);
       return inside ? `${title}(${inside})` : title;
@@ -22,8 +21,8 @@ function print(pages: NewPage[], parentId: string | null = null): string {
 const plan = (texts: Record<string, string>) => planImport(files(texts));
 
 describe("planImport", () => {
-  it("puts pages inside each other, as their folders are", () => {
-    const { pages, failed } = plan({
+  it("puts pages inside each other, as their folders are", async () => {
+    const { pages, failed } = await plan({
       "Trip/Budget/Food.md": "# Food",
       "Trip/Budget.md": "# Budget",
       "Trip.md": "# Trip",
@@ -41,39 +40,63 @@ describe("planImport", () => {
     );
   });
 
-  it("makes a page of a folder that has none, but not of one around everything", () => {
+  it("makes a page of a folder that has none, but not of one around everything", async () => {
     expect(
       print(
-        plan({
-          "notes/work/Plan.md": "",
-          "notes/work/ideas/One.md": "",
-          "notes/Home.md": "",
-        }).pages,
+        (
+          await plan({
+            "notes/work/Plan.md": "",
+            "notes/work/ideas/One.md": "",
+            "notes/Home.md": "",
+          })
+        ).pages,
       ),
     ).toBe("Home work(ideas(One) Plan)");
   });
 
-  it("knows the IDs that other apps add to names", () => {
+  it("knows the IDs that other apps add to names", async () => {
     const id = (digit: string) => digit.repeat(32);
     expect(
       print(
-        plan({
-          [`Trip ${id("a")}.md`]: "",
-          [`Trip/Budget ${id("b")}.md`]: "",
-          [`Trip/Budget/Food ${id("c")}.md`]: "",
-          [`Old ${id("d")}.md`]: "",
-          [`Old ${id("d")}/Inside ${id("e")}.md`]: "",
-        }).pages,
+        (
+          await plan({
+            [`Trip ${id("a")}.md`]: "",
+            [`Trip/Budget ${id("b")}.md`]: "",
+            [`Trip/Budget/Food ${id("c")}.md`]: "",
+            [`Old ${id("d")}.md`]: "",
+            [`Old ${id("d")}/Inside ${id("e")}.md`]: "",
+          })
+        ).pages,
       ),
     ).toBe("Old(Inside) Trip(Budget(Food))");
   });
 
-  it("keeps two files with the same name", () => {
-    expect(print(plan({ "a.md": "", "a.txt": "" }).pages)).toBe("a a");
+  it("keeps two files with the same name", async () => {
+    expect(print((await plan({ "a.md": "", "a.txt": "" })).pages)).toBe("a a");
   });
 
-  it("links the new pages to each other", () => {
-    const { pages } = plan({
+  it("keeps files from different archives with the same path", async () => {
+    const { pages } = await planImport(
+      ["One", "Two", "Three"].map((title) => ({
+        path: "/./README.md",
+        text: `# ${title}`,
+      })),
+    );
+    expect(print(pages)).toBe("One Two Three");
+  });
+
+  it("does not take long for a lot of spaces or open brackets", async () => {
+    const start = performance.now();
+    const { failed } = await plan({
+      "Spaces.md": `a${" ".repeat(200_000)}b`,
+      "Html.md": `<details><summary>${"<a".repeat(100_000)}</summary>\n\nx\n\n</details>`,
+    });
+    expect(failed).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+
+  it("links the new pages to each other", async () => {
+    const { pages } = await plan({
       "Café.md": "# Café\n\nSee [the list](Caf%C3%A9/List.md) or [web](x.md).",
       "Café/List.md": "# List\n\n[Back](../Café.md)".normalize("NFD"),
     });
@@ -87,11 +110,10 @@ describe("planImport", () => {
     expect(list.content?.content?.[0].content).toEqual([
       { type: "pageMention", attrs: { id: cafe.id, title: "Back" } },
     ]);
-    expect(list.text).toBe("");
   });
 
-  it("names what cannot be read, and keeps the place of what is inside", () => {
-    const { pages, failed } = plan({
+  it("names what cannot be read, and keeps the place of what is inside", async () => {
+    const { pages, failed } = await plan({
       "Deep.md": "> ".repeat(80) + "Text",
       "Deep/Inside.md": "Text",
       "Long.md": "x".repeat(600_000),
@@ -101,7 +123,7 @@ describe("planImport", () => {
     expect(failed).toEqual(["Deep", "Long"]);
   });
 
-  it("reads the pages of an export again", () => {
+  it("reads the pages of an export again", async () => {
     const page = { icon: null, content: null, day: null, parentId: null };
     const archive = createArchive({
       pages: [
@@ -114,30 +136,9 @@ describe("planImport", () => {
       lists: [],
       timeZone: "UTC",
     });
-    const { pages } = plan({ ...archive, "tasks.md": "# Tasks" });
+    const { pages } = await plan({ ...archive, "tasks.md": "# Tasks" });
 
     expect(print(pages)).toBe("Trip(Budget: 1/2)");
     expect(pages[0].icon).toBe("🏔️");
-  });
-});
-
-describe("parseImportFiles", () => {
-  it("takes paths apart and leaves nothing empty in them", () => {
-    expect(parseImportFiles([{ path: "/a/./b.md", text: "" }])).toEqual([
-      { path: "a/b.md", text: "" },
-    ]);
-  });
-
-  it.each([
-    [[]],
-    ["a.md"],
-    [[null]],
-    [[{ path: "a.md" }]],
-    [[{ path: "a.png", text: "" }]],
-    [[{ path: `${"a/".repeat(30)}a.md`, text: "" }]],
-    [[{ path: "a.md", text: "x".repeat(5_000_001) }]],
-    [Array.from({ length: 501 }, () => ({ path: "a.md", text: "" }))],
-  ])("refuses %#", (value) => {
-    expect(parseImportFiles(value)).toBeNull();
   });
 });

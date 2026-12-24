@@ -19,6 +19,9 @@ function createAuth() {
     user: { deleteUser: { enabled: true } },
     // Often enough to say on which day a device was used last.
     session: { updateAge: 60 * 60 },
+    // Nothing uses them: one tells whether a password is right, without the limit below,
+    // and the other gives away the tokens of all sessions.
+    disabledPaths: ["/verify-password", "/list-sessions"],
     rateLimit: {
       // Also takes a password, but is not limited like the others by default.
       customRules: { "/delete-user": { window: 10, max: 3 } },
