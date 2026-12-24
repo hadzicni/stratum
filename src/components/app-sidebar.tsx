@@ -33,7 +33,7 @@ export function AppSidebar() {
           <UserLists />
         </Suspense>
       </div>
-      <footer className="flex shrink-0 items-center gap-1 border-t border-sidebar-border p-2">
+      <footer className="flex shrink-0 items-center gap-1 px-2 pt-2 pb-1">
         <Suspense fallback={<div className="flex-1" />}>
           <UserMenu />
         </Suspense>

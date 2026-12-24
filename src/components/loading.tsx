@@ -4,7 +4,7 @@ const Bar = ({ className }: { className?: string }) => (
   <div className={cn("h-3.5 rounded-sm bg-muted", className)} />
 );
 
-const LAYERS = [["w-3/5", "w-2/5", "w-1/2"], ["w-1/2", "w-2/3"], ["w-2/5"]];
+const GROUPS = [["w-3/5", "w-2/5", "w-1/2"], ["w-1/2", "w-2/3"], ["w-2/5"]];
 
 /** The outline of a view with tasks. */
 export function LoadingTasks({
@@ -20,17 +20,13 @@ export function LoadingTasks({
       <span className="sr-only">Loading tasks…</span>
       <div aria-hidden="true">
         {title && <Bar className="mb-7 h-9 w-48 rounded-md" />}
-        {form && <Bar className="mb-7 h-11 rounded-lg" />}
-        {LAYERS.map((rows, index) => (
-          <div
-            key={index}
-            className="relative space-y-4 pt-1 pb-7 pl-6 sm:pl-8"
-          >
-            <div className="core-segment absolute top-0 -bottom-1 left-0 w-2.5 bg-muted" />
+        {form && <Bar className="mb-8 h-13 rounded-xl" />}
+        {GROUPS.map((rows, index) => (
+          <div key={index} className="space-y-5 pt-1 pb-8">
             <Bar className="w-20" />
             {rows.map((width) => (
               <div key={width} className="flex items-center gap-3">
-                <Bar className="size-[1.125rem] rounded-[5px]" />
+                <Bar className="size-5 rounded-full" />
                 <Bar className={width} />
               </div>
             ))}
@@ -46,7 +42,7 @@ export function LoadingPage() {
   return (
     <div role="status" className="loading">
       <span className="sr-only">Loading page…</span>
-      <div aria-hidden="true" className="space-y-3.5 pt-8 md:pt-14">
+      <div aria-hidden="true" className="space-y-3.5 pt-8 md:pt-2">
         <Bar className="mb-8 h-9 w-3/5 rounded-md" />
         <Bar className="w-full" />
         <Bar className="w-11/12" />

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /** The frame around the fields of a task. */
 export const composerClass =
-  "overflow-hidden rounded-lg border border-input bg-card transition-[border-color,box-shadow] focus-within:border-ring focus-within:shadow-[0_0_0_1px_var(--ring)]";
+  "overflow-hidden rounded-xl border border-input bg-card shadow-resting transition-[border-color,box-shadow] focus-within:border-ring focus-within:shadow-[0_0_0_1px_var(--ring)]";
 
 type TaskFieldsProps = {
   values: TaskInput;
@@ -22,6 +22,7 @@ type TaskFieldsProps = {
   lists: List[];
   titleLabel: string;
   titleRef?: Ref<HTMLInputElement>;
+  titleClassName?: string;
   placeholder?: string;
   autoFocus?: boolean;
   errorId: string;
@@ -37,6 +38,7 @@ export function TaskFields({
   lists,
   titleLabel,
   titleRef,
+  titleClassName,
   placeholder,
   autoFocus,
   errorId,
@@ -48,7 +50,10 @@ export function TaskFields({
     <>
       <Input
         ref={titleRef}
-        className="h-11 rounded-none border-0 bg-transparent px-3.5 font-medium text-ellipsis placeholder:font-normal focus-visible:outline-none"
+        className={cn(
+          "h-13 rounded-none border-0 bg-transparent px-3.5 font-medium text-ellipsis placeholder:font-normal focus-visible:outline-none",
+          titleClassName,
+        )}
         aria-label={titleLabel}
         aria-describedby={errorId}
         aria-invalid={invalid || undefined}

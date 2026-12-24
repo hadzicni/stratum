@@ -44,7 +44,7 @@ export function PageHeader({
 
   return (
     <header className="group/header">
-      <div className="mb-3 flex min-h-8 items-center gap-1 max-md:-mt-4 md:mb-6">
+      <div className="mb-3 flex min-h-8 items-center gap-1 max-md:-mt-4 md:absolute md:inset-x-4 md:top-3 md:mb-0 md:pl-2">
         <nav
           aria-label="Path"
           className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground"
@@ -104,7 +104,7 @@ export function PageHeader({
         )}
       </div>
       {readOnly ? (
-        icon && <PageIcon icon={icon} className="mb-3 size-12 text-[2.75rem]" />
+        icon && <PageIcon icon={icon} className="mb-4 size-14 text-[3.25rem]" />
       ) : (
         <Popover open={pickingIcon} onOpenChange={setPickingIcon}>
           <PopoverTrigger
@@ -113,7 +113,7 @@ export function PageHeader({
               icon ? (
                 <button
                   type="button"
-                  className="mb-3 -ml-1.5 rounded-lg p-1.5 transition-colors hover:bg-muted"
+                  className="mb-2.5 -ml-1.5 rounded-xl p-1.5 transition-colors hover:bg-muted"
                 />
               ) : (
                 <Button
@@ -125,7 +125,7 @@ export function PageHeader({
             }
           >
             {icon ? (
-              <PageIcon icon={icon} className="size-12 text-[2.75rem]" />
+              <PageIcon icon={icon} className="size-14 text-[3.25rem]" />
             ) : (
               <>
                 <SmilePlusIcon />

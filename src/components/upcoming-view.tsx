@@ -1,9 +1,8 @@
 import { DateSync } from "@/components/date-sync";
-import { EmptyLayer, TaskLayer } from "@/components/task-layer";
+import { DayGroup, EmptyState } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { listUpcomingTasks } from "@/db/tasks";
-import { formatDueDate, isTomorrow } from "@/lib/due-date";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 
@@ -20,22 +19,15 @@ export async function UpcomingView() {
     <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <EmptyLayer title="Nothing is planned after today">
+        <EmptyState title="Nothing is planned after today">
           Tasks with a later date appear here, such as &ldquo;Call Anna
           tomorrow&rdquo;.
-        </EmptyLayer>
+        </EmptyState>
       )}
-      {[...days].map(([date, dayTasks], index) => (
-        <TaskLayer
-          key={date}
-          depth={index}
-          title={
-            isTomorrow(date, today) ? "Tomorrow" : formatDueDate(date, today)
-          }
-          detail={isTomorrow(date, today) && formatDueDate(date, today)}
-        >
+      {[...days].map(([date, dayTasks]) => (
+        <DayGroup key={date} date={date} today={today}>
           <TaskList tasks={dayTasks} lists={lists} today={today} hideDueDate />
-        </TaskLayer>
+        </DayGroup>
       ))}
     </div>
   );

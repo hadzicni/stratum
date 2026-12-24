@@ -1,5 +1,5 @@
+import { AuthPreview } from "@/components/auth-preview";
 import { Logo } from "@/components/logo";
-import { Strata } from "@/components/strata";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -13,9 +13,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
       </main>
-      <div className="relative h-28 overflow-hidden bg-sidebar sm:h-40 lg:h-auto lg:flex-1">
-        <Strata className="absolute inset-0 size-full" />
-      </div>
+      <AuthPreview />
     </div>
   );
 }

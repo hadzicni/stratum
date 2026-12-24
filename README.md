@@ -1,7 +1,7 @@
 # Stratum
 
-A calm workspace for pages and tasks. Stratum means layer: tasks lie in layers
-by day, and pages nest inside each other.
+A calm workspace for pages and tasks. Tasks are arranged by day, and pages
+nest inside each other.
 
 The sidebar leads to every view. On a phone it opens with the menu button.
 

@@ -41,6 +41,8 @@ export function ViewNav() {
 export function ViewLinks({ pathname }: { pathname?: string }) {
   const openMenu = useOpenOnClick();
   const searchProps = {
+    className:
+      "mb-3 border border-sidebar-border bg-card/60 text-muted-foreground hover:bg-card",
     hint: <CommandMenuHint />,
     ...openMenu,
   };

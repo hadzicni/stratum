@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDueDate, isTomorrow, parseDueDate } from "./due-date";
+import {
+  formatDueDate,
+  getDayParts,
+  isTomorrow,
+  parseDueDate,
+} from "./due-date";
 
 describe("parseDueDate", () => {
   it.each(["2026-12-24", "2028-02-29", "2000-01-01", "9999-12-31"])(
@@ -32,6 +37,19 @@ describe("formatDueDate", () => {
   it("shows the year only if it differs", () => {
     expect(formatDueDate("2026-12-25", "2026-12-24")).toBe("Fri, Dec 25");
     expect(formatDueDate("2027-01-01", "2026-12-24")).toBe("Fri, Jan 1, 2027");
+  });
+});
+
+describe("getDayParts", () => {
+  it("splits off the day and shows the year only if it differs", () => {
+    expect(getDayParts("2026-12-05", "2026-12-04")).toEqual({
+      day: "5",
+      rest: "Sat, Dec",
+    });
+    expect(getDayParts("2027-01-01", "2026-12-24")).toEqual({
+      day: "1",
+      rest: "Fri, Jan 2027",
+    });
   });
 });
 

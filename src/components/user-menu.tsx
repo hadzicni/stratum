@@ -17,7 +17,7 @@ export async function UserMenu() {
       >
         <span
           aria-hidden="true"
-          className="grid size-5 shrink-0 place-items-center rounded-sm bg-stratum-5 text-xs font-semibold text-white"
+          className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background"
         >
           {[...user.name][0]?.toUpperCase()}
         </span>

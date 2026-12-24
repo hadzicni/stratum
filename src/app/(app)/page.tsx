@@ -10,7 +10,7 @@ export default function TodayPage() {
     <>
       <ViewTitle
         detail={
-          <p className="mt-1 min-h-[1.5em] text-muted-foreground">
+          <p className="min-h-[1.35em] text-lg font-bold text-muted-foreground/80 sm:min-h-[1.1em] sm:text-title">
             <Suspense>
               <TodayDate />
             </Suspense>
