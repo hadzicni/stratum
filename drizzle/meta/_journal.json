@@ -78,6 +78,13 @@
       "when": 1798106633101,
       "tag": "0010_allow_tasks_without_date",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798111130710,
+      "tag": "0011_add_task_steps",
+      "breakpoints": true
     }
   ]
 }

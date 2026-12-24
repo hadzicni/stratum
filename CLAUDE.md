@@ -142,6 +142,8 @@ the tasks with a date, as seven strips, one of them open.
 - The status of a task is its column on the board: `getColumn()` derives it from
   `completedAt` and `doing`. Change it with `moveOnBoardAction()`; `placeTask()` keeps
   the order. A list is the same board with only its tasks.
+- The steps of a task are in `tasks.steps`, which `parseSteps()` checks. Only
+  `setStepDone()` changes one of them alone.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
   the series of a repeating task. `updateTask()` starts a new one.
 - A click on a task opens `TaskDialog`, wherever `TaskItem` shows it. Both dialogs share

@@ -1,0 +1,1 @@
+ALTER TABLE "tasks" ADD COLUMN "steps" jsonb DEFAULT '[]'::jsonb NOT NULL;

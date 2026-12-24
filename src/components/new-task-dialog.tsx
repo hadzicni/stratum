@@ -23,6 +23,7 @@ import type { List } from "@/db/schema";
 import { formatDueDate, parseDueDate } from "@/lib/due-date";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
+import type { Step } from "@/lib/task-input";
 
 type NewTaskProps = { today: string; lists: List[] };
 
@@ -86,6 +87,7 @@ function NewTaskForm({
   const offerUndo = useOfferUndo();
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
+  const [steps, setSteps] = useState<Step[]>([]);
   // Unset until the user picks a date, so the default follows the day. Null is a
   // choice too: the user picked "No date".
   const [pickedDate, setPickedDate] = useState<string | null>();
@@ -120,6 +122,7 @@ function NewTaskForm({
         dueDate,
         repeat,
         listId,
+        steps,
       });
       if (id) {
         onClose();
@@ -142,10 +145,11 @@ function NewTaskForm({
       <TaskFields
         lists={lists}
         today={today}
-        values={{ title, notes, dueDate, repeat, listId }}
+        values={{ title, notes, dueDate, repeat, listId, steps }}
         onChange={(values) => {
           setTitle(values.title);
           setNotes(values.notes);
+          setSteps(values.steps ?? []);
           setPickedListId(values.listId);
           if (values.dueDate !== dueDate) {
             setPickedDate(values.dueDate);

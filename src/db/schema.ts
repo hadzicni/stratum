@@ -18,6 +18,7 @@ import {
 import type { JSONContent } from "@tiptap/core";
 
 import { REPEATS } from "@/lib/repeat";
+import type { Step } from "@/lib/task-input";
 
 import { user } from "./auth-schema";
 
@@ -101,6 +102,8 @@ export const tasks = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     notes: text("notes").notNull().default(""),
+    // They are only ever read and written together with their task.
+    steps: jsonb("steps").$type<Step[]>().notNull().default([]),
     // Deleting a list keeps its tasks.
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "set null",

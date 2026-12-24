@@ -123,7 +123,8 @@ function copyAbove(element: HTMLElement, box: Box): HTMLElement {
     width: `${box.width}px`,
     height: `${box.height}px`,
     margin: "0",
-    zIndex: "45",
+    // Also above the dialog it is in.
+    zIndex: element.closest("[role=dialog]") ? "55" : "45",
     pointerEvents: "none",
   });
   document.body.append(copy);

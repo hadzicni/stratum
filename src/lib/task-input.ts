@@ -31,6 +31,37 @@ export function parseListName(value: unknown): TextResult {
   return parseText(value, MAX_LIST_NAME_LENGTH, "Enter a name.");
 }
 
+/** A part of a task. Steps have an order, but no date and no notes. */
+export type Step = { id: string; title: string; done: boolean };
+
+export const MAX_STEPS = 50;
+
+/** Validates the steps sent by a client, and leaves out those without a text. */
+export function parseSteps(input: unknown): Step[] | { error: string } {
+  if (!Array.isArray(input)) {
+    return { error: "Enter valid steps." };
+  }
+  const steps: Step[] = [];
+  const ids = new Set<string>();
+  for (const step of input) {
+    const { id, title, done } = Object(step);
+    const result = parseText(title, MAX_TITLE_LENGTH);
+    if (!isId(id) || ids.has(id) || typeof done !== "boolean") {
+      return { error: "Enter valid steps." };
+    }
+    if ("error" in result) {
+      return { error: `Steps: ${result.error}` };
+    }
+    ids.add(id);
+    if (result.text) {
+      steps.push({ id, title: result.text, done });
+    }
+  }
+  return steps.length > MAX_STEPS
+    ? { error: `Use at most ${MAX_STEPS} steps.` }
+    : steps;
+}
+
 export type TaskInput = {
   title: string;
   notes: string;
@@ -38,6 +69,8 @@ export type TaskInput = {
   dueDate: string | null;
   repeat: Repeat | null;
   listId: string | null;
+  /** Left out where they stay as they are. */
+  steps?: Step[];
 };
 
 /** Validates the fields of a task sent by a client. */
@@ -48,6 +81,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     dueDate,
     repeat = null,
     listId = null,
+    steps,
   } = Object(input);
   const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
   if ("error" in titleResult) {
@@ -71,12 +105,17 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (listId !== null && !isId(listId)) {
     return { error: "Choose a valid list." };
   }
+  const parsedSteps = steps === undefined ? undefined : parseSteps(steps);
+  if (parsedSteps && "error" in parsedSteps) {
+    return parsedSteps;
+  }
   return {
     title: titleResult.text,
     notes: notesResult.text,
     dueDate: date,
     repeat,
     listId,
+    ...(parsedSteps && { steps: parsedSteps }),
   };
 }
 

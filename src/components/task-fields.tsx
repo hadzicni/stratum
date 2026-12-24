@@ -1,9 +1,15 @@
 "use client";
 
-import type { KeyboardEvent, Ref } from "react";
-import { ListIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
+import { useRef, type KeyboardEvent, type Ref } from "react";
+import {
+  ListChecksIcon,
+  ListIcon,
+  RepeatIcon,
+  SquareKanbanIcon,
+} from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
+import { createStep, StepsField } from "@/components/steps-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -18,6 +24,7 @@ import { REPEAT_LABELS, REPEATS, type Repeat } from "@/lib/repeat";
 import {
   MAX_NOTES_LENGTH,
   MAX_TITLE_LENGTH,
+  type Step,
   type TaskInput,
 } from "@/lib/task-input";
 import { cn } from "@/lib/utils";
@@ -41,6 +48,8 @@ type TaskFieldsProps = {
   /** The status. A new task has none yet. */
   column?: ColumnId;
   onColumnChange?: (column: ColumnId) => void;
+  /** Replaces changing a step that was checked, to save it right away. */
+  onStepCheck?: (step: Step, done: boolean) => void;
   titleRef: Ref<HTMLTextAreaElement>;
   errorId: string;
   invalid: boolean;
@@ -54,6 +63,7 @@ export function TaskFields({
   today,
   column,
   onColumnChange,
+  onStepCheck,
   titleRef,
   errorId,
   invalid,
@@ -63,7 +73,10 @@ export function TaskFields({
     ...lists.map(({ id, name }) => ({ value: id, label: name })),
   ];
 
-  const weekday = values.dueDate && getWeekday(values.dueDate);
+  const steps = values.steps ?? [];
+  const changeSteps = (steps: Step[]) => onChange({ ...values, steps });
+  const startSteps = useRef<HTMLButtonElement>(null);
+  const weekday = values.dueDate ? getWeekday(values.dueDate) : null;
 
   function submitWithEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.nativeEvent.isComposing) {
@@ -118,7 +131,11 @@ export function TaskFields({
         />
       </div>
       <Textarea
-        className="resize-none rounded-none border-0 bg-transparent pt-0 pr-5 pl-13 focus-visible:outline-none"
+        className={cn(
+          "resize-none rounded-none border-0 bg-transparent pt-0 pr-5 pl-13 focus-visible:outline-none",
+          // They follow right below it.
+          steps.length > 0 && "min-h-0",
+        )}
         aria-label="Notes"
         placeholder="Notes"
         maxLength={MAX_NOTES_LENGTH}
@@ -131,6 +148,19 @@ export function TaskFields({
             submitWithEnter(event);
           }
         }}
+      />
+      <StepsField
+        steps={steps}
+        onChange={changeSteps}
+        onCheck={
+          onStepCheck ??
+          (({ id }, done) =>
+            changeSteps(
+              steps.map((step) => (step.id === id ? { ...step, done } : step)),
+            ))
+        }
+        weekday={weekday}
+        startRef={startSteps}
       />
       <div className="flex flex-wrap items-center gap-1.5 px-5 pt-1 pb-5 sm:pl-13">
         {column && (
@@ -208,6 +238,17 @@ export function TaskFields({
               ))}
             </SelectContent>
           </Select>
+        )}
+        {steps.length === 0 && (
+          <button
+            ref={startSteps}
+            type="button"
+            className="flex h-8 items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground transition-colors select-none hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_25%)] [&_svg]:size-3.5"
+            onClick={() => changeSteps([createStep()])}
+          >
+            <ListChecksIcon />
+            Steps
+          </button>
         )}
       </div>
     </>

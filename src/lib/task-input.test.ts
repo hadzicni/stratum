@@ -4,7 +4,9 @@ import {
   isId,
   MAX_LIST_NAME_LENGTH,
   MAX_NOTES_LENGTH,
+  MAX_STEPS,
   parseListName,
+  parseSteps,
   parseTask,
   parseTaskMoves,
 } from "./task-input";
@@ -121,5 +123,53 @@ describe("isId", () => {
     expect(isId("3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b")).toBe(true);
     expect(isId("1")).toBe(false);
     expect(isId(null)).toBe(false);
+  });
+});
+
+describe("parseSteps", () => {
+  const id = (index: number) =>
+    `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+
+  it("returns only the validated fields, without empty steps", () => {
+    expect(
+      parseSteps([
+        { id: id(1), title: " a ", done: true, userId: "x" },
+        { id: id(2), title: "  ", done: false },
+      ]),
+    ).toEqual([{ id: id(1), title: "a", done: true }]);
+  });
+
+  it.each([
+    "a",
+    null,
+    [null],
+    [{ id: "1", title: "a", done: false }],
+    [{ id: id(1), title: "a", done: "yes" }],
+    [
+      { id: id(1), title: "a", done: false },
+      { id: id(1), title: "b", done: false },
+    ],
+    [{ id: id(1), title: "a".repeat(201), done: false }],
+  ])("rejects %j", (steps) => {
+    expect(parseSteps(steps)).toHaveProperty("error");
+    expect(
+      parseTask({ title: "a", dueDate: null, steps: steps }),
+    ).toHaveProperty("error");
+  });
+
+  it("limits their number", () => {
+    const steps = Array.from({ length: MAX_STEPS + 1 }, (_, index) => ({
+      id: id(index),
+      title: "a",
+      done: false,
+    }));
+    expect(parseSteps(steps.slice(1))).toHaveLength(MAX_STEPS);
+    expect(parseSteps(steps)).toHaveProperty("error");
+  });
+
+  it("leaves the steps of a task out if they were not sent", () => {
+    expect(parseTask({ title: "a", dueDate: null })).not.toHaveProperty(
+      "steps",
+    );
   });
 });
