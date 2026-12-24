@@ -58,8 +58,13 @@ export function ChangeEmail({ email }: { email: string }) {
 
   return (
     <div>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        Change email
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label="Change email"
+        onClick={() => setOpen(true)}
+      >
+        Change
       </Button>
       <Dialog
         open={open}
