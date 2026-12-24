@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { parseBirthDate } from "./birth-date";
+import { formatBirthDate, parseBirthDate } from "./birth-date";
 
 const TODAY = "2026-12-24";
 
@@ -23,4 +23,9 @@ it.each([
   19900517,
 ])("refuses %j", (value) => {
   expect(parseBirthDate(value, TODAY)).toBeNull();
+});
+
+it("always says the year", () => {
+  expect(formatBirthDate("1990-05-17")).toBe("May 17, 1990");
+  expect(formatBirthDate(TODAY)).toBe("December 24, 2026");
 });

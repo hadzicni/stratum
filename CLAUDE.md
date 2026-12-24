@@ -138,6 +138,7 @@ with all of their days.
 - The picture of the user is in `user_pictures`, not with the user, who is read with every
   request. The browser cuts it out as a small JPEG (`cutOut()`), and the server only takes
   what `isPicture()` accepts. Show it with `Avatar`.
+- A date is picked from the calendar (`DatePopoverContent`), never typed.
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The

@@ -10,6 +10,7 @@ import { nextCookies } from "better-auth/next-js";
 import { getDb } from "@/db";
 import * as authSchema from "@/db/auth-schema";
 import { createFirstStatus } from "@/db/statuses";
+import { birthDateSchema } from "@/lib/birth-date";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { isSignUpEnabled } from "@/lib/sign-up";
 
@@ -63,7 +64,16 @@ function createAuth() {
     user: {
       // Better Auth insists on one name, which is the first one here.
       fields: { name: "firstName" },
-      additionalFields: { lastName: { type: "string", required: true } },
+      additionalFields: {
+        lastName: { type: "string", required: true },
+        birthDate: {
+          type: "string",
+          required: false,
+          // Not needed with every request.
+          returned: false,
+          validator: { input: birthDateSchema },
+        },
+      },
       deleteUser: { enabled: true },
       // Nothing sends emails, so the new one cannot be verified.
       changeEmail: { enabled: true, updateEmailWithoutVerification: true },
