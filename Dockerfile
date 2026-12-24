@@ -22,7 +22,7 @@ ENV MIGRATE_ON_START=true
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/drizzle ./drizzle
-COPY --from=build --chown=node:node /app/docker/quiet-start.mjs ./
+COPY --from=build --chown=node:node /app/scripts/quiet-start.mjs ./
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --start-interval=2s --retries=3 \

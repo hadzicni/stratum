@@ -1,9 +1,9 @@
 import { stripVTControlCharacters } from "node:util";
 
 // Next.js prints these lines before it loads any code of the app, and has no option for it.
-// The address is the one inside of the container, which nobody can open.
+// `register()` says what matters of it.
 const START_LINES =
-  /^(▲ Next\.js |- (Local|Network): |✓ (Ready in|Running next\.config\S* took) )/;
+  /^(▲ Next\.js |- (Local|Network|Environments): |✓ (Ready in|Running next\.config\S* took) )/;
 
 const { log } = console;
 
