@@ -297,7 +297,15 @@ export function TaskItem({
                 </span>
               )}
               {list && !hideList && (
-                <span className="max-w-2/5 shrink-0 truncate">{list.name}</span>
+                <span
+                  className={cn(
+                    "truncate",
+                    // A percentage needs a line that does not shrink to fit.
+                    board ? "max-w-2/5 shrink-0" : "min-w-8",
+                  )}
+                >
+                  {list.name}
+                </span>
               )}
               {page && (
                 <ViewLink
