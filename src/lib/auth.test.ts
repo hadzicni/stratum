@@ -221,6 +221,66 @@ describe("change password", () => {
   });
 });
 
+describe("change email", () => {
+  const newEmail = "new@example.com";
+  const { password } = account;
+  let cookie: string;
+
+  beforeEach(async () => {
+    cookie = toCookieHeader(await post("/sign-up/email", account));
+  });
+
+  const change = (body: object, headers: HeadersInit = { cookie }) =>
+    post("/change-email", body, headers);
+
+  const canSignInWith = async (email: string) =>
+    (await post("/sign-in/email", { email, password })).status === 200;
+
+  it("replaces the email and keeps the session", async () => {
+    const response = await change({ newEmail: "New@example.com", password });
+
+    expect(response.status).toBe(200);
+    expect((await getSession(cookie))?.user.email).toBe(newEmail);
+    expect(await canSignInWith(account.email)).toBe(false);
+    expect(await canSignInWith(newEmail)).toBe(true);
+  });
+
+  it.each([
+    [{ newEmail }, "INVALID_PASSWORD"],
+    [{ newEmail, password: "" }, "INVALID_PASSWORD"],
+    [{ newEmail, password: { length: 20 } }, "INVALID_PASSWORD"],
+    [{ newEmail, password: "a-wrong-test-password" }, "INVALID_PASSWORD"],
+    [{ newEmail: "not-an-email", password }, "VALIDATION_ERROR"],
+    [{ newEmail: 1, password }, "VALIDATION_ERROR"],
+    [{ password }, "VALIDATION_ERROR"],
+  ])("keeps the email on invalid input %#", async (body, code) => {
+    const response = await change(body);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code });
+    expect((await getSession(cookie))?.user.email).toBe(account.email);
+  });
+
+  it("says when someone else has the email, but only with the password", async () => {
+    await post("/sign-up/email", { ...account, email: newEmail });
+
+    const response = await change({ newEmail: "NEW@example.com", password });
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+    });
+    expect((await getSession(cookie))?.user.email).toBe(account.email);
+
+    const guess = await change({ newEmail, password: "a-wrong-test-password" });
+    expect(await guess.json()).toMatchObject({ code: "INVALID_PASSWORD" });
+  });
+
+  it("requires a session", async () => {
+    const response = await change({ newEmail, password }, {});
+    expect(response.status).toBe(401);
+    expect(await canSignInWith(account.email)).toBe(true);
+  });
+});
+
 describe("delete account", () => {
   let cookie: string;
   let userId: string;

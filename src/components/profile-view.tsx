@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BirthDateField } from "@/components/birth-date-field";
+import { ChangeEmail } from "@/components/change-email";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { DeleteAccount } from "@/components/delete-account";
 import { Devices } from "@/components/devices";
@@ -51,6 +52,9 @@ export async function ProfileView(): Promise<ReactNode> {
           description="Optional, and only shown to you."
         >
           <BirthDateField birthDate={birthDate} today={today} />
+        </ViewSection>
+        <ViewSection title="Email" description="What you sign in with.">
+          <ChangeEmail email={email} />
         </ViewSection>
         <ViewSection
           title="Password"

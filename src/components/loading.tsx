@@ -135,7 +135,7 @@ export function LoadingProfile() {
           </div>
         </div>
         <div className="divide-y *:py-8 *:first:pt-0">
-          {[1, 3, 2].map((count, section) => (
+          {[1, 1, 3].map((count, section) => (
             <div
               key={section}
               className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
