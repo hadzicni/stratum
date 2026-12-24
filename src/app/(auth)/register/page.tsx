@@ -10,7 +10,12 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="text-title font-bold">Create account</h1>
+      <div className="space-y-2">
+        <h1 className="text-title font-bold">Create account</h1>
+        <p className="text-muted-foreground">
+          A calm place for your pages and tasks, only for you.
+        </p>
+      </div>
       <RegisterForm />
       <p className="text-muted-foreground">
         Already have an account?{" "}

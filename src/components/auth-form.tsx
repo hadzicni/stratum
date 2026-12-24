@@ -10,10 +10,12 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 function AuthForm({
   submitLabel,
+  pendingLabel,
   submit,
   children,
 }: {
   submitLabel: string;
+  pendingLabel: string;
   /** Returns an error message, or undefined once the user is signed in. */
   submit: (formData: FormData) => Promise<string | undefined>;
   children: ReactNode;
@@ -52,7 +54,7 @@ function AuthForm({
         className="mt-2 w-full"
         disabled={pending}
       >
-        {submitLabel}
+        {pending ? pendingLabel : submitLabel}
       </Button>
     </form>
   );
@@ -87,7 +89,7 @@ async function register(formData: FormData) {
 
 export function LoginForm() {
   return (
-    <AuthForm submitLabel="Sign in" submit={signIn}>
+    <AuthForm submitLabel="Sign in" pendingLabel="Signing in…" submit={signIn}>
       <FormField
         label="Email"
         name="email"
@@ -106,7 +108,11 @@ export function LoginForm() {
 
 export function RegisterForm() {
   return (
-    <AuthForm submitLabel="Create account" submit={register}>
+    <AuthForm
+      submitLabel="Create account"
+      pendingLabel="Creating account…"
+      submit={register}
+    >
       <FormField label="Name" name="name" autoComplete="name" maxLength={100} />
       <FormField
         label="Email"
