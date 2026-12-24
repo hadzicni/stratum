@@ -94,6 +94,8 @@ the tasks with a date, as seven strips, one of them open.
   another view with `ViewLink`, which shows the change.
 - `BlockMotion` lets the blocks of a page slide whenever a change adds, removes or moves
   one. Commands only change the document.
+- `Alt+↑/↓` moves what has the focus, in the board and in the steps of a task. A card
+  with the focus has a ring around all of it.
 - Drag tasks with `startDrag()`: a copy follows the pointer, the list shows the gap, and
   the copy settles into it.
 - An empty view says what belongs there (`EmptyState`) next to its own `Drawing` of strips

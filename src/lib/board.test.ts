@@ -5,6 +5,7 @@ import {
   countDue,
   getColumn,
   getNeighbor,
+  getNextCard,
   getStep,
   insertBefore,
   parseBoardMove,
@@ -150,5 +151,32 @@ describe("getStep", () => {
     expect(getStep(ids, "b", "down")).toEqual({ beforeId: null });
     expect(getStep(ids, "a", "up")).toBeUndefined();
     expect(getStep(ids, "c", "down")).toBeUndefined();
+  });
+});
+
+describe("getNextCard", () => {
+  const card = (id: string, middle: number) => ({ id, middle });
+  const columns = [
+    [card("a", 20), card("b", 60), card("c", 100)],
+    [],
+    [card("x", 40), card("y", 90)],
+  ];
+
+  it("stays inside of a column", () => {
+    expect(getNextCard(columns, "a", "ArrowDown")).toBe("b");
+    expect(getNextCard(columns, "b", "ArrowUp")).toBe("a");
+    expect(getNextCard(columns, "a", "ArrowUp")).toBeUndefined();
+    expect(getNextCard(columns, "c", "ArrowDown")).toBeUndefined();
+  });
+
+  it("goes to the nearest card at the side, past an empty column", () => {
+    expect(getNextCard(columns, "a", "ArrowRight")).toBe("x");
+    expect(getNextCard(columns, "c", "ArrowRight")).toBe("y");
+    expect(getNextCard(columns, "x", "ArrowLeft")).toBe("a");
+    expect(getNextCard(columns, "a", "ArrowLeft")).toBeUndefined();
+  });
+
+  it("knows no way from a card that is gone", () => {
+    expect(getNextCard(columns, "z", "ArrowDown")).toBeUndefined();
   });
 });

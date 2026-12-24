@@ -8,8 +8,11 @@ const usesKeys = (target: EventTarget | null) =>
       "input:not([type=checkbox]), textarea, [role=combobox], [role=listbox], [role=menu], [role=dialog], [role=alertdialog]",
     ) !== null);
 
-/** Calls `onPress` when the key is pressed outside of text fields, menus and dialogs. */
-export function useShortcut(key: string, onPress: () => void) {
+/**
+ * Calls `onPress` when the key is pressed outside of text fields, menus and dialogs.
+ * If it returns false, the key does what it usually does.
+ */
+export function useShortcut(key: string, onPress: () => void | false) {
   const handlePress = useEffectEvent(onPress);
 
   useEffect(() => {
@@ -21,8 +24,9 @@ export function useShortcut(key: string, onPress: () => void) {
         !event.altKey &&
         !usesKeys(event.target)
       ) {
-        event.preventDefault();
-        handlePress();
+        if (handlePress() !== false) {
+          event.preventDefault();
+        }
       }
     }
     document.addEventListener("keydown", handleKeyDown);

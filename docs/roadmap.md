@@ -111,7 +111,7 @@ stays neutral. Depth, type and spacing do the work.
 - [x] **Subtasks:** a task has steps, which are added, checked, sorted and removed in
       its dialog. The card shows "2 of 5". The next task of a repeating one starts with
       all steps open.
-- [ ] **Board by keyboard:** arrow keys go from card to card, `1`, `2` and `3` set the
+- [x] **Board by keyboard:** arrow keys go from card to card, `1`, `2` and `3` set the
       status, Enter opens a card, and a shortcut moves it up and down.
 - [ ] **Lists in quick add:** "Call Anna tomorrow #Work" sets the date and the list, in
       the dialog, in the command menu and in pages. "no date" leaves out the date.
