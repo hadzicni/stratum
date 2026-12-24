@@ -150,15 +150,16 @@ function insertNewTask(editor: Editor, pos: number) {
 
 /** A line to type a new task into. */
 function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
-  const { pageId, today } = usePageTasks();
+  const { pageId, today, lists } = usePageTasks();
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState<string>(node.attrs.text);
   const [error, setError] = useState<string>();
   const [adding, startAdd] = useTransition();
-  const quickAdd = parseQuickAdd(title, today);
-  const dueDate = quickAdd?.dueDate ?? today;
+  const quickAdd = parseQuickAdd(title, today, lists);
+  const dueDate = quickAdd?.dueDate === undefined ? today : quickAdd.dueDate;
   const repeat = quickAdd?.repeat ?? null;
+  const list = lists.find(({ id }) => id === quickAdd?.listId);
 
   useEffect(() => {
     // Not when the page opens with this line as its first.
@@ -180,7 +181,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
         notes: "",
         dueDate,
         repeat,
-        listId: null,
+        listId: list?.id ?? null,
       });
       if ("error" in result) {
         setError(result.error);
@@ -231,17 +232,18 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
   }
 
   return (
-    <div data-task-row="" className="px-2 py-1.5">
-      <div className="flex items-baseline gap-3">
+    <div data-task-row="" className="@container/task px-2 py-1.5">
+      {/* As in a task, the details are below the title where it is narrow. */}
+      <div className="flex items-baseline gap-x-3 gap-y-0.5 @max-md/task:flex-wrap">
         <span
           aria-hidden="true"
-          data-weekday={getWeekday(dueDate)}
+          data-weekday={dueDate && getWeekday(dueDate)}
           className="mt-0.5 size-5 shrink-0 self-start rounded-full border-[1.5px] border-dashed border-day/75"
         />
         <input
           ref={input}
           data-new-task=""
-          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-muted-foreground @max-md/task:basis-[calc(100%-2rem)]"
           aria-label="New task"
           aria-invalid={error !== undefined}
           aria-describedby={error ? errorId : undefined}
@@ -258,11 +260,14 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           onBlur={add}
         />
         {title.trim() && (
-          <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground sm:mr-7.5">
-            <DayTag date={dueDate}>
-              {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
-            </DayTag>
-            {repeat && REPEAT_LABELS[repeat]}
+          <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground @max-md/task:ml-8 @md/task:mr-7.5">
+            {dueDate && (
+              <DayTag date={dueDate}>
+                {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
+              </DayTag>
+            )}
+            {repeat && <span>{REPEAT_LABELS[repeat]}</span>}
+            {list && <span className="max-w-32 truncate">{list.name}</span>}
           </span>
         )}
       </div>

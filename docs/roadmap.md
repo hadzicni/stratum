@@ -113,7 +113,7 @@ stays neutral. Depth, type and spacing do the work.
       all steps open.
 - [x] **Board by keyboard:** arrow keys go from card to card, `1`, `2` and `3` set the
       status, Enter opens a card, and a shortcut moves it up and down.
-- [ ] **Lists in quick add:** "Call Anna tomorrow #Work" sets the date and the list, in
+- [x] **Lists in quick add:** "Call Anna tomorrow #Work" sets the date and the list, in
       the dialog, in the command menu and in pages. "no date" leaves out the date.
 - [ ] **Several tasks at once:** select cards with a modifier key or in a mode on
       phones, then change status, date or list, or delete them. One undo takes all of
@@ -214,3 +214,5 @@ stays neutral. Depth, type and spacing do the work.
 - The parts of a task are called steps. Checking one is saved at once, since it is doing
   and not editing, while a changed text waits for "Save". Doing the last step does not
   complete the task.
+- While the name of a list is typed after `#`, the first one that fits already counts, so
+  `Enter` never has to wait for the whole name. In the dialog, the ones that fit are shown.

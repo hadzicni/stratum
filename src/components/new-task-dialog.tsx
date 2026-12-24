@@ -20,10 +20,12 @@ import {
 } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import type { List } from "@/db/schema";
-import { formatDueDate, parseDueDate } from "@/lib/due-date";
-import { parseQuickAdd } from "@/lib/quick-add";
+import { formatDueDate, getAddedMessage, parseDueDate } from "@/lib/due-date";
+import { completeList, parseQuickAdd, suggestLists } from "@/lib/quick-add";
 import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
+
+const MAX_SUGGESTIONS = 4;
 
 type NewTaskProps = { today: string; lists: List[] };
 
@@ -91,15 +93,31 @@ function NewTaskForm({
   // Unset until the user picks a date, so the default follows the day. Null is a
   // choice too: the user picked "No date".
   const [pickedDate, setPickedDate] = useState<string | null>();
-  const [pickedListId, setPickedListId] = useState(currentListId ?? null);
-  // The picked list may have been deleted in the meantime.
-  const listId = lists.find(({ id }) => id === pickedListId)?.id ?? null;
+  const [pickedListId, setPickedListId] = useState<string | null>();
   const [pickedRepeat, setPickedRepeat] = useState<Repeat | null>();
-  // A picked date turns this off, so a title may also end with a date.
-  const quickAdd =
-    pickedDate === undefined ? parseQuickAdd(title, today) : null;
+  // What was picked is no longer looked for, so a title may also end with a date.
+  const quickAdd = parseQuickAdd(
+    title,
+    pickedDate === undefined ? today : null,
+    pickedListId === undefined ? lists : [],
+  );
   const dueDate =
-    pickedDate === undefined ? (quickAdd?.dueDate ?? defaultDate) : pickedDate;
+    pickedDate !== undefined
+      ? pickedDate
+      : quickAdd?.dueDate !== undefined
+        ? quickAdd.dueDate
+        : defaultDate;
+  const wantedListId =
+    pickedListId !== undefined
+      ? pickedListId
+      : (quickAdd?.listId ?? currentListId);
+  // It may have been deleted in the meantime.
+  const list = lists.find(({ id }) => id === wantedListId);
+  const listId = list?.id ?? null;
+  const suggestedLists =
+    pickedListId === undefined
+      ? suggestLists(title, lists).slice(0, MAX_SUGGESTIONS)
+      : [];
   // Null is a choice too: the user picked "Does not repeat".
   const repeat =
     pickedRepeat !== undefined ? pickedRepeat : (quickAdd?.repeat ?? null);
@@ -107,8 +125,9 @@ function NewTaskForm({
   const hint =
     quickAdd &&
     [
-      `Adds "${quickAdd.title}" for ${formatDueDate(quickAdd.dueDate, today)}`,
+      `Adds "${quickAdd.title}" ${dueDate ? `for ${formatDueDate(dueDate, today)}` : "without a date"}`,
       repeat && REPEAT_LABELS[repeat].toLowerCase(),
+      list && `to ${list.name}`,
     ]
       .filter(Boolean)
       .join(", ") + ".";
@@ -126,12 +145,8 @@ function NewTaskForm({
       });
       if (id) {
         onClose();
-        const day =
-          dueDate === today
-            ? "today"
-            : dueDate && formatDueDate(dueDate, today);
         offerUndo({
-          message: `Added "${newTitle}" ${day ? `for ${day}` : "without a date"}`,
+          message: getAddedMessage(newTitle, dueDate, today),
           undo: () => deleteTaskAction(id),
         });
       }
@@ -141,7 +156,21 @@ function NewTaskForm({
   );
 
   return (
-    <form action={submit}>
+    <form
+      action={submit}
+      onKeyDown={(event) => {
+        if (
+          event.key === "Tab" &&
+          !event.shiftKey &&
+          suggestedLists.length > 0 &&
+          event.target instanceof HTMLTextAreaElement &&
+          event.target.required
+        ) {
+          event.preventDefault();
+          setTitle(completeList(title, suggestedLists[0]));
+        }
+      }}
+    >
       <TaskFields
         lists={lists}
         today={today}
@@ -150,7 +179,9 @@ function NewTaskForm({
           setTitle(values.title);
           setNotes(values.notes);
           setSteps(values.steps ?? []);
-          setPickedListId(values.listId);
+          if (values.listId !== listId) {
+            setPickedListId(values.listId);
+          }
           if (values.dueDate !== dueDate) {
             setPickedDate(values.dueDate);
           }
@@ -163,14 +194,40 @@ function NewTaskForm({
         invalid={state.error !== undefined}
       />
       <div className="flex items-center gap-4 border-t py-3 pr-3 pl-5 max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
-        <p
+        <div
           id={messageId}
           aria-live="polite"
           className="min-w-0 flex-1 text-sm wrap-anywhere text-muted-foreground data-error:text-destructive max-sm:px-2"
           data-error={state.error ? "" : undefined}
         >
-          {state.error ?? hint ?? 'Try "Call Anna tomorrow".'}
-        </p>
+          {state.error ??
+            (suggestedLists.length > 0 ? (
+              <span className="-my-1 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto pointer-coarse:-my-2">
+                <span className="sr-only">Lists: </span>
+                {suggestedLists.map((list, index) => (
+                  <button
+                    key={list.id}
+                    type="button"
+                    tabIndex={-1}
+                    className="flex h-7 max-w-40 shrink-0 items-center gap-1.5 rounded-md bg-foreground/6 px-2 transition-colors first-of-type:text-foreground hover:bg-foreground/10 hover:text-foreground pointer-coarse:h-9"
+                    // Keeps the focus in the title.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setTitle(completeList(title, list))}
+                  >
+                    <span className="truncate">#{list.name}</span>
+                    {index === 0 && (
+                      <kbd className="font-sans text-xs text-muted-foreground pointer-coarse:hidden">
+                        Tab
+                      </kbd>
+                    )}
+                  </button>
+                ))}
+              </span>
+            ) : (
+              (hint ??
+              `Try "Call Anna tomorrow${lists.length > 0 ? ` #${lists[0].name}` : ""}".`)
+            ))}
+        </div>
         <DialogActions>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
           <Button type="submit" disabled={pending}>

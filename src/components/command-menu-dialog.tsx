@@ -38,7 +38,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { List } from "@/db/schema";
-import { formatDueDate } from "@/lib/due-date";
+import { formatDueDate, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
 import { getColumn } from "@/lib/board";
@@ -98,6 +98,7 @@ export function CommandMenu(props: MenuProps) {
       <DialogContent
         title="Search and commands"
         titleHidden
+        initialFocus={true}
         className="max-sm:h-full sm:max-w-xl"
       >
         <Menu {...props} recentIds={recentIds} close={() => setOpen(false)} />
@@ -177,31 +178,44 @@ function Menu({
   });
 
   function getTaskOption(): Option {
-    const quickAdd = parseQuickAdd(text, today);
-    const title = quickAdd?.title ?? text.trim();
-    const dueDate = quickAdd?.dueDate ?? today;
-    const repeat = quickAdd?.repeat ?? null;
-    const day = dueDate === today ? "Today" : formatDueDate(dueDate, today);
+    const { title, dueDate, repeat, listId } = {
+      title: text.trim(),
+      repeat: null,
+      ...parseQuickAdd(text, today, lists),
+    };
+    const date = dueDate === undefined ? today : dueDate;
+    const list = lists.find(({ id }) => id === listId);
     return {
       id: "add-task",
       icon: (
         <CirclePlusIcon
-          data-weekday={getWeekday(dueDate)}
+          data-weekday={date && getWeekday(date)}
           className="text-day!"
         />
       ),
       label: <>Add task &ldquo;{title}&rdquo;</>,
-      detail: repeat && REPEAT_LABELS[repeat],
-      tag: <DayTag date={dueDate}>{day}</DayTag>,
+      detail: [repeat && REPEAT_LABELS[repeat], list?.name]
+        .filter(Boolean)
+        .join(", "),
+      tag: date && (
+        <DayTag date={date}>
+          {date === today ? "Today" : formatDueDate(date, today)}
+        </DayTag>
+      ),
       run() {
         close();
         startTransition(async () => {
-          const input = { title, notes: "", dueDate, repeat, listId: null };
-          const { id, error } = await addTaskAction(input);
+          const { id, error } = await addTaskAction({
+            title,
+            notes: "",
+            dueDate: date,
+            repeat,
+            listId: listId ?? null,
+          });
           offerUndo(
             id
               ? {
-                  message: `Added "${title}" for ${day === "Today" ? "today" : day}`,
+                  message: getAddedMessage(title, date, today),
                   undo: () => deleteTaskAction(id),
                 }
               : { message: error ?? "The task was not added." },
