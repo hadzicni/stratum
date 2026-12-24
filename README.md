@@ -57,7 +57,8 @@ The app opens with the board, unless the settings say otherwise. Its columns sho
 "Doing" and "Done". Drag a task to another column, or up and down to put what
 matters most at the top. "Done" goes back seven days. On a phone, the board
 shows one column at a time. A list such as "Home" or "Work" is a board with only
-its tasks.
+its tasks. A click on the icon next to its name changes it. In the sidebar, drag the lists
+into your own order, or move the one that has the focus with `Alt` and an arrow.
 
 The statuses are up to you. `+` next to the last column adds one, such as "Waiting" or
 "Review", and the menu at the top of a column renames it, moves it or deletes it, which

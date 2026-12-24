@@ -12,6 +12,7 @@ import {
   getStep,
   insertBefore,
   isInProgress,
+  moveBefore,
   moveColumn,
   parseBoardMove,
 } from "./board";
@@ -287,5 +288,27 @@ describe("getNextCard", () => {
 
   it("knows no way from a card that is gone", () => {
     expect(getNextCard(columns, "z", "ArrowDown")).toBeUndefined();
+  });
+});
+
+describe("moveBefore", () => {
+  const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  const order = (id: string, beforeId: string | null) =>
+    moveBefore(items, id, beforeId)
+      .map(({ id }) => id)
+      .join("");
+
+  it("puts an item before another one, or at the end", () => {
+    expect(order("c", "a")).toBe("cab");
+    expect(order("a", "c")).toBe("bac");
+    expect(order("a", null)).toBe("bca");
+  });
+
+  it("keeps the items themselves", () => {
+    expect(moveBefore(items, "a", null)[2]).toBe(items[0]);
+  });
+
+  it("changes nothing for an item that is gone", () => {
+    expect(order("x", "a")).toBe("abc");
   });
 });

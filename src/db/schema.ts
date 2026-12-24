@@ -78,6 +78,8 @@ export const lists = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    icon: text("icon"),
+    position: integer("position").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -86,6 +88,10 @@ export const lists = pgTable(
     check(
       "lists_name_length",
       sql`char_length(${table.name}) between 1 and 50`,
+    ),
+    check(
+      "lists_icon_length",
+      sql`char_length(${table.icon}) between 1 and 16`,
     ),
     index("lists_user_id_idx").on(table.userId),
   ],

@@ -1,19 +1,7 @@
-import { insertBefore } from "@/lib/board";
 import type { Step } from "@/lib/task-input";
 
 export const countDone = (steps: Step[]) =>
   steps.filter(({ done }) => done).length;
-
-export function moveStep(
-  steps: Step[],
-  id: string,
-  beforeId: string | null,
-): Step[] {
-  const byId = new Map(steps.map((step) => [step.id, step]));
-  return insertBefore([...byId.keys()], id, beforeId).map((id) =>
-    byId.get(id)!,
-  );
-}
 
 const LIST_MARK = /^\s*(?:[-*+•]\s+)?(?:\[[ xX]?\]\s+)?/;
 

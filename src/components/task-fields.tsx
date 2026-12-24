@@ -1,14 +1,10 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type Ref } from "react";
-import {
-  ListChecksIcon,
-  ListIcon,
-  RepeatIcon,
-  SquareKanbanIcon,
-} from "lucide-react";
+import { ListChecksIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
+import { ListIcon } from "@/components/list-icon";
 import { createStep, StepsField } from "@/components/steps-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -226,7 +222,11 @@ export function TaskFields({
             onValueChange={(listId) => onChange({ ...values, listId })}
           >
             <SelectTrigger
-              icon={<ListIcon />}
+              icon={
+                <ListIcon
+                  icon={lists.find(({ id }) => id === values.listId)?.icon}
+                />
+              }
               aria-label="List"
               className={cn(
                 "max-w-44",

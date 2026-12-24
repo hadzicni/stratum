@@ -14,7 +14,6 @@ import {
   FolderUpIcon,
   KeyboardIcon,
   LayersIcon,
-  ListIcon,
   MoonIcon,
   NewspaperIcon,
   NotebookPenIcon,
@@ -43,6 +42,7 @@ import { useCommandMenu } from "@/components/command-menu";
 import { useOpenDayNote } from "@/components/day-note";
 import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
+import { ListIcon } from "@/components/list-icon";
 import { useCreatePage } from "@/components/new-page";
 import { useNewFolder } from "@/components/new-folder";
 import { useNewTask } from "@/components/new-task";
@@ -213,9 +213,9 @@ function Menu({
     },
   });
 
-  const toListOption = ({ id, name }: List): Option => ({
+  const toListOption = ({ id, name, icon }: List): Option => ({
     id: `list-${id}`,
-    icon: <ListIcon />,
+    icon: <ListIcon icon={icon} />,
     label: <HighlightedText text={name} words={words} />,
     detail: "List",
     run: () => goTo(`/lists/${id}`),

@@ -113,7 +113,7 @@ describe("createArchive", () => {
     const files = createArchive({
       ...empty,
       pages: [page("a", "Trip")],
-      lists: [{ id: "l", name: "Home" }],
+      lists: [{ id: "l", name: "Home", icon: "home" }],
       tasks: [
         task({
           title: "Water the plants",
@@ -128,6 +128,9 @@ describe("createArchive", () => {
       ],
     });
 
+    expect(JSON.parse(files["lists.json"])).toEqual([
+      { name: "Home", icon: "home" },
+    ]);
     expect(files["tasks.md"]).toBe(
       [
         "# Tasks",
