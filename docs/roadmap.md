@@ -166,7 +166,7 @@ stays neutral. Depth, type and spacing do the work.
 
 ## 7. Finish
 
-- [ ] **Accessibility:** every view and dialog is checked for names, order, focus,
+- [x] **Accessibility:** every view and dialog is checked for names, order, focus,
       contrast and announcements, and what was found is fixed.
 - [ ] **Speed:** no view loads code or data it does not show, and slow queries have an
       index. Measured before and after with a large demo account.
@@ -175,9 +175,6 @@ stays neutral. Depth, type and spacing do the work.
 - [ ] **Review:** all changes since the start of the round are read once more for bugs,
       missing `userId` filters, unchecked input and duplicated code, and what was found
       is fixed.
-- [ ] **Ready to release:** the migrations run on a database of the last released
-      version with data in it, and the pull request of release-please lists everything
-      that is new.
 
 ## Not in this round
 
@@ -185,6 +182,8 @@ stays neutral. Depth, type and spacing do the work.
   planned for now, see `CLAUDE.md`.
 - Installing Stratum as an app, tasks as a calendar feed, and earlier versions of a
   page: dropped during the round, because they are not wanted.
+- A last check of the migrations and the release pull request as an item of its own:
+  dropped during the round.
 - A forgotten password and reminders: they need an email or push service to be chosen
   first.
 
@@ -275,3 +274,6 @@ stays neutral. Depth, type and spacing do the work.
   device is named after its browser and system and by the day it was used last, without its
   address. Deleting the account always takes the password, also right after signing in, and
   is not delayed: there is an export for those who want to keep something.
+- A day that is over or in another month has a lighter number, not a faded one, which could
+  not be read. What is moved with the keyboard is said by a screen reader with its new
+  place.

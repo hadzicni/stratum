@@ -89,6 +89,8 @@ with all of their days.
 - Schibsted Grotesk is the typeface. Anybody is only for the large numbers of
   days (`date-number`). Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
+- Text never fades with `opacity`, which makes it too faint to read. What steps back, such as
+  a day that is over, is `font-normal` or `text-muted-foreground`.
 - Motion only answers an action, never blocks the next click, and respects reduced
   motion. It is `duration-quick` for a press or hover, `duration-calm` for what appears
   or leaves and `duration-travel` with `ease-travel` for what goes somewhere else; do not

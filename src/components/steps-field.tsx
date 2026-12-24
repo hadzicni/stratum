@@ -48,6 +48,8 @@ export function StepsField({
   const focus = useRef<Focus | "add">(undefined);
   const lastCount = useRef(steps.length);
   const [drag, setDrag] = useState<{ id: string; beforeId?: string | null }>();
+  // What a screen reader says after a step was moved with the keyboard.
+  const [moved, setMoved] = useState("");
   const shown =
     drag?.beforeId === undefined
       ? steps
@@ -139,6 +141,8 @@ export function StepsField({
       if (before !== undefined && (key === "ArrowUp" || steps[index + 1])) {
         focus.current = { id: step.id, at: field.selectionStart };
         onChange(moveStep(steps, step.id, before?.id ?? null));
+        const place = index + (key === "ArrowUp" ? 0 : 2);
+        setMoved(`Moved to ${place} of ${steps.length}`);
       }
     } else if (key === "ArrowUp" && field.selectionStart === 0) {
       const above = steps[index - 1];
@@ -202,6 +206,9 @@ export function StepsField({
 
   return (
     <div className="pb-3">
+      <p role="status" className="sr-only">
+        {moved}
+      </p>
       <Glide within={list} selector="[data-glide^=step-]">
         <ul ref={list} aria-label="Steps">
           {shown.map((step) => {

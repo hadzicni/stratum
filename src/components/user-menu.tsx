@@ -12,7 +12,6 @@ export async function UserMenu() {
     <>
       <ViewLink
         href="/settings"
-        aria-label={`${user.name}, settings`}
         className={cn(sidebarItemClass, "w-auto flex-1")}
       >
         <span
@@ -21,7 +20,10 @@ export async function UserMenu() {
         >
           {getInitial(user.name)}
         </span>
-        <span className="truncate">{user.name}</span>
+        <span className="truncate">
+          {user.name}
+          <span className="sr-only">, settings</span>
+        </span>
       </ViewLink>
       <SignOutButton />
     </>

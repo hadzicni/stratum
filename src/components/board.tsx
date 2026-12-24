@@ -230,6 +230,9 @@ export function Board({
     focus.current = undefined;
   }, [tasks, shown, selecting]);
 
+  // What a screen reader says after a card was moved with the keyboard.
+  const [moved, setMoved] = useState("");
+
   function move(id: string, column: ColumnId, beforeId?: string | null) {
     startMove(async () => {
       showChange({ id, column, beforeId, today });
@@ -322,6 +325,7 @@ export function Board({
         // Where only one column is shown, it follows the card.
         setShown(to.id);
         move(id, to.id);
+        setMoved(`Moved to ${to.title}`);
       }
     } else if (!isArrow(key)) {
       return;
@@ -338,6 +342,9 @@ export function Board({
       if (step && from.id !== "done") {
         focus.current = { id, on: "card" };
         move(id, from.id, step.beforeId);
+        const index = from.tasks.findIndex((task) => task.id === id);
+        const place = index + (key === "ArrowUp" ? 0 : 2);
+        setMoved(`Moved to ${place} of ${from.tasks.length}`);
       }
     } else {
       const next = getNextCard(
@@ -445,6 +452,9 @@ export function Board({
       ) : (
         <TodayHead {...summary}>{filterButton}</TodayHead>
       )}
+      <p role="status" className="sr-only">
+        {moved}
+      </p>
       <div
         ref={board}
         onKeyDown={handleKeyDown}

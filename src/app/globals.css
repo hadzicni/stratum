@@ -1042,6 +1042,12 @@
     & .selection {
       background: color-mix(in oklab, var(--primary) 26%, transparent);
     }
+    /* Quiet text and code would be too faint on it. */
+    & .selection,
+    & .selection *,
+    & ::selection {
+      color: var(--foreground);
+    }
     &.ProseMirror-focused .ProseMirror-selectednode {
       @apply rounded-md outline-2 outline-ring;
     }

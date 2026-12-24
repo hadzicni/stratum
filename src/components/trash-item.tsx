@@ -46,7 +46,7 @@ export function TrashItem({
         <Button
           variant="ghost"
           size="sm"
-          aria-label={`Delete "${title}" for good`}
+          aria-label={`Delete for good: "${title}"`}
           onClick={() => setDeleting(true)}
           disabled={restoring}
         >
