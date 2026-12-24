@@ -1,6 +1,6 @@
 import { getSchema } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
-import { EditorState } from "@tiptap/pm/state";
+import { EditorState, NodeSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 
 import { contentExtensions } from "./extensions";
@@ -139,6 +139,14 @@ describe("moveBlock", () => {
     const state = stateOf(p("a"), p("b"), p("c"));
     const tr = moveBlock(state, 0, state.doc.content.size)!;
     expect(tr.selection.$from.parent.textContent).toBe("a");
+  });
+
+  it("selects a task that was moved, not what follows it", () => {
+    const task = nodes.task.create({ id: "1" });
+    const state = stateOf(task, p("a"), nodes.task.create({ id: "2" }));
+    const { selection } = moveBlock(state, 0, 4)!;
+    expect(selection).toBeInstanceOf(NodeSelection);
+    expect((selection as NodeSelection).node).toBe(task);
   });
 });
 

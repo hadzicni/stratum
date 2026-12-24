@@ -20,6 +20,11 @@ import {
 } from "lucide-react";
 
 import {
+  liftBlock,
+  returnCopy,
+  setDroppedAt,
+} from "@/components/editor/block-motion";
+import {
   findBlockNear,
   getDropPlaces,
   pickDropPlace,
@@ -58,6 +63,8 @@ type Drag = {
   /** Set once the pointer has moved far enough to not be a click. */
   places?: DropPlace[];
   left: number;
+  /** Follows the pointer. */
+  copy?: HTMLElement;
 };
 
 const DRAG_AFTER_PX = 4;
@@ -182,6 +189,7 @@ export function BlockHandle({ editor }: { editor: Editor }) {
     if (!current?.places) {
       return;
     }
+    current.copy!.style.transform = `translate(${clientX - current.startX}px, ${clientY - current.startY}px)`;
     const { top } = getFrame(editor).getBoundingClientRect();
     setDrop(
       pickDropPlace(
@@ -198,6 +206,11 @@ export function BlockHandle({ editor }: { editor: Editor }) {
   }
 
   function endDrag() {
+    const copy = drag.current?.copy;
+    if (copy) {
+      returnCopy(copy);
+    }
+    delete document.documentElement.dataset.dragging;
     drag.current = undefined;
     setDragged(undefined);
     setDrop(undefined);
@@ -264,6 +277,8 @@ export function BlockHandle({ editor }: { editor: Editor }) {
         );
         current.left = left;
         current.places = getDropPlaces(editor, current.pos);
+        current.copy = liftBlock(element);
+        document.documentElement.dataset.dragging = "";
         setDragged({ top, height: bottom - top });
       }
       updateDrop(event);
@@ -277,9 +292,11 @@ export function BlockHandle({ editor }: { editor: Editor }) {
         setMenuOpen(true);
       } else if (drop) {
         const tr = moveBlock(editor.state, current.pos, drop.pos);
-        if (tr) {
-          editor.view.dispatch(tr);
+        if (tr && current.copy) {
+          editor.view.dispatch(setDroppedAt(tr, current.copy));
           editor.view.focus();
+          current.copy.remove();
+          current.copy = undefined;
         }
         setHandle(undefined);
       }

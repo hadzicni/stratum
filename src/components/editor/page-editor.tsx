@@ -14,7 +14,9 @@ import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 
 import { savePageContentAction } from "@/app/page-actions";
 import { BlockHandle } from "@/components/editor/block-handle";
+import { BlockMotion } from "@/components/editor/block-motion";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
+import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
 import { FormatToolbar } from "@/components/editor/format-toolbar";
 import {
@@ -56,6 +58,8 @@ const extensions = [
     extension.name === TaskBlockWithView.name ? TaskBlockWithView : extension,
   ),
   SlashMenuExtension,
+  BlockMotion,
+  CrossedOut,
   Selection,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),
   Placeholder.configure({

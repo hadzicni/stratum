@@ -78,7 +78,7 @@ its own, and nothing bounces for show.
       day travels to that strip, whose circle appears when it arrives.
 - [x] **Small things:** dialogs, menus, popovers and the undo message share one way to
       appear and to leave. The page tree unfolds, and counts roll to their new number.
-- [ ] **Pages:** a block that was moved settles into its place, a new one opens its
+- [x] **Pages:** a block that was moved settles into its place, a new one opens its
       room, and a checked item draws its line.
 
 ## 2. Look
