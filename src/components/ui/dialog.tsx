@@ -23,10 +23,10 @@ function DialogContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-[#0d141b]/45 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+      <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-[#0d141b]/45 transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <DialogPrimitive.Popup
         className={cn(
-          "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-4 rounded-xl bg-popover p-5 text-popover-foreground shadow-raised transition-[scale,opacity] duration-150 outline-none data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
+          "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 pop flex-col gap-4 rounded-xl bg-popover p-5 text-popover-foreground shadow-raised outline-none [--pop-x:-50%] [--pop-y:0.75rem]",
           className,
         )}
         {...props}

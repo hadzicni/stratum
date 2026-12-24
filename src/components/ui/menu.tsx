@@ -7,7 +7,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const popupClass =
-  "origin-(--transform-origin) rounded-lg border bg-popover text-popover-foreground shadow-raised outline-none transition-[scale,opacity] duration-100 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0";
+  "origin-(--transform-origin) rounded-lg border bg-popover text-popover-foreground shadow-raised outline-none pop";
 
 const Menu = MenuPrimitive.Root;
 const MenuTrigger = MenuPrimitive.Trigger;

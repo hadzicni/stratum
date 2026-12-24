@@ -67,7 +67,92 @@
   --text-title: clamp(2rem, 1.7rem + 1.25vw, 2.625rem);
   --text-title--line-height: 1.1;
   --text-title--letter-spacing: -0.032em;
+}
+
+/*
+ * Motion. Everything that moves uses one of these, also from JavaScript, which
+ * reads them with `getTiming()`: a press or hover is quick, what appears or
+ * leaves is calm, and what goes from one place to another travels.
+ */
+@theme static {
+  --transition-duration-quick: 140ms;
+  --transition-duration-calm: 240ms;
+  --transition-duration-travel: 460ms;
+  --default-transition-duration: 140ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A spring that comes to rest without bouncing. */
+  --ease-travel: linear(
+    0,
+    0.037,
+    0.126,
+    0.24,
+    0.36,
+    0.477,
+    0.583,
+    0.675,
+    0.752,
+    0.816,
+    0.867,
+    0.906,
+    0.937,
+    0.959,
+    0.975,
+    0.987,
+    0.994,
+    1,
+    1.003,
+    1.004,
+    1.005,
+    1.005,
+    1.005,
+    1.004,
+    1.004,
+    1.003,
+    1.002,
+    1.002,
+    1
+  );
+}
+
+/*
+ * How something appears above the rest and leaves again: menus, popovers,
+ * dialogs and messages. It comes from its trigger, a little faster on the way
+ * out. Base UI sets the attributes.
+ */
+@utility pop {
+  transition-property: opacity, scale, translate;
+  /* Readable before it has come to rest. */
+  transition-duration:
+    var(--transition-duration-quick), var(--transition-duration-calm),
+    var(--transition-duration-calm);
+  transition-timing-function: var(--ease-settle);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.95;
+    translate: var(--pop-x, 0) var(--pop-y, 0);
+  }
+  &[data-ending-style] {
+    transition-duration: var(--transition-duration-quick);
+  }
+  &[data-side="bottom"] {
+    --pop-y: -0.375rem;
+  }
+  &[data-side="top"] {
+    --pop-y: 0.375rem;
+  }
+  &[data-side="right"] {
+    --pop-x: -0.375rem;
+  }
+  &[data-side="left"] {
+    --pop-x: 0.375rem;
+  }
+  /* Going from one menu to the next. */
+  &[data-instant="group"],
+  &[data-instant="trigger-change"] {
+    transition-duration: 0ms;
+  }
 }
 
 :root {
@@ -168,11 +253,21 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* A view transition would otherwise catch clicks while it runs. */
+  ::view-transition {
+    pointer-events: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
-    ::after {
+    ::after,
+    ::view-transition-group(*),
+    ::view-transition-image-pair(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-delay: 0ms !important;
       animation-duration: 1ms !important;
+      transition-delay: 0ms !important;
       transition-duration: 1ms !important;
       scroll-behavior: auto !important;
     }
@@ -226,8 +321,8 @@
     }
     @media (width >= 64rem) {
       transition:
-        font-size 400ms var(--ease-settle),
-        font-stretch 400ms var(--ease-settle);
+        font-size var(--transition-duration-travel) var(--ease-settle),
+        font-stretch var(--transition-duration-travel) var(--ease-settle);
     }
   }
   /* What is highlighted on the day takes its color. */
@@ -241,7 +336,7 @@
    * What will load soon. It waits a moment, so that it does not flash up.
    */
   .loading {
-    animation: loading 200ms 150ms both;
+    animation: loading var(--transition-duration-calm) 150ms both;
   }
   @keyframes loading {
     from {
@@ -249,10 +344,60 @@
     }
   }
 
+  /* A number that changed: the old one leaves the way the new one comes. */
+  .count {
+    position: relative;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    & > span {
+      display: inline-block;
+      animation: var(--transition-duration-calm) var(--ease-settle) both;
+    }
+    & > [data-new] {
+      animation-name: count-in;
+    }
+    & > [data-old] {
+      position: absolute;
+      left: 0;
+      animation-name: count-out;
+    }
+    &[data-down] {
+      --count-way: -1;
+    }
+  }
+  @keyframes count-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--count-way, 1) * 80%);
+    }
+  }
+  @keyframes count-out {
+    to {
+      opacity: 0;
+      translate: 0 calc(var(--count-way, 1) * -80%);
+    }
+  }
+
+  /* What unfolds makes room as it goes. Base UI measures the height. */
+  .unfold {
+    height: var(--collapsible-panel-height);
+    overflow: clip;
+    &[data-starting-style],
+    &[data-ending-style] {
+      height: 0;
+      opacity: 0;
+    }
+    [data-unfolds] & {
+      transition: var(--transition-duration-calm) var(--ease-settle);
+      transition-property: height, opacity;
+    }
+  }
+
   /* Draws the check mark when someone checks the box. */
   [data-slot="checkbox-indicator"] path {
     stroke-dasharray: 24;
-    transition: stroke-dashoffset 200ms var(--ease-settle);
+    transition: stroke-dashoffset var(--transition-duration-calm)
+      var(--ease-settle);
   }
   [data-slot="checkbox-indicator"][data-starting-style] path {
     stroke-dashoffset: 24;

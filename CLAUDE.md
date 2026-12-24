@@ -77,7 +77,10 @@ the tasks with a date, as seven strips, one of them open.
 - Schibsted Grotesk is the typeface. Anybody is only for the large numbers of
   days (`date-number`). Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
-- Motion only answers an action, and respects reduced motion.
+- Motion only answers an action, never blocks the next click, and respects reduced
+  motion. It is `duration-quick` for a press or hover, `duration-calm` for what appears
+  or leaves and `duration-travel` with `ease-travel` for what goes somewhere else; do not
+  use other durations. Popups share `pop`, and a number that changes is a `Count`.
 - An empty view says what belongs there (`EmptyState`), and a missing one leads back
   (`NotFoundMessage`). While a view loads, show its
   outline from `loading.tsx`.
@@ -127,7 +130,8 @@ the tasks with a date, as seven strips, one of them open.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
-- Ask before adding a dependency.
+- Add a dependency only when it makes the result clearly better. It must be maintained
+  and have a free license such as MIT, and the pull request says why it is needed.
 - Use Conventional Commits, for example `feat: add task list`.
 - release-please sets the version and writes `CHANGELOG.md` from the pull request
   titles. Never edit either by hand, and never create tags.

@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 
 import { moveOnBoardAction } from "@/app/actions";
+import { Count } from "@/components/count";
 import { TaskItem } from "@/components/task-item";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -184,9 +185,10 @@ export function Board({
             onClick={() => setShown(id)}
           >
             {title}{" "}
-            <span className="font-normal text-muted-foreground tabular-nums">
-              {tasks.length}
-            </span>
+            <Count
+              value={tasks.length}
+              className="font-normal text-muted-foreground"
+            />
           </button>
         ))}
       </div>
@@ -216,9 +218,10 @@ export function Board({
                 className="flex shrink-0 items-baseline gap-2 px-4 pt-3.5 pb-2.5 text-sm font-semibold @max-2xl/board:sr-only"
               >
                 {title}{" "}
-                <span className="font-normal text-muted-foreground tabular-nums">
-                  {tasks.length}
-                </span>
+                <Count
+                  value={tasks.length}
+                  className="font-normal text-muted-foreground"
+                />
               </h2>
               <ul className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2">
                 {tasks.map((task) => {

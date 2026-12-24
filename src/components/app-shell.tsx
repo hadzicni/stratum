@@ -70,14 +70,14 @@ export function AppShell({
       <div
         aria-hidden="true"
         data-open={open}
-        className="fixed inset-0 z-30 bg-[#0d141b]/45 opacity-0 transition-opacity duration-200 data-[open=false]:pointer-events-none data-[open=true]:opacity-100 md:hidden"
+        className="fixed inset-0 z-30 bg-[#0d141b]/45 opacity-0 transition-opacity duration-calm data-[open=false]:pointer-events-none data-[open=true]:opacity-100 md:hidden"
         onClick={() => setOpen(false)}
       />
       <aside
         aria-label="Sidebar"
         data-open={open}
         // Hidden also from the keyboard and screen readers while closed.
-        className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[translate,visibility] duration-250 ease-settle data-[open=true]:transition-[translate] max-md:data-[open=false]:invisible max-md:data-[open=false]:-translate-x-full md:sticky md:top-0 md:z-auto md:h-dvh md:w-64"
+        className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[translate,visibility] duration-calm ease-settle data-[open=true]:transition-[translate] max-md:data-[open=false]:invisible max-md:data-[open=false]:-translate-x-full md:sticky md:top-0 md:z-auto md:h-dvh md:w-64"
         onClick={(event) => {
           // Also covers links to the page that is already open.
           if ((event.target as Element).closest("a")) {

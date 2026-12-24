@@ -10,13 +10,13 @@ signed in. Then paste this into Claude Code, in the folder of the repository:
 ```text
 /goal Every item in docs/roadmap.md is built, ticked and merged into main, or skipped with a reason. Follow "How to work" in that file and CLAUDE.md, and read both again at the start of each phase and after the conversation was summarized. If the round was interrupted, continue with the first open item.
 
-Quality: Stratum should feel refined, calm and its own, never like a template. Motion is clearly noticeable and smooth, but never loud. Look at every visible change in the browser and improve it until it looks really good. An item is not done just because it works.
+Above all, it has to be beautiful. Stratum should feel refined, calm and unmistakably its own, and never like a template. Animations are clearly noticeable, smooth and satisfying, but never loud. Look at every visible change in the browser, in light and dark mode, on desktop and at 320 px, criticize it like a demanding designer, and improve it until you would be proud to show it. An item is not done just because it works.
 
-You may do this without asking me: push feature branches, open pull requests with the template of the repository, and squash-merge your own pull requests into main once CI passed. You may wait for CI with gh. Never push to main directly, never force-push, never bypass a check, and never merge the release pull request or create a tag. No new packages. Do not delete or weaken tests to make them pass. Leave other accounts in the database and pull requests that are not yours alone. If a question comes up, do not wait for me: choose the simplest solution that fits and write it under "Decisions".
+You may do this without asking me: what "How to work" allows, push feature branches, open pull requests with the template of the repository, wait for CI, and squash-merge your own pull requests into main once CI passed. If a question comes up, decide, and write it under "Decisions".
 
-Show in the conversation, for each item: the output of the checks, what was tried in the browser, and the merged pull request. At the end show: the open items of docs/roadmap.md (only skipped ones with a reason), the output of pnpm lint, pnpm format:check, pnpm test and pnpm build on an up-to-date main, a successful CI run of the latest commit on main, no open pull request except the release, and a clean git status.
+Never push to main directly, never force-push, never bypass a check, and never merge the release pull request or create a tag. Nothing that costs money or needs an external account. No secrets in the repository. Leave other accounts in the database and pull requests that are not yours alone. Migrations must work with the last released version and lose no data.
 
-Otherwise stop after 300 turns and report what is done and what is missing.
+Show in the conversation, for each item: the output of the checks, what was seen in the browser and improved, and the merged pull request. At the end show: the open items of docs/roadmap.md (only skipped ones with a reason), the output of pnpm lint, pnpm format:check, pnpm test and pnpm build on an up-to-date main, a successful CI run of the latest commit on main, no open pull request of yours, and a clean git status.
 ```
 
 ## How to work
@@ -37,14 +37,18 @@ Otherwise stop after 300 turns and report what is done and what is missing.
 - `CLAUDE.md` applies, above all its rules for design, queries and migrations. All
   migrations of the round must work with the last released version, since they are
   deployed together.
-- No new packages. If an item cannot be built well without one, skip it, leave it
+- A new package is fine when it makes the result better. Choose a maintained one with a
+  free license such as MIT, and say in the pull request why.
+- Tests change when the behavior does, and never to hide a bug.
+- The design, its rules in `CLAUDE.md`, earlier decisions and the items here may change
+  if the result is better. An item that cannot be built well is skipped: leave it
   unticked and write the reason below it.
-- Where something is left open, choose the simplest solution that fits the app, and
-  write it down under "Decisions".
+- Where something is left open, decide, and write it down under "Decisions".
 - An item is done when:
   - its logic has tests,
   - `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` pass,
-  - it was tried in the browser in light and dark mode, at 320 px and by keyboard,
+  - it was looked at in the browser in light and dark mode, on desktop, at 320 px and by
+    keyboard, and improved until it is good enough to be proud of,
   - `README.md` and `CLAUDE.md` describe it where they need to.
 - If no development server is running, start one. For the browser, create a demo
   account with a random password on the local database, and delete it at the end of
@@ -56,7 +60,7 @@ Motion shows where something came from and where it went. It answers an action, 
 short, never blocks the next click, and is gone with reduced motion. Nothing moves on
 its own, and nothing bounces for show.
 
-- [ ] **Foundation:** durations and easings are theme tokens, and everything that moves
+- [x] **Foundation:** durations and easings are theme tokens, and everything that moves
       uses them. The rule for reduced motion also covers `::view-transition-*`.
 - [ ] **Between views:** the content changes with a short transition while the sidebar
       stays still. The mark of the current view in the sidebar glides to the next one.
@@ -72,7 +76,7 @@ its own, and nothing bounces for show.
       card, also after the task moved to another column.
 - [ ] **The week:** another week slides in from its direction. A task moved to another
       day travels to that strip, whose circle appears when it arrives.
-- [ ] **Small things:** dialogs, menus, popovers and the undo message share one way to
+- [x] **Small things:** dialogs, menus, popovers and the undo message share one way to
       appear and to leave. The page tree unfolds, and counts roll to their new number.
 - [ ] **Pages:** a block that was moved settles into its place, a new one opens its
       room, and a checked item draws its line.
@@ -137,6 +141,10 @@ stays neutral. Depth, type and spacing do the work.
       one. Three simple ones are there from the start.
 - [ ] **Note of the day:** each day of the week can have one page, opened from its
       strip.
+- [ ] **Tables:** a block with rows and columns, which are added, moved and removed by
+      mouse, keyboard and on a phone. A wide table scrolls inside the page.
+- [ ] **Colored code:** a code block has a language and shows it in quiet colors that fit
+      both themes.
 - [ ] **Earlier versions:** a page keeps earlier versions, limited in number and age.
       They can be viewed and restored, and restoring can be undone.
 
@@ -184,8 +192,9 @@ stays neutral. Depth, type and spacing do the work.
   planned for now, see `CLAUDE.md`.
 - A forgotten password and reminders: they need an email or push service to be chosen
   first.
-- Tables in pages and colored code: they need new packages.
 
 ## Decisions
 
-None yet.
+- Motion has three durations: `quick` for a press, `calm` for what appears or leaves,
+  and `travel` for what goes from one place to another. More would look like chance.
+- Tables and colored code are part of the round, since new packages are fine now.
