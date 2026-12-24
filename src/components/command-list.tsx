@@ -228,7 +228,7 @@ export function CommandList({
                 id={`${id}-${option.id}`}
                 role="option"
                 aria-selected={option === active}
-                className="group/option flex min-h-9 cursor-default scroll-my-2 items-center gap-2.5 rounded-md px-2 py-1.5 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+                className="group/option flex min-h-9 scroll-my-2 items-center gap-2.5 rounded-md px-2 py-1.5 aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
                 onPointerMove={() => choose(option)}
                 onClick={option.run}
               >
