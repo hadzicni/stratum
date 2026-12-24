@@ -12,6 +12,7 @@ are and which view opens first. These belong to the device. The password is ther
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another
 place; the menu next to each page does the same by keyboard and on a phone.
+A page can be duplicated with the pages inside it. Its tasks become new, open tasks.
 Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 

@@ -19,7 +19,11 @@ import type { TaskInput } from "@/lib/task-input";
 type Db = Pick<ReturnType<typeof getDb>, "selectDistinctOn" | "update">;
 
 /** Selects the task that each block shows: the open one of a repeating task. */
-const selectShown = (db: Db, userId: string, condition: SQL | undefined) =>
+export const selectShown = (
+  db: Db,
+  userId: string,
+  condition: SQL | undefined,
+) =>
   db
     .selectDistinctOn([tasks.blockId])
     .from(tasks)

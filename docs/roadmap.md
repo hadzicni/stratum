@@ -136,7 +136,7 @@ stays neutral. Depth, type and spacing do the work.
       opens the task dialog.
 - [x] **Toggle block:** a line that folds and unfolds the blocks inside it. It is found
       with `/` and by the search.
-- [ ] **Duplicate a page:** with the pages inside it. Its tasks become new, open tasks.
+- [x] **Duplicate a page:** with the pages inside it. Its tasks become new, open tasks.
 - [ ] **Templates:** a page can be saved as a template, and a new page can start from
       one. Three simple ones are there from the start.
 - [ ] **Note of the day:** each day of the week can have one page, opened from its
@@ -236,3 +236,6 @@ stays neutral. Depth, type and spacing do the work.
 - The title of a toggle is its first block, also a heading, so that whole sections fold.
   Whether it is open is saved with the page, but cannot be undone. `>>` starts one, since
   `>` is a quote. Its blocks can be moved in and out one by one, unlike those of a callout.
+- The copy of a page opens at once and is called "(copy)". Its tasks follow the same rules
+  as the copy of a task, and links between the copied pages lead to the copies. Checklists
+  stay as they are. Undoing moves the copy to the trash, since it may have been changed.

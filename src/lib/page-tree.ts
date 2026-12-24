@@ -1,3 +1,4 @@
+import { MAX_PAGE_TITLE_LENGTH } from "@/lib/page-input";
 export type PageNode = {
   id: string;
   parentId: string | null;
@@ -10,6 +11,20 @@ export type PageTree<T extends PageNode> = T & { children: PageTree<T>[] };
 export const UNTITLED = "Untitled";
 
 export const getPageTitle = ({ title }: { title: string }) => title || UNTITLED;
+
+/** Names a copy after its page, and a copy of a copy with a number. */
+export function getCopyTitle(title: string): string {
+  if (!title) {
+    return "";
+  }
+  const [, name, number] = /^(.*) \(copy(?: (\d{1,3}))?\)$/.exec(title) ?? [];
+  const suffix = name ? ` (copy ${Number(number ?? 1) + 1})` : " (copy)";
+  return (
+    [...(name ?? title)]
+      .slice(0, MAX_PAGE_TITLE_LENGTH - suffix.length)
+      .join("") + suffix
+  );
+}
 
 /** Nests pages below their parents and keeps their order. */
 export function buildPageTree<T extends PageNode>(pages: T[]): PageTree<T>[] {

@@ -58,7 +58,7 @@ const visiblePage = (userId: string, id: string) =>
  * Runs changes to the page tree of a user one after the other, so that two moves
  * at the same time cannot put two pages inside each other.
  */
-function changeTree<T>(userId: string, change: (tx: Tx) => Promise<T>) {
+export function changeTree<T>(userId: string, change: (tx: Tx) => Promise<T>) {
   return getDb().transaction(async (tx) => {
     await tx
       .select({ id: user.id })
@@ -70,7 +70,7 @@ function changeTree<T>(userId: string, change: (tx: Tx) => Promise<T>) {
 }
 
 /** Selects the IDs of a page and of the pages inside it that match. */
-const subtree = (userId: string, id: string, condition: SQL) => sql`(
+export const subtree = (userId: string, id: string, condition: SQL) => sql`(
   with recursive subtree as (
     select id from pages
     where id = ${id} and user_id = ${userId} and ${condition}
@@ -344,6 +344,28 @@ export async function setPageFavorite(
     .where(visiblePage(userId, id));
 }
 
+/** Lists the IDs of the pages with the same parent, in their order. */
+export async function listSiblings(
+  tx: Tx,
+  userId: string,
+  parentId: string | null,
+): Promise<string[]> {
+  const siblings = await tx
+    .select({ id: pages.id })
+    .from(pages)
+    .where(and(visibleTo(userId), inParent(parentId)))
+    .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
+  return siblings.map(({ id }) => id);
+}
+
+/** Puts pages with the same parent into an order. */
+export const saveOrder = (tx: Tx, userId: string, order: string[]) =>
+  tx.execute(sql`
+    update pages set position = ordered.position - 1
+    from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
+    where pages.id = ordered.id and pages.user_id = ${userId}
+  `);
+
 /**
  * Moves a page into another page or to the top level, before the given page or
  * to the end. Returns false if that is not possible.
@@ -371,23 +393,15 @@ export async function movePage(
         return false;
       }
     }
-    const siblings = await tx
-      .select({ id: pages.id })
-      .from(pages)
-      .where(and(visibleTo(userId), inParent(parentId)))
-      .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
-    const order = siblings.map((page) => page.id).filter((page) => page !== id);
+    const siblings = await listSiblings(tx, userId, parentId);
+    const order = siblings.filter((page) => page !== id);
     const index = beforeId ? order.indexOf(beforeId) : order.length;
     if (index === -1) {
       return false;
     }
     order.splice(index, 0, id);
     await tx.update(pages).set({ parentId }).where(ownPage(userId, id));
-    await tx.execute(sql`
-      update pages set position = ordered.position - 1
-      from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
-      where pages.id = ordered.id and pages.user_id = ${userId}
-    `);
+    await saveOrder(tx, userId, order);
     return true;
   });
 }
