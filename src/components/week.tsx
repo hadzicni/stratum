@@ -368,7 +368,7 @@ function WeekDay({
           </span>
           <span
             data-past={date < today ? "" : undefined}
-            className="date-number w-9 group-data-open/day:w-auto not-group-data-open/day:data-past:opacity-75 max-lg:not-group-data-open/day:order-first"
+            className="date-number w-9 group-data-open/day:w-auto not-group-data-open/day:data-past:font-normal max-lg:not-group-data-open/day:order-first"
           >
             {day}
           </span>

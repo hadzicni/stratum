@@ -282,6 +282,26 @@
   body {
     @apply bg-background text-base text-foreground;
   }
+  /* Next to the sheet, the scrollbar lies on the background of the sidebar. Its room is
+     always kept there, so that views with and without one are at the same place. */
+  @media (width >= 48rem) {
+    html:has([data-shell]) {
+      background: var(--sidebar);
+      scrollbar-gutter: stable;
+      transition: background-color var(--transition-duration-calm);
+      @variant wide {
+        scrollbar-gutter: auto;
+      }
+      /* What is behind a dialog does not cover the room of the scrollbar. */
+      &:has([data-shade]:not([data-ending-style])) {
+        background: color-mix(
+          in srgb,
+          rgb(from var(--color-shade) r g b / 1) 45%,
+          var(--sidebar)
+        );
+      }
+    }
+  }
   ::selection {
     background: color-mix(in oklab, var(--primary) 26%, transparent);
   }
@@ -446,7 +466,6 @@
     --day-hue: 215;
   }
 
-  /* The number of a day in the week. It grows when the day opens. */
   /* What got done settles into its strip, one layer on the other. */
   .layer {
     animation: layer-in var(--transition-duration-travel) var(--ease-settle)
@@ -458,6 +477,7 @@
       translate: 0 -2.5rem;
     }
   }
+  /* The number of a day in the week. It grows when the day opens. */
   .date-number {
     font: 600 1.625rem / 1 var(--font-date);
     font-stretch: 80%;
@@ -472,7 +492,8 @@
     @media (width >= 64rem) {
       transition:
         font-size var(--transition-duration-travel) var(--ease-settle),
-        font-stretch var(--transition-duration-travel) var(--ease-settle);
+        font-stretch var(--transition-duration-travel) var(--ease-settle),
+        font-weight var(--transition-duration-travel) var(--ease-settle);
     }
   }
   /* What is highlighted on the day takes its color. */
