@@ -22,7 +22,8 @@ import { REPEAT_LABELS } from "@/lib/repeat";
 import { cn } from "@/lib/utils";
 
 export type TaskItemProps = {
-  task: Task;
+  /** With the completion day, completed tasks show it instead of the due date. */
+  task: Task & { completedOn?: string | null };
   lists: List[];
   today: string;
   /** Hidden where the surrounding page already shows it. */
@@ -113,9 +114,11 @@ export function TaskItem({
               ) : (
                 !hideDueDate && (
                   <span>
-                    {dueDate === today
-                      ? "Today"
-                      : formatDueDate(dueDate, today)}
+                    {optimisticCompleted && task.completedOn
+                      ? `Completed ${task.completedOn === today ? "today" : formatDueDate(task.completedOn, today)}`
+                      : dueDate === today
+                        ? "Today"
+                        : formatDueDate(dueDate, today)}
                   </span>
                 )
               )}

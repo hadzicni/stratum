@@ -9,10 +9,7 @@ import type { List } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
-
-const isEditable = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  target.closest("input:not([type=checkbox]), textarea, select") !== null;
+import { useShortcut } from "@/lib/use-shortcut";
 
 type TaskFormProps = {
   today: string;
@@ -43,22 +40,7 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   // Next.js keeps the state of hidden pages, so clear the message when leaving.
   useEffect(() => () => setMessage(undefined), []);
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (
-        event.key === "n" &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !isEditable(event.target)
-      ) {
-        event.preventDefault();
-        titleRef.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  useShortcut("n", () => titleRef.current?.focus());
 
   const hint =
     quickAdd &&
