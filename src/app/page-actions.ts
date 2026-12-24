@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 
+import { openDayNote } from "@/db/day-notes";
 import { duplicatePage } from "@/db/page-copies";
 import { createPageTask } from "@/db/page-tasks";
 import {
@@ -26,6 +27,7 @@ import {
   setTemplateDeleted,
   type SavedTemplate,
 } from "@/db/templates";
+import { parseDueDate } from "@/lib/due-date";
 import { parsePageContent } from "@/lib/editor/content";
 import { parseEmoji, parsePageTitle } from "@/lib/page-input";
 import { getToday } from "@/lib/request-date";
@@ -59,6 +61,22 @@ export async function createPageAction(
   const id = await createPage(user.id, { parentId, title: result.text });
   refresh();
   return { id };
+}
+
+/** Returns the page of a day, which is created if there is none. */
+export async function openDayNoteAction(
+  day: string,
+): Promise<{ id: string; created: boolean }> {
+  const user = await requireUser();
+  const date = parseDueDate(day);
+  if (!date) {
+    throw new Error("Invalid date.");
+  }
+  const note = await openDayNote(user.id, date);
+  if (note.created) {
+    refresh();
+  }
+  return note;
 }
 
 /** Copies a page with everything in it. Returns no ID if the page is gone. */

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { moveOnBoardAction } from "@/app/actions";
+import { DayNoteMark } from "@/components/day-note";
 import { Glide } from "@/components/glide";
 import { NewTaskButton } from "@/components/new-task";
 import { TaskDialog } from "@/components/task-dialog";
@@ -72,6 +73,8 @@ type MonthProps = {
   tasks: MonthTask[];
   lists: List[];
   today: string;
+  /** The days that have a note. */
+  noteDays: string[];
 };
 
 /** The strips of the week, each with all of its days in a month. */
@@ -81,6 +84,7 @@ export function Month({
   tasks: savedTasks,
   lists,
   today,
+  noteDays,
 }: MonthProps) {
   const [tasks, showMoves] = useOptimistic(savedTasks, applyMoves<MonthTask>);
   const [, startChange] = useTransition();
@@ -263,6 +267,7 @@ export function Month({
                   <MonthDay
                     key={date}
                     day={days.get(date)!}
+                    hasNote={noteDays.includes(date)}
                     today={today}
                     outside={!date.startsWith(month)}
                     active={date === activeDate}
@@ -309,6 +314,7 @@ export function Month({
 /** The number leads to the day in its week. Small screens show dots for the tasks. */
 function MonthDay({
   day: { date, overdue, open, done },
+  hasNote,
   today,
   outside,
   active,
@@ -319,6 +325,7 @@ function MonthDay({
   onOpenTask,
 }: {
   day: Day<MonthTask>;
+  hasNote: boolean;
   today: string;
   /** In another month. */
   outside: boolean;
@@ -339,6 +346,7 @@ function MonthDay({
     formatLongDate(date),
     openTasks.length > 0 &&
       `${openTasks.length} open ${openTasks.length === 1 ? "task" : "tasks"}`,
+    hasNote && "with a note",
   ]
     .filter(Boolean)
     .join(", ");
@@ -366,6 +374,9 @@ function MonthDay({
       >
         {Number(date.slice(8))}
       </ViewLink>
+      {hasNote && (
+        <DayNoteMark className="absolute top-3 right-2.5 max-lg:hidden" />
+      )}
       <span
         aria-hidden="true"
         className="mt-1 flex items-center gap-0.75 text-day lg:hidden"
@@ -383,6 +394,7 @@ function MonthDay({
           <span className="text-[0.625rem] leading-none font-semibold">+</span>
         )}
       </span>
+      {hasNote && <DayNoteMark className="mt-1 lg:hidden" />}
       <ul
         data-tasks=""
         data-glide-clip=""

@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
@@ -62,6 +63,8 @@ export const pages = pgTable(
     // The order among the pages with the same parent.
     position: integer("position").notNull().default(0),
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),
+    /** The calendar date that this is the note of. */
+    day: date("day", { mode: "string" }),
     /** The document of the editor. Unset until something is written. */
     content: jsonb("content").$type<JSONContent>(),
     /** The words of the content, for the search. */
@@ -90,6 +93,7 @@ export const pages = pgTable(
       sql`char_length(${table.icon}) between 1 and 16`,
     ),
     index("pages_user_id_parent_id_idx").on(table.userId, table.parentId),
+    uniqueIndex("pages_user_id_day_idx").on(table.userId, table.day),
   ],
 );
 

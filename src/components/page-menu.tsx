@@ -98,22 +98,30 @@ export function PageMenu({
             Save as template
           </MenuItem>
           <MenuSeparator />
-          <MenuItem disabled={!up} onClick={() => up && onMove(page.id, up)}>
-            <ArrowUpIcon />
-            Move up
-          </MenuItem>
-          <MenuItem
-            disabled={!down}
-            onClick={() => down && onMove(page.id, down)}
-          >
-            <ArrowDownIcon />
-            Move down
-          </MenuItem>
-          <MenuItem onClick={() => setDialog("move")}>
-            <CornerUpRightIcon />
-            Move to…
-          </MenuItem>
-          <MenuSeparator />
+          {/* The note of a day stays with its day. */}
+          {!page.day && (
+            <>
+              <MenuItem
+                disabled={!up}
+                onClick={() => up && onMove(page.id, up)}
+              >
+                <ArrowUpIcon />
+                Move up
+              </MenuItem>
+              <MenuItem
+                disabled={!down}
+                onClick={() => down && onMove(page.id, down)}
+              >
+                <ArrowDownIcon />
+                Move down
+              </MenuItem>
+              <MenuItem onClick={() => setDialog("move")}>
+                <CornerUpRightIcon />
+                Move to…
+              </MenuItem>
+              <MenuSeparator />
+            </>
+          )}
           <MenuItem onClick={handleTrash}>
             <Trash2Icon />
             Move to trash

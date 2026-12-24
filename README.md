@@ -77,6 +77,9 @@ circle for each open task, and a click opens them. It starts with today, which
 also lists what is left over from earlier weeks. The arrows lead to other weeks.
 Completed tasks stay on the day they were completed.
 
+Each day can have a note: "Write a note" in the open day creates a page for it. A small
+sheet marks the days that have one, also in the month.
+
 The "Month" view shows the same strips with all weeks of a month. A click on a day opens it
 in the week, and a task can be dragged to another day. With the keyboard, the arrows go
 from day to day, and `Alt` with an arrow moves the task that has the focus.

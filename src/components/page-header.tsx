@@ -8,6 +8,7 @@ import {
   setPageFavoriteAction,
   setPageIconAction,
 } from "@/app/page-actions";
+import { DayTag } from "@/components/day-tag";
 import { EmojiPicker } from "@/components/emoji-picker";
 import { PageIcon } from "@/components/page-icon";
 import { PageMenu } from "@/components/page-menu";
@@ -21,8 +22,10 @@ import {
 import { ViewLink } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import type { Page } from "@/db/schema";
+import { formatDueDate } from "@/lib/due-date";
 import { getAncestors, getPageTitle } from "@/lib/page-tree";
 import { cn } from "@/lib/utils";
+import { getDayHref } from "@/lib/week";
 
 // As high as a line of the title.
 const iconClass =
@@ -31,13 +34,15 @@ const iconClass =
 export function PageHeader({
   page,
   pages,
+  today,
   readOnly,
 }: {
   page: Page;
   pages: PageSummary[];
+  today: string;
   readOnly: boolean;
 }) {
-  const { id, title, icon } = page;
+  const { id, title, icon, day } = page;
   const ancestors = getAncestors(pages, id);
   const favorite = page.favoritedAt !== null;
   const [pickingIcon, setPickingIcon] = useState(false);
@@ -53,6 +58,13 @@ export function PageHeader({
           aria-label="Path"
           className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground"
         >
+          {day && (
+            <ViewLink href={getDayHref(day, today)} className="rounded-md">
+              <DayTag date={day} className="hover:bg-day-line">
+                {day === today ? "Today" : formatDueDate(day, today)}
+              </DayTag>
+            </ViewLink>
+          )}
           {ancestors.map((ancestor, index) => (
             <Fragment key={ancestor.id}>
               {index > 0 && <span aria-hidden="true">/</span>}

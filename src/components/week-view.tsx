@@ -1,5 +1,6 @@
 import { DateSync } from "@/components/date-sync";
 import { Week } from "@/components/week";
+import { listDayNotes } from "@/db/day-notes";
 import { listLists } from "@/db/lists";
 import { countTasksAfter, listTasksOfDays } from "@/db/tasks";
 import { getToday } from "@/lib/request-date";
@@ -13,10 +14,11 @@ export async function WeekView({ day }: { day: unknown }) {
   const dates = getShownWeek(day, today);
   const from = dates[0];
   const to = dates[dates.length - 1];
-  const [tasks, lists, later] = await Promise.all([
+  const [tasks, lists, later, notes] = await Promise.all([
     listTasksOfDays(user.id, { from, to }, today, timeZone),
     listLists(user.id),
     countTasksAfter(user.id, to),
+    listDayNotes(user.id, { from, to }),
   ]);
 
   return (
@@ -28,6 +30,7 @@ export async function WeekView({ day }: { day: unknown }) {
         lists={lists}
         today={today}
         later={later}
+        notes={notes}
       />
     </>
   );

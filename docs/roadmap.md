@@ -139,14 +139,12 @@ stays neutral. Depth, type and spacing do the work.
 - [x] **Duplicate a page:** with the pages inside it. Its tasks become new, open tasks.
 - [x] **Templates:** a page can be saved as a template, and a new page can start from
       one. Three simple ones are there from the start.
-- [ ] **Note of the day:** each day of the week can have one page, opened from its
+- [x] **Note of the day:** each day of the week can have one page, opened from its
       strip.
 - [ ] **Tables:** a block with rows and columns, which are added, moved and removed by
       mouse, keyboard and on a phone. A wide table scrolls inside the page.
 - [ ] **Colored code:** a code block has a language and shows it in quiet colors that fit
       both themes.
-- [ ] **Earlier versions:** a page keeps earlier versions, limited in number and age.
-      They can be viewed and restored, and restoring can be undone.
 
 ## 5. Navigation
 
@@ -185,8 +183,8 @@ stays neutral. Depth, type and spacing do the work.
 
 - Images and files, databases with properties, sharing and editing together: not
   planned for now, see `CLAUDE.md`.
-- Installing Stratum as an app, and tasks as a calendar feed: dropped during the round,
-  because they are not wanted.
+- Installing Stratum as an app, tasks as a calendar feed, and earlier versions of a
+  page: dropped during the round, because they are not wanted.
 - A forgotten password and reminders: they need an email or push service to be chosen
   first.
 
@@ -243,3 +241,6 @@ stays neutral. Depth, type and spacing do the work.
   never on the board. They become tasks without a date once a page starts from it. Saving
   a page with the same title again replaces the template.
 - An empty page offers its templates. There is no separate view to manage them.
+- The note of a day is a page like any other, but it is not in the sidebar, which would
+  fill up with dates. The week, the month, the search and links lead to it. An empty one
+  counts as none. In the trash it still belongs to its day, until that day gets another.
