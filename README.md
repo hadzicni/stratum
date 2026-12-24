@@ -12,8 +12,8 @@ deleted there with everything in it. The settings next to it belong to the devic
 theme, how dense the cards are and which view opens first. "About" at their end has the
 version with what is new in it, the source code and the shortcuts.
 
-After an update, a small card says so once and opens the list of what is new. A tab that was
-open during the update offers to reload.
+After an update, a small card says so once, on whichever device comes first, and opens
+the list of what is new. A tab that was open during the update offers to reload.
 
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another

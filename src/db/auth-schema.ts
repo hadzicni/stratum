@@ -7,6 +7,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { version } from "@/lib/repository";
+
 // Tables required by Better Auth, based on `pnpm dlx auth generate`.
 // The export names must match Better Auth's model names.
 
@@ -24,6 +26,9 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  // Not from Better Auth: the last version whose news the user has seen. A new user
+  // has nothing to catch up on. Unset for users from before this was stored.
+  seenRelease: text("seen_release").$defaultFn(() => version),
   createdAt,
   updatedAt,
 });

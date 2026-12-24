@@ -58,23 +58,20 @@ export type Notice = "outdated" | "new";
 
 /**
  * What to tell the user: that the server has a newer version than this tab, or that
- * this version is new to them. Someone who has never used the app has nothing to
- * catch up on.
+ * this version is new to them.
  */
 export function getNotice({
   running,
   latest,
   seen,
-  usedBefore,
 }: {
   running: string;
   latest: string;
-  /** The last version whose news the user has seen, or "". */
-  seen: string;
-  usedBefore: boolean;
+  /** The last version whose news the user has seen, or null for none. */
+  seen: string | null;
 }): Notice | undefined {
   if (isNewer(latest, running)) {
     return "outdated";
   }
-  return (seen ? isNewer(running, seen) : usedBefore) ? "new" : undefined;
+  return seen === null || isNewer(running, seen) ? "new" : undefined;
 }

@@ -2,8 +2,10 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import {
+  getSeenRelease,
   listDevices,
   renameUser,
+  saveSeenRelease,
   signOutDevice,
   signOutOtherDevices,
 } from "./account";
@@ -46,6 +48,13 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await getDb().$client.end();
+});
+
+it("remembers for each user which release they have seen", async () => {
+  await saveSeenRelease(userId, "0.1.0");
+  await saveSeenRelease(otherUserId, "0.2.0");
+  expect(await getSeenRelease(userId)).toBe("0.1.0");
+  expect(await getSeenRelease(otherUserId)).toBe("0.2.0");
 });
 
 it("lists devices that are still signed in, the last used first", async () => {

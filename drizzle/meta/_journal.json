@@ -120,6 +120,13 @@
       "when": 1798120617586,
       "tag": "0016_add_user_pictures",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798123280041,
+      "tag": "0017_add_seen_release",
+      "breakpoints": true
     }
   ]
 }
