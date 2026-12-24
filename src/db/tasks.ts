@@ -1,12 +1,29 @@
-import { and, asc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  gt,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { lists, tasks, type Task } from "@/db/schema";
 import { nextDueDate } from "@/lib/repeat";
 import type { TaskInput } from "@/lib/task-input";
 
+/** The tasks a user can see. Every query except undoing a deletion uses it. */
+const visibleTo = (userId: string) =>
+  and(eq(tasks.userId, userId), isNull(tasks.deletedAt));
+
 const ownTask = (userId: string, id: string) =>
-  and(eq(tasks.id, id), eq(tasks.userId, userId));
+  and(eq(tasks.id, id), visibleTo(userId));
 
 // A list of another user is ignored, like one that no longer exists.
 const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
@@ -33,7 +50,7 @@ export async function listTodayTasks(
     .from(tasks)
     .where(
       and(
-        eq(tasks.userId, userId),
+        visibleTo(userId),
         or(
           and(isNull(tasks.completedAt), lte(tasks.dueDate, today)),
           completedOn(today, timeZone),
@@ -58,12 +75,29 @@ export async function listUpcomingTasks(
     .from(tasks)
     .where(
       and(
-        eq(tasks.userId, userId),
+        visibleTo(userId),
         isNull(tasks.completedAt),
         gt(tasks.dueDate, today),
       ),
     )
     .orderBy(asc(tasks.dueDate), asc(tasks.createdAt), asc(tasks.id));
+}
+
+/** Lists the tasks completed last, latest first, with their completion day. */
+export async function listCompletedTasks(
+  userId: string,
+  timeZone: string,
+  limit = 100,
+): Promise<(Task & { completedOn: string })[]> {
+  return getDb()
+    .select({
+      ...getTableColumns(tasks),
+      completedOn: sql<string>`to_char(${tasks.completedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`,
+    })
+    .from(tasks)
+    .where(and(visibleTo(userId), isNotNull(tasks.completedAt)))
+    .orderBy(desc(tasks.completedAt), asc(tasks.id))
+    .limit(limit);
 }
 
 /** Lists the open tasks of a list, followed by its tasks completed today. */
@@ -78,7 +112,7 @@ export async function listTasksInList(
     .from(tasks)
     .where(
       and(
-        eq(tasks.userId, userId),
+        visibleTo(userId),
         eq(tasks.listId, listId),
         or(isNull(tasks.completedAt), completedOn(today, timeZone)),
       ),
@@ -180,6 +214,26 @@ export async function reopenTask(userId: string, id: string): Promise<void> {
   });
 }
 
+/** Hides a task and removes those deleted more than a day ago for good. */
 export async function deleteTask(userId: string, id: string): Promise<void> {
-  await getDb().delete(tasks).where(ownTask(userId, id));
+  const db = getDb();
+  await db
+    .delete(tasks)
+    .where(
+      and(
+        eq(tasks.userId, userId),
+        lt(tasks.deletedAt, sql`now() - interval '1 day'`),
+      ),
+    );
+  await db
+    .update(tasks)
+    .set({ deletedAt: new Date() })
+    .where(ownTask(userId, id));
+}
+
+export async function restoreTask(userId: string, id: string): Promise<void> {
+  await getDb()
+    .update(tasks)
+    .set({ deletedAt: null })
+    .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
 }

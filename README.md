@@ -4,6 +4,7 @@ A deliberately simple, professional task manager.
 
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today. The "Upcoming" view lists open tasks due later, grouped by day.
+The "Completed" view lists the last 100 completed tasks.
 Lists such as "Home" or "Work" keep related tasks together, and each task can have notes with links.
 Completing a repeating task creates it again for its next date.
 
