@@ -63,7 +63,9 @@ with all of their days.
 - Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
   element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
   `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
-  decoration. Show a date with `DayTag`, and a task's circle in the color of its date. Only the sign-in shows days without meaning one: an example week next to the form (`AuthPreview`), or its strips above it on a small screen (`AuthStrips`).
+  decoration. Show a date with `DayTag`, and a task's circle in the color of its date.
+- Above the sign-in, the week hangs in as seven strips (`AuthStrips`). The one of today has
+  its date, and comes down once the browser knows which day it is.
 - How strong these colors are is set once per theme in `globals.css`
   (`--day-shade`, `--day-tint-shade`). Keep them quiet.
 - Code is the only other thing with color: `data-token` has one of four hues in
