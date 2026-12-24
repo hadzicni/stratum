@@ -1,12 +1,15 @@
 import {
   and,
+  arrayContains,
   asc,
   desc,
   eq,
   ilike,
+  inArray,
   isNotNull,
   isNull,
   max,
+  ne,
   or,
   sql,
   type SQL,
@@ -18,7 +21,7 @@ import { getDb } from "@/db";
 import { syncPageTasks } from "@/db/page-tasks";
 import { pages, user, type Page } from "@/db/schema";
 import type { PageContent } from "@/lib/editor/content";
-import { getTaskIds } from "@/lib/editor/task-ids";
+import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
 import { toLikePattern } from "@/lib/search";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
@@ -85,6 +88,47 @@ export async function listPages(userId: string): Promise<PageSummary[]> {
     .from(pages)
     .where(visibleTo(userId))
     .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
+}
+
+/** A page as shown in a link to it. */
+export type LinkedPage = Pick<Page, "id" | "title" | "icon"> & {
+  trashed: boolean;
+};
+
+/** Lists the pages with some IDs, also those in the trash. */
+export async function listLinkedPages(
+  userId: string,
+  ids: string[],
+): Promise<LinkedPage[]> {
+  return ids.length === 0
+    ? []
+    : getDb()
+        .select({
+          id: pages.id,
+          title: pages.title,
+          icon: pages.icon,
+          trashed: sql<boolean>`${pages.deletedAt} is not null`,
+        })
+        .from(pages)
+        .where(and(eq(pages.userId, userId), inArray(pages.id, ids)));
+}
+
+/** Lists the pages that link to a page, outside the trash. */
+export async function listBacklinks(
+  userId: string,
+  id: string,
+): Promise<PageSummary[]> {
+  return getDb()
+    .select(summary)
+    .from(pages)
+    .where(
+      and(
+        visibleTo(userId),
+        arrayContains(pages.linkedPageIds, [id]),
+        ne(pages.id, id),
+      ),
+    )
+    .orderBy(asc(sql`lower(${pages.title})`), asc(pages.id));
 }
 
 /** A page found by its title or text, with the text around the first match. */
@@ -246,7 +290,12 @@ export async function savePageContent(
     const revision = page.revision + 1;
     await tx
       .update(pages)
-      .set({ content, contentText: text, revision })
+      .set({
+        content,
+        contentText: text,
+        linkedPageIds: getLinkedPageIds(content),
+        revision,
+      })
       .where(ownPage(userId, id));
     const before = getTaskIds(page.content);
     const after = getTaskIds(content);

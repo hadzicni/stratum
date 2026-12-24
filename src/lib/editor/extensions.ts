@@ -2,6 +2,7 @@ import { mergeAttributes, Node, type Extensions } from "@tiptap/core";
 import { Heading } from "@tiptap/extension-heading";
 import { Link } from "@tiptap/extension-link";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
 import { isSafeLink, parseLink } from "@/lib/editor/links";
@@ -165,6 +166,47 @@ export const TaskBlock = Node.create({
 });
 
 /**
+ * A link within a text to something with a name of its own. It keeps the name it
+ * had, which is only shown when what it links to is gone.
+ */
+const createMention = (name: string, attribute: string) =>
+  Node.create({
+    name,
+    group: "inline",
+    inline: true,
+    atom: true,
+    addAttributes() {
+      return {
+        id: {
+          default: null,
+          parseHTML: (element) => element.getAttribute(attribute),
+          renderHTML: ({ id }) => ({ [attribute]: id }),
+        },
+        title: {
+          default: "",
+          parseHTML: (element) => element.textContent.trim(),
+          rendered: false,
+        },
+      };
+    },
+    parseHTML() {
+      return [{ tag: `span[${attribute}]` }];
+    },
+    renderHTML({ node, HTMLAttributes }) {
+      return ["span", HTMLAttributes, node.attrs.title];
+    },
+    renderText: ({ node }) => node.attrs.title,
+    extendNodeSchema(extension) {
+      return extension.name === name
+        ? { leafText: (node: ProseMirrorNode) => node.attrs.title }
+        : {};
+    },
+  });
+
+/** A link to another page of the user. */
+export const PageMention = createMention("pageMention", "data-page");
+
+/**
  * Everything a page can contain. The editor and the check on the server share
  * it, so that they always agree on what is valid.
  */
@@ -188,4 +230,5 @@ export const contentExtensions: Extensions = [
   TaskItem.configure({ nested: true }),
   Callout,
   TaskBlock,
+  PageMention,
 ];

@@ -31,6 +31,8 @@ const CHECKS: Record<string, AttributeCheck> = {
     (id === null || isId(id)) &&
     typeof text === "string" &&
     text.length <= MAX_TITLE_LENGTH,
+  pageMention: ({ id, title }) =>
+    isId(id) && typeof title === "string" && title.length <= MAX_TITLE_LENGTH,
   link: ({ href }) => isSafeLink(href),
 };
 

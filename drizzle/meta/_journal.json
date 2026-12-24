@@ -85,6 +85,13 @@
       "when": 1798111130710,
       "tag": "0011_add_task_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798112875824,
+      "tag": "0012_add_page_links",
+      "breakpoints": true
     }
   ]
 }

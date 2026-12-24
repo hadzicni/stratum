@@ -1,6 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
+import { PageMentionLink } from "@/components/editor/page-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
 import { TaskItem } from "@/components/task-item";
 import { contentExtensions } from "@/lib/editor/extensions";
@@ -63,6 +64,9 @@ export function PageContent({
                   </div>
                 );
               },
+              pageMention: ({ node: { attrs } }) => (
+                <PageMentionLink id={attrs.id} title={attrs.title} />
+              ),
               callout: ({ node, children }) => (
                 <div data-callout="">
                   <span data-callout-icon="">{node.attrs.icon}</span>

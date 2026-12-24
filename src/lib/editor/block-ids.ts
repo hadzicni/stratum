@@ -1,0 +1,22 @@
+import type { JSONContent } from "@tiptap/core";
+
+import { isId } from "@/lib/task-input";
+
+/** Lists the IDs that the nodes of a type have in the content of a page. */
+const getIds = (type: string) => (content: JSONContent | null) => {
+  const ids = new Set<string>();
+  const visit = (node: JSONContent) => {
+    if (node.type === type && isId(node.attrs?.id)) {
+      ids.add(node.attrs.id);
+    }
+    node.content?.forEach(visit);
+  };
+  visit(content ?? {});
+  return [...ids];
+};
+
+/** The IDs of the task blocks, which are not those of the tasks. */
+export const getTaskIds = getIds("task");
+
+/** The IDs of the pages that a page links to. */
+export const getLinkedPageIds = getIds("pageMention");

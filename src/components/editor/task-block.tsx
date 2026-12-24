@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
 import { TaskBlock } from "@/lib/editor/extensions";
-import { getTaskIds } from "@/lib/editor/task-ids";
+import { getTaskIds } from "@/lib/editor/block-ids";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";

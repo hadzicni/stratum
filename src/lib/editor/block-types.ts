@@ -3,6 +3,7 @@ import { NodeSelection } from "@tiptap/pm/state";
 import {
   CalendarCheckIcon,
   CodeIcon,
+  FileSymlinkIcon,
   Heading1Icon,
   Heading2Icon,
   Heading3Icon,
@@ -16,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { LINK_OPENING } from "@/lib/editor/link-menu";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 export type BlockType = {
@@ -157,6 +159,16 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "note info hint box warning tip",
     isActive: (editor) => editor.isActive("callout"),
     apply: (chain) => chain.command(leaveBlock).setCallout(),
+  },
+  {
+    id: "pageLink",
+    name: "Link to a page",
+    group: "Blocks",
+    icon: FileSymlinkIcon,
+    keywords: "mention reference wiki",
+    shortcut: LINK_OPENING,
+    // Goes on in the menu that this opens.
+    apply: (chain) => chain.insertContent(LINK_OPENING),
   },
   {
     id: "code",

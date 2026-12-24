@@ -128,10 +128,10 @@ stays neutral. Depth, type and spacing do the work.
 
 ## 4. Pages
 
-- [ ] **Links between pages:** `[[` finds a page and links to it. The link shows the
+- [x] **Links between pages:** `[[` finds a page and links to it. The link shows the
       current icon and title, also after renaming, and says so if the page is in the
       trash.
-- [ ] **Linked from:** a page lists the pages that link to it.
+- [x] **Linked from:** a page lists the pages that link to it.
 - [ ] **Links to tasks:** a page can mention a task that exists. It shows the status and
       opens the task dialog.
 - [ ] **Toggle block:** a line that folds and unfolds the blocks inside it. It is found
@@ -228,3 +228,6 @@ stays neutral. Depth, type and spacing do the work.
 - The copy of a task is still to do, with its steps open, and lies below the task. It does
   not repeat, since two series of the same task are rarely meant, and it is not in the
   page of the task. A date in the past becomes today.
+- A link to a page stores its ID, and the title it had when the page is gone for good. The
+  search finds pages by their own title, not by links to them. `[[` also offers to create
+  the page, inside the one that links to it.

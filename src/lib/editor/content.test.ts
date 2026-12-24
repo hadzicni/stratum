@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MAX_CONTENT_LENGTH, parsePageContent } from "./content";
-import { getTaskIds } from "./task-ids";
+import { getLinkedPageIds, getTaskIds } from "./block-ids";
 
 const text = (value: string, marks?: object[]) => ({
   type: "text",
@@ -13,6 +13,33 @@ const parse = (...content: object[]) =>
   parsePageContent(JSON.stringify({ type: "doc", content }));
 const ID = "00000000-0000-4000-8000-000000000001";
 const invalid = { error: expect.any(String) };
+
+describe("getLinkedPageIds", () => {
+  it("finds links to pages anywhere, each once", () => {
+    const link = { type: "pageMention", attrs: { id: ID, title: "Budget" } };
+    const content = {
+      type: "doc",
+      content: [
+        paragraph(link, link),
+        { type: "blockquote", content: [paragraph(link)] },
+        { type: "task", attrs: { id: ID.replace("1", "2"), text: "" } },
+      ],
+    };
+    expect(getLinkedPageIds(content)).toEqual([ID]);
+    expect(getLinkedPageIds(null)).toEqual([]);
+  });
+
+  it("refuses links without a page", () => {
+    for (const attrs of [
+      { id: null, title: "" },
+      { id: "x", title: "" },
+      { id: ID, title: 1 },
+      { id: ID, title: "a".repeat(201) },
+    ]) {
+      expect(parse(paragraph({ type: "pageMention", attrs }))).toEqual(invalid);
+    }
+  });
+});
 
 describe("parsePageContent", () => {
   it("keeps every kind of block", () => {
@@ -55,12 +82,16 @@ describe("parsePageContent", () => {
         attrs: { icon: "⚠️" },
         content: [paragraph(text("Careful"))],
       },
+      paragraph(text("See "), {
+        type: "pageMention",
+        attrs: { id: ID, title: "Budget" },
+      }),
       { type: "task", attrs: { id: ID, text: "" } },
       { type: "task", attrs: { id: null, text: "Not added yet" } },
     ];
     expect(parse(...content)).toEqual({
       content: { type: "doc", content },
-      text: "Plan\nboldlink\none\ntwo\ndone\nquote\nlet a = 1;\nCareful",
+      text: "Plan\nboldlink\none\ntwo\ndone\nquote\nlet a = 1;\nCareful\nSee ",
     });
   });
 

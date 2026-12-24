@@ -8,6 +8,8 @@ import {
   createPage,
   deletePageForever,
   getPage,
+  listBacklinks,
+  listLinkedPages,
   listPages,
   listTrash,
   movePage,
@@ -55,6 +57,53 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await getDb().$client.end();
+});
+
+describe("listBacklinks and listLinkedPages", () => {
+  const link = (id: string, page: string, baseRevision = 0) => {
+    const content = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [{ type: "pageMention", attrs: { id: page, title: "" } }],
+        },
+      ],
+    };
+    return savePageContent(userId, id, { baseRevision, content, text: "" });
+  };
+  const listTitles = async (id: string, user = userId) =>
+    (await listBacklinks(user, id)).map(({ title }) => title);
+
+  it("lists the pages that link to a page", async () => {
+    const target = await add("target");
+    const [b, a, itself] = [await add("B"), await add("a"), target];
+    await link(b, target);
+    await link(a, target);
+    await link(itself, target);
+    expect(await listTitles(target)).toEqual(["a", "B"]);
+    expect(await listTitles(target, otherUserId)).toEqual([]);
+
+    await trashPage(userId, a);
+    await link(b, a, 1);
+    expect(await listTitles(target)).toEqual([]);
+  });
+
+  it("lists linked pages with those in the trash", async () => {
+    const [kept, trashed] = [await add("kept"), await add("trashed")];
+    await trashPage(userId, trashed);
+    const ids = [kept, trashed, crypto.randomUUID()];
+    const linked = await listLinkedPages(userId, ids);
+    expect(linked).toHaveLength(2);
+    expect(linked).toEqual(
+      expect.arrayContaining([
+        { id: kept, title: "kept", icon: null, trashed: false },
+        { id: trashed, title: "trashed", icon: null, trashed: true },
+      ]),
+    );
+    expect(await listLinkedPages(otherUserId, ids)).toEqual([]);
+    expect(await listLinkedPages(userId, [])).toEqual([]);
+  });
 });
 
 describe("savePageContent", () => {
