@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { SearchIcon } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { SEARCH_MAX_LENGTH } from "@/lib/search";
@@ -51,14 +52,18 @@ export function SearchField() {
   return (
     <form
       role="search"
-      className="mb-5"
+      className="relative mb-5"
       onSubmit={(event) => {
         event.preventDefault();
         searchNow();
       }}
     >
+      <SearchIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
+      />
       <Input
-        className="h-11"
+        className="h-11 pl-10.5"
         ref={inputRef}
         type="search"
         aria-label="Search pages and tasks"

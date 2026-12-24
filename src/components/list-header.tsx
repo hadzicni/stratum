@@ -15,6 +15,7 @@ export function ListHeader({ id, name }: { id: string; name: string }) {
   if (renaming) {
     return (
       <ListNameForm
+        asTitle
         name={name}
         submitLabel="Save"
         save={async (newName) => {

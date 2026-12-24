@@ -25,20 +25,20 @@ export async function SearchResults({ query }: { query: unknown }) {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <DateSync today={today} timeZone={storedTimeZone} />
       <p aria-live="polite" className="text-sm text-muted-foreground">
         {getSummary(words, pages.length, tasks.length)}
       </p>
       {pages.length > 0 && (
         <section>
-          <h2 className="mb-1 font-semibold">Pages</h2>
+          <h2 className="mb-1.5 text-lg font-semibold tracking-tight">Pages</h2>
           <ul className="-mx-2">
             {pages.map(({ id, title, icon, excerpt }) => (
               <li key={id}>
                 <Link
                   href={`/pages/${id}`}
-                  className="flex gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
+                  className="flex gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
                 >
                   <PageIcon icon={icon} className="mt-0.5" />
                   <span className="min-w-0">
@@ -62,7 +62,7 @@ export async function SearchResults({ query }: { query: unknown }) {
       )}
       {tasks.length > 0 && (
         <section>
-          <h2 className="mb-1 font-semibold">Tasks</h2>
+          <h2 className="mb-1.5 text-lg font-semibold tracking-tight">Tasks</h2>
           <TaskList tasks={tasks} lists={lists} today={today} />
         </section>
       )}

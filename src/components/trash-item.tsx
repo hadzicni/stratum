@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { restorePageAction } from "@/app/page-actions";
 import { DeleteForeverDialog } from "@/components/delete-forever-dialog";
+import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { Button } from "@/components/ui/button";
 import type { TrashedPage } from "@/db/pages";
@@ -12,20 +13,21 @@ import { getPageTitle } from "@/lib/page-tree";
 
 export function TrashItem({
   page,
-  deletedOn,
+  deletedDay,
 }: {
   page: TrashedPage;
-  deletedOn: string;
+  /** The name of the day the page was deleted on. */
+  deletedDay: string;
 }) {
-  const { id, icon, pagesInside } = page;
+  const { id, icon, deletedOn, pagesInside } = page;
   const title = getPageTitle(page);
   const [restoring, startRestore] = useTransition();
   const [deleting, setDeleting] = useState(false);
 
   return (
-    <li className="flex flex-wrap items-center gap-x-2 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60">
-      <div className="flex min-w-48 flex-1 items-center gap-2.5 [&_svg]:size-4 [&_svg]:text-muted-foreground">
-        <PageIcon icon={icon} />
+    <li className="flex items-center gap-x-2 gap-y-2.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted max-sm:flex-col max-sm:items-stretch">
+      <div className="flex min-w-0 flex-1 items-start gap-3 [&_svg]:size-4 [&_svg]:text-muted-foreground">
+        <PageIcon icon={icon} className="mt-px" />
         <div className="min-w-0">
           <Link
             href={`/pages/${id}`}
@@ -33,14 +35,14 @@ export function TrashItem({
           >
             {title}
           </Link>
-          <p className="text-sm text-muted-foreground">
-            Deleted {deletedOn}
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Deleted <DayTag date={deletedOn}>{deletedDay}</DayTag>
             {pagesInside > 0 &&
-              `, with ${pagesInside} ${pagesInside === 1 ? "page" : "pages"} inside`}
+              ` with ${pagesInside} ${pagesInside === 1 ? "page" : "pages"} inside`}
           </p>
         </div>
       </div>
-      <div className="ml-auto flex gap-1">
+      <div className="flex shrink-0 gap-1 max-sm:flex-row-reverse max-sm:justify-end max-sm:pl-8">
         <Button
           variant="ghost"
           size="sm"

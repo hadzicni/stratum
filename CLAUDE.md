@@ -74,7 +74,8 @@ shadcn/ui style. It is built around the week: seven strips, one of them open.
   days (`date-number`). Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
 - Motion only answers an action, and respects reduced motion.
-- An empty view says what belongs there (`EmptyState`). While a view loads, show its
+- An empty view says what belongs there (`EmptyState`), and a missing one leads back
+  (`NotFoundMessage`). While a view loads, show its
   outline from `loading.tsx`.
 
 ## Conventions
@@ -103,7 +104,8 @@ shadcn/ui style. It is built around the week: seven strips, one of them open.
   from so that another tab is never overwritten unnoticed.
 - Page text is Tiptap JSON. The server only stores what `parsePageContent()`
   returns. A new block needs an entry in `contentExtensions`, its attributes
-  checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`.
+  checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`,
+  among those of its group.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else
   is in the task. Saving the page deletes or restores tasks to match its blocks.
 - The command menu (`CommandMenu`) finds names in the browser and asks `/api/search` for
