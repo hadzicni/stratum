@@ -23,7 +23,11 @@ export function SearchField() {
     setTyped(undefined);
   }
 
-  useShortcut("/", () => inputRef.current?.select());
+  useShortcut("/", () => {
+    // Selecting alone does not give it the focus in Safari.
+    inputRef.current?.focus();
+    inputRef.current?.select();
+  });
 
   // Next.js keeps hidden pages, so this runs each time the page is shown.
   useEffect(() => {

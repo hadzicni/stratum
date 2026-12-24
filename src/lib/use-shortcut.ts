@@ -5,7 +5,7 @@ const usesKeys = (target: EventTarget | null) =>
   (target.isContentEditable ||
     target.closest(
       // A select and a menu find their items by their first letters.
-      "input:not([type=checkbox]), textarea, [role=combobox], [role=listbox], [role=menu], [role=dialog], [role=alertdialog]",
+      "input:not([type=checkbox], [type=radio]), textarea, [role=combobox], [role=listbox], [role=menu], [role=dialog], [role=alertdialog]",
     ) !== null);
 
 /**

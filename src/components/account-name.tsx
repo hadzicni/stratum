@@ -56,6 +56,9 @@ export function AccountName({ name, email }: { name: string; email: string }) {
             if (getInitial(value)) {
               setInitial(getInitial(value));
               autosave.push(value);
+            } else {
+              // What was left while deleting is no name.
+              autosave.resolve(false);
             }
           }}
           onBlur={({ currentTarget }) => {
