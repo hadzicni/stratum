@@ -179,3 +179,57 @@ export function WeekPicture() {
     </Picture>
   );
 }
+
+/** The days with a task in the picture of a month, by their strip and week. */
+const BUSY_DAYS = [
+  [0, 1],
+  [1, 3],
+  [2, 0],
+  [3, 2],
+  [4, 1],
+  [5, 3],
+];
+
+export function MonthPicture() {
+  const getX = (strip: number) => 8 + strip * 15;
+  const getY = (week: number) => 10 + week * 12.4;
+  return (
+    <Picture>
+      {[0, 1, 2, 3, 4, 5, 6].map((strip) => (
+        <rect
+          key={strip}
+          x={getX(strip)}
+          y={10}
+          width={14}
+          height={62}
+          rx={3}
+          className="fill-column-doing"
+        />
+      ))}
+      <rect
+        x={getX(3)}
+        y={getY(2)}
+        width={14}
+        height={12.4}
+        className="fill-card"
+      />
+      {[1, 2, 3, 4].map((week) => (
+        <path
+          key={week}
+          d={`M8 ${getY(week)}H112`}
+          strokeWidth={1}
+          className="stroke-sidebar"
+        />
+      ))}
+      {BUSY_DAYS.map(([strip, week]) => (
+        <path
+          key={strip}
+          d={`M${getX(strip) + 4} ${getY(week) + 6.2}H${getX(strip) + 10}`}
+          strokeWidth={2}
+          strokeLinecap="round"
+          className="stroke-foreground/25"
+        />
+      ))}
+    </Picture>
+  );
+}

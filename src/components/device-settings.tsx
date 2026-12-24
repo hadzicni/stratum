@@ -13,6 +13,7 @@ import { Glide } from "@/components/glide";
 import {
   BoardPicture,
   CardsPicture,
+  MonthPicture,
   ThemePicture,
   WeekPicture,
 } from "@/components/settings-pictures";
@@ -53,6 +54,7 @@ const DENSITIES: Option<Settings["density"]>[] = [
 const START_VIEWS: Option<Settings["start"]>[] = [
   { value: "board", label: "Board", picture: <BoardPicture /> },
   { value: "week", label: "Week", picture: <WeekPicture /> },
+  { value: "month", label: "Month", picture: <MonthPicture /> },
 ];
 
 const nothingToSubscribe = () => () => {};

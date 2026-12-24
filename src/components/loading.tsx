@@ -160,7 +160,7 @@ export function LoadingSettings() {
     <div role="status" className="loading">
       <span className="sr-only">Loading settings…</span>
       <div aria-hidden="true" className="divide-y *:py-8 *:first:pt-0">
-        {[3, 2, 2].map((count, section) => (
+        {[3, 2, 3].map((count, section) => (
           <div
             key={section}
             className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
