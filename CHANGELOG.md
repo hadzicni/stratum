@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.10.0](https://github.com/hadzicni/stratum/compare/v0.9.0...v0.10.0) (2026-12-24)
+
+
+### Features
+
+* **auth:** ask for the date of birth when registering ([#120](https://github.com/hadzicni/stratum/issues/120)) ([6d4b809](https://github.com/hadzicni/stratum/commit/6d4b809e37a20cb9cb3db0c3c58a2a505e0a285e))
+* **auth:** make the sign-in simpler ([#117](https://github.com/hadzicni/stratum/issues/117)) ([ab706f5](https://github.com/hadzicni/stratum/commit/ab706f54099ae01d43e79b260a7d75b5e2d1bced))
+* **auth:** show how long a new password has to be ([#119](https://github.com/hadzicni/stratum/issues/119)) ([16b308d](https://github.com/hadzicni/stratum/commit/16b308d7bfc6791250199dc578651fe58dff990c))
+* **profile:** add an optional date of birth ([#110](https://github.com/hadzicni/stratum/issues/110)) ([9d7c74f](https://github.com/hadzicni/stratum/commit/9d7c74f6989c42844cb94c4447b7c71535def6b6))
+* **profile:** change the email ([#111](https://github.com/hadzicni/stratum/issues/111)) ([fe3cd50](https://github.com/hadzicni/stratum/commit/fe3cd506b0b41af7f6dadcc46e7843d91af7fe7b))
+* **profile:** change the password in a dialog ([#112](https://github.com/hadzicni/stratum/issues/112)) ([aa07aa3](https://github.com/hadzicni/stratum/commit/aa07aa3f38a17bc3b727aefbcdfb651918e1d6d6))
+* **profile:** group the sign-in and tell devices apart ([#114](https://github.com/hadzicni/stratum/issues/114)) ([54ce961](https://github.com/hadzicni/stratum/commit/54ce96166d1e7f9bc352c7396615d9b0733050c7))
+* **profile:** show how long a new password has to be ([#123](https://github.com/hadzicni/stratum/issues/123)) ([86c7f13](https://github.com/hadzicni/stratum/commit/86c7f130c43ba1801871a079cb04e081a037f931))
+* **profile:** sign out all devices at once ([#113](https://github.com/hadzicni/stratum/issues/113)) ([87362ba](https://github.com/hadzicni/stratum/commit/87362ba781c31c77ae72741120e5d54892a8d40e))
+* **profile:** split the name into first and last name ([#118](https://github.com/hadzicni/stratum/issues/118)) ([4cf6e07](https://github.com/hadzicni/stratum/commit/4cf6e076ec9f2de4e7ba6830c65394067bb287b1))
+* **settings:** start with the month ([#115](https://github.com/hadzicni/stratum/issues/115)) ([60c22fd](https://github.com/hadzicni/stratum/commit/60c22fd50045690f9658a04c938d46ace9045c50))
+* **tasks:** add a task on a day of the month ([#127](https://github.com/hadzicni/stratum/issues/127)) ([3ae0321](https://github.com/hadzicni/stratum/commit/3ae03217ab0781026f4269dad7febd8810d3ad9e))
+* **tasks:** give a task a time ([#124](https://github.com/hadzicni/stratum/issues/124)) ([0917091](https://github.com/hadzicni/stratum/commit/09170916c1b89bbc1abded4991e4d2032162f025))
+* **tasks:** keep dates in the title of a new task as text ([#122](https://github.com/hadzicni/stratum/issues/122)) ([1f54c03](https://github.com/hadzicni/stratum/commit/1f54c03a1eee63a3b8ac372f2b870b6fecc67b8b))
+* **tasks:** let new tasks start without a date ([#125](https://github.com/hadzicni/stratum/issues/125)) ([f708521](https://github.com/hadzicni/stratum/commit/f70852140a1cfefdb0a3df075d13054bffcad61e))
+* **tasks:** repeat on several weekdays, every other week or the last day ([#106](https://github.com/hadzicni/stratum/issues/106)) ([87cfdb1](https://github.com/hadzicni/stratum/commit/87cfdb13cf3aa68fd00fe200dd5d2331f883640c))
+* write dates and times for everyone ([#121](https://github.com/hadzicni/stratum/issues/121)) ([e876c8e](https://github.com/hadzicni/stratum/commit/e876c8e427a43205b16e7a4bca904fd77d60d023))
+
+
+### Bug Fixes
+
+* let undo always be about the last change ([#109](https://github.com/hadzicni/stratum/issues/109)) ([f27ad12](https://github.com/hadzicni/stratum/commit/f27ad126c47de9b2625b67808893e6f3f204223d))
+
 ## [0.9.0](https://github.com/hadzicni/stratum/compare/v0.8.0...v0.9.0) (2026-12-24)
 
 
