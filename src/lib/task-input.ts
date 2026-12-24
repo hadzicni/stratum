@@ -1,5 +1,5 @@
 import { parseDueDate } from "./due-date";
-import { REPEATS, type Repeat } from "./repeat";
+import { parseRepeat, type Repeat } from "./repeat";
 
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 5000;
@@ -101,7 +101,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (!date && dueDate !== null) {
     return { error: "Enter a valid due date." };
   }
-  if (repeat !== null && !REPEATS.includes(repeat)) {
+  if (repeat !== null && !parseRepeat(repeat)) {
     return { error: "Choose a valid repetition." };
   }
   if (repeat !== null && !date) {

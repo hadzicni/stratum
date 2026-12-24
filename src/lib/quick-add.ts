@@ -1,5 +1,13 @@
 import { parseDueDate } from "./due-date";
-import type { Repeat } from "./repeat";
+import {
+  getFirstDate,
+  toRepeat,
+  type Repeat,
+  type RepeatRule,
+  type RepeatUnit,
+  WORKDAYS,
+} from "./repeat";
+import { addDays } from "./week";
 
 type NamedList = { id: string; name: string };
 
@@ -35,7 +43,7 @@ const MONTHS = [
   "nov",
   "dec",
 ];
-const REPEAT_UNITS: Record<string, Repeat> = {
+const UNITS: Record<string, RepeatUnit> = {
   day: "daily",
   week: "weekly",
   month: "monthly",
@@ -43,6 +51,11 @@ const REPEAT_UNITS: Record<string, Repeat> = {
 };
 
 const WEEKDAY = `(?<weekday>${WEEKDAYS.join("|")})`;
+// After "every", short names cannot be mistaken for anything else.
+const ANY_WEEKDAY =
+  "(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs?(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)";
+const SOME_WEEKDAYS = `(?<weekdays>${ANY_WEEKDAY}(?:(?:, | and |, and )${ANY_WEEKDAY})*)`;
+const COUNT = "(?<count>\\d{1,2}|other)";
 const MONTH =
   "(?<month>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 const DAY = "(?<day>\\d{1,2})(?:st|nd|rd|th)?";
@@ -62,17 +75,43 @@ const PHRASES: [string, (groups: Groups, today: string) => Match][] = [
       dueDate: addDays(today, Number(count) * (unit === "week" ? 7 : 1)),
     }),
   ],
+  // Before "every month", which it ends with.
   [
-    "every (?<unit>day|week|month|year)",
-    ({ unit }, today) => ({ dueDate: today, repeat: REPEAT_UNITS[unit!] }),
+    "(?:(?:on )?the )?last day of (?:every|each) month",
+    (_, today) =>
+      toSeries({ unit: "monthly", lastDay: true }, undefined, today),
   ],
   [
-    `every ${WEEKDAY}`,
-    ({ weekday }, today) => ({
-      // Starts today if today is that weekday.
-      dueDate: nextWeekday(weekday!, addDays(today, -1)),
-      repeat: "weekly",
-    }),
+    `every (?:${COUNT} )?(?<unit>day|week|month|year)s?`,
+    ({ count, unit }, today) => toSeries({ unit: UNITS[unit!] }, count, today),
+  ],
+  [
+    "every (?:weekday|workday)",
+    (_, today) =>
+      toSeries({ unit: "weekly", weekdays: WORKDAYS }, undefined, today),
+  ],
+  [
+    `every (?:week on |${COUNT} weeks? on )?${SOME_WEEKDAYS}`,
+    ({ count, weekdays }, today) =>
+      toSeries(
+        { unit: "weekly", weekdays: toWeekdays(weekdays!) },
+        count,
+        today,
+      ),
+  ],
+  [
+    `every (?<count>other) ${WEEKDAY}`,
+    ({ count, weekday }, today) =>
+      toSeries(
+        { unit: "weekly", weekdays: toWeekdays(weekday!) },
+        count,
+        today,
+      ),
+  ],
+  [
+    `every (?:month|${COUNT} months?) on the last day`,
+    ({ count }, today) =>
+      toSeries({ unit: "monthly", lastDay: true }, count, today),
   ],
   [
     `(?:on |next )?${WEEKDAY}`,
@@ -187,11 +226,26 @@ function parseDate(
   return null;
 }
 
-function addDays(date: string, days: number): string {
-  const result = new Date(`${date}T00:00:00Z`);
-  result.setUTCDate(result.getUTCDate() + days);
-  return result.toISOString().slice(0, 10);
+/** Starts today, or on the first day after it that the rule allows. */
+function toSeries(
+  rule: Partial<RepeatRule> & { unit: RepeatUnit },
+  count: string | undefined,
+  today: string,
+): Match {
+  const every = count === "other" ? 2 : Number(count ?? 1);
+  const { weekdays = [], lastDay = false } = rule;
+  return {
+    // "every 0 days" is no repetition.
+    dueDate: every > 0 ? getFirstDate({ weekdays, lastDay }, today) : null,
+    repeat: toRepeat({ ...rule, every }),
+  };
 }
+
+/** Finds the weekdays in a text such as "mon, wed and friday". */
+const toWeekdays = (text: string) =>
+  WEEKDAYS.flatMap((name, index) =>
+    new RegExp(`\\b${name.slice(0, 3)}`).test(text) ? index : [],
+  );
 
 /** Returns the first such weekday after `date`. */
 function nextWeekday(weekday: string, date: string): string {

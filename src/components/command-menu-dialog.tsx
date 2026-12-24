@@ -62,7 +62,7 @@ import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
-import { REPEAT_LABELS } from "@/lib/repeat";
+import { getRepeatLabel } from "@/lib/repeat";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import { getToggledTheme } from "@/lib/theme";
 import { useImport } from "@/lib/use-import";
@@ -249,7 +249,7 @@ function Menu({
         />
       ),
       label: <>Add task &ldquo;{title}&rdquo;</>,
-      detail: [repeat && REPEAT_LABELS[repeat], list?.name]
+      detail: [repeat && getRepeatLabel(repeat), list?.name]
         .filter(Boolean)
         .join(", "),
       tag: date && (

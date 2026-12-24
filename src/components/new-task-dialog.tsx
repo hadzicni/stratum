@@ -23,7 +23,7 @@ import type { List } from "@/db/schema";
 import { formatDueDate, getAddedMessage, parseDueDate } from "@/lib/due-date";
 import { describeFailure } from "@/lib/failure";
 import { completeList, parseQuickAdd, suggestLists } from "@/lib/quick-add";
-import { REPEAT_LABELS, type Repeat } from "@/lib/repeat";
+import { describeRepeat, type Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
 
 const MAX_SUGGESTIONS = 4;
@@ -127,7 +127,7 @@ function NewTaskForm({
     quickAdd &&
     [
       `Adds "${quickAdd.title}" ${dueDate ? `for ${formatDueDate(dueDate, today)}` : "without a date"}`,
-      repeat && REPEAT_LABELS[repeat].toLowerCase(),
+      repeat && describeRepeat(repeat),
       list && `to ${list.name}`,
     ]
       .filter(Boolean)

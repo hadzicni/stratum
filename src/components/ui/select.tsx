@@ -33,7 +33,8 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-}: Pick<SelectPrimitive.Popup.Props, "className" | "children">) {
+  finalFocus,
+}: Pick<SelectPrimitive.Popup.Props, "className" | "children" | "finalFocus">) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -45,6 +46,7 @@ function SelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
+          finalFocus={finalFocus}
           className={cn(
             popupClass,
             "max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) overflow-y-auto overscroll-contain p-1",

@@ -37,6 +37,33 @@ describe("parseQuickAdd", () => {
     ["Water plants every year", TODAY, "yearly"],
     ["Water plants every thursday", TODAY, "weekly"],
     ["Water plants every Monday", "2026-12-28", "weekly"],
+    ["Water plants every 3 days", TODAY, "daily:3"],
+    ["Water plants every other week", TODAY, "weekly:2"],
+    ["Water plants every 1 week", TODAY, "weekly"],
+    ["Water plants every other Monday", "2026-12-28", "weekly:2"],
+    ["Water plants every weekday", TODAY, "weekly:1:1,2,3,4,5"],
+    ["Water plants every Mon and Thu", TODAY, "weekly:1:1,4"],
+    ["Water plants every sat, sun", "2026-12-26", "weekly:1:6,0"],
+    [
+      "Water plants every 2 weeks on monday, Wed and friday",
+      "2026-12-25",
+      "weekly:2:1,3,5",
+    ],
+    [
+      "Water plants every month on the last day",
+      "2026-12-31",
+      "monthly:1:last",
+    ],
+    [
+      "Water plants on the last day of every month",
+      "2026-12-31",
+      "monthly:1:last",
+    ],
+    [
+      "Water plants every 2 months on the last day",
+      "2026-12-31",
+      "monthly:2:last",
+    ],
   ])("finds the repetition in %j", (text, dueDate, repeat) => {
     expect(parseQuickAdd(text, TODAY)).toEqual({
       title: "Water plants",
@@ -55,6 +82,9 @@ describe("parseQuickAdd", () => {
     "Order part 2027-02-30",
     "Meet on Feb 30",
     "Pay invoice 12",
+    "Water plants every 0 days",
+    "Water plants every month on",
+    "Sort every monitor",
   ])("leaves %j alone", (text) => {
     expect(parseQuickAdd(text, TODAY)).toBeNull();
   });

@@ -23,7 +23,7 @@ import { formatDueDate } from "@/lib/due-date";
 import { TaskBlock } from "@/lib/editor/extensions";
 import { getTaskIds } from "@/lib/editor/block-ids";
 import { parseQuickAdd } from "@/lib/quick-add";
-import { REPEAT_LABELS } from "@/lib/repeat";
+import { getRepeatLabel } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
@@ -268,7 +268,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
                 {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
               </DayTag>
             )}
-            {repeat && <span>{REPEAT_LABELS[repeat]}</span>}
+            {repeat && <span>{getRepeatLabel(repeat)}</span>}
             {list && <span className="max-w-32 truncate">{list.name}</span>}
           </span>
         )}

@@ -35,7 +35,7 @@ import { formatDueDate, formatShortDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { pause } from "@/lib/motion";
-import { REPEAT_LABELS } from "@/lib/repeat";
+import { getRepeatLabel } from "@/lib/repeat";
 import { useDeleteTask } from "@/lib/use-delete-task";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useMoveTasks } from "@/lib/use-move-tasks";
@@ -397,12 +397,12 @@ export function TaskItem({
               )}
               {task.repeat && (
                 <span
-                  title={REPEAT_LABELS[task.repeat]}
+                  title={getRepeatLabel(task.repeat)}
                   className="flex items-center gap-1"
                 >
                   <RepeatIcon aria-hidden="true" className="size-3.5" />
                   <span className={cn(board && "sr-only")}>
-                    {REPEAT_LABELS[task.repeat]}
+                    {getRepeatLabel(task.repeat)}
                   </span>
                 </span>
               )}

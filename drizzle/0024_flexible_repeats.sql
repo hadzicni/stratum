@@ -1,0 +1,2 @@
+ALTER TABLE "tasks" DROP CONSTRAINT "tasks_repeat";--> statement-breakpoint
+ALTER TABLE "tasks" ADD CONSTRAINT "tasks_repeat" CHECK ("tasks"."repeat" ~ '^((daily|weekly|monthly|yearly)(:([2-9]|[1-9][0-9]))?|weekly:[1-9][0-9]?:[0-6](,[0-6]){1,6}|monthly:[1-9][0-9]?:last)$');

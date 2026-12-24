@@ -8,7 +8,7 @@ import {
   type TaskText,
 } from "@/lib/markdown/to-markdown";
 import { getPageTitle } from "@/lib/page-tree";
-import { REPEAT_LABELS } from "@/lib/repeat";
+import { describeRepeat } from "@/lib/repeat";
 import type { Template } from "@/lib/templates";
 import { toDateString } from "@/lib/today";
 
@@ -42,7 +42,7 @@ export const toTaskText = (
   done: task.completedAt !== null,
   details: [
     task.dueDate,
-    task.repeat && REPEAT_LABELS[task.repeat].toLowerCase(),
+    task.repeat && describeRepeat(task.repeat),
     ...names,
   ].filter((detail) => !!detail) as string[],
 });

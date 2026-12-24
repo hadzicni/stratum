@@ -221,6 +221,9 @@ with all of their days.
   `restoreTasksAction()` puts back. `SelectionBar` offers it for the selected cards.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
   the series of a repeating task. `updateTask()` starts a new one.
+- How a task repeats is one text such as `weekly:2:1,4`, described in `src/lib/repeat.ts`.
+  Read it with `readRepeat()` and write it with `toRepeat()`, which has one text for each
+  rule. A date that the rule allows comes from `getFirstDate()`.
 - A row that has the focus gives it to the next one when it leaves (`useKeptFocus()`, and
   `keepFocus()` on the board). The copy that fades out is `inert`: leave it out when
   looking for a row.

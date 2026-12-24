@@ -20,7 +20,7 @@ import {
 
 import type { JSONContent } from "@tiptap/core";
 
-import { REPEATS } from "@/lib/repeat";
+import { REPEAT_PATTERN, type Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
 
 import { user } from "./auth-schema";
@@ -227,7 +227,7 @@ export const tasks = pgTable(
     // A calendar date without a time zone, so a task never shifts to another day.
     // Tasks without one are only on the board.
     dueDate: date("due_date", { mode: "string" }),
-    repeat: text("repeat", { enum: REPEATS }),
+    repeat: text("repeat").$type<Repeat>(),
     // The first due date of a repeating task, which sets the day of the others.
     repeatStart: date("repeat_start", { mode: "string" }),
     // The completed task that created this one, so that reopening can undo it.
@@ -255,7 +255,7 @@ export const tasks = pgTable(
     ),
     check(
       "tasks_repeat",
-      sql`${table.repeat} in ('daily', 'weekly', 'monthly', 'yearly')`,
+      sql`${table.repeat} ~ ${sql.raw(`'${REPEAT_PATTERN}'`)}`,
     ),
     check(
       "tasks_repeat_due_date",
