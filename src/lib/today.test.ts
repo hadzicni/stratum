@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveTimeZone, toDateString } from "./today";
+import { formatTime, resolveTimeZone, toDateString } from "./today";
 
 describe("resolveTimeZone", () => {
   it("keeps a valid time zone", () => {
@@ -28,4 +28,11 @@ describe("toDateString", () => {
       "2027-01-05",
     );
   });
+});
+
+it("formats a time in the time zone", () => {
+  const instant = new Date("2026-12-24T18:16:00Z");
+  // The space before PM is a narrow one.
+  expect(formatTime(instant, "Europe/Zurich")).toMatch(/^7:16\sPM$/);
+  expect(formatTime(instant, "UTC")).toMatch(/^6:16\sPM$/);
 });

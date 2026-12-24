@@ -61,7 +61,11 @@ test("changes the email, which signs in from then on", async ({
   await dialog.getByLabel("Password").fill(user.password);
   await dialog.getByRole("button", { name: "Change email" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText(newEmail, { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Sign-in" })
+      .getByText(newEmail, { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
@@ -129,6 +133,8 @@ test("signs out all devices, also this one", async ({
   await expect(otherPage).toHaveURL("/profile");
 
   await page.goto("/profile");
+  const devices = page.getByRole("region", { name: "Devices" });
+  await expect(devices.getByText(/^Signed in Today \d/)).toHaveCount(2);
   await insist(
     () =>
       page
@@ -142,6 +148,12 @@ test("signs out all devices, also this one", async ({
     await expect(device).toHaveURL("/login");
   }
   await otherDevice.close();
+});
+
+userTest("offers one way to sign out the only device", async ({ page }) => {
+  await page.goto("/profile");
+  await expect(page.getByText("This device")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Sign out/ })).toHaveCount(1);
 });
 
 userTest("saves, corrects and removes a date of birth", async ({ page }) => {

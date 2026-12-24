@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import { KeyRoundIcon, MailIcon } from "lucide-react";
 
 import { BirthDateField } from "@/components/birth-date-field";
 import { ChangeEmail } from "@/components/change-email";
 import { ChangePassword } from "@/components/change-password";
 import { DeleteAccount } from "@/components/delete-account";
 import { Devices } from "@/components/devices";
+import { ProfileRow } from "@/components/profile-row";
 import { SignOutButton } from "@/components/sign-out-button";
 import { UserData } from "@/components/user-data";
 import { UserNameField } from "@/components/user-name-field";
@@ -16,7 +18,7 @@ import { describeDevice } from "@/lib/device";
 import { formatDueDate } from "@/lib/due-date";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
-import { toDateString } from "@/lib/today";
+import { formatTime, toDateString } from "@/lib/today";
 
 /** What belongs to the user, on every device. */
 export async function ProfileView(): Promise<ReactNode> {
@@ -29,16 +31,23 @@ export async function ProfileView(): Promise<ReactNode> {
       getPictureId(id),
       getBirthDate(id),
     ]);
-  const listedDevices = devices.map((device) => {
-    const usedOn = toDateString(device.usedAt, timeZone);
+  const toDay = (instant: Date) => {
+    const date = toDateString(instant, timeZone);
     return {
-      id: device.id,
-      ...describeDevice(device.userAgent),
-      current: device.id === sessionId,
-      usedOn,
-      usedDay: usedOn === today ? "Today" : formatDueDate(usedOn, today),
+      date,
+      name: date === today ? "Today" : formatDueDate(date, today),
     };
-  });
+  };
+  const listedDevices = devices.map((device) => ({
+    id: device.id,
+    ...describeDevice(device.userAgent),
+    current: device.id === sessionId,
+    used: toDay(device.usedAt),
+    signedIn: {
+      ...toDay(device.signedInAt),
+      time: formatTime(device.signedInAt, timeZone),
+    },
+  }));
 
   return (
     <>
@@ -53,14 +62,22 @@ export async function ProfileView(): Promise<ReactNode> {
         >
           <BirthDateField birthDate={birthDate} today={today} />
         </ViewSection>
-        <ViewSection title="Email" description="What you sign in with.">
-          <ChangeEmail email={email} />
-        </ViewSection>
         <ViewSection
-          title="Password"
-          description="Changing it signs out all your other devices."
+          title="Sign-in"
+          description="What you need on a new device."
         >
-          <ChangePassword email={email} />
+          <ul className="-my-2">
+            <ProfileRow icon={MailIcon} title="Email" detail={email}>
+              <ChangeEmail email={email} />
+            </ProfileRow>
+            <ProfileRow
+              icon={KeyRoundIcon}
+              title="Password"
+              detail="A new one signs out all your other devices."
+            >
+              <ChangePassword email={email} />
+            </ProfileRow>
+          </ul>
         </ViewSection>
         <ViewSection title="Devices" description="Where you are signed in.">
           <Devices

@@ -68,6 +68,19 @@ it("lists devices that are still signed in, the last used first", async () => {
   expect(await list()).toEqual(["newer", "older"]);
 });
 
+it("knows when a device was signed in, apart from its last use", async () => {
+  const signedInAt = new Date("2026-12-20T08:30:00Z");
+  const id = await signIn(userId, "phone", 2);
+  await getDb()
+    .update(session)
+    .set({ createdAt: signedInAt, updatedAt: new Date() })
+    .where(eq(session.id, id));
+
+  const [device] = await listDevices(userId);
+  expect(device.signedInAt).toEqual(signedInAt);
+  expect(device.usedAt > signedInAt).toBe(true);
+});
+
 it("only signs out devices of the user", async () => {
   const id = await signIn(userId, "phone");
   await signIn(userId, "laptop");

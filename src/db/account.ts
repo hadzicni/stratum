@@ -47,6 +47,7 @@ export type SignedInDevice = {
   id: string;
   userAgent: string | null;
   usedAt: Date;
+  signedInAt: Date;
 };
 
 /** Lists where a user is signed in, the last used first. */
@@ -56,6 +57,7 @@ export async function listDevices(userId: string): Promise<SignedInDevice[]> {
       id: session.id,
       userAgent: session.userAgent,
       usedAt: session.updatedAt,
+      signedInAt: session.createdAt,
     })
     .from(session)
     .where(and(eq(session.userId, userId), gt(session.expiresAt, sql`now()`)))
