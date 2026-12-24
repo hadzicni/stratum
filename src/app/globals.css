@@ -606,6 +606,35 @@
     }
   }
 
+  /* A range input: a thin line with a round handle. */
+  .slider {
+    @apply h-6 w-full min-w-0 cursor-pointer appearance-none rounded-full bg-transparent outline-offset-2;
+
+    &::-webkit-slider-runnable-track {
+      @apply h-1 rounded-full bg-input;
+    }
+
+    &::-moz-range-track {
+      @apply h-1 rounded-full bg-input;
+    }
+
+    &::-webkit-slider-thumb {
+      @apply -mt-2 size-5 appearance-none rounded-full border-none bg-primary transition-[scale] duration-quick;
+    }
+
+    &::-moz-range-thumb {
+      @apply size-5 rounded-full border-none bg-primary transition-[scale] duration-quick;
+    }
+
+    &:active::-webkit-slider-thumb {
+      scale: 1.15;
+    }
+
+    &:active::-moz-range-thumb {
+      scale: 1.15;
+    }
+  }
+
   /*
    * A dialog follows a swipe down. On a phone it is a sheet, which comes from the
    * edge that it lies on instead of popping up.

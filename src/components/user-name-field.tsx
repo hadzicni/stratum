@@ -3,16 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 
 import { renameUserAction } from "@/app/account-actions";
+import { UserPicture } from "@/components/user-picture";
 import { useAutosave } from "@/lib/use-autosave";
 import { getInitial, MAX_USER_NAME_LENGTH } from "@/lib/user-name";
 
-/** The name of the user, large as a title and next to its first letter. It saves itself. */
+/** The name of the user, large as a title and next to the picture. It saves itself. */
 export function UserNameField({
   name,
   email,
+  pictureId,
 }: {
   name: string;
   email: string;
+  pictureId: string | null;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [initial, setInitial] = useState(getInitial(name));
@@ -38,17 +41,7 @@ export function UserNameField({
 
   return (
     <div className="flex min-w-0 flex-1 basis-64 items-center gap-4 sm:gap-5">
-      <span
-        aria-hidden="true"
-        className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground text-2xl font-semibold text-background sm:size-18 sm:text-3xl"
-      >
-        <span
-          key={initial}
-          className="animate-in duration-calm ease-settle fade-in slide-in-from-bottom-2"
-        >
-          {initial}
-        </span>
-      </span>
+      <UserPicture pictureId={pictureId} initial={initial} />
       <div className="min-w-0 flex-1">
         <textarea
           ref={field}

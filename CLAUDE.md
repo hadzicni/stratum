@@ -4,7 +4,7 @@ A calm workspace for one person, similar to Notion: nested pages with a block
 editor, and a board of tasks that also appear in the week.
 Prefer the simplest solution that works.
 
-Not planned for now: databases with properties, images and files, sharing and
+Not planned for now: databases with properties, images and files in pages, sharing and
 editing together.
 
 @AGENTS.md
@@ -130,6 +130,9 @@ with all of their days.
 - What belongs to the user is in `/profile`, and what belongs to the device in `/settings`.
   Settings of the device are in cookies set by `saveSettingsAction()`; the theme is in
   `next-themes`, and `useSetTheme()` fades to it. Style denser tasks with `compact:`.
+- The picture of the user is in `user_pictures`, not with the user, who is read with every
+  request. The browser cuts it out as a small JPEG (`cutOut()`), and the server only takes
+  what `isPicture()` accepts. Show it with `Avatar`.
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The

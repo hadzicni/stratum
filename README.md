@@ -6,10 +6,10 @@ nest inside each other.
 The sidebar leads to every view. On a phone, a bar at the bottom leads to the board,
 the week, a new task, the search and the sidebar.
 
-The profile, behind the name in the sidebar, is about the user: the name, the password, the
-devices that are signed in and all data to take along. The account can be deleted there with
-everything in it. The settings next to it belong to the device: the theme, how dense the
-cards are and which view opens first.
+The profile, behind the name in the sidebar, is about the user: a picture, the name, the
+password, the devices that are signed in and all data to take along. The account can be
+deleted there with everything in it. The settings next to it belong to the device: the
+theme, how dense the cards are and which view opens first.
 
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another
@@ -22,7 +22,7 @@ the trash until they are restored or deleted for good.
 
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
 the profile saves an archive with all pages in folders, the templates, and the tasks as
-Markdown and JSON. "Import" next to it makes pages of Markdown files, folders and archives,
+Markdown and JSON, together with the picture of the user. "Import" next to it makes pages of Markdown files, folders and archives,
 such as those of other apps, which can also be dropped into the profile.
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,
