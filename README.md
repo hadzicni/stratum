@@ -128,22 +128,17 @@ Completing a repeating task creates it again for its next date. Moving one
 keeps the dates of the others: a task for every Monday stays on Mondays. Changing its
 date in the form starts a new series instead.
 
-A date at the end of a new task sets its due date, for example "Call Anna
-tomorrow", "Pay rent on 31 Jan" or "Water the plants every Monday", and so
-do "every 2 weeks on Mon and Thu", "every weekday" and "every month on the last day"; "no
-date" leaves it out. `#`
-and the name of a list puts the task there, as in "Call Anna tomorrow #Work", and `Tab`
-completes the name. This works wherever a task can be typed. Press `n` to
-start typing a new task. It is for today, or in the week for the open day,
-unless you choose another one.
+Press `n` to start typing a new task. It is for today, or in the week for the open day,
+unless you pick another one from the calendar. `#` and the name of a list puts the task
+there, as in "Call Anna #Work", and `Tab` completes the name. This works wherever a task
+can be typed.
 
 `Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
 and text, tasks by their title, notes and steps, and lists by their name, and jumps to
-them. Whatever you type can also become a new page or a task, such as "Call Anna
-tomorrow". `→` shows what can be done with a task or page that was found: change its
-status, type a date such as "Friday", or move the page into another one. What you used
-last comes first, on whichever device it was. While text in a page is selected, `Cmd+K`
-adds a link instead. `/` opens the search too.
+them. Whatever you type can also become a new page or a task for today. `→` shows what
+can be done with a task or page that was found: change its status or its date, or move the
+page into another one. What you used last comes first, on whichever device it was. While
+text in a page is selected, `Cmd+K` adds a link instead. `/` opens the search too.
 
 `g` and a letter lead to a view: `b` to the board, `w` to the week, `m` to the month and
 `p` to the last page. `?` shows all shortcuts, those of the current view first.
