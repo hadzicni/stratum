@@ -1,5 +1,65 @@
 # Changelog
 
+## [0.7.0](https://github.com/hadzicni/stratum/compare/v0.6.0...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* add a bar at the bottom and sheets for phones ([#54](https://github.com/hadzicni/stratum/issues/54)) ([151cf78](https://github.com/hadzicni/stratum/commit/151cf786e3f850123aedcf3ebfd527f1244781de))
+* add a month view ([#62](https://github.com/hadzicni/stratum/issues/62)) ([73b66bd](https://github.com/hadzicni/stratum/commit/73b66bde10b3177a0374a253e5ae246602446807))
+* add a note for each day ([#70](https://github.com/hadzicni/stratum/issues/70)) ([06bc023](https://github.com/hadzicni/stratum/commit/06bc0238956d6c75a66a9cc5861a8af6c8ed4d41))
+* add a profile apart from the settings ([#88](https://github.com/hadzicni/stratum/issues/88)) ([f597dbd](https://github.com/hadzicni/stratum/commit/f597dbd75b7a97635e14e7313dd5b07343515ef1))
+* add a toggle block ([#67](https://github.com/hadzicni/stratum/issues/67)) ([2d32ecd](https://github.com/hadzicni/stratum/commit/2d32ecd911141fdbdf7efef7b7b9f8bc1e89faad))
+* add settings for theme, density and first view ([#56](https://github.com/hadzicni/stratum/issues/56)) ([c8ac779](https://github.com/hadzicni/stratum/commit/c8ac779627dc751544e3fc727e707d8aa5315755))
+* add steps to tasks ([#57](https://github.com/hadzicni/stratum/issues/57)) ([c17f41a](https://github.com/hadzicni/stratum/commit/c17f41a814a157037afa4032d0814736911a6746))
+* add tables to pages ([#71](https://github.com/hadzicni/stratum/issues/71)) ([f73031b](https://github.com/hadzicni/stratum/commit/f73031b5953aeac1b713c3b5c00f1ed474f16147))
+* change several tasks at once ([#60](https://github.com/hadzicni/stratum/issues/60)) ([9dfa29f](https://github.com/hadzicni/stratum/commit/9dfa29fe471e164583fb3e40632d223b2152d989))
+* change tasks and pages from the search ([#73](https://github.com/hadzicni/stratum/issues/73)) ([bb3db9e](https://github.com/hadzicni/stratum/commit/bb3db9ef8c835c5f958ee3ce134c2e06732938c7))
+* color code by its language ([#72](https://github.com/hadzicni/stratum/issues/72)) ([08a8f19](https://github.com/hadzicni/stratum/commit/08a8f1959dd928749ab2200d6aa3a39c651a64ce))
+* download pages and everything as Markdown ([#76](https://github.com/hadzicni/stratum/issues/76)) ([9a2cbef](https://github.com/hadzicni/stratum/commit/9a2cbef25e047f5ed2d5f9665ef0074a5346df22))
+* draw what belongs into each empty view ([#53](https://github.com/hadzicni/stratum/issues/53)) ([9d8d397](https://github.com/hadzicni/stratum/commit/9d8d397d68092c305c2b117014d282299ad92a22))
+* duplicate a page ([#68](https://github.com/hadzicni/stratum/issues/68)) ([c5fa2eb](https://github.com/hadzicni/stratum/commit/c5fa2eb97b2b03898509ef286654444f05dbdedb))
+* duplicate a task ([#64](https://github.com/hadzicni/stratum/issues/64)) ([91d9ac3](https://github.com/hadzicni/stratum/commit/91d9ac31347df800c52d6be52137cbe55ed46b21))
+* filter the board by list and date ([#61](https://github.com/hadzicni/stratum/issues/61)) ([d8a4a5a](https://github.com/hadzicni/stratum/commit/d8a4a5a0ca7d3576029298074bcf10932a033c3c))
+* give pages one head, an outline and a better rhythm ([#52](https://github.com/hadzicni/stratum/issues/52)) ([606693f](https://github.com/hadzicni/stratum/commit/606693fd75b95b43ef366bcfba103a23e051bd1c))
+* import Markdown files, folders and archives ([#77](https://github.com/hadzicni/stratum/issues/77)) ([4dda67a](https://github.com/hadzicni/stratum/commit/4dda67a56d4e02ba912f2c5467bd2487af63c3c0))
+* let a task grow out of its card and return to it ([#48](https://github.com/hadzicni/stratum/issues/48)) ([d6bd82a](https://github.com/hadzicni/stratum/commit/d6bd82ad7c913002d8ad7193a5695b75d640abad))
+* let blocks settle into their place and draw checked items ([#50](https://github.com/hadzicni/stratum/issues/50)) ([2191633](https://github.com/hadzicni/stratum/commit/219163396d0869daf0389e11ac453e141c8c62d4))
+* let cards glide to their place and show how tasks get done ([#46](https://github.com/hadzicni/stratum/issues/46)) ([97eff11](https://github.com/hadzicni/stratum/commit/97eff1110293a439038724f7a4c65d57f81b4473))
+* let menus, dialogs, messages and counts share one motion ([#43](https://github.com/hadzicni/stratum/issues/43)) ([d1fa55f](https://github.com/hadzicni/stratum/commit/d1fa55f227fb3ad8368c526d76f42c7472f1c444))
+* let tasks travel through the week as their circle ([#49](https://github.com/hadzicni/stratum/issues/49)) ([c49c7dc](https://github.com/hadzicni/stratum/commit/c49c7dc67df421041e66b2bb806d4923cf11f3c1))
+* let users have a picture ([#89](https://github.com/hadzicni/stratum/issues/89)) ([7be9602](https://github.com/hadzicni/stratum/commit/7be9602b848b6e41bda316359382868aebb75899))
+* let views change calmly and the mark in the sidebar glide ([#45](https://github.com/hadzicni/stratum/issues/45)) ([8bbdbe9](https://github.com/hadzicni/stratum/commit/8bbdbe9a324a50caa9624781fbde077b7d369032))
+* link pages to each other ([#65](https://github.com/hadzicni/stratum/issues/65)) ([d26951d](https://github.com/hadzicni/stratum/commit/d26951dc2c78543f7cb2f53c6fb52f3585e3e6a0))
+* link to tasks in a page ([#66](https://github.com/hadzicni/stratum/issues/66)) ([64da68f](https://github.com/hadzicni/stratum/commit/64da68fd4e2a7d52e87771901b19a9bed400b50e))
+* look back on a week ([#63](https://github.com/hadzicni/stratum/issues/63)) ([ecabcea](https://github.com/hadzicni/stratum/commit/ecabcea6748772e15fbd092d9915173912a702e7))
+* manage the account and its devices ([#78](https://github.com/hadzicni/stratum/issues/78)) ([51e15e1](https://github.com/hadzicni/stratum/commit/51e15e15cd5e78f79411f9efbf08f10ceaa05d5a))
+* move between and sort cards by keyboard ([#58](https://github.com/hadzicni/stratum/issues/58)) ([e63d3c4](https://github.com/hadzicni/stratum/commit/e63d3c477602519c8dc58b6438583a8f5a00cf5b))
+* open a gap for a dragged card, also with a finger ([#47](https://github.com/hadzicni/stratum/issues/47)) ([981c923](https://github.com/hadzicni/stratum/commit/981c923afcc9b4e5940b8cc29492289c577d3e82))
+* preview the page behind a link ([#75](https://github.com/hadzicni/stratum/issues/75)) ([cae2ea8](https://github.com/hadzicni/stratum/commit/cae2ea8fa5882b1b52ff7da08243c24bc54dcc9a))
+* redraw the app icon as two halves of a circle ([#91](https://github.com/hadzicni/stratum/issues/91)) ([9635484](https://github.com/hadzicni/stratum/commit/96354846591a502a24b9a08b421aff39921d00d2))
+* say in the settings what the app is ([#90](https://github.com/hadzicni/stratum/issues/90)) ([8ffc356](https://github.com/hadzicni/stratum/commit/8ffc356abf963ce1a30e58d3f67a3764ac903f82))
+* set the list of a new task with # ([#59](https://github.com/hadzicni/stratum/issues/59)) ([28ff7c8](https://github.com/hadzicni/stratum/commit/28ff7c8c54c161067edf285a579f9ba9d291682f))
+* show all shortcuts and go to views by keyboard ([#74](https://github.com/hadzicni/stratum/issues/74)) ([ba44975](https://github.com/hadzicni/stratum/commit/ba44975c2b96d03e492861c1e554b034578bac7a))
+* show the week next to the sign-in ([#55](https://github.com/hadzicni/stratum/issues/55)) ([ed9d0f4](https://github.com/hadzicni/stratum/commit/ed9d0f43598311872a863328d52d364bd7bc72c6))
+* start pages from templates ([#69](https://github.com/hadzicni/stratum/issues/69)) ([c489aef](https://github.com/hadzicni/stratum/commit/c489aef7d3444b25c6994c13f9085f422e15cdc0))
+* start the board with the day and calm its cards ([#51](https://github.com/hadzicni/stratum/issues/51)) ([b673d5d](https://github.com/hadzicni/stratum/commit/b673d5d66141a648ab710ca951554d517b0282d2))
+
+
+### Bug Fixes
+
+* keep series, order and focus when tasks change ([#86](https://github.com/hadzicni/stratum/issues/86)) ([2abdbcc](https://github.com/hadzicni/stratum/commit/2abdbcc75df535aac2d8220aa05f9c86de35f324))
+* keep text in the editor from being lost ([#84](https://github.com/hadzicni/stratum/issues/84)) ([fbdf4b1](https://github.com/hadzicni/stratum/commit/fbdf4b1eed2f588a4dc42d24f28e09967d775606))
+* keep the server fast and take more imports ([#83](https://github.com/hadzicni/stratum/issues/83)) ([3781b2a](https://github.com/hadzicni/stratum/commit/3781b2a9ef8b2ed57627cdbfc2edf02be5781b57))
+* keep what was typed when the connection is lost ([#82](https://github.com/hadzicni/stratum/issues/82)) ([f289d50](https://github.com/hadzicni/stratum/commit/f289d5043eed3720b960e57994310c1155fa8c75))
+* leave nothing open in views that are hidden ([#85](https://github.com/hadzicni/stratum/issues/85)) ([2f5e55b](https://github.com/hadzicni/stratum/commit/2f5e55b2feefac0b977b5abd8a556f8d32619f97))
+* make faded text readable and announce moves ([#79](https://github.com/hadzicni/stratum/issues/79)) ([aabb6c0](https://github.com/hadzicni/stratum/commit/aabb6c071231a6559252d90c47896f6c68b1da2c))
+
+
+### Performance Improvements
+
+* keep large accounts fast ([#80](https://github.com/hadzicni/stratum/issues/80)) ([a3831c8](https://github.com/hadzicni/stratum/commit/a3831c8da2a5715bfb9da4677b98e8544e6fae46))
+
 ## [0.6.0](https://github.com/hadzicni/stratum/compare/v0.5.0...v0.6.0) (2026-12-24)
 
 
