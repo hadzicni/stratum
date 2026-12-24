@@ -11,11 +11,17 @@ import { Button } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import { formatShortDate } from "@/lib/due-date";
-import { getLastEdit } from "@/lib/page-changes";
+import { useLastEdit } from "@/lib/page-changes";
 import { getPageTitle } from "@/lib/page-tree";
 import { toDateString } from "@/lib/today";
+import { cn } from "@/lib/utils";
 
-/** The pages that are inside another one, below its text. */
+// In the column next to a page, everything is smaller than below its text.
+const sectionClass = "mt-4 border-t pt-4 xl:mt-0 xl:border-t-0 xl:pt-0";
+const headingClass =
+  "text-lg font-semibold tracking-tight xl:text-sm xl:font-medium xl:tracking-normal";
+
+/** The pages that are inside another one. Without any, there is only room for it in the column. */
 export function PagesInside({
   id,
   pages,
@@ -26,21 +32,29 @@ export function PagesInside({
   const { createPage, creating } = useCreatePage();
 
   return (
-    <nav aria-label="Pages inside" className="mt-4 border-t pt-4">
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Pages inside</h2>
+    <nav
+      aria-label="Pages inside"
+      className={cn(sectionClass, pages.length === 0 && "max-xl:hidden")}
+    >
+      <div className="mb-1.5 flex items-center justify-between gap-3 xl:mb-0.5">
+        <h2 className={headingClass}>Pages inside</h2>
         <Button
           variant="ghost"
           size="sm"
-          className="-mr-2.5"
+          className="-mr-2.5 xl:-mr-1.5 xl:size-6 xl:rounded-sm xl:p-0"
+          title="Add page"
           disabled={creating}
           onClick={() => createPage(id)}
         >
           <PlusIcon />
-          Add page
+          <span className="xl:sr-only">Add page</span>
         </Button>
       </div>
-      <PageLinks pages={pages} />
+      {pages.length > 0 ? (
+        <PageLinks pages={pages} beside />
+      ) : (
+        <p className="text-sm text-muted-foreground">None yet</p>
+      )}
     </nav>
   );
 }
@@ -90,9 +104,9 @@ export function FolderContents({
 
 /** The pages that link to this one. */
 export const LinkedFrom = ({ pages }: { pages: PageSummary[] }) => (
-  <nav aria-label="Linked from" className="mt-4 border-t pt-4">
-    <h2 className="mb-1.5 text-lg font-semibold tracking-tight">Linked from</h2>
-    <PageLinks pages={pages} />
+  <nav aria-label="Linked from" className={sectionClass}>
+    <h2 className={cn(headingClass, "mb-1.5 xl:mb-1")}>Linked from</h2>
+    <PageLinks pages={pages} beside />
   </nav>
 );
 
@@ -102,9 +116,12 @@ type Edits = { byId: Map<string, Date>; today: string; timeZone: string };
 const PageLinks = ({
   pages,
   edits,
+  beside,
 }: {
   pages: PageSummary[];
   edits?: Edits;
+  /** Whether they are in the column next to a page, if there is one. */
+  beside?: boolean;
 }) => (
   <ul className="-mx-2">
     {pages.map((page) => (
@@ -112,7 +129,11 @@ const PageLinks = ({
         <WithPagePreview id={page.id}>
           <ViewLink
             href={`/pages/${page.id}`}
-            className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground",
+              beside &&
+                "xl:gap-2 xl:rounded-md xl:py-1 xl:text-sm xl:[&_svg]:size-3.5",
+            )}
           >
             <PageIcon icon={page.icon} isFolder={page.isFolder} />
             <span className="truncate">{getPageTitle(page)}</span>
@@ -133,7 +154,8 @@ function EditedOn({
   id: string;
   edits: Edits;
 }) {
-  const date = toDateString(getLastEdit(id, byId.get(id)!), timeZone);
+  const edit = useLastEdit(id, byId.get(id)!);
+  const date = toDateString(edit, timeZone);
   return (
     <span className="ml-auto shrink-0 text-sm text-muted-foreground">
       <span className="sr-only">edited </span>

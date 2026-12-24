@@ -10,6 +10,8 @@
  * hidden, and those do not count.
  */
 @custom-variant wide (&:has([data-wide]:not([style*="display: none"])));
+/* Around a page that has a column next to its text, in the same way. */
+@custom-variant with-info (&:has([data-info]:not([style*="display: none"])));
 /* While tasks are selected in the view. */
 @custom-variant selecting (&:is(:root:has([data-selection]:not([style*="display: none"] *)) *));
 

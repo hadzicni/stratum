@@ -136,7 +136,7 @@ export function PageHeader({
       <div
         className={cn(
           "relative flex items-start",
-          hasIcon ? "gap-2.5 md:gap-3 xl:-ml-15" : "flex-col",
+          hasIcon ? "gap-2.5 md:gap-3 min-[84rem]:-ml-15" : "flex-col",
         )}
       >
         {readOnly ? (

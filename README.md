@@ -22,7 +22,8 @@ place; the menu next to each page does the same by keyboard and on a phone.
 Folders keep pages together. A folder has a name but no text, and can contain pages and other
 folders. A click on it in the sidebar folds it, and "Open" in its menu shows what is inside.
 The menu at the top of a page says when it was created and last edited, and a folder shows the
-last edit next to each of its pages.
+last edit next to each of its pages. In a wide window, that is in a column next to the text,
+together with the open tasks, the headings, the pages inside and the pages that link to it.
 A page can be duplicated with the pages inside it. Its tasks become new, open tasks.
 An empty page can start from a template: one of three that are there, or any page that was
 saved with "Save as template" in its menu.

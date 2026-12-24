@@ -87,6 +87,9 @@ with all of their days.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
   the background of the sidebar. The board and the week lie on that background
   themselves (`data-wide`; style what is around them with `wide:`).
+- What there is to know about a page is in a column next to its text from `xl` on
+  (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
+  page belong there. The editor puts the outline into it through `useOutlineSlot()`.
 - Below `md`, there is no head: `PhoneBar` at the bottom leads to everything, and leaves
   while the user types. Below `sm`, every dialog is a sheet from the bottom that closes
   with a swipe. Ask `isCasualClose()` before something typed would be lost.
