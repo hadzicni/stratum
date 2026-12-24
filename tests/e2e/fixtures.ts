@@ -17,15 +17,24 @@ export const createUser = () => ({
   password: randomUUID(),
 });
 
+/** Registers a user without the form, who is signed in then. */
+export async function signUp(
+  page: Page,
+  origin: string,
+  user = createUser(),
+): Promise<void> {
+  const response = await page.request.post("/api/auth/sign-up/email", {
+    data: user,
+    headers: { origin },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+}
+
 /** A test with a new user who is signed in and has nothing yet. */
 export const userTest = test.extend<{ signedIn: void }>({
   signedIn: [
     async ({ page, baseURL }, provide) => {
-      const response = await page.request.post("/api/auth/sign-up/email", {
-        data: createUser(),
-        headers: { origin: baseURL! },
-      });
-      expect(response.ok(), await response.text()).toBe(true);
+      await signUp(page, baseURL!);
       await provide();
     },
     { auto: true },
