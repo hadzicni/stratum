@@ -99,7 +99,7 @@ function DialogContent({
                   {title}
                 </DialogPrimitive.Title>
                 {description && (
-                  <DialogPrimitive.Description className="text-muted-foreground">
+                  <DialogPrimitive.Description className="wrap-anywhere text-muted-foreground">
                     {description}
                   </DialogPrimitive.Description>
                 )}

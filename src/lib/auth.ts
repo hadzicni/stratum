@@ -1,5 +1,9 @@
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
 
@@ -9,6 +13,45 @@ import { createFirstStatus } from "@/db/statuses";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { isSignUpEnabled } from "@/lib/sign-up";
 
+const refusePassword = () =>
+  APIError.from("BAD_REQUEST", {
+    code: "INVALID_PASSWORD",
+    message: "Invalid password",
+  });
+
+/**
+ * Better Auth changes the email without a password, and says that it did when it did not
+ * because someone else has it.
+ */
+async function checkEmailChange(
+  ctx: Parameters<typeof getSessionFromCtx>[0],
+): Promise<void> {
+  const session = await getSessionFromCtx(ctx);
+  if (!session) {
+    // Refused by the route itself.
+    return;
+  }
+  const { internalAdapter, password } = ctx.context;
+  const { password: given, newEmail } = ctx.body ?? {};
+  const account = await internalAdapter.findCredentialAccount(session.user.id);
+  if (
+    typeof given !== "string" ||
+    !account?.password ||
+    !(await password.verify({ hash: account.password, password: given }))
+  ) {
+    throw refusePassword();
+  }
+  const found =
+    typeof newEmail === "string" &&
+    (await internalAdapter.findUserByEmail(newEmail.toLowerCase()));
+  if (found && found.user.id !== session.user.id) {
+    throw APIError.from("UNPROCESSABLE_ENTITY", {
+      code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+      message: "User already exists. Use another email.",
+    });
+  }
+}
+
 function createAuth() {
   return betterAuth({
     database: drizzleAdapter(getDb(), { provider: "pg", schema: authSchema }),
@@ -17,7 +60,11 @@ function createAuth() {
       disableSignUp: !isSignUpEnabled(),
       minPasswordLength: MIN_PASSWORD_LENGTH,
     },
-    user: { deleteUser: { enabled: true } },
+    user: {
+      deleteUser: { enabled: true },
+      // Nothing sends emails, so the new one cannot be verified.
+      changeEmail: { enabled: true, updateEmailWithoutVerification: true },
+    },
     databaseHooks: {
       user: { create: { after: ({ id }) => createFirstStatus(id) } },
     },
@@ -31,13 +78,14 @@ function createAuth() {
       customRules: { "/delete-user": { window: 10, max: 3 } },
     },
     hooks: {
-      // Without a password, someone at an open browser could delete everything.
-      before: createAuthMiddleware(async ({ path, body }) => {
-        if (path === "/delete-user" && !body?.password) {
-          throw APIError.from("BAD_REQUEST", {
-            code: "INVALID_PASSWORD",
-            message: "Invalid password",
-          });
+      // Without a password, someone at an open browser could delete everything
+      // or take the account over.
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === "/delete-user" && !ctx.body?.password) {
+          throw refusePassword();
+        }
+        if (ctx.path === "/change-email") {
+          await checkEmailChange(ctx);
         }
       }),
     },

@@ -7,7 +7,7 @@ The sidebar leads to every view. On a phone, a bar at the bottom leads to the bo
 the week, a new task, the search and the sidebar.
 
 The profile, behind the name in the sidebar, is about the user: a picture, the name, the
-date of birth if they want to say it, the password, the devices that are signed in and all data to take along. The account can be
+date of birth if they want to say it, the email, the password, the devices that are signed in and all data to take along. The account can be
 deleted there with everything in it. The settings next to it belong to the device: the
 theme, how dense the cards are and which view opens first. "About" at their end has the
 version with what is new in it, the source code and the shortcuts.
@@ -147,7 +147,7 @@ adds a link instead. `/` opens the search too.
 `p` to the last page. `?` shows all shortcuts, those of the current view first.
 
 Users create an account with email and password and only see their own tasks. A
-click on the name opens the profile, where they can change the password.
+click on the name opens the profile, where they can change both.
 
 The app follows the light or dark mode of the system. The button at the bottom of
 the sidebar switches between the two, and the settings go back to the system.
