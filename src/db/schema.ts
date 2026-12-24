@@ -150,6 +150,10 @@ export const pages = pgTable(
     linkedPageIds: uuid("linked_page_ids").array().notNull().default([]),
     // Counts the saves of the content, so that no save overwrites a newer one.
     revision: integer("revision").notNull().default(0),
+    /** When its title, icon or text last changed. */
+    editedAt: timestamp("edited_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     // Pages moved to the trash together share the same time.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -247,6 +251,10 @@ export const tasks = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
     // In the trash since then.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    /** When it last changed, except for its place on the board. */
+    editedAt: timestamp("edited_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

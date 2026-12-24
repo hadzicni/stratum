@@ -401,6 +401,41 @@ describe("page details", () => {
   });
 });
 
+describe("the last edit", () => {
+  const LONG_AGO = new Date("2026-01-01T12:00:00Z");
+  let id: string;
+
+  beforeEach(async () => {
+    id = await add("Trip");
+    await getDb().update(pages).set({ editedAt: LONG_AGO });
+  });
+
+  const wasEdited = async (change: Promise<unknown>) => {
+    await change;
+    return (await getPage(userId, id))!.editedAt! > LONG_AGO;
+  };
+
+  it("is a new title, icon or text", async () => {
+    expect(await wasEdited(renamePage(userId, id, "Journey"))).toBe(true);
+    await getDb().update(pages).set({ editedAt: LONG_AGO });
+    expect(await wasEdited(setPageIcon(userId, id, "luggage"))).toBe(true);
+    await getDb().update(pages).set({ editedAt: LONG_AGO });
+    const text = { content: { type: "doc" }, text: "", baseRevision: 0 };
+    expect(await wasEdited(savePageContent(userId, id, text))).toBe(true);
+  });
+
+  it("is nothing that leaves the page as it was", async () => {
+    const other = await add("Other");
+    expect(await wasEdited(renamePage(userId, id, "Trip"))).toBe(false);
+    expect(await wasEdited(setPageIcon(userId, id, null))).toBe(false);
+    expect(await wasEdited(setPageFavorite(userId, id, true))).toBe(false);
+    const target = { parentId: other, beforeId: null };
+    expect(await wasEdited(movePage(userId, id, target))).toBe(false);
+    expect(await wasEdited(trashPage(userId, id))).toBe(false);
+    expect(await wasEdited(restorePage(userId, id))).toBe(false);
+  });
+});
+
 describe("access by another user", () => {
   it("does not see or change a page", async () => {
     const a = await add("a");

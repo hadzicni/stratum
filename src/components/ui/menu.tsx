@@ -19,7 +19,11 @@ function MenuContent({
   anchor,
   finalFocus,
   children,
-}: Pick<ComponentProps<typeof MenuPrimitive.Popup>, "finalFocus"> &
+  "aria-describedby": describedBy,
+}: Pick<
+  ComponentProps<typeof MenuPrimitive.Popup>,
+  "finalFocus" | "aria-describedby"
+> &
   Pick<ComponentProps<typeof MenuPrimitive.Positioner>, "anchor"> & {
     className?: string;
     align?: "start" | "center" | "end";
@@ -38,6 +42,7 @@ function MenuContent({
       >
         <MenuPrimitive.Popup
           finalFocus={finalFocus}
+          aria-describedby={describedBy}
           className={cn(
             popupClass,
             "max-h-(--available-height) min-w-48 overflow-y-auto p-1",

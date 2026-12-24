@@ -15,6 +15,7 @@ import {
   updateTaskAction,
   type SaveResult,
 } from "@/app/actions";
+import { LastEdit } from "@/components/last-edit";
 import { PageIcon } from "@/components/page-icon";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
@@ -195,9 +196,15 @@ function TaskForm({
 
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
-      const result = await updateTaskAction(task.id, values).catch(
-        (error): SaveResult => ({ error: describeFailure(error) }),
-      );
+      // Only looking at a task is not an edit.
+      const same =
+        JSON.stringify({ ...values, column }) ===
+        JSON.stringify({ ...saved, column });
+      const result = same
+        ? {}
+        : await updateTaskAction(task.id, values).catch(
+            (error): SaveResult => ({ error: describeFailure(error) }),
+          );
       if (!result.error) {
         onClose();
         if (column !== saved.column) {
@@ -228,29 +235,30 @@ function TaskForm({
         errorId={messageId}
         invalid={state.error !== undefined}
       />
-      {(page || completedOn) && (
-        <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
-          {page && (
-            <ViewLink
-              href={`/pages/${page.id}`}
-              className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5"
-            >
-              <PageIcon icon={page.icon} />
-              <span className="truncate underline decoration-foreground/30 underline-offset-3">
-                {getPageTitle(page)}
-              </span>
-            </ViewLink>
-          )}
-          {completedOn && (
-            <span>
-              Completed{" "}
-              {completedOn === today
-                ? "today"
-                : formatDueDate(completedOn, today)}
+      <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
+        {page && (
+          <ViewLink
+            href={`/pages/${page.id}`}
+            className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5"
+          >
+            <PageIcon icon={page.icon} />
+            <span className="truncate underline decoration-foreground/30 underline-offset-3">
+              {getPageTitle(page)}
             </span>
-          )}
-        </p>
-      )}
+          </ViewLink>
+        )}
+        {completedOn && (
+          <span>
+            Completed{" "}
+            {completedOn === today
+              ? "today"
+              : formatDueDate(completedOn, today)}
+          </span>
+        )}
+        <span>
+          <LastEdit at={task.editedAt} today={today} />
+        </span>
+      </p>
       <p
         id={messageId}
         aria-live="polite"

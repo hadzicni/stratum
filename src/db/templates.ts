@@ -148,6 +148,7 @@ export async function applyTemplate(
         contentText: parsed.text,
         linkedPageIds: getLinkedPageIds(parsed.content),
         revision: page.revision + 1,
+        editedAt: sql`now()`,
       })
       .where(eq(pages.id, pageId));
     if (filled.tasks.length > 0) {

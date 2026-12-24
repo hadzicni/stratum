@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps, type ReactElement } from "react";
+import { useId, useState, type ComponentProps, type ReactElement } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { setPageFavoriteAction } from "@/app/page-actions";
+import { LastEdit } from "@/components/last-edit";
 import { MovePageDialog } from "@/components/move-page-dialog";
 import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/menu";
 import type { PageSummary } from "@/db/pages";
 import { downloadPage } from "@/lib/download";
+import { getLastEdit } from "@/lib/page-changes";
 import { getStepTarget, type MoveTarget } from "@/lib/page-tree";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { useSaveTemplate } from "@/lib/use-save-template";
@@ -45,6 +47,7 @@ export function PageMenu({
   onMove,
   onAddInside,
   onOpen,
+  edited,
 }: {
   page: PageSummary;
   pages: PageSummary[];
@@ -54,7 +57,10 @@ export function PageMenu({
   onAddInside?: () => void;
   /** Opens a folder, where a click on it only unfolds it. */
   onOpen?: () => void;
+  /** Says when the page was last edited. */
+  edited?: ComponentProps<typeof LastEdit>;
 }) {
+  const editId = useId();
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
   const newFolder = useNewFolder();
@@ -68,7 +74,7 @@ export function PageMenu({
     <>
       <Menu>
         <MenuTrigger render={trigger} />
-        <MenuContent>
+        <MenuContent aria-describedby={edited && editId}>
           {onOpen && (
             <MenuItem onClick={onOpen}>
               <FolderOpenIcon />
@@ -134,6 +140,7 @@ export function PageMenu({
             <Trash2Icon />
             Move to trash
           </MenuItem>
+          {edited && <PageEdit id={editId} pageId={page.id} {...edited} />}
         </MenuContent>
       </Menu>
       <MovePageDialog
@@ -148,6 +155,23 @@ export function PageMenu({
         open={dialog === "rename"}
         onOpenChange={() => setDialog(undefined)}
       />
+    </>
+  );
+}
+
+/** The time is only looked up while the menu is open, because typing changes it. */
+function PageEdit({
+  id,
+  pageId,
+  at,
+  today,
+}: ComponentProps<typeof LastEdit> & { id: string; pageId: string }) {
+  return (
+    <>
+      <MenuSeparator />
+      <p id={id} className="px-2 py-1.5 text-sm text-muted-foreground">
+        <LastEdit at={getLastEdit(pageId, at)} today={today} />
+      </p>
     </>
   );
 }

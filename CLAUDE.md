@@ -163,6 +163,8 @@ with all of their days.
 - Validate all Server Action arguments; they are public endpoints.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
+- `editedAt` says when a page or task was last edited (`LastEdit`). Set it with whatever
+  changes what is in one, but not with its place, the trash or a favorite.
 - What every page or task in a list has, such as its menu and dialogs, only does work once
   it is open: put it into a component inside of the popup. With 1500 pages, anything else
   takes seconds.

@@ -105,3 +105,15 @@ test("finds a page by its text", async ({ page }) => {
     "Recipes",
   );
 });
+
+test("says when a page was last edited", async ({ page }) => {
+  await page.goto("/board");
+  await createPage(page, "Notes");
+  const saved = waitForSave(page);
+  await page.keyboard.type("Something new");
+  await saved;
+  await page.getByRole("button", { name: "Page actions" }).click();
+  await expect(
+    page.getByRole("menu").getByText(/^Edited today at \d\d:\d\d$/),
+  ).toBeVisible();
+});

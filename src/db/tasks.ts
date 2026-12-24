@@ -80,6 +80,9 @@ const toOwnList = (userId: string, listId: string | null) =>
   listId &&
   sql<string>`(select ${lists.id} from ${lists} where ${lists.id} = ${listId} and ${lists.userId} = ${userId})`;
 
+/** For what changes a task, but not for its place or for the trash. */
+const edited = { editedAt: sql`now()` };
+
 const inStatus = (statusId: string | null) =>
   statusId ? eq(tasks.statusId, statusId) : isNull(tasks.statusId);
 
@@ -387,6 +390,7 @@ export async function updateTask(
   await getDb()
     .update(tasks)
     .set({
+      ...edited,
       ...toColumns(userId, input),
       // Starts a new series only if the date or the repetition changed.
       repeatStart: sql`case
@@ -408,6 +412,7 @@ export async function setStepDone(
   await getDb()
     .update(tasks)
     .set({
+      ...edited,
       steps: sql`(
         select coalesce(jsonb_agg(
           case when step ->> 'id' = ${stepId}
@@ -454,6 +459,7 @@ export async function moveTasks(
       await tx
         .update(tasks)
         .set({
+          ...edited,
           dueDate,
           // The time stays on another day, but means nothing without one.
           ...(!dueDate && { dueTime: null }),
@@ -478,7 +484,7 @@ export async function completeTask(
   await db.transaction(async (tx) => {
     const [task] = await tx
       .update(tasks)
-      .set({ completedAt: new Date() })
+      .set({ ...edited, completedAt: new Date() })
       .where(and(ownTask(userId, id), isNull(tasks.completedAt)))
       .returning();
     if (!task?.repeat || !task.dueDate) {
@@ -544,7 +550,10 @@ export async function placeTask(
       id,
       beforeId,
     );
-    await tx.update(tasks).set({ statusId }).where(ownTask(userId, id));
+    await tx
+      .update(tasks)
+      .set({ statusId, ...(statusId !== task.statusId && edited) })
+      .where(ownTask(userId, id));
     await saveOrder(tx, userId, order);
   });
 }
@@ -655,7 +664,7 @@ export async function reopenTask(
   await db.transaction(async (tx) => {
     await tx
       .update(tasks)
-      .set({ completedAt: null })
+      .set({ ...edited, completedAt: null })
       .where(ownTask(userId, id));
     await tx
       .delete(tasks)
@@ -758,7 +767,7 @@ export async function changeTasks(
     } else if ("listId" in change) {
       await tx
         .update(tasks)
-        .set({ listId: toOwnList(userId, change.listId) })
+        .set({ ...edited, listId: toOwnList(userId, change.listId) })
         .where(inArray(tasks.id, changedIds));
     } else if (change.column === "done") {
       for (const id of changedIds) {
@@ -781,7 +790,7 @@ export async function changeTasks(
       const top = Math.min(first ?? 0, 0) - changedIds.length;
       await tx
         .update(tasks)
-        .set({ statusId })
+        .set({ ...edited, statusId })
         .where(inArray(tasks.id, changedIds));
       await saveOrder(
         tx,

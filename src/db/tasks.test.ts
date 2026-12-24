@@ -577,7 +577,12 @@ describe("changing tasks", () => {
 
     expect(await listTitles()).toEqual(["b"]);
     expect(await listUpcomingTasks(userId, TODAY)).toEqual([
-      { ...a, title: "a2", dueDate: "2026-12-25" },
+      {
+        ...a,
+        title: "a2",
+        dueDate: "2026-12-25",
+        editedAt: expect.any(Date),
+      },
     ]);
   });
 
@@ -1102,12 +1107,16 @@ describe("changing several tasks", () => {
       .from(tasks)
       .where(eq(tasks.userId, userId))
       .orderBy(tasks.createdAt, tasks.id);
-  /** Without what differs in a next task that was created again. */
+  /**
+   * Without what differs in a next task that was created again. Undoing a change is an
+   * edit too.
+   */
   const getState = async () =>
     (await getAll()).map((task) => ({
       ...task,
       id: undefined,
       createdAt: undefined,
+      editedAt: undefined,
       repeatOf: task.repeatOf !== null,
     }));
 
@@ -1160,7 +1169,10 @@ describe("changing several tasks", () => {
     const change = { dueDate: "2026-03-03" };
     const states = await changeTasks(userId, [next.id], change, "2026-02-28");
     await restoreTasks(userId, states, "2026-02-28");
-    expect((await getAll()).find((task) => task.id === next.id)).toEqual(next);
+    expect((await getAll()).find((task) => task.id === next.id)).toEqual({
+      ...next,
+      editedAt: expect.any(Date),
+    });
   });
 
   it("puts them on top of their new column in their order", async () => {
@@ -1212,5 +1224,58 @@ describe("changing several tasks", () => {
     const otherList = await createList(otherUserId, "Secret");
     await changeTasks(userId, ids, { listId: otherList }, TODAY);
     expect((await getAll()).every(({ listId }) => !listId)).toBe(true);
+  });
+});
+
+describe("the last edit of a task", () => {
+  const LONG_AGO = new Date("2026-01-01T12:00:00Z");
+  const STEP = { id: "c0000000-0000-4000-8000-000000000001", title: "a" };
+  let id: string;
+
+  beforeEach(async () => {
+    const steps = [{ ...STEP, done: false }];
+    ({ id } = await createTask(userId, input({ steps })));
+  });
+
+  /** Whether each of some changes counts as an edit, one after the other. */
+  async function areEdits(changes: Record<string, () => Promise<unknown>>) {
+    const result: Record<string, boolean> = {};
+    for (const [name, change] of Object.entries(changes)) {
+      await getDb().update(tasks).set({ editedAt: LONG_AGO });
+      await change();
+      const [task] = await getDb().select().from(tasks).where(eq(tasks.id, id));
+      result[name] = task.editedAt > LONG_AGO;
+    }
+    return result;
+  }
+
+  const change = (change: Parameters<typeof changeTasks>[2]) =>
+    changeTasks(userId, [id], change, TODAY);
+
+  it("is whatever changes what the task says", async () => {
+    const listId = await createList(userId, "Work");
+    const changes = {
+      form: () => updateTask(userId, id, input({ title: "b" })),
+      step: () => setStepDone(userId, id, STEP.id, true),
+      date: () => moveTasks(userId, [{ id, dueDate: "2026-12-25" }]),
+      status: () => placeTask(userId, { id, column: DOING, beforeId: null }),
+      done: () => completeTask(userId, id, TODAY),
+      reopened: () => reopenTask(userId, id),
+      listOfSeveral: () => change({ listId }),
+      statusOfSeveral: () => change({ column: "todo" }),
+    };
+    const all = Object.keys(changes).map((name) => [name, true]);
+    expect(await areEdits(changes)).toEqual(Object.fromEntries(all));
+  });
+
+  it("is not its place on the board or the trash", async () => {
+    const { id: other } = await addTask("other", TODAY);
+    expect(
+      await areEdits({
+        place: () => placeTask(userId, { id, column: "todo", beforeId: other }),
+        deleted: () => deleteTasks(userId, [id]),
+        restored: () => restoreTask(userId, id),
+      }),
+    ).toEqual({ place: false, deleted: false, restored: false });
   });
 });

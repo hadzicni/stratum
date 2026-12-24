@@ -5,6 +5,7 @@ import {
   formatDueDate,
   formatFullDate,
   formatLongDate,
+  formatMoment,
   formatShortDate,
   fromLocalDate,
   getDayParts,
@@ -122,5 +123,20 @@ describe("isTomorrow", () => {
     expect(isTomorrow("2027-01-01", "2026-12-31")).toBe(true);
     expect(isTomorrow("2026-12-31", "2026-12-31")).toBe(false);
     expect(isTomorrow("2027-01-02", "2026-12-31")).toBe(false);
+  });
+});
+
+describe("formatMoment", () => {
+  it.each([
+    ["2026-12-24T18:16:00Z", "today at 19:16"],
+    // Already the next day in Zurich.
+    ["2026-12-23T23:30:00Z", "today at 00:30"],
+    ["2026-12-22T23:30:00Z", "yesterday at 00:30"],
+    ["2026-12-01T18:16:00Z", "1 Dec at 19:16"],
+    ["2025-12-24T18:16:00Z", "24 Dec 2025 at 19:16"],
+  ])("says when %s was", (instant, expected) => {
+    expect(formatMoment(new Date(instant), "2026-12-24", "Europe/Zurich")).toBe(
+      expected,
+    );
   });
 });

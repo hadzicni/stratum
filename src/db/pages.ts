@@ -47,6 +47,10 @@ const summary = {
   day: pages.day,
 };
 
+/** The time of an edit, unless the value is the same as before. */
+const editedUnless = (same: SQL) =>
+  sql`case when ${same} then ${pages.editedAt} else now() end`;
+
 const ownPage = (userId: string, id: string) =>
   and(eq(pages.id, id), eq(pages.userId, userId));
 
@@ -262,7 +266,7 @@ export async function renamePage(
 ): Promise<RenameResult> {
   const renamed = await getDb()
     .update(pages)
-    .set({ title })
+    .set({ title, editedAt: editedUnless(eq(pages.title, title)) })
     .where(
       and(
         visiblePage(userId, id),
@@ -330,6 +334,7 @@ export async function savePageContent(
         contentText: text,
         linkedPageIds: getLinkedPageIds(content),
         revision,
+        editedAt: sql`now()`,
       })
       .where(ownPage(userId, id));
     const before = getTaskIds(page.content);
@@ -356,7 +361,11 @@ export async function setPageIcon(
   id: string,
   icon: string | null,
 ): Promise<void> {
-  await getDb().update(pages).set({ icon }).where(visiblePage(userId, id));
+  const same = sql`${pages.icon} is not distinct from ${icon}::text`;
+  await getDb()
+    .update(pages)
+    .set({ icon, editedAt: editedUnless(same) })
+    .where(visiblePage(userId, id));
 }
 
 export async function setPageFavorite(

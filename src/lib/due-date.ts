@@ -1,3 +1,5 @@
+import { formatTime, toDateString } from "@/lib/today";
+
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -72,6 +74,22 @@ export const formatDue = (
   [dueDate === today ? "Today" : formatDueDate(dueDate, today), dueTime]
     .filter(Boolean)
     .join(", ");
+
+/** Such as "today at 19:16", "yesterday at 19:16" or "24 Dec at 19:16". */
+export function formatMoment(
+  instant: Date,
+  today: string,
+  timeZone: string,
+): string {
+  const date = toDateString(instant, timeZone);
+  const day =
+    date === today
+      ? "today"
+      : isTomorrow(today, date)
+        ? "yesterday"
+        : formatShortDate(date, today);
+  return `${day} at ${formatTime(instant, timeZone)}`;
+}
 
 /** Such as "Thursday, 24 December". */
 export const formatLongDate = (date: string): string =>
