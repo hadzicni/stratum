@@ -1,68 +1,165 @@
+"use client";
+
+import { useState } from "react";
 import { CheckIcon } from "lucide-react";
 
+import { getDayParts } from "@/lib/due-date";
 import { cn } from "@/lib/utils";
+import { getWeek, getWeekday } from "@/lib/week";
 
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
+type PreviewTask = { title: string; detail?: string; done?: boolean };
 
-const TASKS = [
-  { title: "Book the ferry to Bergen", detail: "Tomorrow", weekday: 4 },
-  { title: "Ask Anna for her tent", detail: "Sat, Jun 6", weekday: 6 },
-  { title: "Renew the passport", weekday: 3, done: true },
+// The week before a trip.
+const DAYS = getWeek("2026-06-04");
+const TASKS: PreviewTask[][] = [
+  [
+    { title: "Renew the passport", done: true },
+    { title: "Water the plants", detail: "Home", done: true },
+  ],
+  [
+    { title: "Write the summary", detail: "Work", done: true },
+    { title: "Call the dentist", done: true },
+  ],
+  [{ title: "Buy a birthday present for Tom", done: true }],
+  [
+    { title: "Book the ferry to Bergen", detail: "🏔️ Trip to Norway" },
+    { title: "Reply to Marta", detail: "Work" },
+    { title: "Return the library books", done: true },
+  ],
+  [
+    { title: "Send the slides", detail: "Work" },
+    { title: "Pack for the trail", detail: "🏔️ Trip to Norway" },
+  ],
+  [{ title: "Ask Anna for her tent", detail: "🏔️ Trip to Norway" }],
+  [{ title: "Finish the novel", detail: "Reading" }],
 ];
+const TODAY = 3;
 
-/** A page in front of a week, to show what waits behind the form. Decorative. */
+/**
+ * The week, to show what waits behind the form. A day opens under the pointer.
+ * Decorative, so it is not there for the keyboard or a screen reader.
+ */
 export function AuthPreview() {
+  const [open, setOpen] = useState(TODAY);
   return (
     <div
       aria-hidden="true"
-      className="relative m-2 hidden flex-1 overflow-hidden rounded-sheet select-none lg:block"
+      className="@container/preview m-2 hidden flex-1 gap-1.5 select-none lg:flex"
+      onPointerLeave={() => setOpen(TODAY)}
     >
-      <div className="flex h-full gap-1.5">
-        {WEEKDAYS.map((weekday) => (
-          <div
-            key={weekday}
-            data-weekday={weekday}
-            className="flex-1 rounded-xl bg-day-line"
-          />
-        ))}
-      </div>
-      <div className="absolute top-[28%] -right-24 -bottom-8 left-[12%] rounded-sheet bg-background px-12 pt-12 shadow-raised">
-        <p className="text-[3.25rem] leading-none">🏔️</p>
-        <p className="mt-5 text-title font-bold">Trip to Norway</p>
-        <p className="mt-4 max-w-sm text-[1rem] leading-[1.65]">
-          Two weeks in June, by train and ferry. We start in Oslo and follow the
-          coast to the north.
-        </p>
-        <p className="mt-8 mb-3 text-lg font-semibold tracking-tight">
-          Before we leave
-        </p>
-        <ul className="max-w-sm space-y-3.5">
-          {TASKS.map(({ title, detail, weekday, done }) => (
-            <li
-              key={title}
-              data-weekday={weekday}
-              className="flex items-center gap-3"
-            >
+      {DAYS.map((date, index) => (
+        <Strip
+          key={date}
+          date={date}
+          tasks={TASKS[index]}
+          past={index < TODAY}
+          open={index === open}
+          onOpen={() => setOpen(index)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Strip({
+  date,
+  tasks,
+  past,
+  open,
+  onOpen,
+}: {
+  date: string;
+  tasks: PreviewTask[];
+  past: boolean;
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const { day, weekday, month } = getDayParts(date, date);
+  return (
+    <div
+      data-weekday={getWeekday(date)}
+      data-open={open ? "" : undefined}
+      className="relative min-w-0 grow basis-0 overflow-hidden rounded-xl bg-day-tint transition-[flex-grow,background-color] duration-travel ease-settle data-open:grow-6 data-open:bg-day-open data-open:inset-ring data-open:inset-ring-day-line xl:data-open:grow-8"
+      onPointerEnter={onOpen}
+    >
+      <h2
+        className={cn(
+          "whitespace-nowrap transition-[padding] duration-travel ease-settle",
+          open ? "px-7 pt-7 xl:px-9 xl:pt-9" : "px-2 pt-4 xl:px-3.5",
+        )}
+      >
+        <span
+          className={cn(
+            "block font-semibold",
+            open ? "mb-2 text-lg" : "mb-0.5 text-sm text-muted-foreground",
+          )}
+        >
+          {open ? `${weekday}, ${month}` : weekday.slice(0, 3)}
+        </span>
+        <span
+          className={cn("date-number block", past && !open && "opacity-75")}
+        >
+          {day}
+        </span>
+      </h2>
+      {open ? (
+        // As wide as it will be, so that the text does not wrap on the way.
+        <ul className="w-[calc((100cqw-2.25rem)*6/12)] animate-in space-y-4 px-7 pt-9 delay-100 duration-calm fill-mode-both fade-in slide-in-from-bottom-2 xl:w-[calc((100cqw-2.25rem)*8/14)] xl:px-9">
+          {tasks.map(({ title, detail, done }) => (
+            <li key={title} className="flex gap-3">
               <span
                 className={cn(
-                  "grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] border-day/75",
+                  "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] border-day/75",
                   done && "border-day bg-day text-primary-foreground",
                 )}
               >
                 {done && <CheckIcon className="size-3.5 stroke-[3]" />}
               </span>
-              <span
-                className={cn(done && "text-muted-foreground line-through")}
-              >
-                {title}
-              </span>
-              <span className="ml-auto rounded-md bg-day-tint px-1.5 text-sm font-medium text-day empty:hidden">
-                {detail}
+              <span className="min-w-0">
+                <span
+                  className={cn(done && "text-muted-foreground line-through")}
+                >
+                  {title}
+                </span>
+                {detail && (
+                  <span className="block text-sm text-muted-foreground">
+                    {detail}
+                  </span>
+                )}
               </span>
             </li>
           ))}
         </ul>
-      </div>
+      ) : (
+        <span className="absolute bottom-4 left-2 space-y-1.5 text-day xl:left-3.5">
+          {tasks
+            .filter(({ done }) => !done)
+            .map(({ title }) => (
+              <span
+                key={title}
+                className="block size-2.5 rounded-full border-2 border-current"
+              />
+            ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** The days without the week, hanging in from the top of a small screen. */
+export function AuthStrips() {
+  return (
+    <div aria-hidden="true" className="flex gap-1.5 px-6 sm:px-12 lg:hidden">
+      {DAYS.map((date, index) => (
+        <span
+          key={date}
+          data-weekday={getWeekday(date)}
+          className={cn(
+            "flex-1 rounded-b-xl",
+            index === TODAY ? "h-20 bg-day" : "h-12 bg-day-line",
+          )}
+        />
+      ))}
     </div>
   );
 }
