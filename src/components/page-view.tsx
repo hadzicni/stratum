@@ -63,7 +63,12 @@ export async function PageView({ id }: { id: string }) {
     <article className="mx-auto max-w-2xl">
       <DateSync today={today} timeZone={storedTimeZone} />
       {deletedAt && <TrashedPageNotice id={id} />}
-      <PageHeader page={page} pages={pages} readOnly={!!deletedAt} />
+      <PageHeader
+        page={page}
+        pages={pages}
+        today={today}
+        readOnly={!!deletedAt}
+      />
       <PageTasksSummary tasks={tasks} today={today} />
       <LinksProvider
         pages={linkedPages}

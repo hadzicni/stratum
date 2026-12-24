@@ -22,6 +22,11 @@ import {
   LayersIcon,
 } from "lucide-react";
 
+import {
+  DayNoteMark,
+  DayNoteSheet,
+  NewDayNoteButton,
+} from "@/components/day-note";
 import { Glide } from "@/components/glide";
 import { NewTaskButton } from "@/components/new-task";
 import { TaskList } from "@/components/task-list";
@@ -29,6 +34,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import type { DayNote } from "@/lib/day-note";
 import { startDrag } from "@/lib/drag";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
 import { getMonthHref } from "@/lib/month";
@@ -68,6 +74,7 @@ type WeekProps = {
   today: string;
   /** The open tasks after this week. */
   later: { count: number; next: string | null };
+  notes: DayNote[];
 };
 
 /** The circle and the title, small enough to see the days below. */
@@ -88,6 +95,7 @@ function createChip(row: HTMLElement) {
 export function Week({
   dates,
   tasks: savedTasks,
+  notes,
   lists,
   today,
   later,
@@ -221,6 +229,7 @@ export function Week({
                   ? days.flatMap(({ date, open }) => (date < today ? open : []))
                   : []
               }
+              note={notes.find((note) => note.day === day.date)}
               lists={lists}
               today={today}
               open={day.date === openDate}
@@ -281,6 +290,7 @@ function WeekLink({
 function WeekDay({
   day: { date, overdue, open: openTasks, done },
   earlier,
+  note,
   lists,
   today,
   open,
@@ -294,6 +304,7 @@ function WeekDay({
   day: Day<WeekTask>;
   /** For today, the open tasks on the days of this week before it. */
   earlier: WeekTask[];
+  note?: DayNote;
   lists: List[];
   today: string;
   open: boolean;
@@ -322,6 +333,7 @@ function WeekDay({
     isToday && "Today",
     formatLongDate(date),
     count > 0 && `${count} open ${count === 1 ? "task" : "tasks"}`,
+    note && "with a note",
   ]
     .filter(Boolean)
     .join(", ");
@@ -362,6 +374,14 @@ function WeekDay({
           </span>
         </button>
       </h2>
+      {open
+        ? !note && (
+            <NewDayNoteButton
+              day={date}
+              className="absolute top-4 right-3 lg:top-5 lg:right-5"
+            />
+          )
+        : note && <DayNoteMark className="lg:mx-2.5 lg:mt-1 xl:mx-3.5" />}
       {open ? (
         <div
           id={contentId}
@@ -372,6 +392,7 @@ function WeekDay({
           )}
         >
           <div className="max-w-2xl space-y-6">
+            {note && <DayNoteSheet note={note} />}
             {toMove.length > 0 && (
               <DayTasks
                 title="Left over"

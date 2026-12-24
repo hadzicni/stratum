@@ -19,6 +19,7 @@ import {
   FilePlusIcon,
   LayersIcon,
   ListIcon,
+  NotebookPenIcon,
   SearchIcon,
   SettingsIcon,
   SquareKanbanIcon,
@@ -27,6 +28,7 @@ import {
 
 import { addTaskAction, deleteTaskAction } from "@/app/actions";
 import { useCommandMenu } from "@/components/command-menu";
+import { useOpenDayNote } from "@/components/day-note";
 import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
 import { useCreatePage } from "@/components/new-page";
@@ -113,6 +115,7 @@ function Menu({
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
   const newTask = useNewTask();
+  const { openDayNote } = useOpenDayNote();
   const [text, setText] = useState("");
   const words = getSearchWords(text);
   const query = words.join(" ");
@@ -320,6 +323,14 @@ function Menu({
       run() {
         close();
         createPage(null);
+      },
+    },
+    {
+      name: "Note of today",
+      icon: NotebookPenIcon,
+      run() {
+        close();
+        openDayNote(today);
       },
     },
   ];

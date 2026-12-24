@@ -33,7 +33,7 @@ type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 /** A page as shown in the sidebar. */
 export type PageSummary = Pick<
   Page,
-  "id" | "parentId" | "title" | "icon" | "favoritedAt"
+  "id" | "parentId" | "title" | "icon" | "favoritedAt" | "day"
 >;
 
 const summary = {
@@ -42,6 +42,7 @@ const summary = {
   title: pages.title,
   icon: pages.icon,
   favoritedAt: pages.favoritedAt,
+  day: pages.day,
 };
 
 /** Pages of the user that are not in the trash. */

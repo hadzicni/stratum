@@ -8,6 +8,11 @@ import { VIEW_CHANGE } from "@/components/view-link";
 
 let createdId: string | undefined;
 
+/** Lets writing start as soon as a new page with a title opens. */
+export function setCreatedPage(id: string) {
+  createdId = id;
+}
+
 /** Whether the page was just created with a title, so that writing can start. */
 export function takeCreatedPage(id: string): boolean {
   const created = createdId === id;
