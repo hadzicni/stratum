@@ -20,9 +20,10 @@ import {
 
 import { getDb } from "@/db";
 import { lists, pages, tasks, user, type Page, type Task } from "@/db/schema";
-import { insertBefore, type BoardMove } from "@/lib/board";
+import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
+import type { TasksChange, TaskState } from "@/lib/task-changes";
 import type { TaskInput, TaskMove } from "@/lib/task-input";
 
 /**
@@ -49,16 +50,30 @@ const listedTask = {
   page: { id: pages.id, title: pages.title, icon: pages.icon },
 };
 
+const taskState = {
+  id: tasks.id,
+  doing: tasks.doing,
+  position: tasks.position,
+  completedAt: tasks.completedAt,
+  dueDate: tasks.dueDate,
+  repeatStart: tasks.repeatStart,
+  listId: tasks.listId,
+};
+
 const ownTask = (userId: string, id: string) =>
   and(eq(tasks.id, id), visibleTo(userId));
 
 // A list of another user is ignored, like one that no longer exists.
+const toOwnList = (userId: string, listId: string | null) =>
+  listId &&
+  sql<string>`(select ${lists.id} from ${lists} where ${lists.id} = ${listId} and ${lists.userId} = ${userId})`;
+
 const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
   ...input,
-  listId: listId
-    ? sql<string>`(select ${lists.id} from ${lists} where ${lists.id} = ${listId} and ${lists.userId} = ${userId})`
-    : null,
+  listId: toOwnList(userId, listId),
 });
+
+type Transactions = Pick<ReturnType<typeof getDb>, "transaction">;
 
 // Tasks nobody has moved yet share a position, and are sorted by date. Those
 // without one come after them.
@@ -307,9 +322,10 @@ export async function setStepDone(
 export async function moveTasks(
   userId: string,
   moves: TaskMove[],
+  db: Transactions = getDb(),
 ): Promise<void> {
   const dates = new Map(moves.map(({ id, dueDate }) => [id, dueDate]));
-  await getDb().transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const moved = await tx
       .select()
       .from(tasks)
@@ -348,8 +364,9 @@ export async function completeTask(
   userId: string,
   id: string,
   today: string,
+  db: Transactions = getDb(),
 ): Promise<void> {
-  await getDb().transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const [task] = await tx
       .update(tasks)
       .set({ completedAt: new Date() })
@@ -387,6 +404,17 @@ export async function completeTask(
   });
 }
 
+/** Two moves on the board at once would mix up the order. */
+const lockOrder = (
+  tx: Pick<ReturnType<typeof getDb>, "select">,
+  userId: string,
+) =>
+  tx
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, userId))
+    .for("update");
+
 /**
  * Puts a task at a place in "To do" or "Doing", and reopens it if it was
  * completed.
@@ -397,12 +425,7 @@ export async function placeTask(
 ): Promise<void> {
   const doing = column === "doing";
   await getDb().transaction(async (tx) => {
-    // Two moves at once would mix up the order.
-    await tx
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.id, userId))
-      .for("update");
+    await lockOrder(tx, userId);
     const [task] = await tx.select().from(tasks).where(ownTask(userId, id));
     if (!task) {
       return;
@@ -440,7 +463,7 @@ export async function placeTask(
 export async function reopenTask(
   userId: string,
   id: string,
-  db: Pick<ReturnType<typeof getDb>, "transaction"> = getDb(),
+  db: Transactions = getDb(),
 ): Promise<void> {
   await db.transaction(async (tx) => {
     await tx
@@ -459,9 +482,12 @@ export async function reopenTask(
   });
 }
 
-/** Hides a task and removes those deleted more than a day ago for good. */
-export async function deleteTask(userId: string, id: string): Promise<void> {
-  const db = getDb();
+/** Hides tasks and removes those deleted more than a day ago for good. */
+export async function deleteTasks(
+  userId: string,
+  ids: string[],
+  db: Pick<ReturnType<typeof getDb>, "delete" | "update"> = getDb(),
+): Promise<void> {
   await db
     .delete(tasks)
     .where(
@@ -473,7 +499,7 @@ export async function deleteTask(userId: string, id: string): Promise<void> {
   await db
     .update(tasks)
     .set({ deletedAt: new Date() })
-    .where(ownTask(userId, id));
+    .where(and(inArray(tasks.id, ids), visibleTo(userId)));
 }
 
 export async function restoreTask(userId: string, id: string): Promise<void> {
@@ -481,4 +507,114 @@ export async function restoreTask(userId: string, id: string): Promise<void> {
     .update(tasks)
     .set({ deletedAt: null })
     .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
+}
+
+/**
+ * Changes several tasks in the same way and returns how those that did change were
+ * before, for `restoreTasks`. On the board, they come first in their new column.
+ */
+export async function changeTasks(
+  userId: string,
+  ids: string[],
+  change: TasksChange,
+  today: string,
+): Promise<TaskState[]> {
+  return getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    const found = await tx
+      .select({ ...taskState, repeat: tasks.repeat })
+      .from(tasks)
+      .where(and(inArray(tasks.id, ids), visibleTo(userId)))
+      .orderBy(asc(tasks.id))
+      .for("update");
+    const changed = found.filter((task) => {
+      if ("column" in change) {
+        return getColumn(task) !== change.column;
+      }
+      if ("dueDate" in change) {
+        return (
+          !task.completedAt &&
+          task.dueDate !== change.dueDate &&
+          // Without a date there would be nothing to repeat.
+          (change.dueDate !== null || !task.repeat)
+        );
+      }
+      return !("listId" in change) || task.listId !== change.listId;
+    });
+    const changedIds = changed.map(({ id }) => id);
+
+    if ("deleted" in change) {
+      await deleteTasks(userId, changedIds, tx);
+    } else if ("dueDate" in change) {
+      const { dueDate } = change;
+      await moveTasks(
+        userId,
+        changedIds.map((id) => ({ id, dueDate })),
+        tx,
+      );
+    } else if ("listId" in change) {
+      await tx
+        .update(tasks)
+        .set({ listId: toOwnList(userId, change.listId) })
+        .where(inArray(tasks.id, changedIds));
+    } else if (change.column === "done") {
+      for (const id of changedIds) {
+        await completeTask(userId, id, today, tx);
+      }
+    } else {
+      for (const { id, completedAt } of changed) {
+        if (completedAt) {
+          await reopenTask(userId, id, tx);
+        }
+      }
+      await tx
+        .update(tasks)
+        .set({ doing: change.column === "doing", position: 0 })
+        .where(inArray(tasks.id, changedIds));
+    }
+    return found
+      .filter(({ id }) => changedIds.includes(id))
+      .map(({ id, doing, position, completedAt, ...task }) => ({
+        id,
+        doing,
+        position,
+        completedAt,
+        dueDate: task.dueDate,
+        repeatStart: task.repeatStart,
+        listId: task.listId,
+      }));
+  });
+}
+
+/** Undoes `changeTasks`, also with the next tasks of those that repeat. */
+export async function restoreTasks(
+  userId: string,
+  states: TaskState[],
+  today: string,
+): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    for (const { id, listId, dueDate, ...state } of states) {
+      const own = and(eq(tasks.id, id), eq(tasks.userId, userId));
+      const [task] = await tx
+        .update(tasks)
+        .set({ deletedAt: null })
+        .where(own)
+        .returning();
+      if (task?.completedAt && !state.completedAt) {
+        await reopenTask(userId, id, tx);
+      } else if (task && !task.completedAt && state.completedAt) {
+        await completeTask(userId, id, today, tx);
+      }
+      await tx
+        .update(tasks)
+        .set({
+          ...state,
+          // It may repeat by now, which needs a date.
+          dueDate: dueDate ?? (task?.repeat ? task.dueDate : null),
+          listId: toOwnList(userId, listId),
+        })
+        .where(own);
+    }
+  });
 }

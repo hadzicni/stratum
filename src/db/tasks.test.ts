@@ -8,11 +8,12 @@ import { addDays } from "@/lib/week";
 import { createList, deleteList, listLists, renameList } from "./lists";
 import { tasks, user } from "./schema";
 import {
+  changeTasks,
   completeTask,
   countTasksAfter,
   countCompletedByDay,
   createTask,
-  deleteTask,
+  deleteTasks,
   listBoardTasks,
   listCompletedTasks,
   listTasksOfDays,
@@ -20,6 +21,7 @@ import {
   placeTask,
   reopenTask,
   restoreTask,
+  restoreTasks,
   searchTasks,
   setStepDone,
   updateTask,
@@ -330,7 +332,7 @@ describe("searchTasks", () => {
     await addTask("secret", TODAY);
     const [task] = await listTodayTasks(userId, TODAY, ZURICH);
     expect(await search("secret")).toHaveLength(1);
-    await deleteTask(userId, task.id);
+    await deleteTasks(userId, [task.id]);
     expect(await search("secret")).toEqual([]);
   });
 });
@@ -409,14 +411,14 @@ describe("changing tasks", () => {
     await addTask("a", TODAY);
     await addTask("b", TODAY);
     const [a] = await listTodayTasks(userId, TODAY, ZURICH);
-    await deleteTask(userId, a.id);
+    await deleteTasks(userId, [a.id]);
     expect(await listTitles()).toEqual(["b"]);
   });
 
   it("restores a deleted task unchanged", async () => {
     await addTask("a", TODAY);
     const before = await listTodayTasks(userId, TODAY, ZURICH);
-    await deleteTask(userId, before[0].id);
+    await deleteTasks(userId, [before[0].id]);
     expect(await listTitles()).toEqual([]);
 
     await restoreTask(otherUserId, before[0].id);
@@ -435,7 +437,7 @@ describe("changing tasks", () => {
     const [later] = await listUpcomingTasks(userId, TODAY);
     await completeTask(userId, done.id, TODAY);
     for (const { id } of [today, later, done]) {
-      await deleteTask(userId, id);
+      await deleteTasks(userId, [id]);
     }
 
     expect(await listTitles()).toEqual([]);
@@ -453,7 +455,7 @@ describe("changing tasks", () => {
       ]);
     await addTask("new", TODAY);
     const [task] = await listTodayTasks(userId, TODAY, ZURICH);
-    await deleteTask(userId, task.id);
+    await deleteTasks(userId, [task.id]);
 
     const left = await getDb().select().from(tasks);
     expect(left.map(({ title }) => title).sort()).toEqual(["new", "recent"]);
@@ -488,7 +490,7 @@ describe("access by another user", () => {
       column: "doing",
       beforeId: null,
     });
-    await deleteTask(otherUserId, task.id);
+    await deleteTasks(otherUserId, [task.id]);
 
     expect(await listTodayTasks(userId, TODAY, ZURICH)).toEqual([task]);
   });
@@ -821,5 +823,88 @@ describe("steps", () => {
     expect(await find("trip", "100%")).toBe(1);
     // What is stored around the text is not text.
     expect(await find("title")).toBe(0);
+  });
+});
+
+describe("changing several tasks", () => {
+  const getAll = () =>
+    getDb()
+      .select()
+      .from(tasks)
+      .where(eq(tasks.userId, userId))
+      .orderBy(tasks.createdAt, tasks.id);
+  /** Without what differs in a next task that was created again. */
+  const getState = async () =>
+    (await getAll()).map((task) => ({
+      ...task,
+      id: undefined,
+      createdAt: undefined,
+      repeatOf: task.repeatOf !== null,
+    }));
+
+  async function addSome() {
+    const list = await createList(userId, "Work");
+    const a = await createTask(userId, input({ title: "a", listId: list }));
+    const b = await createTask(
+      userId,
+      input({ title: "b", dueDate: TODAY, repeat: "weekly" }),
+    );
+    const c = await createTask(userId, input({ title: "c", dueDate: null }));
+    await placeTask(userId, { id: c.id, column: "doing", beforeId: null });
+    const d = await createTask(
+      userId,
+      input({ title: "d", dueDate: TODAY, repeat: "daily" }),
+    );
+    await completeTask(userId, d.id, TODAY);
+    return { list, ids: [a.id, b.id, c.id, d.id] };
+  }
+
+  it.each([
+    { column: "todo" },
+    { column: "doing" },
+    { column: "done" },
+    { dueDate: "2027-01-05" },
+    { dueDate: null },
+    { listId: null },
+    { deleted: true },
+  ] as const)("can be undone after %j", async (change) => {
+    const { ids } = await addSome();
+    const before = await getState();
+    const states = await changeTasks(userId, ids, change, TODAY);
+    expect(states.length).toBeGreaterThan(0);
+    expect(await getState()).not.toEqual(before);
+    await restoreTasks(userId, states, TODAY);
+    expect(await getState()).toEqual(before);
+  });
+
+  it("changes and returns only those that differ", async () => {
+    const { ids, list } = await addSome();
+    const change = async (...args: [Parameters<typeof changeTasks>[2]]) =>
+      (await changeTasks(userId, ids, ...args, TODAY)).map(({ id }) =>
+        ids.indexOf(id),
+      );
+    expect((await change({ listId: list })).sort()).toEqual([1, 2, 3]);
+    // Without its date, a repeating task would have nothing to repeat, and what is
+    // done stays on its day.
+    expect(await change({ dueDate: null })).toEqual([0]);
+    expect((await change({ column: "done" })).sort()).toEqual([0, 1, 2]);
+    expect(await change({ column: "done" })).toEqual([]);
+  });
+
+  it("does not touch the tasks and lists of others", async () => {
+    const { ids } = await addSome();
+    const before = await getState();
+    const states = await changeTasks(userId, ids, { column: "done" }, TODAY);
+    await restoreTasks(userId, states, TODAY);
+    expect(
+      await changeTasks(otherUserId, ids, { deleted: true }, TODAY),
+    ).toEqual([]);
+    const done = states.map((state) => ({ ...state, dueDate: "2030-01-01" }));
+    await restoreTasks(otherUserId, done, TODAY);
+    expect(await getState()).toEqual(before);
+
+    const otherList = await createList(otherUserId, "Secret");
+    await changeTasks(userId, ids, { listId: otherList }, TODAY);
+    expect((await getAll()).every(({ listId }) => !listId)).toBe(true);
   });
 });

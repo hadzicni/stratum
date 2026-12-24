@@ -50,6 +50,12 @@ The board also works by keyboard. The arrow keys go from card to card, `1`, `2` 
 move a card to "To do", "Doing" and "Done", `Alt+↑/↓` moves it up and down, and `Enter`
 opens it.
 
+To change several tasks at once, select their cards: with `Cmd` (`Ctrl`) and a click, with
+`x`, or with "Select" in the menu of a card. `Shift` selects everything in between, with a
+click or `↑/↓`. While something is selected, a click on any other card adds it, and a bar
+at the bottom changes the status, date or list of all of them or deletes them. One "Undo"
+takes it back.
+
 A task needs no date. Choose "No date" in its dialog or menu, and it stays on the
 board, in lists, in its page and in the search, but out of the week. Only repeating
 tasks always have a date.

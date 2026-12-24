@@ -8,6 +8,7 @@ import {
   CalendarArrowUpIcon,
   CalendarIcon,
   CalendarOffIcon,
+  CircleCheckBigIcon,
   EllipsisIcon,
   PencilIcon,
   Trash2Icon,
@@ -36,7 +37,57 @@ export type BoardActions = {
   /** Missing at the ends of the column. */
   onUp?: () => void;
   onDown?: () => void;
+  /** Whether it is one of the selected cards. Missing while none is. */
+  selected?: boolean;
+  /** Selects the card or takes it out, or selects all cards up to it. */
+  onSelect: (range?: boolean) => void;
 };
+
+/** The dates to move something to. */
+export function DateMenuItems({
+  today,
+  dueDate,
+  keepsDate,
+  onMove,
+  onPick,
+}: {
+  today: string;
+  /** Where it is already. */
+  dueDate?: string | null;
+  /** Leaves out "No date". */
+  keepsDate?: boolean;
+  onMove: (date: string | null) => void;
+  onPick: () => void;
+}) {
+  const dates = [
+    { label: "Today", date: today },
+    { label: "Tomorrow", date: addDays(today, 1) },
+    { label: "Next week", date: addDays(today, 7) },
+  ].filter(({ date }) => date !== dueDate);
+  return (
+    <>
+      {dates.map(({ label, date }) => (
+        <MenuItem key={label} onClick={() => onMove(date)}>
+          <CalendarArrowUpIcon />
+          {label}
+          <DayTag date={date} className="ml-auto text-sm">
+            {formatDueDate(date, today)}
+          </DayTag>
+        </MenuItem>
+      ))}
+      <MenuItem onClick={onPick}>
+        <CalendarIcon />
+        Pick a day…
+      </MenuItem>
+      {!keepsDate && (
+        <MenuItem onClick={() => onMove(null)}>
+          <CalendarOffIcon />
+          No date
+        </MenuItem>
+      )}
+    </>
+  );
+}
 
 /** Moves a task to another column or date, or deletes it. */
 export function TaskMenu({
@@ -64,34 +115,14 @@ export function TaskMenu({
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
-  const dates = [
-    { label: "Today", date: today },
-    { label: "Tomorrow", date: addDays(today, 1) },
-    { label: "Next week", date: addDays(today, 7) },
-  ].filter(({ date }) => date !== dueDate);
-
   const dateItems = (
-    <>
-      {dates.map(({ label, date }) => (
-        <MenuItem key={label} onClick={() => onMove(date)}>
-          <CalendarArrowUpIcon />
-          {label}
-          <DayTag date={date} className="ml-auto text-sm">
-            {formatDueDate(date, today)}
-          </DayTag>
-        </MenuItem>
-      ))}
-      <MenuItem onClick={() => setPicking(true)}>
-        <CalendarIcon />
-        Pick a day…
-      </MenuItem>
-      {dueDate && !repeat && (
-        <MenuItem onClick={() => onMove(null)}>
-          <CalendarOffIcon />
-          No date
-        </MenuItem>
-      )}
-    </>
+    <DateMenuItems
+      today={today}
+      dueDate={dueDate}
+      keepsDate={!dueDate || repeat !== null}
+      onMove={onMove}
+      onPick={() => setPicking(true)}
+    />
   );
 
   return (
@@ -116,6 +147,12 @@ export function TaskMenu({
             <PencilIcon />
             Edit
           </MenuItem>
+          {board && (
+            <MenuItem onClick={() => board.onSelect()}>
+              <CircleCheckBigIcon />
+              Select
+            </MenuItem>
+          )}
           {COLUMNS.filter(({ id }) => id !== column).map(({ id, title }) => (
             <MenuItem key={id} onClick={() => onColumn(id)}>
               <ArrowRightIcon />

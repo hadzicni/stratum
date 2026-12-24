@@ -146,6 +146,8 @@ the tasks with a date, as seven strips, one of them open.
   the order. A list is the same board with only its tasks.
 - The steps of a task are in `tasks.steps`, which `parseSteps()` checks. Only
   `setStepDone()` changes one of them alone.
+- Change several tasks with `changeTasksAction()`. It returns how they were, which
+  `restoreTasksAction()` puts back. `SelectionBar` offers it for the selected cards.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
   the series of a repeating task. `updateTask()` starts a new one.
 - A click on a task opens `TaskDialog`, wherever `TaskItem` shows it. Both dialogs share

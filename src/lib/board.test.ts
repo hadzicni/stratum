@@ -6,12 +6,15 @@ import {
   getColumn,
   getNeighbor,
   getNextCard,
+  getRange,
   getStep,
   insertBefore,
   parseBoardMove,
 } from "./board";
 
 const TODAY = "2026-12-24";
+
+import type { TasksChange } from "./task-changes";
 
 describe("parseBoardMove", () => {
   const id = "3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b";
@@ -56,6 +59,9 @@ describe("applyBoardChange", () => {
     doing,
     completedAt: null as Date | null,
     completedOn: null as string | null,
+    dueDate: null as string | null,
+    listId: null as string | null,
+    repeat: null as string | null,
   });
   const tasks = [task("a"), task("b", true), task("c")];
   const show = (tasks: ReturnType<typeof task>[]) =>
@@ -100,6 +106,37 @@ describe("applyBoardChange", () => {
       "b doing",
       "c todo",
     ]);
+  });
+
+  it("changes several at once", () => {
+    const change = (change: TasksChange, from = tasks) =>
+      applyBoardChange(from, { ids: ["a", "c"], change, today: TODAY });
+    expect(show(change({ column: "doing" }))).toEqual([
+      "a doing",
+      "c doing",
+      "b doing",
+    ]);
+    // The one that is there already keeps its place.
+    expect(show(change({ column: "todo" }))).toEqual(show(tasks));
+    expect(show(change({ deleted: true }))).toEqual(["b doing"]);
+    expect(change({ listId: "l" }).map(({ listId }) => listId)).toEqual([
+      "l",
+      null,
+      "l",
+    ]);
+    const daily = tasks.map((task) =>
+      task.id === "a" ? { ...task, dueDate: TODAY, repeat: "daily" } : task,
+    );
+    expect(change({ dueDate: null }, daily)).toEqual(daily);
+  });
+});
+
+describe("getRange", () => {
+  it("goes in both directions", () => {
+    expect(getRange(["a", "b", "c", "d"], "b", "d")).toEqual(["b", "c", "d"]);
+    expect(getRange(["a", "b", "c", "d"], "c", "a")).toEqual(["a", "b", "c"]);
+    // The first one is in another column.
+    expect(getRange(["a", "b"], "x", "b")).toEqual(["b"]);
   });
 });
 
