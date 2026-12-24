@@ -54,7 +54,8 @@ finishing a change. CI runs the same checks.
 
 The look is modern, calm and its own, neither a copy of Notion nor the default
 shadcn/ui style. Its heart is the board: three quiet columns with cards. The week shows
-the tasks with a date, as seven strips, one of them open.
+the tasks with a date, as seven strips, one of them open. The month shows the same strips
+with all of their days.
 
 - Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
   element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
@@ -112,8 +113,10 @@ the tasks with a date, as seven strips, one of them open.
   not hard-coded colors, so both themes keep working.
 - The open day of the week is in the address (`/week?day=2026-12-24`); link to it with
   `getDayHref()`. Weeks start on Monday (`FIRST_DAY_OF_WEEK`).
-- A task may have no due date (`null`). It is on the board, but never in the week, and
-  cannot repeat.
+- The month is in the address too (`/month?month=2026-12`); link to it with
+  `getMonthHref()`.
+- A task may have no due date (`null`). It is on the board, but never in the week or the
+  month, and cannot repeat.
 - `/` only leads to the view the user starts with, in `src/proxy.ts`. Link to the board
   with `/board`.
 - Settings of the device are in cookies set by `saveSettingsAction()`; the theme is in
