@@ -156,6 +156,7 @@ describe("quiet-start.mjs", () => {
       "\u001b[1m▲ Next.js 16.5.3\u001b[22m",
       "- Local:         http://localhost:3000",
       "- Network:       http://0.0.0.0:3000",
+      "- Environments: .env",
       "✓ Ready in 0ms",
       "✓ Running next.config took 0.5ms",
       "- Localized",
@@ -165,7 +166,7 @@ describe("quiet-start.mjs", () => {
       process.execPath,
       [
         "--import",
-        "./docker/quiet-start.mjs",
+        "./scripts/quiet-start.mjs",
         "--eval",
         `${JSON.stringify(lines)}.forEach((line) => console.log(line)); console.log(1);`,
       ],
@@ -206,12 +207,18 @@ describe("installLog", () => {
       method: "GET",
       path: "/week",
     });
+    // What Next.js lists when development starts.
+    console.log("- Cache Components enabled");
+    console.log("- Experiments (use with caution):");
+    console.log("  \u001b[1m✓\u001b[22m serverSourceMaps");
+    console.log("  ? unknown (invalid experimental key)");
     console.log("Still here");
 
     expect(printed).toEqual([
       "ERROR POST /board: Known",
       "ERROR Unknown",
       "ERROR GET /week: Not printed by Next.js",
+      "INFO  ? unknown (invalid experimental key)",
       "INFO  Still here",
     ]);
   });

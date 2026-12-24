@@ -69,7 +69,7 @@ database. Run a manual backup and restore it once to make sure it works.
           at countCompletedByDay (src/db/tasks.ts:264:16)
   ```
 
-  `docker/quiet-start.mjs` leaves out what Next.js prints when it starts. If these lines
+  `scripts/quiet-start.mjs` leaves out what Next.js prints when it starts. If these lines
   come back after an update, their text has changed. The error page shows the same reference. Requests that worked are only in the access
   log of Traefik.
 

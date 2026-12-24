@@ -1,5 +1,5 @@
 import { findSourceMap } from "node:module";
-import { inspect, stripVTControlCharacters } from "node:util";
+import { inspect, stripVTControlCharacters, styleText } from "node:util";
 
 type Level = "INFO" | "WARN" | "ERROR";
 
@@ -13,6 +13,13 @@ const LEVELS = {
   warn: "WARN",
   error: "ERROR",
 } as const satisfies Record<string, Level>;
+
+/** What stands out in a terminal. */
+const COLORS = { WARN: "yellow", ERROR: "red" } as const;
+
+/** The settings of `next.config.ts`, which Next.js lists whenever development starts. */
+const FEATURES =
+  /^(- (Cache Components|Partial Prefetching) enabled|- Experiments \(|  [✓⨯·] )/;
 
 const MAX_TEXT_LENGTH = 500;
 const MAX_FRAMES = 5;
@@ -180,10 +187,24 @@ const state = ((globalThis as { stratumLog?: unknown }).stratumLog ??= {
 }) as { installed: boolean; held: Map<Error, Held>; seen: WeakSet<Error> };
 
 function write(level: Level, values: unknown[], request?: FailedRequest): void {
-  const text = formatLog(level, values, request);
-  if (text) {
-    (level === "INFO" ? process.stdout : process.stderr).write(`${text}\n`);
+  const [first] = values;
+  if (
+    typeof first === "string" &&
+    FEATURES.test(stripVTControlCharacters(first))
+  ) {
+    return;
   }
+  const text = formatLog(level, values, request);
+  if (!text) {
+    return;
+  }
+  const stream = level === "INFO" ? process.stdout : process.stderr;
+  // Without a terminal, such as in the container, this leaves the text as it is.
+  const colored =
+    level === "INFO"
+      ? text
+      : text.replace(level, styleText(COLORS[level], level, { stream }));
+  stream.write(`${colored}\n`);
 }
 
 /**

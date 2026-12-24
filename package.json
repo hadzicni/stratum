@@ -3,7 +3,7 @@
   "version": "0.10.0",
   "private": true,
   "scripts": {
-    "dev": "docker compose up -d --wait && pnpm db:migrate && next dev",
+    "dev": "sh scripts/dev.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

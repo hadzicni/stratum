@@ -51,6 +51,7 @@ build, before finishing a change. CI runs the same checks.
 - `src/lib/editor`: the blocks of a page, their rules and the server-side check
 - `src/db`: schema, database client and queries
 - `drizzle`: generated migrations; never edit one that has been applied
+- `scripts`: what `pnpm dev` and the container start with
 - `tests/e2e`: the end-to-end tests, with a server and a database of their own
 
 ## Design
