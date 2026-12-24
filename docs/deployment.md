@@ -75,6 +75,9 @@ database. Run a manual backup and restore it once to make sure it works.
   come back after an update, their text has changed. The error page shows the same
   reference. Requests that worked are only in the access log of Traefik.
 
+- **Search engines and frames:** every answer asks search engines not to list the app and
+  browsers not to show it inside of another site. The headers are in `next.config.ts`.
+
 - **Downtime:** by default, the old container stops before the new one starts. To
   avoid the gap, set this under **Advanced > Swarm Settings > Update Config**:
 

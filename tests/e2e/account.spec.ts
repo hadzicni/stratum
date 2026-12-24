@@ -64,6 +64,14 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/board");
 });
 
+test("stays out of search engines and frames", async ({ request }) => {
+  for (const path of ["/login", "/icon.svg", "/api/health"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
+    expect(headers["content-security-policy"]).toBe("frame-ancestors 'none'");
+  }
+});
+
 test("stays signed in only if that is wanted", async ({ page, baseURL }) => {
   const user = createUser();
   await signUp(page, baseURL!, user);
