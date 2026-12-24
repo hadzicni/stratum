@@ -162,7 +162,7 @@ export const BLOCK_TYPES: BlockType[] = [
   },
   {
     id: "pageLink",
-    name: "Link to a page",
+    name: "Link to a page or task",
     group: "Blocks",
     icon: FileSymlinkIcon,
     keywords: "mention reference wiki",

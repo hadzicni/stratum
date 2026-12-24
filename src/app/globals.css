@@ -702,6 +702,19 @@
       @apply font-normal text-muted-foreground;
     }
 
+    & .task-mention {
+      @apply font-medium;
+      & [role="button"] {
+        @apply underline decoration-foreground/25 decoration-1 underline-offset-3 transition-[color,text-decoration-color] hover:decoration-foreground;
+      }
+      &:is([data-done], s) {
+        @apply font-normal text-muted-foreground;
+        & [role="button"] {
+          @apply decoration-transparent;
+        }
+      }
+    }
+
     & ul:not([data-type]),
     & ol {
       padding-left: 1.5rem;

@@ -3,6 +3,7 @@ import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
 import { PageMentionLink } from "@/components/editor/page-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
+import { TaskMentionLink } from "@/components/editor/task-mention";
 import { TaskItem } from "@/components/task-item";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { cn } from "@/lib/utils";
@@ -66,6 +67,9 @@ export function PageContent({
               },
               pageMention: ({ node: { attrs } }) => (
                 <PageMentionLink id={attrs.id} title={attrs.title} />
+              ),
+              taskMention: ({ node: { attrs } }) => (
+                <TaskMentionLink id={attrs.id} title={attrs.title} readOnly />
               ),
               callout: ({ node, children }) => (
                 <div data-callout="">

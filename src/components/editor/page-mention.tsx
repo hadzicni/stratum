@@ -1,40 +1,17 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   NodeViewWrapper,
   ReactNodeViewRenderer,
   type ReactNodeViewProps,
 } from "@tiptap/react";
 
+import { useLinkedPage } from "@/components/editor/links-context";
 import { PageIcon } from "@/components/page-icon";
 import { ViewLink } from "@/components/view-link";
-import type { LinkedPage } from "@/db/pages";
 import { PageMention } from "@/lib/editor/extensions";
 import { getPageTitle } from "@/lib/page-tree";
-
-/** The pages linked to in this tab, which are new before the page is loaded again. */
-const addedPages = new Map<string, LinkedPage>();
-
-export const rememberPage = (page: LinkedPage) => addedPages.set(page.id, page);
-
-const LinkedPagesContext = createContext<LinkedPage[]>([]);
-
-/** Gives the links in a text the current titles and icons of their pages. */
-export const LinkedPagesProvider = ({
-  pages,
-  children,
-}: {
-  pages: LinkedPage[];
-  children: ReactNode;
-}) => <LinkedPagesContext value={pages}>{children}</LinkedPagesContext>;
-
-export const useLinkedPages = () => useContext(LinkedPagesContext);
 
 /** The icon lies in the space before the title, so that no line ends between them. */
 const MentionTitle = ({
@@ -55,8 +32,7 @@ const MentionTitle = ({
 
 /** A link to another page of the user, with its icon and title. */
 export function PageMentionLink({ id, title }: { id: string; title: string }) {
-  const page =
-    useLinkedPages().find((page) => page.id === id) ?? addedPages.get(id);
+  const page = useLinkedPage(id);
   if (!page) {
     return (
       <s className="page-mention" title="This page was deleted">

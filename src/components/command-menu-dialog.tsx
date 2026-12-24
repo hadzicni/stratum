@@ -15,9 +15,6 @@ import {
   CalendarDaysIcon,
   CalendarRangeIcon,
   CheckCheckIcon,
-  CircleCheckIcon,
-  CircleDotIcon,
-  CircleIcon,
   CirclePlusIcon,
   FilePlusIcon,
   LayersIcon,
@@ -29,13 +26,13 @@ import {
 } from "lucide-react";
 
 import { addTaskAction, deleteTaskAction } from "@/app/actions";
-import type { SearchResponse } from "@/app/api/search/route";
 import { useCommandMenu } from "@/components/command-menu";
 import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
 import { useCreatePage } from "@/components/new-page";
 import { useNewTask } from "@/components/new-task";
 import { PageIcon } from "@/components/page-icon";
+import { TaskIcon } from "@/components/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
@@ -43,7 +40,6 @@ import type { List } from "@/db/schema";
 import { formatDueDate, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
-import { getColumn } from "@/lib/board";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { useRecentPages } from "@/lib/recent-pages";
 import { REPEAT_LABELS } from "@/lib/repeat";
@@ -53,9 +49,9 @@ import {
   getSearchWords,
   SEARCH_MAX_LENGTH,
 } from "@/lib/search";
+import { useSearch } from "@/lib/use-search";
 import { getWeekday } from "@/lib/week";
 
-const SEARCH_AFTER_MS = 120;
 const MAX_RECENT = 5;
 const MAX_NAMES = 6;
 
@@ -68,12 +64,6 @@ const VIEWS = [
   { href: "/trash", name: "Trash", icon: Trash2Icon },
   { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
-
-const TASK_ICONS = {
-  todo: CircleIcon,
-  doing: CircleDotIcon,
-  done: CircleCheckIcon,
-};
 
 type Option = {
   id: string;
@@ -126,43 +116,11 @@ function Menu({
   const [text, setText] = useState("");
   const words = getSearchWords(text);
   const query = words.join(" ");
-  const [found, setFound] = useState<SearchResponse & { query: string }>({
-    query: "",
-    pages: [],
-    tasks: [],
-  });
+  const found = useSearch(query);
   const searching = found.query !== query;
   // Unset until the user moves the choice, so that it stays at the top.
   const [chosen, setChosen] = useState<{ text: string; id: string }>();
   const enterFor = useRef<string>(undefined);
-
-  useEffect(() => {
-    if (!query) {
-      return;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      let result: SearchResponse = { pages: [], tasks: [] };
-      try {
-        const response = await fetch(
-          `/api/search?q=${encodeURIComponent(query)}`,
-          { signal: controller.signal },
-        );
-        if (response.ok) {
-          result = await response.json();
-        }
-      } catch {
-        // Without a connection, the names of pages and lists still work.
-      }
-      if (!controller.signal.aborted) {
-        setFound({ query, ...result });
-      }
-    }, SEARCH_AFTER_MS);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
 
   function goTo(href: Parameters<typeof router.push>[0]) {
     close();
@@ -281,15 +239,9 @@ function Menu({
       {
         title: "Tasks",
         options: foundTasks.map((task) => {
-          const TaskIcon = TASK_ICONS[getColumn(task)];
           return {
             id: `task-${task.id}`,
-            icon: (
-              <TaskIcon
-                data-weekday={task.dueDate && getWeekday(task.dueDate)}
-                className="text-day!"
-              />
-            ),
+            icon: <TaskIcon task={task} />,
             label: (
               <span
                 className={

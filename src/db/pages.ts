@@ -21,7 +21,11 @@ import { getDb } from "@/db";
 import { syncPageTasks } from "@/db/page-tasks";
 import { pages, user, type Page } from "@/db/schema";
 import type { PageContent } from "@/lib/editor/content";
-import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
+import {
+  getLinkedPageIds,
+  getLinkedTaskIds,
+  getTaskIds,
+} from "@/lib/editor/block-ids";
 import { toLikePattern } from "@/lib/search";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
@@ -253,7 +257,12 @@ export async function renamePage(
 }
 
 export type SaveResult =
-  | { status: "saved"; revision: number; tasksChanged?: boolean }
+  | {
+      status: "saved";
+      revision: number;
+      /** The page shows other tasks than before. */
+      tasksChanged?: boolean;
+    }
   | { status: "conflict"; revision: number; content: JSONContent | null }
   | { status: "missing" };
 
@@ -302,10 +311,16 @@ export async function savePageContent(
     const removed = before.filter((block) => !after.includes(block));
     const added = after.filter((block) => !before.includes(block));
     await syncPageTasks(tx, userId, id, { removed, added });
+    const linkedBefore = getLinkedTaskIds(page.content);
+    const hasNewLinks = getLinkedTaskIds(content).some(
+      (id) => !linkedBefore.includes(id),
+    );
     return {
       status: "saved",
       revision,
-      ...(removed.length + added.length > 0 && { tasksChanged: true }),
+      ...((removed.length + added.length > 0 || hasNewLinks) && {
+        tasksChanged: true,
+      }),
     };
   });
 }

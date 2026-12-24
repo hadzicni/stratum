@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { PageContent } from "@/components/editor/page-content";
 import { PageEditor } from "@/components/editor/page-editor";
-import { LinkedPagesProvider } from "@/components/editor/page-mention";
+import { LinksProvider } from "@/components/editor/links-context";
 import { PageHeader } from "@/components/page-header";
 import { DateSync } from "@/components/date-sync";
 import { PageTasksSummary } from "@/components/page-tasks-summary";
@@ -11,7 +11,12 @@ import { TrashedPageNotice } from "@/components/trashed-page-notice";
 import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
 import { listBacklinks, listLinkedPages } from "@/db/pages";
-import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
+import {
+  getLinkedPageIds,
+  getLinkedTaskIds,
+  getTaskIds,
+} from "@/lib/editor/block-ids";
+import { listTasks } from "@/db/tasks";
 import { getUserPage, getUserPages } from "@/lib/pages";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
@@ -33,8 +38,9 @@ export async function PageView({ id }: { id: string }) {
   }
   const { content, revision, deletedAt } = page;
   const visibleIds = new Set(pages.map(({ id }) => id));
-  const [tasks, trashed, backlinks] = await Promise.all([
+  const [tasks, linkedTasks, trashed, backlinks] = await Promise.all([
     listPageTasks(user.id, id, getTaskIds(content)),
+    listTasks(user.id, getLinkedTaskIds(content)),
     listLinkedPages(
       user.id,
       getLinkedPageIds(content).filter((id) => !visibleIds.has(id)),
@@ -59,7 +65,12 @@ export async function PageView({ id }: { id: string }) {
       {deletedAt && <TrashedPageNotice id={id} />}
       <PageHeader page={page} pages={pages} readOnly={!!deletedAt} />
       <PageTasksSummary tasks={tasks} today={today} />
-      <LinkedPagesProvider pages={linkedPages}>
+      <LinksProvider
+        pages={linkedPages}
+        linkedTasks={linkedTasks}
+        lists={lists}
+        today={today}
+      >
         {deletedAt ? (
           <PageContent content={content} {...taskProps} />
         ) : (
@@ -72,7 +83,7 @@ export async function PageView({ id }: { id: string }) {
             <PageContent content={content} {...taskProps} />
           </PageEditor>
         )}
-      </LinkedPagesProvider>
+      </LinksProvider>
       {inside.length > 0 && <PagesInside id={id} pages={inside} />}
       {backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
     </article>

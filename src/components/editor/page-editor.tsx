@@ -29,6 +29,7 @@ import { PageOutline } from "@/components/editor/page-outline";
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
 import { TaskBlockWithView } from "@/components/editor/task-block";
+import { TaskMentionWithView } from "@/components/editor/task-mention";
 import { takeCreatedPage } from "@/components/new-page";
 import { Button } from "@/components/ui/button";
 import { contentExtensions } from "@/lib/editor/extensions";
@@ -60,7 +61,7 @@ const moveWithKeyboard =
 const extensions = [
   ...contentExtensions.map(
     (extension) =>
-      [TaskBlockWithView, PageMentionWithView].find(
+      [TaskBlockWithView, PageMentionWithView, TaskMentionWithView].find(
         ({ name }) => name === extension.name,
       ) ?? extension,
   ),

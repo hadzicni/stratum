@@ -1,24 +1,35 @@
 "use client";
 
-import type { Editor } from "@tiptap/core";
+import type { Editor, Range } from "@tiptap/core";
+import { useEditorState } from "@tiptap/react";
 import { PlusIcon } from "lucide-react";
 
+import type { FoundTask } from "@/app/api/search/route";
 import { createPageAction } from "@/app/page-actions";
-import { rememberPage, useLinkedPages } from "@/components/editor/page-mention";
+import {
+  rememberPage,
+  rememberTask,
+  useLinks,
+} from "@/components/editor/links-context";
 import {
   SuggestionMenu,
   type Suggestion,
 } from "@/components/editor/suggestion-menu";
+import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
+import { TaskIcon } from "@/components/task-icon";
 import type { LinkedPage } from "@/db/pages";
+import { formatDueDate } from "@/lib/due-date";
 import { LINK_OPENING, linkQuery } from "@/lib/editor/link-menu";
 import { getPageTitle } from "@/lib/page-tree";
 import { useRecentPages } from "@/lib/recent-pages";
-import { findByName, getSearchWords } from "@/lib/search";
+import { containsWords, findByName, getSearchWords } from "@/lib/search";
+import { useSearch } from "@/lib/use-search";
 
-const MAX_PAGES = 7;
+const MAX_PAGES = 6;
+const MAX_TASKS = 5;
 
-/** Offers pages to link to while the user types "[[" and a name. */
+/** Offers pages and tasks to link to while the user types "[[" and a name. */
 export function LinkMenu({
   editor,
   pageId,
@@ -26,27 +37,36 @@ export function LinkMenu({
   editor: Editor;
   pageId: string;
 }) {
-  const pages = useLinkedPages().filter(
-    ({ id, trashed }) => id !== pageId && !trashed,
-  );
+  const { pages: allPages, today } = useLinks();
+  const text = useEditorState({
+    editor,
+    selector: ({ editor }) => linkQuery.getQuery(editor.state)?.text ?? "",
+  });
+  const words = getSearchWords(text);
+  const { tasks } = useSearch(words.join(" "));
+  const pages = allPages.filter(({ id, trashed }) => id !== pageId && !trashed);
   const recentIds = useRecentPages(pageId);
 
-  function insert(page: LinkedPage, range: { from: number; to: number }) {
-    rememberPage(page);
+  const insert = (
+    type: "pageMention" | "taskMention",
+    attrs: { id: string; title: string },
+    range: Range,
+  ) =>
     editor
       .chain()
       .focus()
       .insertContentAt(range, [
-        {
-          type: "pageMention",
-          attrs: { id: page.id, title: getPageTitle(page) },
-        },
+        { type, attrs },
         { type: "text", text: " " },
       ])
       .run();
+
+  function insertPage(page: LinkedPage, range: Range) {
+    rememberPage(page);
+    insert("pageMention", { id: page.id, title: getPageTitle(page) }, range);
   }
 
-  async function create(title: string, range: { from: number; to: number }) {
+  async function create(title: string, range: Range) {
     linkQuery.close(editor);
     const { id } = await createPageAction(pageId, title);
     if (!id || editor.isDestroyed) {
@@ -57,7 +77,7 @@ export function LinkMenu({
     const typed =
       range.to <= doc.content.size &&
       doc.textBetween(range.from, range.to, "\n", "\n");
-    insert(
+    insertPage(
       { id, title, icon: null, trashed: false },
       typed === LINK_OPENING + title
         ? range
@@ -69,18 +89,38 @@ export function LinkMenu({
     id: page.id,
     icon: <PageIcon icon={page.icon} />,
     name: getPageTitle(page),
-    pick: (range) => insert(page, range),
+    pick: (range) => insertPage(page, range),
+  });
+
+  const toTaskSuggestion = (task: FoundTask): Suggestion => ({
+    id: task.id,
+    icon: <TaskIcon task={task} />,
+    name: (
+      <span
+        className={task.completedAt ? "text-muted-foreground line-through" : ""}
+      >
+        {task.title}
+      </span>
+    ),
+    detail: task.dueDate && (
+      <DayTag date={task.dueDate}>
+        {task.dueDate === today ? "Today" : formatDueDate(task.dueDate, today)}
+      </DayTag>
+    ),
+    pick: (range) => {
+      rememberTask(task);
+      insert("taskMention", { id: task.id, title: task.title }, range);
+    },
   });
 
   return (
     <SuggestionMenu
       editor={editor}
       query={linkQuery}
-      label="Pages"
-      width={288}
-      empty="Type the name of a page."
-      getGroups={(text) => {
-        const words = getSearchWords(text);
+      label="Pages and tasks"
+      width={352}
+      empty="Type the name of a page or task."
+      getGroups={() => {
         const recent = recentIds.flatMap(
           (id) => pages.find((page) => page.id === id) ?? [],
         );
@@ -94,8 +134,18 @@ export function LinkMenu({
         );
         return [
           {
-            title: "Link to a page",
+            title: "Pages",
             suggestions: found.slice(0, MAX_PAGES).map(toSuggestion),
+          },
+          {
+            title: "Tasks",
+            // The last answer stays until the next one, as long as it still fits.
+            suggestions: tasks
+              .filter(
+                ({ title }) => words.length > 0 && containsWords(title, words),
+              )
+              .slice(0, MAX_TASKS)
+              .map(toTaskSuggestion),
           },
           {
             title: "New",

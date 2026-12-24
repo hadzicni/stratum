@@ -1,0 +1,16 @@
+import { deleteTaskAction, restoreTaskAction } from "@/app/actions";
+import { useOfferUndo } from "@/components/undo";
+import type { Task } from "@/db/schema";
+
+/** Returns a function that deletes a task, and offers to undo it. */
+export function useDeleteTask() {
+  const offerUndo = useOfferUndo();
+
+  return async ({ id, title }: Pick<Task, "id" | "title">) => {
+    await deleteTaskAction(id);
+    offerUndo({
+      message: `Deleted "${title}"`,
+      undo: () => restoreTaskAction(id),
+    });
+  };
+}

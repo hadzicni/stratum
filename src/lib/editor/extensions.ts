@@ -206,6 +206,9 @@ const createMention = (name: string, attribute: string) =>
 /** A link to another page of the user. */
 export const PageMention = createMention("pageMention", "data-page");
 
+/** A link to a task that exists, which also may be in another page. */
+export const TaskMention = createMention("taskMention", "data-linked-task");
+
 /**
  * Everything a page can contain. The editor and the check on the server share
  * it, so that they always agree on what is valid.
@@ -231,4 +234,5 @@ export const contentExtensions: Extensions = [
   Callout,
   TaskBlock,
   PageMention,
+  TaskMention,
 ];

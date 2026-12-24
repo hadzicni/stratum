@@ -19,22 +19,18 @@ import {
   ChevronRightIcon,
 } from "lucide-react";
 
-import {
-  deleteTaskAction,
-  moveOnBoardAction,
-  restoreTaskAction,
-} from "@/app/actions";
+import { moveOnBoardAction } from "@/app/actions";
 import { Glide } from "@/components/glide";
 import { NewTaskButton } from "@/components/new-task";
 import { TaskDialog } from "@/components/task-dialog";
 import { buttonVariants } from "@/components/ui/button";
-import { useOfferUndo } from "@/components/undo";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { startDrag } from "@/lib/drag";
 import { formatLongDate, getDayParts } from "@/lib/due-date";
 import { addMonths, getMonthHref, getMonthTitle, toColumns } from "@/lib/month";
+import { useDeleteTask } from "@/lib/use-delete-task";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import {
@@ -89,7 +85,7 @@ export function Month({
   const [tasks, showMoves] = useOptimistic(savedTasks, applyMoves<MonthTask>);
   const [, startChange] = useTransition();
   const moveTasks = useMoveTasks(today);
-  const offerUndo = useOfferUndo();
+  const deleteTask = useDeleteTask();
   const root = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; date?: string }>();
   // Tab leads to one day and its tasks, and the arrow keys to the others.
@@ -190,16 +186,6 @@ export function Month({
         ?.focus();
     }
     event.preventDefault();
-  }
-
-  function handleDelete({ id, title }: MonthTask) {
-    startChange(async () => {
-      await deleteTaskAction(id);
-      offerUndo({
-        message: `Deleted "${title}"`,
-        undo: () => restoreTaskAction(id),
-      });
-    });
   }
 
   return (
@@ -313,7 +299,7 @@ export function Month({
           onColumn={(column) =>
             startChange(() => moveOnBoardAction({ id: opened.task.id, column }))
           }
-          onDelete={() => handleDelete(opened.task)}
+          onDelete={() => startChange(() => deleteTask(opened.task))}
         />
       )}
     </>

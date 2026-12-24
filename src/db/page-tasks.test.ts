@@ -16,8 +16,10 @@ import {
 import { tasks, user } from "./schema";
 import {
   completeTask,
+  createTask,
   deleteTasks,
   listCompletedTasks,
+  listTasks,
   listTasksOfDays,
   reopenTask,
   searchTasks,
@@ -97,6 +99,44 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await getDb().$client.end();
+});
+
+describe("links to tasks", () => {
+  const link = async (id: string) => {
+    const { revision } = (await getPage(userId, page))!;
+    return savePageContent(userId, page, {
+      baseRevision: revision,
+      content: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: `${revision}` },
+              { type: "taskMention", attrs: { id, title: "" } },
+            ],
+          },
+        ],
+      },
+      text: "",
+    });
+  };
+
+  it("leave the task where it is, and tell when there is a new one", async () => {
+    const { id } = await createTask(userId, input({ title: "pack" }));
+    expect(await link(id)).toMatchObject({ tasksChanged: true });
+    expect(await link(id)).not.toHaveProperty("tasksChanged");
+    const [task] = await listTasks(userId, [id]);
+    expect(task).toMatchObject({ title: "pack", page: null });
+  });
+
+  it("only find the tasks of the user that are not deleted", async () => {
+    const { id } = await createTask(userId, input({}));
+    expect(await listTasks(otherUserId, [id])).toEqual([]);
+    expect(await listTasks(userId, [])).toEqual([]);
+    await deleteTasks(userId, [id]);
+    expect(await listTasks(userId, [id])).toEqual([]);
+  });
 });
 
 describe("tasks in pages", () => {
