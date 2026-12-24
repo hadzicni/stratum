@@ -1,30 +1,45 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import {
+  useId,
+  useOptimistic,
+  useState,
+  useTransition,
+  type DragEvent,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { NewTaskButton } from "@/components/new-task";
 import { TaskList } from "@/components/task-list";
-import { buttonVariants } from "@/components/ui/button";
-import type { List } from "@/db/schema";
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
+import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import {
   addDays,
+  applyMoves,
   getDayHref,
   getOpenDay,
   getWeekday,
   getWeekTitle,
+  groupByDay,
   type Day,
 } from "@/lib/week";
 
 const MAX_DOTS = 6;
 
+type WeekTask = ListedTask & { completedOn: string | null };
+
 type WeekProps = {
-  days: Day<ListedTask & { completedOn: string | null }>[];
+  /** The seven days. */
+  dates: string[];
+  tasks: WeekTask[];
   lists: List[];
   today: string;
   /** The open tasks after this week. */
@@ -32,11 +47,63 @@ type WeekProps = {
 };
 
 /** Seven days, one of them open. The address says which. */
-export function Week({ days, lists, today, later }: WeekProps) {
-  const dates = days.map(({ date }) => date);
+export function Week({
+  dates,
+  tasks: savedTasks,
+  lists,
+  today,
+  later,
+}: WeekProps) {
+  const [tasks, showMoves] = useOptimistic(savedTasks, applyMoves<WeekTask>);
+  const [, startMove] = useTransition();
+  const moveTasks = useMoveTasks(today);
+  const days = groupByDay(tasks, dates, today);
   const openDate = getOpenDay(dates, useSearchParams().get("day"), today);
   // Nothing should move before the user opens a day.
   const [moved, setMoved] = useState(false);
+
+  const [dragged, setDragged] = useState<Task>();
+  const [dropDate, setDropDate] = useState<string>();
+
+  function handleMove(moved: Task[], date: string) {
+    startMove(async () => {
+      showMoves(moved.map(({ id }) => ({ id, dueDate: date })));
+      await moveTasks(moved, date);
+    });
+  }
+
+  function handleDrag(task?: Task) {
+    setDragged(task);
+    setDropDate(undefined);
+  }
+
+  // The open day already shows the task, and a day in the past is over.
+  function getDropProps(date: string) {
+    if (!dragged || date === openDate || date < today) {
+      return;
+    }
+    const accept = (event: DragEvent) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      setDropDate(date);
+    };
+    return {
+      // Without it, a quick drop would be missed.
+      onDragEnter: accept,
+      onDragOver: accept,
+      onDragLeave: (event: DragEvent) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setDropDate((current) => (current === date ? undefined : current));
+        }
+      },
+      onDrop: (event: DragEvent) => {
+        event.preventDefault();
+        // The task leaves this day, and with it the end of the drag.
+        handleDrag();
+        handleMove([dragged], date);
+      },
+    };
+  }
 
   // The same weekday in another week, or today in this one.
   function getHrefInWeek(offset: number) {
@@ -76,10 +143,19 @@ export function Week({ days, lists, today, later }: WeekProps) {
           <WeekDay
             key={day.date}
             day={day}
+            earlier={
+              day.date === today
+                ? days.flatMap(({ date, open }) => (date < today ? open : []))
+                : []
+            }
             lists={lists}
             today={today}
             open={day.date === openDate}
             fadeIn={moved}
+            isDropTarget={day.date === dropDate}
+            dropProps={getDropProps(day.date)}
+            onMove={handleMove}
+            onDrag={handleDrag}
             onOpen={() => {
               setMoved(true);
               window.history.replaceState(
@@ -130,21 +206,41 @@ function WeekLink({
 /** A strip with the date and a dot for each open task, or all of the day. */
 function WeekDay({
   day: { date, overdue, open: openTasks, done },
+  earlier,
   lists,
   today,
   open,
   fadeIn,
+  isDropTarget,
+  dropProps,
+  onMove,
+  onDrag,
   onOpen,
 }: {
-  day: WeekProps["days"][number];
+  day: Day<WeekTask>;
+  /** For today, the open tasks on the days of this week before it. */
+  earlier: WeekTask[];
   lists: List[];
   today: string;
   open: boolean;
   fadeIn: boolean;
+  isDropTarget: boolean;
+  dropProps?: HTMLAttributes<HTMLElement>;
+  onMove: (tasks: Task[], date: string) => void;
+  onDrag: (task?: Task) => void;
   onOpen: () => void;
 }) {
   const contentId = useId();
   const isToday = date === today;
+  const listProps = { lists, today, hideDueDate: true };
+  const openProps = {
+    ...listProps,
+    onMove: (task: Task, to: string) => onMove([task], to),
+    onDrag,
+  };
+  // What is left over, on today or on the day in the past it was due.
+  const leftOver = date < today ? openTasks : overdue;
+  const toMove = [...leftOver, ...earlier];
   const { day, weekday, month } = getDayParts(date, today);
   const count = overdue.length + openTasks.length;
   const name = [
@@ -159,7 +255,9 @@ function WeekDay({
     <section
       data-weekday={getWeekday(date)}
       data-open={open ? "" : undefined}
-      className="group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl bg-day-tint px-4 transition-[flex-grow,background-color] duration-400 ease-settle not-data-open:hover:bg-day-line lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:bg-day-open data-open:px-0 data-open:inset-ring data-open:inset-ring-day-line lg:data-open:grow-8"
+      data-drop={isDropTarget ? "" : undefined}
+      {...dropProps}
+      className="group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl bg-day-tint px-4 transition-[flex-grow,background-color] duration-400 ease-settle not-data-open:hover:bg-day-line data-drop:bg-day-line data-drop:inset-ring-2 data-drop:inset-ring-day lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:bg-day-open data-open:px-0 data-open:inset-ring data-open:inset-ring-day-line lg:data-open:grow-8"
     >
       <h2 className="group-data-open/day:px-5 group-data-open/day:pt-5 lg:px-2.5 lg:pt-4 lg:group-data-open/day:px-7 lg:group-data-open/day:pt-6 xl:px-3.5 xl:group-data-open/day:px-9">
         <button
@@ -198,27 +296,43 @@ function WeekDay({
           )}
         >
           <div className="max-w-2xl space-y-6">
-            {overdue.length > 0 && (
-              <DayTasks title="Left over" titleClassName="text-overdue">
-                <TaskList
-                  tasks={overdue}
-                  lists={lists}
-                  today={today}
-                  hideDueDate
-                />
+            {toMove.length > 0 && (
+              <DayTasks
+                title="Left over"
+                titleClassName="text-overdue"
+                action={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="-my-1.5 -mr-2.5"
+                    onClick={() => onMove(toMove, today)}
+                  >
+                    {toMove.length > 1
+                      ? `Move all ${toMove.length} to today`
+                      : "Move to today"}
+                  </Button>
+                }
+              >
+                {leftOver.length > 0 && (
+                  <TaskList tasks={leftOver} {...openProps} />
+                )}
+                {earlier.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    {leftOver.length > 0 && "And "}
+                    {earlier.length === 1
+                      ? "1 task"
+                      : `${earlier.length} tasks`}
+                    {" from earlier this week"}
+                  </p>
+                )}
               </DayTasks>
             )}
-            {openTasks.length > 0 ? (
-              <DayTasks title={overdue.length > 0 ? "Today" : undefined}>
-                <TaskList
-                  tasks={openTasks}
-                  lists={lists}
-                  today={today}
-                  hideDueDate
-                />
+            {date >= today && openTasks.length > 0 ? (
+              <DayTasks title={toMove.length > 0 ? "Today" : undefined}>
+                <TaskList tasks={openTasks} {...openProps} />
               </DayTasks>
             ) : (
-              overdue.length === 0 && (
+              leftOver.length === 0 && (
                 <p className="text-muted-foreground">
                   {done.length > 0
                     ? "All done."
@@ -230,12 +344,7 @@ function WeekDay({
             )}
             {done.length > 0 && (
               <DayTasks title="Done">
-                <TaskList
-                  tasks={done}
-                  lists={lists}
-                  today={today}
-                  hideDueDate
-                />
+                <TaskList tasks={done} {...listProps} />
               </DayTasks>
             )}
           </div>
@@ -252,18 +361,23 @@ function WeekDay({
 function DayTasks({
   title,
   titleClassName = "text-muted-foreground",
+  action,
   children,
 }: {
   title?: string;
   titleClassName?: string;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div>
       {title && (
-        <h3 className={cn("mb-1 text-sm font-semibold", titleClassName)}>
-          {title}
-        </h3>
+        <div className="mb-1 flex min-h-5 items-center justify-between gap-3">
+          <h3 className={cn("text-sm font-semibold", titleClassName)}>
+            {title}
+          </h3>
+          {action}
+        </div>
       )}
       {children}
     </div>

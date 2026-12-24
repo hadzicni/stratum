@@ -1,0 +1,109 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  CalendarArrowUpIcon,
+  CalendarIcon,
+  EllipsisIcon,
+  Trash2Icon,
+} from "lucide-react";
+
+import { DatePopoverContent } from "@/components/date-picker";
+import { DayTag } from "@/components/day-tag";
+import { Button } from "@/components/ui/button";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/menu";
+import { Popover } from "@/components/ui/popover";
+import type { Task } from "@/db/schema";
+import { formatDueDate } from "@/lib/due-date";
+import { addDays } from "@/lib/week";
+
+/** Moves a task to another date or deletes it. */
+export function TaskMenu({
+  task: { title, dueDate, completedAt },
+  today,
+  className,
+  disabled,
+  onMove,
+  onDelete,
+}: {
+  task: Task;
+  today: string;
+  className?: string;
+  disabled?: boolean;
+  onMove: (date: string) => void;
+  onDelete: () => void;
+}) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [picking, setPicking] = useState(false);
+  const dates = [
+    { label: "Today", date: today },
+    { label: "Tomorrow", date: addDays(today, 1) },
+    { label: "Next week", date: addDays(today, 7) },
+  ].filter(({ date }) => date !== dueDate);
+
+  return (
+    <>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              ref={trigger}
+              variant="ghost"
+              size="icon-xs"
+              className={className}
+              aria-label={`Actions for "${title}"`}
+              disabled={disabled}
+            >
+              <EllipsisIcon />
+            </Button>
+          }
+        />
+        <MenuContent align="end" className="min-w-56">
+          {!completedAt && (
+            <>
+              {dates.map(({ label, date }) => (
+                <MenuItem key={label} onClick={() => onMove(date)}>
+                  <CalendarArrowUpIcon />
+                  {label}
+                  <DayTag date={date} className="ml-auto text-sm">
+                    {formatDueDate(date, today)}
+                  </DayTag>
+                </MenuItem>
+              ))}
+              <MenuItem onClick={() => setPicking(true)}>
+                <CalendarIcon />
+                Pick a day…
+              </MenuItem>
+              <MenuSeparator />
+            </>
+          )}
+          <MenuItem onClick={onDelete}>
+            <Trash2Icon />
+            Delete
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <Popover open={picking} onOpenChange={setPicking}>
+        <DatePopoverContent
+          label={`Move "${title}"`}
+          value={dueDate}
+          today={today}
+          anchor={trigger}
+          finalFocus={trigger}
+          onChange={(date) => {
+            setPicking(false);
+            if (date !== dueDate) {
+              onMove(date);
+            }
+          }}
+        />
+      </Popover>
+    </>
+  );
+}

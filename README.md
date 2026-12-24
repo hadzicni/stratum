@@ -28,9 +28,16 @@ and lists its tasks; the others are strips with a circle for each open task, and
 a click opens them. It starts with today, which also lists what is left over from
 earlier weeks. The arrows lead to other weeks. Completed tasks stay on the day
 they were completed.
+
+Drag a task onto another day to move it, or use the menu next to it, which also
+works by keyboard, on a phone and in every other view. "Left over" moves everything
+from earlier days to today at once. Each move can be undone.
+
 The "Completed" view lists the last 100 completed tasks.
 Lists such as "Home" or "Work" keep related tasks together, and each task can have notes with links.
-Completing a repeating task creates it again for its next date.
+Completing a repeating task creates it again for its next date. Moving one
+keeps the dates of the others: a task for every Monday stays on Mondays. Changing its
+date in the form starts a new series instead.
 
 A date at the end of a new task sets its due date, for example "Call Anna
 tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday". Press `n` to

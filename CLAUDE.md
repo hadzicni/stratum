@@ -110,6 +110,8 @@ shadcn/ui style. It is built around the week: seven strips, one of them open.
   is in the task. Saving the page deletes or restores tasks to match its blocks.
 - The command menu (`CommandMenu`) finds names in the browser and asks `/api/search` for
   the rest. New views, lists of things and actions belong there too.
+- Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
+  the series of a repeating task. `updateTask()` starts a new one.
 - New tasks are added in `NewTaskDialog`, which opens from anywhere with `useNewTask()`.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.

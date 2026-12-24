@@ -20,25 +20,50 @@ export function nextDueDate(
   start: string,
   after: string,
 ): string {
-  const first = new Date(`${start}T00:00:00Z`);
-  const last = new Date(`${after}T00:00:00Z`);
+  return getDate(repeat, start, countUntil(repeat, start, after) + 1);
+}
 
+/**
+ * Returns the start of the series after moving one of its tasks. The others stay
+ * where they are, but a task done early should not come back on its old date.
+ */
+export function getStartAfterMove(
+  repeat: Repeat,
+  start: string,
+  from: string,
+  to: string,
+): string {
+  const original = getDate(repeat, start, countUntil(repeat, start, from));
+  const sameSeries =
+    nextDueDate(repeat, original, original) ===
+    nextDueDate(repeat, start, original);
+  return to < original && sameSeries ? original : start;
+}
+
+/** Counts the dates after the start of a series up to `last`. */
+function countUntil(repeat: Repeat, start: string, last: string): number {
+  const from = new Date(`${start}T00:00:00Z`);
+  const to = new Date(`${last}T00:00:00Z`);
   if (repeat === "daily" || repeat === "weekly") {
     const step = (repeat === "daily" ? 1 : 7) * DAY_IN_MS;
-    const count = Math.floor((last.getTime() - first.getTime()) / step) + 1;
-    return toDate(new Date(first.getTime() + Math.max(count, 1) * step));
+    return Math.max(Math.floor((to.getTime() - from.getTime()) / step), 0);
   }
-
-  const step = repeat === "monthly" ? 1 : 12;
   const months =
-    (last.getUTCFullYear() - first.getUTCFullYear()) * 12 +
-    last.getUTCMonth() -
-    first.getUTCMonth();
-  let count = Math.max(Math.floor(months / step), 1);
-  while (addMonths(first, count * step) <= last) {
-    count += 1;
+    (to.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+    to.getUTCMonth() -
+    from.getUTCMonth();
+  const count = Math.floor(months / (repeat === "monthly" ? 1 : 12));
+  return Math.max(getDate(repeat, start, count) > last ? count - 1 : count, 0);
+}
+
+/** Returns a date of a series, counted from 0 for its start. */
+function getDate(repeat: Repeat, start: string, count: number): string {
+  const first = new Date(`${start}T00:00:00Z`);
+  if (repeat === "daily" || repeat === "weekly") {
+    const step = (repeat === "daily" ? 1 : 7) * DAY_IN_MS;
+    return toDate(new Date(first.getTime() + count * step));
   }
-  return toDate(addMonths(first, count * step));
+  return toDate(addMonths(first, count * (repeat === "monthly" ? 1 : 12)));
 }
 
 const toDate = (date: Date) => date.toISOString().slice(0, 10);

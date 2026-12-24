@@ -7,9 +7,10 @@ import {
   useRef,
   useState,
   useTransition,
+  type DragEvent,
 } from "react";
 import Link from "next/link";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 
 import {
   deleteTaskAction,
@@ -19,6 +20,7 @@ import {
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { TaskEditForm } from "@/components/task-edit-form";
+import { TaskMenu } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
 import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,7 @@ import { formatDueDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { REPEAT_LABELS } from "@/lib/repeat";
+import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
 
@@ -45,6 +48,10 @@ export type TaskItemProps = {
   readOnly?: boolean;
   /** Replaces deleting the task right away. */
   onDelete?: () => void;
+  /** Replaces moving the task, to show it on its new date at once. */
+  onMove?: (task: Task, date: string) => void;
+  /** Makes the task draggable. Called without a task when the drag ends. */
+  onDrag?: (task?: Task) => void;
 };
 
 // What a task belongs to, set apart from its title.
@@ -52,7 +59,7 @@ const tagClass = "rounded-md bg-secondary/70 px-1.5";
 
 // Shown while pointing at the task or moving through it with the keyboard.
 const actionClass =
-  "opacity-0 group-focus-within/task:opacity-100 group-hover/task:opacity-100 pointer-coarse:size-8 pointer-coarse:opacity-100";
+  "opacity-0 group-focus-within/task:opacity-100 group-hover/task:opacity-100 aria-expanded:opacity-100 pointer-coarse:size-8 pointer-coarse:opacity-100";
 
 export function TaskItem({
   task,
@@ -63,16 +70,22 @@ export function TaskItem({
   as: Element = "li",
   readOnly,
   onDelete,
+  onMove,
+  onDrag,
 }: TaskItemProps) {
   const { id, title, dueDate, page } = task;
   const completed = task.completedAt !== null;
   const list = lists.find((list) => list.id === task.listId);
   const offerUndo = useOfferUndo();
+  const moveTasks = useMoveTasks(today);
   const titleId = useId();
   const [optimisticCompleted, setOptimisticCompleted] =
     useOptimistic(completed);
   const [, startToggle] = useTransition();
   const [deleting, startDelete] = useTransition();
+  const [moving, startMove] = useTransition();
+  const [dragging, setDragging] = useState(false);
+  const busy = deleting || moving;
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
@@ -111,6 +124,31 @@ export function TaskItem({
     });
   }
 
+  function handleMove(date: string) {
+    if (onMove) {
+      onMove(task, date);
+    } else {
+      startMove(() => moveTasks([task], date));
+    }
+  }
+
+  function handleDragStart(event: DragEvent<HTMLElement>) {
+    // Not for a link in the notes.
+    if (!onDrag || event.target !== event.currentTarget) {
+      return;
+    }
+    event.dataTransfer.effectAllowed = "move";
+    // Firefox only starts dragging with some data.
+    event.dataTransfer.setData("application/x-stratum-task", id);
+    // The whole row would cover the days.
+    const name = document.getElementById(titleId);
+    if (name) {
+      event.dataTransfer.setDragImage(name, 0, 0);
+    }
+    setDragging(true);
+    onDrag(task);
+  }
+
   if (editing) {
     return (
       <Element className="px-2 py-2">
@@ -128,12 +166,18 @@ export function TaskItem({
     <Element
       ref={row}
       data-task-row=""
+      draggable={onDrag && !optimisticCompleted && !busy ? true : undefined}
+      onDragStart={handleDragStart}
+      onDragEnd={() => {
+        setDragging(false);
+        onDrag?.();
+      }}
       className={cn(
         "group/task @container/task flex items-start gap-0.5 rounded-lg px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
         // The actions lie beside the column where there is room for them.
         "xl:pointer-fine:-mr-14",
         found && "bg-accent",
-        deleting && "opacity-50",
+        (busy || dragging) && "opacity-50",
         readOnly && "hover:bg-transparent",
       )}
     >
@@ -145,7 +189,7 @@ export function TaskItem({
             aria-labelledby={titleId}
             checked={optimisticCompleted}
             onCheckedChange={handleToggle}
-            disabled={deleting || readOnly}
+            disabled={busy || readOnly}
           />
           <span className="flex min-w-0 flex-1 flex-col gap-x-4 @md/task:flex-row @md/task:items-baseline @md/task:justify-between">
             <span
@@ -181,6 +225,7 @@ export function TaskItem({
               {page && (
                 <Link
                   href={`/pages/${page.id}`}
+                  draggable={false}
                   className={cn(
                     tagClass,
                     "flex min-w-0 items-center gap-1 transition-colors hover:bg-accent hover:text-accent-foreground [&_svg]:size-3.5",
@@ -202,20 +247,18 @@ export function TaskItem({
         className={cn(actionClass, readOnly && "invisible")}
         aria-label={`Edit "${title}"`}
         onClick={() => setEditing(true)}
-        disabled={deleting}
+        disabled={busy}
       >
         <PencilIcon />
       </Button>
-      <Button
-        variant="ghost"
-        size="icon-xs"
+      <TaskMenu
+        task={task}
+        today={today}
         className={cn(actionClass, readOnly && "invisible")}
-        aria-label={`Delete "${title}"`}
-        onClick={handleDelete}
-        disabled={deleting}
-      >
-        <Trash2Icon />
-      </Button>
+        disabled={busy}
+        onMove={handleMove}
+        onDelete={handleDelete}
+      />
     </Element>
   );
 }
