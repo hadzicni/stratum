@@ -532,14 +532,15 @@ export async function placeTask(
   });
 }
 
-/** Counts from 1, so that new tasks come first. */
+/** Counts from 1 unless told otherwise, so that new tasks come first. */
 const saveOrder = (
   tx: Pick<ReturnType<typeof getDb>, "execute">,
   userId: string,
   order: string[],
+  from = 1,
 ) =>
   tx.execute(sql`
-    update tasks set position = ordered.position
+    update tasks set position = ordered.position + ${from - 1}::int
     from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
     where tasks.id = ordered.id and tasks.user_id = ${userId}
   `);
@@ -703,10 +704,30 @@ export async function changeTasks(
           await reopenTask(userId, id, tx);
         }
       }
+      const doing = change.column === "doing";
+      const [{ first }] = await tx
+        .select({ first: min(tasks.position) })
+        .from(tasks)
+        .where(
+          and(
+            visibleTo(userId),
+            isNull(tasks.completedAt),
+            eq(tasks.doing, doing),
+          ),
+        );
+      // Above the others, which keep their places so that this can be undone, and in
+      // the order in which the board had them.
+      const top = Math.min(first ?? 0, 0) - changedIds.length;
       await tx
         .update(tasks)
-        .set({ doing: change.column === "doing", position: 0 })
+        .set({ doing })
         .where(inArray(tasks.id, changedIds));
+      await saveOrder(
+        tx,
+        userId,
+        ids.filter((id) => changedIds.includes(id)),
+        top,
+      );
     }
     return found
       .filter(({ id }) => changedIds.includes(id))
@@ -731,10 +752,12 @@ export async function restoreTasks(
   await getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
     for (const { id, listId, dueDate, ...state } of states) {
+      const { doing, position } = state;
       const own = and(eq(tasks.id, id), eq(tasks.userId, userId));
       const [task] = await tx
         .update(tasks)
-        .set({ deletedAt: null })
+        // The place is what a next task takes over.
+        .set({ deletedAt: null, doing, position })
         .where(own)
         .returning();
       if (task?.completedAt && !state.completedAt) {

@@ -116,7 +116,8 @@ export function Month({
     });
     observer.observe(list);
     return () => observer.disconnect();
-  }, [dates.length]);
+    // Another month has days of its own.
+  }, [month, dates.length]);
 
   function handleMove(task: Task, date: string) {
     startChange(async () => {
@@ -179,9 +180,13 @@ export function Month({
           setPicked(to);
           handleMove(task, to);
         });
-        root
-          .current!.querySelector<HTMLElement>(`[data-task-id="${taskId}"]`)
-          ?.focus();
+        // A day that is full does not show all of its tasks.
+        (
+          root.current!.querySelector<HTMLElement>(
+            `[data-task-id="${taskId}"]`,
+          ) ??
+          root.current!.querySelector<HTMLElement>(`[data-date="${to}"] > a`)
+        )?.focus();
       }
     } else if (dates.includes(to)) {
       setPicked(to);

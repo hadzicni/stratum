@@ -26,8 +26,8 @@ export function DateSync({ today, timeZone }: DateSyncProps) {
   }, [timeZone, router]);
 
   useEffect(() => {
-    // Reloads the tasks when the user returns to a tab from an earlier day.
-    function handleVisibilityChange() {
+    // Reloads the tasks on a new day, also when the user returns to the tab later.
+    function checkDay() {
       const current = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (
         document.visibilityState === "visible" &&
@@ -36,9 +36,14 @@ export function DateSync({ today, timeZone }: DateSyncProps) {
         router.refresh();
       }
     }
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () =>
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    const midnight = new Date();
+    midnight.setHours(24, 0, 1, 0);
+    const timer = setTimeout(checkDay, midnight.getTime() - Date.now());
+    document.addEventListener("visibilitychange", checkDay);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", checkDay);
+    };
   }, [today, router]);
 
   return null;

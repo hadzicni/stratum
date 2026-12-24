@@ -159,6 +159,8 @@ function NewTaskForm({
   return (
     <form
       action={submit}
+      // Another Enter would add it again.
+      onSubmit={(event) => pending && event.preventDefault()}
       onKeyDown={(event) => {
         if (
           event.key === "Tab" &&
@@ -185,6 +187,15 @@ function NewTaskForm({
           }
           if (values.dueDate !== dueDate) {
             setPickedDate(values.dueDate);
+            if (quickAdd?.repeat) {
+              // "every week" also said the date, but the repetition is still meant. It
+              // goes from the title to where it can be seen.
+              setTitle(quickAdd.title);
+              setPickedRepeat(values.repeat);
+              if (quickAdd.listId) {
+                setPickedListId(values.listId);
+              }
+            }
           }
           if (values.repeat !== repeat) {
             setPickedRepeat(values.repeat);

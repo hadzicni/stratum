@@ -176,7 +176,9 @@ export function Board({
   const [drag, setDrag] = useState<{ id: string; place?: Place }>();
   const board = useRef<HTMLDivElement>(null);
   // What gets the focus once the board has changed: the card itself or its menu.
-  const focus = useRef<{ id: string; on: "card" | "menu" }>(undefined);
+  const focus = useRef<{ id: string; on: "card" | "menu"; next?: string }>(
+    undefined,
+  );
   const headingId = useId();
   const changeTasks = useChangeTasks({ today, lists });
   const [selection, setSelection] = useState<{
@@ -214,9 +216,10 @@ export function Board({
   // shown, it goes to the button that shows it.
   useEffect(() => {
     const to = focus.current;
-    const card =
-      to && board.current?.querySelector(`[data-task-id="${to.id}"]`);
-    if (card) {
+    const [card] = [to?.id, to?.next].flatMap(
+      (id) => board.current?.querySelector(`[data-task-id="${id}"]`) ?? [],
+    );
+    if (to && card) {
       const column = card.closest("section")!;
       const target = column.checkVisibility()
         ? card.querySelector<HTMLElement>(
@@ -280,9 +283,26 @@ export function Board({
     clearSelection();
   });
 
+  /** Keeps the focus at a card, or gives it to the next one if the card leaves. */
+  function keepFocus(id: string) {
+    const ids = columns
+      .find(({ tasks }) => tasks.some((task) => task.id === id))!
+      .tasks.map(({ id }) => id);
+    focus.current = { id, on: "menu", next: getNeighbor(ids, id) };
+  }
+
   function moveFromMenu(...args: Parameters<typeof move>) {
-    focus.current = { id: args[0], on: "menu" };
+    keepFocus(args[0]);
     move(...args);
+  }
+
+  function setDate(task: BoardTask, dueDate: string | null) {
+    const change = { dueDate };
+    keepFocus(task.id);
+    startMove(async () => {
+      showChange({ ids: [task.id], change, today });
+      await changeTasks([task], change);
+    });
   }
 
   function focusCard(id: string) {
@@ -325,7 +345,8 @@ export function Board({
         // Where only one column is shown, it follows the card.
         setShown(to.id);
         move(id, to.id);
-        setMoved(`Moved to ${to.title}`);
+        const { title } = from.tasks.find((task) => task.id === id)!;
+        setMoved(`Moved "${title}" to ${to.title}`);
       }
     } else if (!isArrow(key)) {
       return;
@@ -344,7 +365,8 @@ export function Board({
         move(id, from.id, step.beforeId);
         const index = from.tasks.findIndex((task) => task.id === id);
         const place = index + (key === "ArrowUp" ? 0 : 2);
-        setMoved(`Moved to ${place} of ${from.tasks.length}`);
+        const { title } = from.tasks[index];
+        setMoved(`Moved "${title}" to ${place} of ${from.tasks.length}`);
       }
     } else {
       const next = getNextCard(
@@ -523,11 +545,9 @@ export function Board({
                           selecting ? undefined : handlePointerDown
                         }
                         dragged={drag?.id === task.id}
+                        onMove={(_, date) => setDate(task, date)}
                         onRemove={() => {
-                          const next = getNeighbor(ids, task.id);
-                          focus.current = next
-                            ? { id: next, on: "menu" }
-                            : undefined;
+                          keepFocus(task.id);
                           showChange({ id: task.id, deleted: true });
                         }}
                         board={{

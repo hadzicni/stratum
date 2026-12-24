@@ -10,7 +10,6 @@ import {
   createTask,
   deleteTasks,
   duplicateTask,
-  moveTasks,
   placeTask,
   reopenTask,
   restoreTask,
@@ -32,9 +31,7 @@ import {
   isId,
   parseListName,
   parseTask,
-  parseTaskMoves,
   type TaskInput,
-  type TaskMove,
 } from "@/lib/task-input";
 
 export type SaveResult = { error?: string };
@@ -80,16 +77,6 @@ export async function setStepDoneAction(
     throw new Error("Invalid step.");
   }
   await setStepDone(user.id, id, stepId, done);
-  refresh();
-}
-
-export async function moveTasksAction(moves: TaskMove[]): Promise<void> {
-  const user = await requireUser();
-  const result = parseTaskMoves(moves);
-  if (!result) {
-    throw new Error("Invalid task moves.");
-  }
-  await moveTasks(user.id, result);
   refresh();
 }
 

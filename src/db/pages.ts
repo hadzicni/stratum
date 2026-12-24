@@ -20,6 +20,7 @@ import type { JSONContent } from "@tiptap/core";
 import { getDb } from "@/db";
 import { syncPageTasks } from "@/db/page-tasks";
 import { pages, user, type Page } from "@/db/schema";
+import { visiblePage, visiblePages } from "@/db/visible-pages";
 import type { PageContent } from "@/lib/editor/content";
 import {
   getLinkedPageIds,
@@ -45,15 +46,8 @@ const summary = {
   day: pages.day,
 };
 
-/** Pages of the user that are not in the trash. */
-const visibleTo = (userId: string) =>
-  and(eq(pages.userId, userId), isNull(pages.deletedAt));
-
 const ownPage = (userId: string, id: string) =>
   and(eq(pages.id, id), eq(pages.userId, userId));
-
-const visiblePage = (userId: string, id: string) =>
-  and(eq(pages.id, id), visibleTo(userId));
 
 /**
  * Runs changes to the page tree of a user one after the other, so that two moves
@@ -91,7 +85,7 @@ export async function listPages(userId: string): Promise<PageSummary[]> {
   return getDb()
     .select(summary)
     .from(pages)
-    .where(visibleTo(userId))
+    .where(visiblePages(userId))
     .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
 }
 
@@ -128,7 +122,7 @@ export async function listBacklinks(
     .from(pages)
     .where(
       and(
-        visibleTo(userId),
+        visiblePages(userId),
         arrayContains(pages.linkedPageIds, [id]),
         ne(pages.id, id),
       ),
@@ -176,7 +170,7 @@ export async function searchPages(
     .from(pages)
     .where(
       and(
-        visibleTo(userId),
+        visiblePages(userId),
         ...patterns.map((pattern) =>
           or(ilike(pages.title, pattern), ilike(pages.contentText, pattern)),
         ),
@@ -199,6 +193,19 @@ export async function getPage(
   return page;
 }
 
+/** The position after the last page inside of a parent, or at the top level. */
+export async function getNextPosition(
+  db: Pick<ReturnType<typeof getDb>, "select">,
+  userId: string,
+  parentId: string | null,
+): Promise<number> {
+  const [{ last }] = await db
+    .select({ last: max(pages.position) })
+    .from(pages)
+    .where(and(visiblePages(userId), inParent(parentId)));
+  return (last ?? -1) + 1;
+}
+
 /** Creates an empty page at the end. Returns null if its parent is gone. */
 export async function createPage(
   userId: string,
@@ -208,13 +215,10 @@ export async function createPage(
     if (parentId && !(await isVisible(tx, userId, parentId))) {
       return null;
     }
-    const [{ last }] = await tx
-      .select({ last: max(pages.position) })
-      .from(pages)
-      .where(and(visibleTo(userId), inParent(parentId)));
+    const position = await getNextPosition(tx, userId, parentId);
     const [{ id }] = await tx
       .insert(pages)
-      .values({ userId, parentId, title, position: (last ?? -1) + 1 })
+      .values({ userId, parentId, title, position })
       .returning({ id: pages.id });
     return id;
   });
@@ -354,7 +358,7 @@ export async function listSiblings(
   const siblings = await tx
     .select({ id: pages.id })
     .from(pages)
-    .where(and(visibleTo(userId), inParent(parentId)))
+    .where(and(visiblePages(userId), inParent(parentId)))
     .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
   return siblings.map(({ id }) => id);
 }

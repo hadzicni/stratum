@@ -1010,6 +1010,48 @@ describe("changing several tasks", () => {
     expect(await getState()).toEqual(before);
   });
 
+  it("puts the series of a repeating task back", async () => {
+    const { id } = await createTask(
+      userId,
+      input({ dueDate: "2026-01-31", repeat: "monthly" }),
+    );
+    await completeTask(userId, id, "2026-01-31");
+    const [next] = (await getAll()).filter((task) => task.repeatOf === id);
+    expect(next).toMatchObject({
+      dueDate: "2026-02-28",
+      repeatStart: "2026-01-31",
+    });
+    const change = { dueDate: "2026-03-03" };
+    const states = await changeTasks(userId, [next.id], change, "2026-02-28");
+    await restoreTasks(userId, states, "2026-02-28");
+    expect((await getAll()).find((task) => task.id === next.id)).toEqual(next);
+  });
+
+  it("puts them on top of their new column in their order", async () => {
+    const ids: string[] = [];
+    for (const title of ["a", "b", "c", "d"]) {
+      ids.push((await createTask(userId, input({ title }))).id);
+    }
+    const [a, b, c, d] = ids;
+    await placeTask(userId, { id: d, column: "doing", beforeId: null });
+    // Not the order in which they were created.
+    await placeTask(userId, { id: c, column: "todo", beforeId: a });
+    const getOrder = async (column: boolean) =>
+      (await listBoardTasks(userId, null, TODAY, ZURICH))
+        .filter(({ doing }) => doing === column)
+        .map(({ title }) => title);
+    const states = await changeTasks(
+      userId,
+      [c, b],
+      { column: "doing" },
+      TODAY,
+    );
+    expect(await getOrder(true)).toEqual(["c", "b", "d"]);
+    await restoreTasks(userId, states, TODAY);
+    expect(await getOrder(true)).toEqual(["d"]);
+    expect(await getOrder(false)).toEqual(["c", "a", "b"]);
+  });
+
   it("changes and returns only those that differ", async () => {
     const { ids, list } = await addSome();
     const change = async (...args: [Parameters<typeof changeTasks>[2]]) =>

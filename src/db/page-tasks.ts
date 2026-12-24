@@ -14,6 +14,7 @@ import {
 import { getDb } from "@/db";
 import { pages, tasks, type Task } from "@/db/schema";
 import { createTask } from "@/db/tasks";
+import { visiblePage } from "@/db/visible-pages";
 import type { TaskInput } from "@/lib/task-input";
 
 type Db = Pick<ReturnType<typeof getDb>, "selectDistinctOn" | "update">;
@@ -63,13 +64,7 @@ export async function createPageTask(
   const [page] = await getDb()
     .select({ id: pages.id })
     .from(pages)
-    .where(
-      and(
-        eq(pages.id, block.pageId),
-        eq(pages.userId, userId),
-        isNull(pages.deletedAt),
-      ),
-    );
+    .where(visiblePage(userId, block.pageId));
   return page ? createTask(userId, input, block) : null;
 }
 

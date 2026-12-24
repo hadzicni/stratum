@@ -189,6 +189,11 @@ export function startDrag<Target>(
     if (event.pointerId !== pointerId) {
       return;
     }
+    if (!touch && event.buttons === 0) {
+      // Its end went somewhere else, such as into the menu of a click with Control.
+      finish(false);
+      return;
+    }
     pointer = { x: event.clientX, y: event.clientY };
     if (copy) {
       updateTarget();

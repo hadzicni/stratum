@@ -64,14 +64,19 @@ export function getWeekTitle(days: string[], today: string): string {
     return title[0];
   }
   const last = days[days.length - 1];
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    year: last.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
-  }).formatRange(
-    new Date(`${days[0]}T00:00:00Z`),
-    new Date(`${last}T00:00:00Z`),
+  return (
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      year: last.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+    })
+      .formatRange(
+        new Date(`${days[0]}T00:00:00Z`),
+        new Date(`${last}T00:00:00Z`),
+      )
+      // Browsers do not agree on the width of the spaces around the dash.
+      .replace(/\u2009/g, " ")
   );
 }
 
