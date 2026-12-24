@@ -113,8 +113,9 @@ Each day can have a note: "Write a note" in the open day creates a page for it. 
 sheet marks the days that have one, also in the month.
 
 The "Month" view shows the same strips with all weeks of a month. A click on a day opens it
-in the week, and a task can be dragged to another day. With the keyboard, the arrows go
-from day to day, and `Alt` with an arrow moves the task that has the focus.
+in the week, its "+" adds a task on it, and a task can be dragged to another day. With the
+keyboard, the arrows go from day to day, and `Alt` with an arrow moves the task that has
+the focus.
 
 In the week, drag a task onto another day to move it, or use its menu in any
 view. "Left over" moves everything from earlier days to today at once. Each move

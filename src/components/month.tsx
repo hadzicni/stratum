@@ -16,14 +16,15 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  PlusIcon,
 } from "lucide-react";
 
 import { moveOnBoardAction } from "@/app/actions";
 import { DayNoteMark } from "@/components/day-note";
 import { Glide } from "@/components/glide";
-import { NewTaskButton } from "@/components/new-task";
+import { NewTaskButton, useNewTask } from "@/components/new-task";
 import { TaskDialog } from "@/components/task-dialog";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -345,6 +346,7 @@ function MonthDay({
   onPointerDown: (event: PointerEvent<HTMLElement>, task: MonthTask) => void;
   onOpenTask: (task: MonthTask, row: HTMLElement) => void;
 }) {
+  const { openFor } = useNewTask();
   const openTasks = [...overdue, ...open];
   const tasks = [...openTasks, ...done];
   const shown = tasks.length > room ? tasks.slice(0, room - 1) : tasks;
@@ -364,7 +366,7 @@ function MonthDay({
     <li
       data-date={date}
       className={cn(
-        "relative flex min-h-[clamp(3.5rem,11dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
+        "group/day relative flex min-h-[clamp(3.5rem,11dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
         isDropTarget && "bg-day-line inset-ring-2 inset-ring-day",
         isToday && !isDropTarget && "bg-day-line",
       )}
@@ -385,7 +387,28 @@ function MonthDay({
         {Number(date.slice(8))}
       </ViewLink>
       {hasNote && (
-        <DayNoteMark className="absolute top-3 right-2.5 max-lg:hidden" />
+        <DayNoteMark
+          className={cn(
+            "absolute top-2.5 right-2.5 max-lg:hidden",
+            // Makes room for the button.
+            date >= today &&
+              "transition-transform duration-quick group-focus-within/day:-translate-x-6 group-hover/day:-translate-x-6 pointer-coarse:-translate-x-7",
+          )}
+        />
+      )}
+      {/* On a small screen, a day has no room for it. */}
+      {date >= today && (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          tabIndex={active ? undefined : -1}
+          aria-haspopup="dialog"
+          aria-label={`Add a task on ${formatLongDate(date)}`}
+          className="absolute top-1 right-1.5 text-day opacity-0 group-focus-within/day:opacity-100 group-hover/day:opacity-100 hover:bg-day/10 hover:text-day max-lg:hidden pointer-coarse:size-8 pointer-coarse:opacity-100"
+          onClick={() => openFor(date)}
+        >
+          <PlusIcon />
+        </Button>
       )}
       <span
         aria-hidden="true"
