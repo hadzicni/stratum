@@ -368,8 +368,9 @@ function MonthDay({
         aria-current={isToday ? "date" : undefined}
         className={cn(
           "date-number mt-1.5 rounded-sm p-0.5 text-[1.0625rem] after:absolute after:inset-0 hover:after:bg-day/6 focus-visible:outline-none focus-visible:after:inset-0.5 focus-visible:after:rounded-md focus-visible:after:border-2 focus-visible:after:border-ring lg:mx-2 lg:self-start",
-          outside && "opacity-40",
-          date < today && !outside && "opacity-70",
+          // Lighter instead of faded, so that they can still be read.
+          (outside || date < today) && "font-normal",
+          outside && "text-muted-foreground",
         )}
       >
         {Number(date.slice(8))}

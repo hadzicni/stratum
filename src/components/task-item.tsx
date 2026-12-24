@@ -336,7 +336,7 @@ export function TaskItem({
                   href={`/pages/${page.id}`}
                   draggable={false}
                   className={cn(
-                    "flex items-center gap-1 rounded-sm transition-colors hover:text-foreground [&_svg]:size-3.5",
+                    "relative flex items-center gap-1 rounded-sm transition-colors after:absolute after:-inset-1 hover:text-foreground [&_svg]:size-3.5",
                     // Of the page, the icon is enough.
                     board ? "min-w-4.5" : "min-w-10",
                   )}
