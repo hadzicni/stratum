@@ -122,6 +122,39 @@ export function LoadingPage() {
   );
 }
 
+/** The outline of the profile. */
+export function LoadingProfile() {
+  return (
+    <div role="status" className="loading">
+      <span className="sr-only">Loading profile…</span>
+      <div aria-hidden="true">
+        <div className="mb-10 flex items-center gap-4 sm:gap-5 md:mb-12">
+          <Bar className="size-14 rounded-full sm:size-18" />
+          <div className="flex-1 space-y-3">
+            <Bar className="h-8 w-48 max-w-full rounded-md" />
+            <Bar className="w-36" />
+          </div>
+        </div>
+        <div className="divide-y *:py-8 *:first:pt-0">
+          {[3, 2].map((count, section) => (
+            <div
+              key={section}
+              className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
+            >
+              <Bar className="my-1 h-4.5 w-24" />
+              <div className="max-w-sm space-y-4">
+                {Array.from({ length: count }, (_, index) => (
+                  <Bar key={index} className="h-10 rounded-md" />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The outline of the settings. */
 export function LoadingSettings() {
   return (

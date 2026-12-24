@@ -7,6 +7,7 @@ import {
   CalendarRangeIcon,
   CheckCheckIcon,
   CirclePlusIcon,
+  CircleUserIcon,
   FilePlusIcon,
   FolderDownIcon,
   FolderUpIcon,
@@ -76,6 +77,7 @@ const VIEWS = [
   { href: "/month", name: "Month", icon: CalendarDaysIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
+  { href: "/profile", name: "Profile", icon: CircleUserIcon },
   { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
 

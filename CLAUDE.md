@@ -127,7 +127,8 @@ with all of their days.
   month, and cannot repeat.
 - `/` only leads to the view the user starts with, in `src/proxy.ts`. Link to the board
   with `/board`.
-- Settings of the device are in cookies set by `saveSettingsAction()`; the theme is in
+- What belongs to the user is in `/profile`, and what belongs to the device in `/settings`.
+  Settings of the device are in cookies set by `saveSettingsAction()`; the theme is in
   `next-themes`, and `useSetTheme()` fades to it. Style denser tasks with `compact:`.
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
