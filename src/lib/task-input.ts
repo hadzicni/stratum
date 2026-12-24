@@ -1,4 +1,4 @@
-import { parseDueDate } from "./due-date";
+import { isDueTime, parseDueDate } from "./due-date";
 import { parseRepeat, type Repeat } from "./repeat";
 
 export const MAX_TITLE_LENGTH = 200;
@@ -72,6 +72,8 @@ export type TaskInput = {
   notes: string;
   /** Null for a task without a date, which cannot repeat. */
   dueDate: string | null;
+  /** Such as "14:30". Left out where it stays as it is. */
+  dueTime?: string | null;
   repeat: Repeat | null;
   listId: string | null;
   /** Left out where they stay as they are. */
@@ -84,6 +86,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     title,
     notes = "",
     dueDate,
+    dueTime,
     repeat = null,
     listId = null,
     steps,
@@ -100,6 +103,9 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   // Leaving out the date by mistake is not the same as wanting none.
   if (!date && dueDate !== null) {
     return { error: "Enter a valid due date." };
+  }
+  if (dueTime != null && !isDueTime(dueTime)) {
+    return { error: "Choose a valid time." };
   }
   if (repeat !== null && !parseRepeat(repeat)) {
     return { error: "Choose a valid repetition." };
@@ -118,6 +124,10 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     title: titleResult.text,
     notes: notesResult.text,
     dueDate: date,
+    // Without a date, there is no time either.
+    ...((dueTime !== undefined || !date) && {
+      dueTime: date ? dueTime : null,
+    }),
     repeat,
     listId,
     ...(parsedSteps && { steps: parsedSteps }),

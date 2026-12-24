@@ -189,6 +189,8 @@ export function TaskItem({
     : null;
   const date = completedOn ?? dueDate;
   const day = date === today ? "Today" : date && formatDueDate(date, today);
+  // Once it is late or done, only the day matters.
+  const time = completed || overdue || !dueDate ? null : task.dueTime;
   const selecting = board?.selected !== undefined;
 
   function handleToggle(next: boolean) {
@@ -376,8 +378,9 @@ export function TaskItem({
                 </span>
               ) : (
                 date &&
-                !hideDueDate &&
-                (board && completedOn ? (
+                (hideDueDate ? (
+                  time && <DayTag date={date}>{time}</DayTag>
+                ) : board && completedOn ? (
                   <span>
                     <span className="sr-only">Completed </span>
                     {day}
@@ -386,7 +389,7 @@ export function TaskItem({
                   <DayTag date={date}>
                     {completedOn
                       ? `Completed ${date === today ? "today" : day}`
-                      : day}
+                      : [day, time].filter(Boolean).join(", ")}
                   </DayTag>
                 ))
               )}

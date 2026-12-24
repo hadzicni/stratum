@@ -449,6 +449,11 @@ function MonthDay({
                     )}
                   />
                 )}
+                {task.dueTime && !isDone && !isOverdue && (
+                  <span className="shrink-0 text-xs text-muted-foreground max-xl:sr-only">
+                    {task.dueTime}
+                  </span>
+                )}
                 <span className={cn("truncate", isOverdue && "text-overdue")}>
                   {task.title}
                 </span>

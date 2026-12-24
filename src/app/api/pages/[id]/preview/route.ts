@@ -24,7 +24,7 @@ import { toFoundTask } from "@/lib/to-found-task";
 /** A task in the text of a preview, found by its block. */
 export type PreviewTask = Pick<
   Task,
-  "blockId" | "title" | "dueDate" | "statusId" | "completedAt"
+  "blockId" | "title" | "dueDate" | "dueTime" | "statusId" | "completedAt"
 >;
 
 export type PagePreview = {
@@ -83,10 +83,11 @@ export async function GET(
           ({ blockId, deletedAt }) =>
             !deletedAt && blockId && taskIds.includes(blockId),
         )
-        .map(({ blockId, title, dueDate, statusId, completedAt }) => ({
+        .map(({ blockId, title, dueDate, dueTime, statusId, completedAt }) => ({
           blockId,
           title,
           dueDate,
+          dueTime,
           statusId,
           completedAt,
         })),

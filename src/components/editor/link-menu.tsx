@@ -19,7 +19,7 @@ import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { TaskIcon } from "@/components/task-icon";
 import type { LinkedPage } from "@/db/pages";
-import { formatDueDate } from "@/lib/due-date";
+import { formatDue } from "@/lib/due-date";
 import { LINK_OPENING, linkQuery } from "@/lib/editor/link-menu";
 import { getPageTitle } from "@/lib/page-tree";
 import { useRecent } from "@/lib/recent";
@@ -109,7 +109,7 @@ export function LinkMenu({
     ),
     detail: task.dueDate && (
       <DayTag date={task.dueDate}>
-        {task.dueDate === today ? "Today" : formatDueDate(task.dueDate, today)}
+        {formatDue({ ...task, dueDate: task.dueDate }, today)}
       </DayTag>
     ),
     pick: (range) => {

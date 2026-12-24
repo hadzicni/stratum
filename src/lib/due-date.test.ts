@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatDue,
   formatDueDate,
   formatFullDate,
   formatLongDate,
   formatShortDate,
   fromLocalDate,
   getDayParts,
+  isDueTime,
   isTomorrow,
   parseDueDate,
   toLocalDate,
@@ -37,6 +39,30 @@ describe("parseDueDate", () => {
     20261224,
   ])("rejects %j", (value) => {
     expect(parseDueDate(value)).toBeNull();
+  });
+});
+
+describe("isDueTime", () => {
+  it.each(["00:00", "09:05", "23:59"])("accepts %s", (value) => {
+    expect(isDueTime(value)).toBe(true);
+  });
+
+  it.each(["24:00", "9:05", "12:60", "12:30:00", "12:30\n", "", null, 1230])(
+    "rejects %j",
+    (value) => {
+      expect(isDueTime(value)).toBe(false);
+    },
+  );
+});
+
+describe("formatDue", () => {
+  it("names today, and the time if there is one", () => {
+    const today = "2026-12-24";
+    const format = (dueDate: string, dueTime: string | null) =>
+      formatDue({ dueDate, dueTime }, today);
+    expect(format(today, null)).toBe("Today");
+    expect(format(today, "14:30")).toBe("Today, 14:30");
+    expect(format("2026-12-25", "09:00")).toBe("Fri, 25 Dec, 09:00");
   });
 });
 

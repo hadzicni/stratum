@@ -153,6 +153,7 @@ function TaskForm({
     title: task.title,
     notes: task.notes,
     dueDate: task.dueDate,
+    dueTime: task.dueTime,
     repeat: task.repeat,
     listId: task.listId,
     steps: task.steps,

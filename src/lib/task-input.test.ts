@@ -52,7 +52,26 @@ describe("parseTask", () => {
     });
   });
 
+  it("takes a time only together with a date", () => {
+    const task = { title: "a", dueDate: "2026-12-24" };
+    expect(parseTask({ ...task, dueTime: "14:30" })).toMatchObject({
+      dueTime: "14:30",
+    });
+    expect(parseTask({ ...task, dueTime: null })).toMatchObject({
+      dueTime: null,
+    });
+    // It stays as it is.
+    expect(parseTask(task)).not.toHaveProperty("dueTime");
+    expect(
+      parseTask({ ...task, dueDate: null, dueTime: "14:30" }),
+    ).toMatchObject({ dueDate: null, dueTime: null });
+  });
+
   it.each([
+    [
+      { title: "a", dueDate: "2026-12-24", dueTime: "2:30 PM" },
+      "Choose a valid time.",
+    ],
     [
       { title: "a", dueDate: null, repeat: "weekly" },
       "A repeating task needs a due date.",

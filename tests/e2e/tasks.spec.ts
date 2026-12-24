@@ -117,6 +117,34 @@ test("repeats a task on the last day of every other month", async ({
   await expect(todo.getByTitle("Every 2 months on the last day")).toBeVisible();
 });
 
+test("sorts the tasks of a day by their time", async ({ page }) => {
+  await page.goto("/week");
+  await addTask(page, "Any time");
+  const dialog = await openWith(page, "n", "New task");
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Dentist");
+  await dialog.getByRole("button", { name: "Time: None" }).click();
+  const picker = page.getByRole("dialog", { name: "Time", exact: true });
+  await picker.getByText("14", { exact: true }).click();
+  await picker.getByText("30", { exact: true }).click();
+  await expect(picker).toBeHidden();
+  await dialog.getByRole("button", { name: "Time: 14:30" }).click();
+  // By keyboard, from the hour that is chosen.
+  await expect(picker.getByRole("radio", { name: "14" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(picker).toBeHidden();
+  await expect(
+    dialog.getByRole("button", { name: "Time: 15:30" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(dialog).toBeHidden();
+
+  const tasks = page
+    .locator("[data-date] [data-task-row]")
+    .filter({ visible: true });
+  await expect(tasks).toHaveText([/^Dentist15:30/, /^Any time/]);
+});
+
 test("moves a task to another day of the week", async ({ page }) => {
   // A week from now, so that no day of it has passed.
   const monday = new Date();

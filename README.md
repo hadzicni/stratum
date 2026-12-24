@@ -95,6 +95,10 @@ click or `↑/↓`. While something is selected, a click on any other card adds 
 at the bottom changes the status, date or list of all of them or deletes them. One "Undo"
 takes it back.
 
+A task with a date can have a time, such as 14:30, which is picked next to the date. It
+then comes before the others of its day, in the order of the clock, and keeps the time when
+it moves to another day or repeats. It is not overdue before the day is over.
+
 A task needs no date. Choose "No date" in its dialog or menu, and it stays on the
 board, in lists, in its page and in the search, but out of the week. Only repeating
 tasks always have a date.

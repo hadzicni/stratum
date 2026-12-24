@@ -13,7 +13,7 @@ import { PageContent } from "@/components/editor/page-content";
 import { PageIcon } from "@/components/page-icon";
 import { TaskIcon } from "@/components/task-icon";
 import { popupClass } from "@/components/ui/menu";
-import { formatDueDate } from "@/lib/due-date";
+import { formatDue } from "@/lib/due-date";
 import { getPageTitle } from "@/lib/page-tree";
 import { cn } from "@/lib/utils";
 
@@ -209,7 +209,7 @@ function TaskLine({
       </span>
       {task?.dueDate && (
         <DayTag date={task.dueDate} className="shrink-0 text-sm">
-          {formatDueDate(task.dueDate, today)}
+          {formatDue({ ...task, dueDate: task.dueDate }, today)}
         </DayTag>
       )}
     </div>
