@@ -22,9 +22,12 @@ type UndoOffer = {
 
 const VISIBLE_FOR_MS = 10_000;
 
-const UndoContext = createContext<(offer: UndoOffer) => void>(() => {});
+const UndoContext = createContext<(offer: UndoOffer | null) => void>(() => {});
 
-/** Returns a function that offers to undo what the user just did. */
+/**
+ * Returns a function that offers to undo what the user just did. While the server is still
+ * doing it, call it with null, since "Undo" would be about what was done before.
+ */
 export const useOfferUndo = () => useContext(UndoContext);
 
 export function UndoProvider({ children }: { children: ReactNode }) {
@@ -40,12 +43,23 @@ export function UndoProvider({ children }: { children: ReactNode }) {
   /** Where the focus was before it came to the button, which leaves. */
   const origin = useRef<HTMLElement>(undefined);
 
-  const showOffer = useCallback(
-    (offer: UndoOffer) =>
-      setState(({ count }) => ({ offer, count: count + 1 })),
+  const leave = useCallback(
+    () =>
+      setState((state) => (state.offer ? { ...state, leaving: true } : state)),
     [],
   );
-  const leave = () => setState((state) => ({ ...state, leaving: true }));
+  const showOffer = useCallback(
+    (offer: UndoOffer | null) => {
+      if (offer) {
+        setState(({ count }) => ({ offer, count: count + 1 }));
+      } else {
+        // Outside of the transition that the change is in, which would only show it at
+        // its end.
+        queueMicrotask(leave);
+      }
+    },
+    [leave],
+  );
 
   useEffect(() => {
     if (!offer || leaving || paused || undoing) {
@@ -53,7 +67,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     }
     const timer = setTimeout(leave, VISIBLE_FOR_MS);
     return () => clearTimeout(timer);
-  }, [offer, leaving, paused, undoing]);
+  }, [offer, leaving, paused, undoing, leave]);
 
   function handleUndo() {
     if (offer?.undo) {
@@ -63,10 +77,13 @@ export function UndoProvider({ children }: { children: ReactNode }) {
           await undo();
         } catch (error) {
           const message = describeFailure(error);
-          setState((state) => ({ ...state, offer: { message, undo } }));
+          setState(({ count }) => ({ offer: { message, undo }, count }));
           return;
         }
-        leave();
+        // Something else may have been done in the meantime.
+        setState((state) =>
+          state.count === count ? { ...state, leaving: true } : state,
+        );
         setPaused(false);
         origin.current?.focus();
       });

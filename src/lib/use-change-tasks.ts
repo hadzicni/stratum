@@ -17,6 +17,7 @@ export function useChangeTasks({
   const offerUndo = useOfferUndo();
 
   return async (tasks: Pick<Task, "id" | "title">[], change: TasksChange) => {
+    offerUndo(null);
     const before = await changeTasksAction(
       tasks.map(({ id }) => id),
       change,

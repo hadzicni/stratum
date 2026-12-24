@@ -7,6 +7,7 @@ export function useDeleteTask() {
   const offerUndo = useOfferUndo();
 
   return async ({ id, title }: Pick<Task, "id" | "title">) => {
+    offerUndo(null);
     await deleteTaskAction(id);
     offerUndo({
       message: `Deleted "${title}"`,

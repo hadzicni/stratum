@@ -8,6 +8,7 @@ export function useTrashPage() {
   const offerUndo = useOfferUndo();
 
   return async (page: Pick<Page, "id" | "title">) => {
+    offerUndo(null);
     await trashPageAction(page.id);
     offerUndo({
       message: `Moved "${getPageTitle(page)}" to the trash`,

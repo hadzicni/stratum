@@ -220,6 +220,8 @@ with all of their days.
 - Start whatever the server does with `useServerChange()` instead of `useTransition()`. A
   form or dialog shows `describeFailure()` itself. Anything else would replace the whole
   view when the connection is lost, together with what was typed.
+- What can be undone calls `offerUndo(null)` before it asks the server and offers it after
+  that, so that "Undo" is never about what was done before.
 - Change several tasks with `changeTasksAction()`. It returns how they were, which
   `restoreTasksAction()` puts back. `SelectionBar` offers it for the selected cards.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps

@@ -260,6 +260,7 @@ function Menu({
       run() {
         close();
         startAdd(async () => {
+          offerUndo(null);
           const { id, error } = await addTaskAction({
             title,
             notes: "",

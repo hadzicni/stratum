@@ -136,6 +136,7 @@ function NewTaskForm({
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
       const newTitle = quickAdd?.title ?? title.trim();
+      offerUndo(null);
       const { id, error } = await addTaskAction({
         title: newTitle,
         notes,
