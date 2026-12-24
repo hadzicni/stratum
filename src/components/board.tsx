@@ -14,15 +14,21 @@ import {
 import { flushSync } from "react-dom";
 import { PlusIcon } from "lucide-react";
 
-import { moveOnBoardAction } from "@/app/actions";
+import {
+  changeTasksAction,
+  moveOnBoardAction,
+  restoreTasksAction,
+} from "@/app/actions";
 import { DueSummary, TodayHead } from "@/components/board-head";
 import { Count } from "@/components/count";
 import { EmptyState } from "@/components/empty-state";
 import { Glide } from "@/components/glide";
 import { ListHeader } from "@/components/list-header";
 import { useNewTask } from "@/components/new-task";
+import { SelectionBar } from "@/components/selection-bar";
 import { TaskItem } from "@/components/task-item";
 import { Button } from "@/components/ui/button";
+import { useOfferUndo } from "@/components/undo";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -32,12 +38,14 @@ import {
   getColumn,
   getNeighbor,
   getNextCard,
+  getRange,
   getStep,
   type ColumnId,
 } from "@/lib/board";
 import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
 import type { Box } from "@/lib/glide";
+import { describeChange, type TasksChange } from "@/lib/task-changes";
 import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
 
@@ -141,6 +149,15 @@ export function Board({
   // What gets the focus once the board has changed: the card itself or its menu.
   const focus = useRef<{ id: string; on: "card" | "menu" }>(undefined);
   const headingId = useId();
+  const offerUndo = useOfferUndo();
+  const [selection, setSelection] = useState<{
+    ids: string[];
+    /** Where a range starts: the card that was selected last. */
+    lastId?: string;
+  }>({ ids: [] });
+  // Some of them may be gone by now.
+  const selected = tasks.filter(({ id }) => selection.ids.includes(id));
+  const selecting = selected.length > 0;
 
   // Small screens show the column of a task that was just searched for.
   if (foundId !== lastFoundId) {
@@ -182,7 +199,7 @@ export function Board({
       target?.focus();
     }
     focus.current = undefined;
-  }, [tasks, shown]);
+  }, [tasks, shown, selecting]);
 
   function move(id: string, column: ColumnId, beforeId?: string | null) {
     startMove(async () => {
@@ -190,6 +207,53 @@ export function Board({
       await moveOnBoardAction({ id, column, beforeId });
     });
   }
+
+  /** Selects a card or takes it out, or selects all from the last one to it. */
+  function select(id: string, range = false) {
+    const ids = columns
+      .find(({ tasks }) => tasks.some((task) => task.id === id))!
+      .tasks.map(({ id }) => id);
+    setSelection(({ ids: before, lastId }) => {
+      if (range) {
+        const added = getRange(ids, lastId ?? id, id);
+        return { ids: [...new Set([...before, ...added])], lastId: id };
+      }
+      return before.includes(id)
+        ? { ids: before.filter((other) => other !== id) }
+        : { ids: [...before, id], lastId: id };
+    });
+  }
+
+  /** The bar takes the focus with it, unless a card has it already. */
+  function clearSelection() {
+    if (!board.current!.contains(document.activeElement)) {
+      focus.current = { id: selected[0].id, on: "card" };
+    }
+    setSelection({ ids: [] });
+  }
+
+  function changeSelected(change: TasksChange) {
+    const ids = selected.map(({ id }) => id);
+    clearSelection();
+    startMove(async () => {
+      showChange({ ids, change, today });
+      const before = await changeTasksAction(ids, change);
+      const titles = before.map(
+        ({ id }) => selected.find((task) => task.id === id)!.title,
+      );
+      offerUndo({
+        message: describeChange(titles, change, { today, lists }),
+        undo: before.length > 0 ? () => restoreTasksAction(before) : undefined,
+      });
+    });
+  }
+
+  useShortcut("Escape", () => {
+    if (!selecting) {
+      return false;
+    }
+    clearSelection();
+  });
 
   function moveFromMenu(...args: Parameters<typeof move>) {
     focus.current = { id: args[0], on: "menu" };
@@ -210,21 +274,25 @@ export function Board({
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     const target = event.target as Element;
     const id = target.closest<HTMLElement>("[data-task-id]")?.dataset.taskId;
-    const { key, altKey } = event;
+    const { key, altKey, shiftKey } = event;
     if (
       !id ||
       // Keys in the menu and the dialog of a task also arrive here.
       !board.current!.contains(target) ||
       !target.matches(`${CARD_TITLE}, [role=checkbox]`) ||
       event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey
+      event.ctrlKey
     ) {
       return;
     }
     const from = columns.find(({ tasks }) => tasks.some((t) => t.id === id))!;
     const to = altKey ? undefined : COLUMNS[Number(key) - 1];
-    if (to) {
+    if (key === "x" && !altKey) {
+      select(id);
+    } else if (to && selecting) {
+      focus.current = { id, on: "card" };
+      changeSelected({ column: to.id });
+    } else if (to) {
       if (to.id !== from.id) {
         focus.current = { id, on: "card" };
         // Where only one column is shown, it follows the card.
@@ -261,6 +329,13 @@ export function Board({
         key,
       );
       if (next) {
+        // Takes in what lies between, like Shift and a click.
+        if (shiftKey && (key === "ArrowUp" || key === "ArrowDown")) {
+          setSelection(({ ids }) => ({
+            ids: [...new Set([...ids, id, next])],
+            lastId: next,
+          }));
+        }
         focusCard(next);
       }
     }
@@ -383,7 +458,9 @@ export function Board({
                         lists={lists}
                         today={today}
                         hideList={!!list}
-                        onPointerDown={handlePointerDown}
+                        onPointerDown={
+                          selecting ? undefined : handlePointerDown
+                        }
                         dragged={drag?.id === task.id}
                         onRemove={() => {
                           const next = getNeighbor(ids, task.id);
@@ -393,6 +470,10 @@ export function Board({
                           showChange({ id: task.id, deleted: true });
                         }}
                         board={{
+                          selected: selecting
+                            ? selection.ids.includes(task.id)
+                            : undefined,
+                          onSelect: (range) => select(task.id, range),
                           onColumn: (to) => moveFromMenu(task.id, to),
                           onUp:
                             up &&
@@ -450,6 +531,13 @@ export function Board({
           on={shownTasks}
         />
       </div>
+      <SelectionBar
+        count={selected.length}
+        lists={lists}
+        today={today}
+        onChange={changeSelected}
+        onClear={clearSelection}
+      />
     </>
   );
 }

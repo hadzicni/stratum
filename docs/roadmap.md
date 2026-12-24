@@ -115,7 +115,7 @@ stays neutral. Depth, type and spacing do the work.
       status, Enter opens a card, and a shortcut moves it up and down.
 - [x] **Lists in quick add:** "Call Anna tomorrow #Work" sets the date and the list, in
       the dialog, in the command menu and in pages. "no date" leaves out the date.
-- [ ] **Several tasks at once:** select cards with a modifier key or in a mode on
+- [x] **Several tasks at once:** select cards with a modifier key or in a mode on
       phones, then change status, date or list, or delete them. One undo takes all of
       it back.
 - [ ] **Filter:** the board shows only certain lists, only what is due or only what is
@@ -216,3 +216,6 @@ stays neutral. Depth, type and spacing do the work.
   complete the task.
 - While the name of a list is typed after `#`, the first one that fits already counts, so
   `Enter` never has to wait for the whole name. In the dialog, the ones that fit are shown.
+- While cards are selected, every click selects, their circles show it instead of the
+  status, and they cannot be dragged. Several tasks moved to another column come first in
+  it, so undoing it does not have to touch the others.

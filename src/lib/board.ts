@@ -1,3 +1,4 @@
+import type { TasksChange } from "@/lib/task-changes";
 import { isId } from "@/lib/task-input";
 
 /** The columns of the board, from left to right. */
@@ -69,12 +70,22 @@ export function insertBefore(
 
 /** What the board shows before the server has answered. */
 export type BoardChange =
-  (BoardMove & { today: string }) | { id: string; deleted: true };
+  | (BoardMove & { today: string })
+  | { id: string; deleted: true }
+  | { ids: string[]; change: TasksChange; today: string };
 
 /** Moves or deletes a task. The last one done comes first. */
 export function applyBoardChange<
-  T extends BoardTask & { completedOn: string | null },
+  T extends BoardTask & {
+    completedOn: string | null;
+    dueDate: string | null;
+    listId: string | null;
+    repeat: string | null;
+  },
 >(tasks: T[], change: BoardChange): T[] {
+  if ("ids" in change) {
+    return changeMany(tasks, change);
+  }
   if ("deleted" in change) {
     return tasks.filter(({ id }) => id !== change.id);
   }
@@ -100,6 +111,45 @@ export function applyBoardChange<
     id,
     beforeId,
   ).map((id) => byId.get(id)!);
+}
+
+function changeMany<T extends Parameters<typeof applyBoardChange>[0][number]>(
+  tasks: T[],
+  { ids, change, today }: { ids: string[]; change: TasksChange; today: string },
+): T[] {
+  const isMeant = ({ id }: T) => ids.includes(id);
+  if ("deleted" in change) {
+    return tasks.filter((task) => !isMeant(task));
+  }
+  if ("listId" in change) {
+    return tasks.map((task) => (isMeant(task) ? { ...task, ...change } : task));
+  }
+  if ("dueDate" in change) {
+    return tasks.map((task) =>
+      isMeant(task) && !task.completedAt && (change.dueDate || !task.repeat)
+        ? { ...task, ...change }
+        : task,
+    );
+  }
+  const { column } = change;
+  return (
+    tasks
+      .filter((task) => isMeant(task) && getColumn(task) !== column)
+      // Each one goes to the top, so the first is the last to go.
+      .reverse()
+      .reduce(
+        (all, { id }) => applyBoardChange(all, { id, column, today }),
+        tasks,
+      )
+  );
+}
+
+/** The IDs from one to the other, in either direction. */
+export function getRange(ids: string[], from: string, to: string): string[] {
+  const [start, end] = [ids.indexOf(from), ids.indexOf(to)].sort(
+    (a, b) => a - b,
+  );
+  return start === -1 ? [to] : ids.slice(start, end + 1);
 }
 
 /** The task that takes the place of another one: the next, or else the last. */

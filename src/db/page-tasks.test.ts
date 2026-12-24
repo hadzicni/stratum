@@ -16,7 +16,7 @@ import {
 import { tasks, user } from "./schema";
 import {
   completeTask,
-  deleteTask,
+  deleteTasks,
   listCompletedTasks,
   listTasksOfDays,
   reopenTask,
@@ -127,7 +127,7 @@ describe("tasks in pages", () => {
   it("stay deleted if the user deleted them somewhere else", async () => {
     const { id } = await add("one", ONE);
     await write(page, ONE);
-    await deleteTask(userId, id);
+    await deleteTasks(userId, [id]);
     await write(page, ONE);
     expect(await today()).toEqual([]);
     const [task] = await listPageTasks(userId, page, [ONE]);

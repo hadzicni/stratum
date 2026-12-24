@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  describeChange,
+  parseTaskIds,
+  parseTasksChange,
+  parseTaskStates,
+  type TaskState,
+} from "./task-changes";
+
+const ID = "00000000-0000-4000-8000-000000000001";
+const TODAY = "2026-12-24";
+
+describe("parseTaskIds", () => {
+  it("accepts only IDs, and not too many", () => {
+    expect(parseTaskIds([ID])).toEqual([ID]);
+    expect(parseTaskIds([ID, "1"])).toBeNull();
+    expect(parseTaskIds("a")).toBeNull();
+    expect(parseTaskIds(Array(1001).fill(ID))).toBeNull();
+  });
+});
+
+describe("parseTasksChange", () => {
+  it.each([
+    { column: "doing" },
+    { dueDate: TODAY },
+    { dueDate: null },
+    { listId: ID },
+    { listId: null },
+    { deleted: true },
+  ])("accepts %j", (change) => {
+    expect(parseTasksChange({ ...change, userId: "x" })).toEqual(change);
+  });
+
+  it.each([
+    null,
+    {},
+    { column: "later" },
+    { dueDate: "2026-02-30" },
+    { listId: "1" },
+    { deleted: "yes" },
+  ])("rejects %j", (change) => {
+    expect(parseTasksChange(change)).toBeNull();
+  });
+});
+
+describe("parseTaskStates", () => {
+  const state: TaskState = {
+    id: ID,
+    doing: false,
+    position: 3,
+    completedAt: new Date(),
+    dueDate: TODAY,
+    repeatStart: null,
+    listId: null,
+  };
+
+  it("returns only the known fields", () => {
+    expect(parseTaskStates([{ ...state, title: "x" }])).toEqual([state]);
+  });
+
+  it.each([
+    { id: "1" },
+    { doing: 1 },
+    { position: 1.5 },
+    { position: 1e12 },
+    { completedAt: "2026-12-24" },
+    { completedAt: new Date("x") },
+    { dueDate: "tomorrow" },
+    { listId: undefined },
+  ])("rejects %j", (change) => {
+    expect(parseTaskStates([{ ...state, ...change }])).toBeNull();
+  });
+});
+
+describe("describeChange", () => {
+  const lists = [{ id: ID, name: "Work" }];
+
+  it.each([
+    [["a"], { column: "done" }, 'Moved "a" to "Done"'],
+    [["a", "b"], { dueDate: TODAY }, "Moved 2 tasks to today"],
+    [["a", "b"], { dueDate: "2026-12-25" }, "Moved 2 tasks to tomorrow"],
+    [["a", "b"], { dueDate: null }, "Removed the date of 2 tasks"],
+    [["a", "b"], { listId: ID }, "Moved 2 tasks to Work"],
+    [["a"], { listId: null }, 'Removed the list of "a"'],
+    [["a", "b"], { deleted: true }, "Deleted 2 tasks"],
+    [[], { column: "done" }, "Nothing to change"],
+  ] as const)("describes %j %j", (titles, change, expected) => {
+    expect(describeChange([...titles], change, { today: TODAY, lists })).toBe(
+      expected,
+    );
+  });
+});

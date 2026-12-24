@@ -108,6 +108,7 @@ export function TaskItem({
     : null;
   const date = completedOn ?? dueDate;
   const day = date === today ? "Today" : date && formatDueDate(date, today);
+  const selecting = board?.selected !== undefined;
 
   function handleToggle(next: boolean) {
     startToggle(async () => {
@@ -169,7 +170,11 @@ export function TaskItem({
   function handleTitleKey(event: KeyboardEvent) {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      setOpen(true);
+      if (selecting) {
+        board.onSelect(event.shiftKey);
+      } else {
+        setOpen(true);
+      }
     }
   }
 
@@ -182,7 +187,14 @@ export function TaskItem({
       event.currentTarget.contains(target) &&
       !target.closest("a, button, input, [role=checkbox]")
     ) {
-      setOpen(true);
+      if (
+        board &&
+        (selecting || event.metaKey || event.ctrlKey || event.shiftKey)
+      ) {
+        board.onSelect(event.shiftKey);
+      } else {
+        setOpen(true);
+      }
     }
   }
 
@@ -193,13 +205,14 @@ export function TaskItem({
       data-task-id={id}
       data-glide={`task-${id}`}
       data-dragged={dragged ? "" : undefined}
+      data-picked={board?.selected ? "" : undefined}
       onClick={handleClick}
       onPointerDown={onPointerDown && handlePointerDown}
       className={cn(
         "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
           ? // What is being done lies on top, and what is done sinks back.
-            "bg-card py-2.5 pr-1.5 pl-3 shadow-card in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring compact:py-1.5 compact:text-sm"
+            "bg-card py-2.5 pr-1.5 pl-3 shadow-card transition-[box-shadow] duration-quick select-none in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring data-picked:inset-ring data-picked:inset-ring-foreground/60 compact:py-1.5 compact:text-sm"
           : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted compact:py-1",
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
@@ -225,11 +238,20 @@ export function TaskItem({
             )}
             // In the week, it is also the dot of the task on its strip.
             data-glide={board ? undefined : `circle-${id}`}
-            data-weekday={date && getWeekday(date)}
             aria-labelledby={titleId}
-            data-doing={column === "doing" ? "" : undefined}
-            checked={completed}
-            onCheckedChange={handleToggle}
+            {...(selecting
+              ? {
+                  // It has no color, since it says nothing about the task now.
+                  "aria-description": "Selected",
+                  checked: board.selected,
+                  onCheckedChange: () => board.onSelect(),
+                }
+              : {
+                  "data-weekday": date && getWeekday(date),
+                  "data-doing": column === "doing" ? "" : undefined,
+                  checked: completed,
+                  onCheckedChange: handleToggle,
+                })}
             disabled={busy || readOnly}
           />
           <span className="flex min-w-0 flex-1 flex-col gap-x-4 @md/task:flex-row @md/task:items-baseline @md/task:justify-between">
@@ -355,7 +377,7 @@ export function TaskItem({
         today={today}
         className={cn(
           actionClass,
-          readOnly && "invisible",
+          (readOnly || selecting) && "invisible",
           // The line below the title may use all of the width.
           board && "absolute top-1.5 right-1.5 compact:top-0.5",
         )}

@@ -5,19 +5,28 @@ import { redirect, RedirectType } from "next/navigation";
 
 import { createList, deleteList, renameList } from "@/db/lists";
 import {
+  changeTasks,
   completeTask,
   createTask,
-  deleteTask,
+  deleteTasks,
   moveTasks,
   placeTask,
   reopenTask,
   restoreTask,
+  restoreTasks,
   setStepDone,
   updateTask,
 } from "@/db/tasks";
 import { parseBoardMove, type BoardMove } from "@/lib/board";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
+import {
+  parseTaskIds,
+  parseTasksChange,
+  parseTaskStates,
+  type TasksChange,
+  type TaskState,
+} from "@/lib/task-changes";
 import {
   isId,
   parseListName,
@@ -83,6 +92,34 @@ export async function moveTasksAction(moves: TaskMove[]): Promise<void> {
   refresh();
 }
 
+/** Changes several tasks at once and returns how they were, for undoing it. */
+export async function changeTasksAction(
+  ids: string[],
+  change: TasksChange,
+): Promise<TaskState[]> {
+  const user = await requireUser();
+  const taskIds = parseTaskIds(ids);
+  const result = parseTasksChange(change);
+  if (!taskIds || !result) {
+    throw new Error("Invalid change of tasks.");
+  }
+  const { today } = await getToday();
+  const before = await changeTasks(user.id, taskIds, result, today);
+  refresh();
+  return before;
+}
+
+export async function restoreTasksAction(states: TaskState[]): Promise<void> {
+  const user = await requireUser();
+  const result = parseTaskStates(states);
+  if (!result) {
+    throw new Error("Invalid tasks to restore.");
+  }
+  const { today } = await getToday();
+  await restoreTasks(user.id, result, today);
+  refresh();
+}
+
 /** Moves a task on the board. "Done" completes it and has no order. */
 export async function moveOnBoardAction(move: BoardMove): Promise<void> {
   const user = await requireUser();
@@ -122,7 +159,7 @@ export async function deleteTaskAction(id: string): Promise<void> {
   if (!isId(id)) {
     throw new Error("Invalid task ID.");
   }
-  await deleteTask(user.id, id);
+  await deleteTasks(user.id, [id]);
   refresh();
 }
 

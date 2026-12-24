@@ -562,7 +562,9 @@
     }
   }
 
-  /* The keyboard of a phone needs the room, and so does the text. */
+  /* The keyboard of a phone needs the room, and so does the text. The actions for
+     selected tasks take the place of the bar. */
+  :root:has([data-selection]) .phone-bar,
   :root:has(
       :is(input, textarea, [contenteditable="true"]):focus:not(
           [type="checkbox"],

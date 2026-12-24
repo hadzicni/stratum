@@ -1,0 +1,126 @@
+import type { Task } from "@/db/schema";
+import { COLUMNS, type ColumnId } from "@/lib/board";
+import { formatDueDate, isTomorrow, parseDueDate } from "@/lib/due-date";
+import { isId } from "@/lib/task-input";
+
+/** What can be changed in several tasks at once. */
+export type TasksChange =
+  | { column: ColumnId }
+  | { dueDate: string | null }
+  | { listId: string | null }
+  | { deleted: true };
+
+/** What such a change touches in a task, to put it back. */
+export type TaskState = Pick<
+  Task,
+  | "id"
+  | "doing"
+  | "position"
+  | "completedAt"
+  | "dueDate"
+  | "repeatStart"
+  | "listId"
+>;
+
+const MAX_TASKS = 1000;
+
+export function parseTaskIds(input: unknown): string[] | null {
+  return Array.isArray(input) && input.length <= MAX_TASKS && input.every(isId)
+    ? input
+    : null;
+}
+
+const isDate = (value: unknown) =>
+  value === null || (typeof value === "string" && parseDueDate(value) !== null);
+
+const isIdOrNull = (value: unknown) => value === null || isId(value);
+
+/** Validates a change sent by a client. */
+export function parseTasksChange(input: unknown): TasksChange | null {
+  const { column, dueDate, listId, deleted } = Object(input);
+  if (COLUMNS.some(({ id }) => id === column)) {
+    return { column };
+  }
+  if (isDate(dueDate)) {
+    return { dueDate };
+  }
+  if (isIdOrNull(listId)) {
+    return { listId };
+  }
+  return deleted === true ? { deleted } : null;
+}
+
+/** Validates what a client wants to put back. */
+export function parseTaskStates(input: unknown): TaskState[] | null {
+  if (!Array.isArray(input) || input.length > MAX_TASKS) {
+    return null;
+  }
+  const states: TaskState[] = [];
+  for (const state of input) {
+    const { id, doing, position, completedAt, dueDate, repeatStart, listId } =
+      Object(state);
+    if (
+      !isId(id) ||
+      typeof doing !== "boolean" ||
+      !Number.isInteger(position) ||
+      Math.abs(position) > 1_000_000 ||
+      !(
+        completedAt === null ||
+        (completedAt instanceof Date && !Number.isNaN(completedAt.getTime()))
+      ) ||
+      !isDate(dueDate) ||
+      !isDate(repeatStart) ||
+      !isIdOrNull(listId)
+    ) {
+      return null;
+    }
+    states.push({
+      id,
+      doing,
+      position,
+      completedAt,
+      dueDate,
+      repeatStart,
+      listId,
+    });
+  }
+  return states;
+}
+
+/** Says what was done, such as `Moved 3 tasks to tomorrow`. */
+export function describeChange(
+  /** The titles of the tasks that did change. */
+  titles: string[],
+  change: TasksChange,
+  { today, lists }: { today: string; lists: { id: string; name: string }[] },
+): string {
+  if (titles.length === 0) {
+    return "Nothing to change";
+  }
+  const tasks =
+    titles.length === 1 ? `"${titles[0]}"` : `${titles.length} tasks`;
+  if ("deleted" in change) {
+    return `Deleted ${tasks}`;
+  }
+  if ("column" in change) {
+    const { title } = COLUMNS.find(({ id }) => id === change.column)!;
+    return `Moved ${tasks} to "${title}"`;
+  }
+  if ("listId" in change) {
+    const list = lists.find(({ id }) => id === change.listId);
+    return list
+      ? `Moved ${tasks} to ${list.name}`
+      : `Removed the list of ${tasks}`;
+  }
+  const { dueDate } = change;
+  if (!dueDate) {
+    return `Removed the date of ${tasks}`;
+  }
+  const day =
+    dueDate === today
+      ? "today"
+      : isTomorrow(dueDate, today)
+        ? "tomorrow"
+        : formatDueDate(dueDate, today);
+  return `Moved ${tasks} to ${day}`;
+}
