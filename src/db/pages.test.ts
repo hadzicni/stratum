@@ -1,0 +1,282 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+
+import { buildPageTree, type PageNode, type PageTree } from "@/lib/page-tree";
+
+import { getDb } from "./index";
+import {
+  createPage,
+  deletePageForever,
+  getPage,
+  listPages,
+  listTrash,
+  movePage,
+  renamePage,
+  restorePage,
+  setPageFavorite,
+  setPageIcon,
+  trashPage,
+} from "./pages";
+import { pages, user } from "./schema";
+
+let userId: string;
+let otherUserId: string;
+
+const add = async (title: string, parentId: string | null = null) =>
+  (await createPage(userId, { title, parentId }))!;
+
+/** Writes a tree as text, such as "a(a1 a2) b". */
+const print = (tree: PageTree<PageNode>[]): string =>
+  tree
+    .map(({ title, children }) =>
+      children.length > 0 ? `${title}(${print(children)})` : title,
+    )
+    .join(" ");
+
+const printTree = async (id = userId) =>
+  print(buildPageTree(await listPages(id)));
+
+const trash = async (id = userId) =>
+  (await listTrash(id, "UTC")).map((page) => [page.title, page.pagesInside]);
+
+beforeEach(async () => {
+  await getDb().delete(user);
+  const users = await getDb()
+    .insert(user)
+    .values([
+      { name: "User", email: "user@example.com" },
+      { name: "Other", email: "other@example.com" },
+    ])
+    .returning({ id: user.id });
+  [userId, otherUserId] = users.map(({ id }) => id);
+});
+
+afterAll(async () => {
+  await getDb().$client.end();
+});
+
+describe("createPage", () => {
+  it("adds pages at the end, nested to any depth", async () => {
+    const a = await add("a");
+    await add("b");
+    let parent = await add("a1", a);
+    await add("a2", a);
+    for (let depth = 2; depth < 12; depth++) {
+      parent = await add(`${depth}`, parent);
+    }
+    expect(await printTree()).toBe(
+      "a(a1(2(3(4(5(6(7(8(9(10(11)))))))))) a2) b",
+    );
+  });
+
+  it("does not create a page in a missing or deleted page", async () => {
+    const a = await add("a");
+    await trashPage(userId, a);
+    expect(await createPage(userId, { parentId: a })).toBeNull();
+    expect(
+      await createPage(userId, { parentId: crypto.randomUUID() }),
+    ).toBeNull();
+  });
+});
+
+describe("renamePage", () => {
+  it("replaces only the title the caller knows", async () => {
+    const a = await add("a");
+    expect(await renamePage(userId, a, "b", "a")).toEqual({ status: "saved" });
+    expect(await renamePage(userId, a, "c", "a")).toEqual({
+      status: "conflict",
+      title: "b",
+    });
+    expect((await getPage(userId, a))?.title).toBe("b");
+    // Saving the same title twice is not a conflict.
+    expect(await renamePage(userId, a, "b", "a")).toEqual({ status: "saved" });
+    expect(await renamePage(userId, a, "c")).toEqual({ status: "saved" });
+  });
+
+  it("reports a page in the trash as missing", async () => {
+    const a = await add("a");
+    await trashPage(userId, a);
+    expect(await renamePage(userId, a, "b")).toEqual({ status: "missing" });
+  });
+});
+
+describe("movePage", () => {
+  let a: string, b: string, a1: string, a2: string, c: string;
+
+  beforeEach(async () => {
+    a = await add("a");
+    b = await add("b");
+    c = await add("c");
+    a1 = await add("a1", a);
+    a2 = await add("a2", a);
+  });
+
+  const move = (
+    id: string,
+    parentId: string | null,
+    beforeId: string | null = null,
+  ) => movePage(userId, id, { parentId, beforeId });
+
+  it("orders pages with the same parent", async () => {
+    expect(await move(c, null, a)).toBe(true);
+    expect(await printTree()).toBe("c a(a1 a2) b");
+    expect(await move(c, null)).toBe(true);
+    expect(await printTree()).toBe("a(a1 a2) b c");
+    expect(await move(a2, a, a1)).toBe(true);
+    expect(await printTree()).toBe("a(a2 a1) b c");
+  });
+
+  it("moves a page with everything inside it", async () => {
+    expect(await move(a, b)).toBe(true);
+    expect(await printTree()).toBe("b(a(a1 a2)) c");
+    expect(await move(a1, null, b)).toBe(true);
+    expect(await printTree()).toBe("a1 b(a(a2)) c");
+  });
+
+  it("refuses to move a page into itself", async () => {
+    await move(b, a1);
+    expect(await move(a, a)).toBe(false);
+    expect(await move(a, a1)).toBe(false);
+    expect(await move(a, b)).toBe(false);
+    expect(await move(a, null, a)).toBe(false);
+    expect(await printTree()).toBe("a(a1(b) a2) c");
+  });
+
+  it("refuses a target that does not exist there", async () => {
+    expect(await move(c, a, b)).toBe(false);
+    expect(await move(c, crypto.randomUUID())).toBe(false);
+    await trashPage(userId, b);
+    expect(await move(c, b)).toBe(false);
+    expect(await move(b, a)).toBe(false);
+    expect(await printTree()).toBe("a(a1 a2) c");
+  });
+
+  it("never nests two pages inside each other", async () => {
+    const results = await Promise.all([move(a, b), move(b, a)]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(await listPages(userId)).toHaveLength(5);
+    expect(await printTree()).toMatch(/^(a\(a1 a2 b\)|b\(a\(a1 a2\)\)) c$/);
+  });
+});
+
+describe("trash", () => {
+  it("takes the pages inside along and restores them", async () => {
+    const a = await add("a");
+    const a1 = await add("a1", a);
+    await add("a1x", a1);
+    await add("b");
+    await trashPage(userId, a);
+    expect(await printTree()).toBe("b");
+    expect(await trash()).toEqual([["a", 2]]);
+
+    await restorePage(userId, a);
+    expect(await printTree()).toBe("a(a1(a1x)) b");
+    expect(await trash()).toEqual([]);
+  });
+
+  it("keeps pages apart that were deleted before", async () => {
+    const a = await add("a");
+    const a1 = await add("a1", a);
+    await add("a2", a);
+    await trashPage(userId, a1);
+    await trashPage(userId, a);
+    expect(await trash()).toEqual([
+      ["a", 1],
+      ["a1", 0],
+    ]);
+    await restorePage(userId, a);
+    expect(await printTree()).toBe("a(a2)");
+    await restorePage(userId, a1);
+    expect(await printTree()).toBe("a(a1 a2)");
+  });
+
+  it("restores a page to the top level if its parent is deleted", async () => {
+    const a = await add("a");
+    const a1 = await add("a1", a);
+    await trashPage(userId, a1);
+    await trashPage(userId, a);
+    await restorePage(userId, a1);
+    expect(await printTree()).toBe("a1");
+  });
+
+  it("deletes for good only what was deleted together", async () => {
+    const a = await add("a");
+    const a1 = await add("a1", a);
+    await add("a2", a);
+    await trashPage(userId, a1);
+
+    await deletePageForever(userId, a);
+    expect(await printTree()).toBe("a(a2)");
+
+    await trashPage(userId, a);
+    await deletePageForever(userId, a);
+    expect(await trash()).toEqual([["a1", 0]]);
+    expect(await getDb().select().from(pages)).toHaveLength(1);
+  });
+});
+
+describe("page details", () => {
+  it("stores the icon and favorite", async () => {
+    const a = await add("a");
+    await setPageIcon(userId, a, "🪨");
+    await setPageFavorite(userId, a, true);
+    expect(await listPages(userId)).toMatchObject([
+      { icon: "🪨", favoritedAt: expect.any(Date) },
+    ]);
+    await setPageIcon(userId, a, null);
+    await setPageFavorite(userId, a, false);
+    expect(await listPages(userId)).toMatchObject([
+      { icon: null, favoritedAt: null },
+    ]);
+  });
+});
+
+describe("access by another user", () => {
+  it("does not see or change a page", async () => {
+    const a = await add("a");
+    const b = await add("b");
+    const before = await getDb().select().from(pages).orderBy(pages.title);
+
+    expect(await listPages(otherUserId)).toEqual([]);
+    expect(await getPage(otherUserId, a)).toBeUndefined();
+    expect(await createPage(otherUserId, { parentId: a })).toBeNull();
+    expect(await renamePage(otherUserId, a, "x")).toEqual({
+      status: "missing",
+    });
+    await setPageIcon(otherUserId, a, "🪨");
+    await setPageFavorite(otherUserId, a, true);
+    expect(
+      await movePage(otherUserId, a, { parentId: b, beforeId: null }),
+    ).toBe(false);
+    const own = (await createPage(otherUserId, { parentId: null }))!;
+    expect(
+      await movePage(otherUserId, own, { parentId: a, beforeId: null }),
+    ).toBe(false);
+    expect(
+      await movePage(otherUserId, own, { parentId: null, beforeId: a }),
+    ).toBe(false);
+    await trashPage(otherUserId, a);
+    await deletePageForever(otherUserId, own);
+    await getDb().delete(pages).where(eq(pages.id, own));
+
+    expect(await getDb().select().from(pages).orderBy(pages.title)).toEqual(
+      before,
+    );
+  });
+
+  it("does not see, restore or delete a page in the trash", async () => {
+    const a = await add("a");
+    await trashPage(userId, a);
+    expect(await trash(otherUserId)).toEqual([]);
+    await restorePage(otherUserId, a);
+    await deletePageForever(otherUserId, a);
+    expect(await trash()).toEqual([["a", 0]]);
+  });
+
+  it("cannot be nested across users in the database", async () => {
+    const a = await add("a");
+    await expect(
+      getDb().insert(pages).values({ userId: otherUserId, parentId: a }),
+    ).rejects.toThrow();
+  });
+});

@@ -10,10 +10,14 @@ import {
 } from "react";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
-import { deleteTaskAction, setTaskCompletedAction } from "@/app/actions";
+import {
+  deleteTaskAction,
+  restoreTaskAction,
+  setTaskCompletedAction,
+} from "@/app/actions";
 import { TaskEditForm } from "@/components/task-edit-form";
 import { TaskNotes } from "@/components/task-notes";
-import { useOfferUndo } from "@/components/undo-delete";
+import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
@@ -73,7 +77,10 @@ export function TaskItem({
   function handleDelete() {
     startDelete(async () => {
       await deleteTaskAction(id);
-      offerUndo({ id, title });
+      offerUndo({
+        message: `Deleted "${title}"`,
+        undo: () => restoreTaskAction(id),
+      });
     });
   }
 

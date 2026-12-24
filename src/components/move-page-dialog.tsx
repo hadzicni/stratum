@@ -1,0 +1,107 @@
+"use client";
+
+import { useState } from "react";
+import { CornerLeftUpIcon } from "lucide-react";
+
+import { PageIcon } from "@/components/page-icon";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  getAncestors,
+  getPageTitle,
+  getSubtreeIds,
+  listInTreeOrder,
+  type PageNode,
+} from "@/lib/page-tree";
+
+const optionClass =
+  "flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent focus-visible:-outline-offset-2 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+
+/** Lets the user pick the page that a page moves into. */
+export function MovePageDialog({
+  page,
+  pages,
+  open,
+  onOpenChange,
+  onMove,
+}: {
+  page: PageNode;
+  pages: PageNode[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMove: (parentId: string | null) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const excluded = getSubtreeIds(pages, page.id);
+  const word = query.trim().toLowerCase();
+  const targets = listInTreeOrder(pages).filter(
+    (target) =>
+      !excluded.has(target.id) &&
+      target.id !== page.parentId &&
+      getPageTitle(target).toLowerCase().includes(word),
+  );
+
+  function move(parentId: string | null) {
+    onMove(parentId);
+    onOpenChange(false);
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={() => setQuery("")}
+    >
+      <DialogContent title={`Move "${getPageTitle(page)}"`}>
+        <Input
+          aria-label="Search pages"
+          placeholder="Move into page"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+        />
+        <ul className="-mx-2 min-h-0 overflow-y-auto overscroll-contain">
+          {page.parentId && !word && (
+            <li>
+              <button
+                type="button"
+                className={optionClass}
+                onClick={() => move(null)}
+              >
+                <span className="grid size-5 place-items-center">
+                  <CornerLeftUpIcon />
+                </span>
+                Top level
+              </button>
+            </li>
+          )}
+          {targets.map((target) => {
+            const path = getAncestors(pages, target.id).map(getPageTitle);
+            return (
+              <li key={target.id}>
+                <button
+                  type="button"
+                  className={optionClass}
+                  onClick={() => move(target.id)}
+                >
+                  <PageIcon icon={target.icon} />
+                  <span className="truncate">{getPageTitle(target)}</span>
+                  {path.length > 0 && (
+                    <span className="ml-auto max-w-1/2 shrink-0 truncate text-sm text-muted-foreground">
+                      {path.join(" / ")}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+          {targets.length === 0 && (
+            <li className="px-2 py-1.5 text-muted-foreground">
+              {word ? "No page found." : "There is no other page to move into."}
+            </li>
+          )}
+        </ul>
+      </DialogContent>
+    </Dialog>
+  );
+}

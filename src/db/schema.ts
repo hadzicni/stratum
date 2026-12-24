@@ -2,7 +2,9 @@ import { sql } from "drizzle-orm";
 import {
   check,
   date,
+  foreignKey,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -39,6 +41,46 @@ export const lists = pgTable(
 );
 
 export type List = typeof lists.$inferSelect;
+
+export const pages = pgTable(
+  "pages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Unset for pages at the top level.
+    parentId: uuid("parent_id"),
+    title: text("title").notNull().default(""),
+    /** An emoji. */
+    icon: text("icon"),
+    // The order among the pages with the same parent.
+    position: integer("position").notNull().default(0),
+    favoritedAt: timestamp("favorited_at", { withTimezone: true }),
+    // Pages moved to the trash together share the same time.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    unique("pages_id_user_id_key").on(table.id, table.userId),
+    // Includes the user, so that a page can only be inside a page of its owner.
+    foreignKey({
+      name: "pages_parent_fk",
+      columns: [table.parentId, table.userId],
+      foreignColumns: [table.id, table.userId],
+    }).onDelete("cascade"),
+    check("pages_title_length", sql`char_length(${table.title}) <= 200`),
+    check(
+      "pages_icon_length",
+      sql`char_length(${table.icon}) between 1 and 16`,
+    ),
+    index("pages_user_id_parent_id_idx").on(table.userId, table.parentId),
+  ],
+);
+
+export type Page = typeof pages.$inferSelect;
 
 export const tasks = pgTable(
   "tasks",

@@ -6,6 +6,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
+import { UserPages } from "@/components/user-pages";
 import { ViewLinks, ViewNav } from "@/components/view-nav";
 
 export function AppSidebar() {
@@ -23,6 +24,9 @@ export function AppSidebar() {
       <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 pt-1 pb-6">
         <Suspense fallback={<ViewLinks />}>
           <ViewNav />
+        </Suspense>
+        <Suspense>
+          <UserPages />
         </Suspense>
         <Suspense>
           <UserLists />

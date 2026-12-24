@@ -1,0 +1,123 @@
+"use client";
+
+import { useState, type ReactElement } from "react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CornerUpRightIcon,
+  PencilIcon,
+  PlusIcon,
+  StarIcon,
+  StarOffIcon,
+  Trash2Icon,
+} from "lucide-react";
+
+import {
+  restorePageAction,
+  setPageFavoriteAction,
+  trashPageAction,
+} from "@/app/page-actions";
+import { MovePageDialog } from "@/components/move-page-dialog";
+import { useCreatePage } from "@/components/new-page";
+import { RenamePageDialog } from "@/components/rename-page-dialog";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/menu";
+import { useOfferUndo } from "@/components/undo";
+import type { PageSummary } from "@/db/pages";
+import { getPageTitle, getStepTarget, type MoveTarget } from "@/lib/page-tree";
+
+/** Everything that can be done with a page. */
+export function PageMenu({
+  page,
+  pages,
+  trigger,
+  onMove,
+  onAddInside,
+}: {
+  page: PageSummary;
+  pages: PageSummary[];
+  trigger: ReactElement;
+  onMove: (id: string, target: MoveTarget) => void;
+  /** Called when a page is created inside this one. */
+  onAddInside?: () => void;
+}) {
+  const [dialog, setDialog] = useState<"move" | "rename">();
+  const { createPage } = useCreatePage();
+  const offerUndo = useOfferUndo();
+  const up = getStepTarget(pages, page.id, "up");
+  const down = getStepTarget(pages, page.id, "down");
+  const favorite = page.favoritedAt !== null;
+
+  async function handleTrash() {
+    await trashPageAction(page.id);
+    offerUndo({
+      message: `Moved "${getPageTitle(page)}" to the trash`,
+      undo: () => restorePageAction(page.id),
+    });
+  }
+
+  return (
+    <>
+      <Menu>
+        <MenuTrigger render={trigger} />
+        <MenuContent>
+          <MenuItem
+            onClick={() => {
+              onAddInside?.();
+              createPage(page.id);
+            }}
+          >
+            <PlusIcon />
+            Add page inside
+          </MenuItem>
+          <MenuItem onClick={() => setDialog("rename")}>
+            <PencilIcon />
+            Rename
+          </MenuItem>
+          <MenuItem onClick={() => setPageFavoriteAction(page.id, !favorite)}>
+            {favorite ? <StarOffIcon /> : <StarIcon />}
+            {favorite ? "Remove from favorites" : "Add to favorites"}
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem disabled={!up} onClick={() => up && onMove(page.id, up)}>
+            <ArrowUpIcon />
+            Move up
+          </MenuItem>
+          <MenuItem
+            disabled={!down}
+            onClick={() => down && onMove(page.id, down)}
+          >
+            <ArrowDownIcon />
+            Move down
+          </MenuItem>
+          <MenuItem onClick={() => setDialog("move")}>
+            <CornerUpRightIcon />
+            Move to…
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem onClick={handleTrash}>
+            <Trash2Icon />
+            Move to trash
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <MovePageDialog
+        page={page}
+        pages={pages}
+        open={dialog === "move"}
+        onOpenChange={() => setDialog(undefined)}
+        onMove={(parentId) => onMove(page.id, { parentId, beforeId: null })}
+      />
+      <RenamePageDialog
+        page={page}
+        open={dialog === "rename"}
+        onOpenChange={() => setDialog(undefined)}
+      />
+    </>
+  );
+}
