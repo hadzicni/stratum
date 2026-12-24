@@ -1,16 +1,15 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageContent } from "@/components/editor/page-content";
 import { PageEditor } from "@/components/editor/page-editor";
 import { PageHeader } from "@/components/page-header";
 import { DateSync } from "@/components/date-sync";
-import { PageIcon } from "@/components/page-icon";
+import { PageTasksSummary } from "@/components/page-tasks-summary";
+import { PagesInside } from "@/components/pages-inside";
 import { TrashedPageNotice } from "@/components/trashed-page-notice";
 import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
 import { getTaskIds } from "@/lib/editor/task-ids";
-import { getPageTitle } from "@/lib/page-tree";
 import { getUserPage, getUserPages } from "@/lib/pages";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
@@ -40,40 +39,20 @@ export async function PageView({ id }: { id: string }) {
       <DateSync today={today} timeZone={storedTimeZone} />
       {deletedAt && <TrashedPageNotice id={id} />}
       <PageHeader page={page} pages={pages} readOnly={!!deletedAt} />
-      <div className="mt-5">
-        {deletedAt ? (
+      <PageTasksSummary tasks={tasks} today={today} />
+      {deletedAt ? (
+        <PageContent content={content} {...taskProps} />
+      ) : (
+        <PageEditor
+          id={id}
+          revision={revision}
+          content={content}
+          {...taskProps}
+        >
           <PageContent content={content} {...taskProps} />
-        ) : (
-          <PageEditor
-            id={id}
-            revision={revision}
-            content={content}
-            {...taskProps}
-          >
-            <PageContent content={content} {...taskProps} />
-          </PageEditor>
-        )}
-      </div>
-      {inside.length > 0 && (
-        <nav aria-label="Pages inside" className="mt-10">
-          <h2 className="mb-1 text-sm font-medium text-muted-foreground">
-            Pages inside
-          </h2>
-          <ul className="-mx-2">
-            {inside.map((child) => (
-              <li key={child.id}>
-                <Link
-                  href={`/pages/${child.id}`}
-                  className="flex items-center gap-2.5 rounded-md px-2 py-1.5 font-medium transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
-                >
-                  <PageIcon icon={child.icon} />
-                  <span className="truncate">{getPageTitle(child)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        </PageEditor>
       )}
+      {inside.length > 0 && <PagesInside id={id} pages={inside} />}
     </article>
   );
 }
