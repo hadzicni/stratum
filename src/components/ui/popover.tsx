@@ -13,16 +13,22 @@ function PopoverContent({
   className,
   label,
   anchor,
+  container,
+  initialFocus,
   finalFocus,
   children,
 }: Pick<ComponentProps<typeof PopoverPrimitive.Positioner>, "anchor"> &
-  Pick<ComponentProps<typeof PopoverPrimitive.Popup>, "finalFocus"> & {
+  Pick<ComponentProps<typeof PopoverPrimitive.Portal>, "container"> &
+  Pick<
+    ComponentProps<typeof PopoverPrimitive.Popup>,
+    "initialFocus" | "finalFocus"
+  > & {
     className?: string;
     label: string;
     children: ReactNode;
   }) {
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
         className="z-50"
         align="start"
@@ -32,6 +38,7 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           aria-label={label}
+          initialFocus={initialFocus}
           finalFocus={finalFocus}
           className={cn(popupClass, "p-3", className)}
         >

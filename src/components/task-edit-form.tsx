@@ -12,10 +12,16 @@ import { MAX_NOTES_LENGTH, type TaskInput } from "@/lib/task-input";
 type TaskEditFormProps = {
   task: Task;
   lists: List[];
+  today: string;
   onClose: () => void;
 };
 
-export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
+export function TaskEditForm({
+  task,
+  lists,
+  today,
+  onClose,
+}: TaskEditFormProps) {
   const errorId = useId();
   const [values, setValues] = useState<TaskInput>({
     title: task.title,
@@ -40,7 +46,11 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
       action={submit}
       className="space-y-2"
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
+        // An open calendar or select is outside, and closes by itself.
+        if (
+          event.key === "Escape" &&
+          event.currentTarget.contains(event.target as Node)
+        ) {
           onClose();
         }
       }}
@@ -48,6 +58,7 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
       <div className={composerClass}>
         <TaskFields
           lists={lists}
+          today={today}
           values={values}
           onChange={setValues}
           titleLabel="Task"

@@ -21,6 +21,7 @@ type TaskFormProps = {
 
 export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   const messageId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
   // Unset until the user picks a date, so the default follows `today`.
@@ -80,11 +81,17 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
   );
 
   return (
-    <form action={submit}>
+    <form
+      ref={formRef}
+      action={submit}
+      className="group/composer"
+      // Shows the details while they matter, also after a detour.
+      data-filled={title || pickedDate || pickedRepeat ? "" : undefined}
+    >
       <div
-        className={cn(composerClass, "group/composer relative")}
-        // Shows the details while they matter, also after a detour.
-        data-filled={title || pickedDate || pickedRepeat ? "" : undefined}
+        className={cn(composerClass, "relative outline-none")}
+        // Keeps the focus in Safari, which does not focus a clicked button.
+        tabIndex={-1}
       >
         {/* Announces the circle of the task that will be added. */}
         <span
@@ -93,6 +100,8 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
         />
         <TaskFields
           lists={lists}
+          today={today}
+          popupContainer={formRef}
           values={{ title, notes: "", dueDate, repeat, listId }}
           onChange={(values) => {
             setTitle(values.title);
@@ -110,7 +119,8 @@ export function TaskForm({ today, lists, currentListId }: TaskFormProps) {
           placeholder='Add a task, like "Call Anna tomorrow"'
           errorId={messageId}
           invalid={state.error !== undefined}
-          detailsClassName="hidden group-focus-within/composer:flex group-data-filled/composer:flex"
+          // Only out of sight, so that a closing calendar can return the focus.
+          detailsClassName="group-[:not(:focus-within,[data-filled])]/composer:sr-only"
         >
           <Button
             type="submit"

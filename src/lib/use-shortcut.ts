@@ -3,7 +3,10 @@ import { useEffect, useEffectEvent } from "react";
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
-    target.closest("input:not([type=checkbox]), textarea, select") !== null);
+    target.closest(
+      // A select finds its options by their first letters.
+      "input:not([type=checkbox]), textarea, [role=combobox], [role=listbox]",
+    ) !== null);
 
 /** Calls `onPress` when the key is pressed outside of text fields. */
 export function useShortcut(key: string, onPress: () => void) {

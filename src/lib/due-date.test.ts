@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatDueDate,
+  fromLocalDate,
   getDayParts,
   isTomorrow,
   parseDueDate,
+  toLocalDate,
 } from "./due-date";
 
 describe("parseDueDate", () => {
@@ -50,6 +52,19 @@ describe("getDayParts", () => {
       day: "1",
       rest: "Fri, Jan 2027",
     });
+  });
+});
+
+describe("toLocalDate and fromLocalDate", () => {
+  it("name the same day in the local time zone", () => {
+    const date = toLocalDate("2026-03-05");
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+      2026, 2, 5,
+    ]);
+    // Days on which clocks change, too.
+    for (const day of ["2026-03-29", "2026-10-25", "2000-01-01"]) {
+      expect(fromLocalDate(toLocalDate(day))).toBe(day);
+    }
   });
 });
 
