@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/hadzicni/stratum/compare/v0.8.0...v0.9.0) (2026-12-24)
+
+
+### Features
+
+* add folders for pages ([#100](https://github.com/hadzicni/stratum/issues/100)) ([26645e9](https://github.com/hadzicni/stratum/commit/26645e9484f933d377029b46b06ad7773ebd1950))
+* add your own statuses to the board ([#98](https://github.com/hadzicni/stratum/issues/98)) ([3e4e338](https://github.com/hadzicni/stratum/commit/3e4e33812df80d0af6313981293beabf63b12ba7))
+* create lists in a dialog ([#102](https://github.com/hadzicni/stratum/issues/102)) ([b6d40b9](https://github.com/hadzicni/stratum/commit/b6d40b9f53a87ef2e074d24767dd7d84651da942))
+* **lists:** add icons and a custom order ([#104](https://github.com/hadzicni/stratum/issues/104)) ([abc69a9](https://github.com/hadzicni/stratum/commit/abc69a9ab1d94bf936f7deb21186300c1f7d3721))
+* use lucide icons instead of emojis ([#103](https://github.com/hadzicni/stratum/issues/103)) ([c2b0dc5](https://github.com/hadzicni/stratum/commit/c2b0dc5c8d387bed3dbfa888f32a653cf029bc67))
+
 ## [0.8.0](https://github.com/hadzicni/stratum/compare/v0.7.0...v0.8.0) (2026-12-24)
 
 
