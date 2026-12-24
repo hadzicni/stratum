@@ -3,7 +3,13 @@ import { execFileSync } from "node:child_process";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatLog, getFrames, installLog, logRequestError } from "@/lib/log";
+import {
+  alignRequest,
+  formatLog,
+  getFrames,
+  installLog,
+  logRequestError,
+} from "@/lib/log";
 
 const SECRET = "what the user wrote";
 
@@ -173,6 +179,30 @@ describe("quiet-start.mjs", () => {
       { encoding: "utf8", env: { ...process.env, FORCE_COLOR: "0" } },
     );
     expect(output).toBe("- Localized\nReady for more\n1\n");
+  });
+});
+
+describe("alignRequest", () => {
+  it("puts a request and what belongs to it below the other lines", () => {
+    expect(alignRequest(" GET /login 200 in 18ms\n")).toBe(
+      "INFO  GET /login 200 in 18ms\n",
+    );
+    expect(alignRequest("  └─ ƒ addTask() in 5ms\n")).toBe(
+      "      └─ ƒ addTask() in 5ms\n",
+    );
+    expect(alignRequest(" │ GET https://example.com\n")).toBe(
+      "      │ GET https://example.com\n",
+    );
+  });
+
+  it("leaves everything else as it is", () => {
+    for (const text of [
+      "INFO  Stratum is ready\n",
+      "        at src/db/tasks.ts:26:4\n",
+      " Something else\n",
+    ]) {
+      expect(alignRequest(text)).toBe(text);
+    }
   });
 });
 

@@ -177,6 +177,15 @@ export function formatLog(
   ].join("\n");
 }
 
+/**
+ * While developing, Next.js writes a line for each request past the console, with a space
+ * in front, and what belongs to the request below it.
+ */
+export const alignRequest = (text: string): string =>
+  text
+    .replace(/^ (?=[A-Z]+ \/)/, `${"INFO".padEnd(5)} `)
+    .replace(/^ {1,2}(?=[│└])/, " ".repeat(6));
+
 type Held = { print: (request?: FailedRequest) => void };
 
 // Shared, because the development server loads this module again after a change.
@@ -234,6 +243,12 @@ export function installLog(): void {
         state.held.set(error, { print });
       }
     };
+  }
+  if (process.env.NODE_ENV === "development") {
+    const { stdout } = process;
+    const write = stdout.write.bind(stdout) as (...args: unknown[]) => boolean;
+    stdout.write = (text: unknown, ...rest: unknown[]) =>
+      write(typeof text === "string" ? alignRequest(text) : text, ...rest);
   }
   process.on("exit", () => state.held.forEach(({ print }) => print()));
 }
