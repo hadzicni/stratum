@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.11.0](https://github.com/hadzicni/stratum/compare/v0.10.0...v0.11.0) (2026-12-24)
+
+
+### Features
+
+* align the requests with the rest of the log while developing ([#133](https://github.com/hadzicni/stratum/issues/133)) ([839399d](https://github.com/hadzicni/stratum/commit/839399d2e53089971596ae729567067f847ff036))
+* copy the link to a page from its menu ([#140](https://github.com/hadzicni/stratum/issues/140)) ([e0f5035](https://github.com/hadzicni/stratum/commit/e0f503508b23561686a4885e711dd8709e82c6bf))
+* keep the app out of search engines and the frames of other sites ([#141](https://github.com/hadzicni/stratum/issues/141)) ([28987a3](https://github.com/hadzicni/stratum/commit/28987a3da2f82cd149796202d674774cd1b0ece5))
+* leave out what Next.js prints when the container starts ([#130](https://github.com/hadzicni/stratum/issues/130)) ([bd57d88](https://github.com/hadzicni/stratum/commit/bd57d88ae444bc74ea9090b52bd10fcc18c35312))
+* let people choose whether to stay signed in ([#136](https://github.com/hadzicni/stratum/issues/136)) ([3e0b9ba](https://github.com/hadzicni/stratum/commit/3e0b9ba583726be7b28a45dc3115382b0061d803))
+* make the log of the server readable and keep contents out of it ([#128](https://github.com/hadzicni/stratum/issues/128)) ([cf4cff2](https://github.com/hadzicni/stratum/commit/cf4cff21415de8336d1e3ccfa98eec40a1042847))
+* print only what matters when development starts ([#131](https://github.com/hadzicni/stratum/issues/131)) ([936d096](https://github.com/hadzicni/stratum/commit/936d0960ed58440337e0de501c7a16b548952911))
+* say what the server runs on and its database when it starts ([#132](https://github.com/hadzicni/stratum/issues/132)) ([455d033](https://github.com/hadzicni/stratum/commit/455d033a415b01e71c582a2ff551de9375a28210))
+* say when a page or task was last edited ([#138](https://github.com/hadzicni/stratum/issues/138)) ([98a7e85](https://github.com/hadzicni/stratum/commit/98a7e85ed335b211a12ba45803c2bf1495d95c94))
+* say when a page was saved ([#143](https://github.com/hadzicni/stratum/issues/143)) ([f78dcbd](https://github.com/hadzicni/stratum/commit/f78dcbdae72ad1ed4ad70b4c4d4717e7395514e6))
+* say when pages and tasks were created and completed ([#139](https://github.com/hadzicni/stratum/issues/139)) ([c7a6c73](https://github.com/hadzicni/stratum/commit/c7a6c733a3be1eed2449419c3eef13f8a81c51b9))
+* show a typed password with a button ([#137](https://github.com/hadzicni/stratum/issues/137)) ([01c3aa4](https://github.com/hadzicni/stratum/commit/01c3aa42a89bc4f7eda12cc21d7dacf7989dca10))
+* show what there is to know about a page next to its text ([#142](https://github.com/hadzicni/stratum/issues/142)) ([264d66e](https://github.com/hadzicni/stratum/commit/264d66e80cb30f8b9610f747e0f320ba849b257b))
+* **tasks:** keep deleted tasks in the trash ([#134](https://github.com/hadzicni/stratum/issues/134)) ([cfc8383](https://github.com/hadzicni/stratum/commit/cfc83835b67a969a36f9a34a5cc880fc568ad7a6))
+* **tasks:** show all completed tasks and filter them by list ([#135](https://github.com/hadzicni/stratum/issues/135)) ([347d98d](https://github.com/hadzicni/stratum/commit/347d98db31ffdc52987dea65555d224d6e1f50be))
+
+
+### Bug Fixes
+
+* show the hand over everything that can be clicked ([#144](https://github.com/hadzicni/stratum/issues/144)) ([fedd70f](https://github.com/hadzicni/stratum/commit/fedd70fa95a145aae1d15173caa748710dc0dd97))
+
 ## [0.10.0](https://github.com/hadzicni/stratum/compare/v0.9.0...v0.10.0) (2026-12-24)
 
 
