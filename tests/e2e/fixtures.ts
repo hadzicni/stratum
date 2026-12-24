@@ -32,10 +32,32 @@ export const userTest = test.extend<{ signedIn: void }>({
   ],
 });
 
+/**
+ * Does something until it has an effect. Right after a view was loaded, it can be seen
+ * but does not answer yet, for longer on a slow computer.
+ */
+export const insist = (
+  action: () => Promise<void>,
+  effect: () => Promise<void>,
+) =>
+  expect(async () => {
+    await action();
+    await effect();
+  }).toPass();
+
+/** Presses keys that open something, and returns it. */
+export async function openWith(page: Page, keys: string, name: string) {
+  const dialog = page.getByRole("dialog", { name });
+  await insist(
+    () => page.keyboard.press(keys),
+    () => expect(dialog).toBeVisible({ timeout: 2000 }),
+  );
+  return dialog;
+}
+
 /** Adds a task as a user would, from anywhere. */
 export async function addTask(page: Page, text: string) {
-  await page.keyboard.press("n");
-  const dialog = page.getByRole("dialog", { name: "New task" });
+  const dialog = await openWith(page, "n", "New task");
   await dialog.getByRole("textbox", { name: "Task" }).fill(text);
   await dialog.getByRole("button", { name: "Add task" }).click();
   await expect(dialog).toBeHidden();
@@ -45,8 +67,13 @@ export const getColumn = (page: Page, title: string) =>
   page.getByRole("region", { name: new RegExp(`^${title} \\d`) });
 
 export async function createPage(page: Page, title: string) {
-  await page.getByRole("button", { name: "New page", exact: true }).click();
-  await page.waitForURL(/\/pages\//);
+  await insist(
+    () =>
+      page
+        .getByRole("button", { name: "New page", exact: true })
+        .click({ timeout: 1000 }),
+    () => page.waitForURL(/\/pages\//, { timeout: 5000 }),
+  );
   await page.getByRole("textbox", { name: "Title" }).fill(title);
   await page.keyboard.press("Enter");
   const content = page.getByRole("textbox", { name: "Page content" });

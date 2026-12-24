@@ -22,7 +22,7 @@ export default defineConfig({
     contextOptions: { reducedMotion: "reduce" },
   },
   webServer: {
-    command: "node tests/e2e/start.ts",
+    command: "node tests/e2e/start.mts",
     url: `${URL}/api/health`,
     stdout: "pipe",
     env: { PORT: "3100", BETTER_AUTH_URL: URL },

@@ -2,6 +2,7 @@ import {
   createPage,
   expect,
   getColumn,
+  openWith,
   userTest as test,
   waitForSave,
 } from "./fixtures";
@@ -99,7 +100,7 @@ test("finds a page by its text", async ({ page }) => {
   await saved;
   await page.waitForLoadState("networkidle");
   await page.goto("/board");
-  await page.keyboard.press("ControlOrMeta+k");
+  await openWith(page, "ControlOrMeta+k", "Search and commands");
   await page.getByRole("combobox").fill("saffron");
   await page.getByRole("option", { name: /Recipes/ }).click();
   await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(

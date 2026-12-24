@@ -1,4 +1,10 @@
-import { addTask, expect, getColumn, userTest as test } from "./fixtures";
+import {
+  addTask,
+  expect,
+  getColumn,
+  openWith,
+  userTest as test,
+} from "./fixtures";
 
 test("drags a card to another column, where it stays", async ({ page }) => {
   await page.goto("/board");
@@ -47,7 +53,7 @@ test("keeps a new task that was typed when the click goes next to it", async ({
   page,
 }) => {
   await page.goto("/board");
-  await page.keyboard.press("n");
+  await openWith(page, "n", "New task");
   const title = page.getByRole("textbox", { name: "Task" });
   await title.fill("Call Anna");
   await page.mouse.click(5, 5);
@@ -59,8 +65,7 @@ test("repeats a task on the last day of every other month", async ({
   page,
 }) => {
   await page.goto("/board");
-  await page.keyboard.press("n");
-  const dialog = page.getByRole("dialog", { name: "New task" });
+  const dialog = await openWith(page, "n", "New task");
   await dialog.getByRole("textbox", { name: "Task" }).fill("Send the invoice");
   const repeat = dialog.getByRole("combobox", { name: "Repeat" });
   await repeat.click();
@@ -94,8 +99,11 @@ test("moves a task to another day of the week", async ({ page }) => {
     new Date(monday.getTime() + days * 86_400_000).toISOString().slice(0, 10);
   await page.goto(`/week?day=${toDate(0)}`);
   await addTask(page, "Call Anna");
-  const from = page.locator(`[data-date="${toDate(0)}"]`);
-  const to = page.locator(`[data-date="${toDate(1)}"]`);
+  // While the view loads, a hidden copy of it may be in the page too.
+  const getDay = (date: string) =>
+    page.locator(`[data-date="${date}"]`).filter({ visible: true });
+  const from = getDay(toDate(0));
+  const to = getDay(toDate(1));
   const box = (await from
     .getByText("Call Anna", { exact: true })
     .boundingBox())!;
