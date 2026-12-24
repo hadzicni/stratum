@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon } from "lucide-react";
 
-import { FormField } from "@/components/form-field";
+import { PasswordField } from "@/components/password-field";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { cn } from "@/lib/utils";
 
@@ -29,11 +29,10 @@ export function NewPasswordField({
   }, []);
 
   return (
-    <FormField
+    <PasswordField
       ref={field}
       label={label}
       name={name}
-      type="password"
       autoComplete="new-password"
       minLength={MIN_PASSWORD_LENGTH}
       onChange={measure}

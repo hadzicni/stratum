@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { FormField } from "@/components/form-field";
 import { NewPasswordField } from "@/components/new-password-field";
+import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,7 +48,7 @@ export function ChangePassword({ email }: { email: string }) {
   const findTyped = () =>
     [
       ...(formRef.current?.querySelectorAll<HTMLInputElement>(
-        "input[type=password]",
+        "[data-password]",
       ) ?? []),
     ].find(({ value }) => value);
 
@@ -116,17 +116,15 @@ export function ChangePassword({ email }: { email: string }) {
               hidden
               readOnly
             />
-            <FormField
+            <PasswordField
               label="Current password"
               name="current-password"
-              type="password"
               autoComplete="current-password"
             />
             <NewPasswordField label="New password" name="new-password" />
-            <FormField
+            <PasswordField
               label="Repeat new password"
               name="repeated-password"
-              type="password"
               autoComplete="new-password"
             />
             <p role="alert" className="text-sm text-destructive empty:hidden">
