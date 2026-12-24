@@ -31,9 +31,7 @@ export function ListHeader({
     return (
       <div className="mb-3 md:mb-2.5">
         <ListNameForm
-          asTitle
           name={name}
-          submitLabel="Save"
           save={async (newName) => {
             const result = await renameListAction(id, newName);
             if (!result.error) {

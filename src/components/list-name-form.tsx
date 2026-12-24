@@ -4,16 +4,11 @@ import { useActionState, useId } from "react";
 
 import type { SaveResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { describeFailure } from "@/lib/failure";
 import { MAX_LIST_NAME_LENGTH } from "@/lib/task-input";
-import { cn } from "@/lib/utils";
 
 type ListNameFormProps = {
-  /** Where the name is the title of the view, which it then looks like. */
-  asTitle?: boolean;
-  name?: string;
-  submitLabel: string;
+  name: string;
   /** Closes the form itself once the name is saved. */
   save: (name: string) => Promise<SaveResult>;
   onClose: () => void;
@@ -22,13 +17,8 @@ type ListNameFormProps = {
 // Keeps the entered name, because React resets the form after submitting.
 type FormState = SaveResult & { name?: string };
 
-export function ListNameForm({
-  asTitle,
-  name,
-  submitLabel,
-  save,
-  onClose,
-}: ListNameFormProps) {
+/** Renames a list in the place of its title, which it looks like. */
+export function ListNameForm({ name, save, onClose }: ListNameFormProps) {
   const errorId = useId();
   const [state, submit, pending] = useActionState(
     async (_: FormState, formData: FormData): Promise<FormState> => {
@@ -42,18 +32,6 @@ export function ListNameForm({
     { name },
   );
 
-  const field = {
-    name: "name",
-    "aria-label": "List name",
-    "aria-describedby": errorId,
-    "aria-invalid": state.error !== undefined || undefined,
-    autoComplete: "off",
-    autoFocus: true,
-    required: true,
-    maxLength: MAX_LIST_NAME_LENGTH,
-    defaultValue: state.name,
-  };
-
   return (
     <form
       action={submit}
@@ -64,34 +42,24 @@ export function ListNameForm({
         }
       }}
     >
-      <div
-        className={cn(
-          "flex flex-wrap gap-1.5",
-          asTitle && "flex-nowrap items-center gap-1",
-        )}
-      >
-        {asTitle ? (
-          // Only a line below it, so that the title stays in its place.
-          <input
-            {...field}
-            className="ml-1 h-8 min-w-0 flex-1 bg-transparent text-lg font-semibold tracking-tight shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)]"
-          />
-        ) : (
-          <Input {...field} className="h-9 min-w-40 flex-1" />
-        )}
-        <Button
-          type="submit"
-          size={asTitle ? "sm" : undefined}
-          disabled={pending}
-        >
-          {submitLabel}
+      <div className="flex items-center gap-1">
+        {/* Only a line below it, so that the title stays in its place. */}
+        <input
+          name="name"
+          aria-label="List name"
+          aria-describedby={errorId}
+          aria-invalid={state.error !== undefined || undefined}
+          autoComplete="off"
+          autoFocus
+          required
+          maxLength={MAX_LIST_NAME_LENGTH}
+          defaultValue={state.name}
+          className="ml-1 h-8 min-w-0 flex-1 bg-transparent text-lg font-semibold tracking-tight shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)]"
+        />
+        <Button type="submit" size="sm" disabled={pending}>
+          Save
         </Button>
-        <Button
-          variant="ghost"
-          size={asTitle ? "sm" : undefined}
-          onClick={onClose}
-          disabled={pending}
-        >
+        <Button variant="ghost" size="sm" onClick={onClose} disabled={pending}>
           Cancel
         </Button>
       </div>
