@@ -131,7 +131,7 @@ export function LoadingSettings() {
         {[3, 2, 2].map((count, section) => (
           <div
             key={section}
-            className="grid gap-x-10 gap-y-4 md:grid-cols-[13rem_minmax(0,1fr)]"
+            className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
           >
             <Bar className="my-1 h-4.5 w-24" />
             <div className="mb-7.5 grid grid-cols-3 gap-3">
