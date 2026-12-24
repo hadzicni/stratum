@@ -48,7 +48,7 @@ export const BUILT_IN_TEMPLATES: Template[] = [
   {
     id: "meeting",
     title: "Meeting",
-    icon: "🗒️",
+    icon: "notepad",
     content: doc(
       paragraph("Who is there, and what is it about?"),
       heading("Topics"),
@@ -62,7 +62,7 @@ export const BUILT_IN_TEMPLATES: Template[] = [
   {
     id: "trip",
     title: "Trip",
-    icon: "🧳",
+    icon: "luggage",
     content: doc(
       paragraph("Where to, when, and with whom?"),
       heading("Before leaving"),
@@ -77,11 +77,11 @@ export const BUILT_IN_TEMPLATES: Template[] = [
   {
     id: "project",
     title: "Project",
-    icon: "🎯",
+    icon: "target",
     content: doc(
       {
         type: "callout",
-        attrs: { icon: "💡" },
+        attrs: { icon: "idea" },
         content: [paragraph("How will I know that this is done?")],
       },
       heading("Next steps"),

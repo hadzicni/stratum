@@ -133,9 +133,11 @@ describe("a page as Markdown and back", () => {
     ],
     quote: [node("blockquote", [p("Someone said it."), p("Twice.")])],
     callout: [
-      node("callout", [p("Bring ", t("boots", "bold"), ".")], { icon: "🥾" }),
+      node("callout", [p("Bring ", t("boots", "bold"), ".")], {
+        icon: "hiking",
+      }),
       node("callout", [node("bulletList", [node("listItem", [p("A list")])])], {
-        icon: "⚠️",
+        icon: "warning",
       }),
     ],
     toggle: [
@@ -197,11 +199,20 @@ describe("a page as Markdown and back", () => {
   });
 
   it("keeps the title and the icon", () => {
-    const page = { title: "Trip to *Norway*", icon: "🏔️", content: null };
+    const page = { title: "Trip to *Norway*", icon: "luggage", content: null };
     const markdown = pageToMarkdown(page, nothing);
 
-    expect(markdown).toBe("# 🏔️ Trip to \\*Norway\\*\n");
+    expect(markdown).toBe(
+      "---\nicon: luggage\n---\n\n# Trip to \\*Norway\\*\n",
+    );
     expect(pageFromMarkdown(markdown, "file")).toEqual(page);
+  });
+
+  it("writes a callout as an alert, which other apps know", () => {
+    const callout = (icon: string) =>
+      write(doc(node("callout", [p("Slippery")], { icon })));
+    expect(callout("warning")).toBe("> [!WARNING]\n> Slippery\n");
+    expect(callout("hiking")).toBe("> [!hiking]\n> Slippery\n");
   });
 
   it("keeps a link to a page", () => {
@@ -301,12 +312,21 @@ describe("tasksToMarkdown", () => {
 
 describe("pageFromMarkdown", () => {
   it("takes the name of the file if there is no title", () => {
-    expect(pageFromMarkdown("## Packing\n\nBoots", "📚 Trip")).toEqual({
+    expect(pageFromMarkdown("## Packing\n\nBoots", "Trip")).toEqual({
       title: "Trip",
-      icon: "📚",
+      icon: null,
       content: doc(node("heading", [t("Packing")], { level: 2 }), p("Boots")),
     });
     expect(pageFromMarkdown("", "Empty").content).toBeNull();
+  });
+
+  it("knows only the icons that are here", () => {
+    const getIcon = (value: string) =>
+      pageFromMarkdown(`---\nicon: ${value}\n---\n# Trip\n`, "file").icon;
+    expect(getIcon("sailing-boat")).toBe("sailing-boat");
+    expect(getIcon("LiPlane")).toBeNull();
+    expect(getIcon("🧳")).toBeNull();
+    expect(pageFromMarkdown("# Trip\n\nicon: luggage", "file").icon).toBeNull();
   });
 
   it("leaves out the values of other apps at the start", () => {
@@ -321,7 +341,10 @@ describe("pageFromMarkdown", () => {
 
   it("turns alerts into callouts", () => {
     expect(read("> [!WARNING]\n> Slippery")).toEqual([
-      node("callout", [p("Slippery")], { icon: "⚠️" }),
+      node("callout", [p("Slippery")], { icon: "warning" }),
+    ]);
+    expect(read("> [!abstract]\n> Of another app")).toEqual([
+      node("callout", [p("Of another app")], { icon: "idea" }),
     ]);
   });
 

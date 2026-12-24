@@ -1,13 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { CheckIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { CheckIcon, MountainSnowIcon } from "lucide-react";
 
 import { getDayParts } from "@/lib/due-date";
 import { cn } from "@/lib/utils";
 import { getWeek, getWeekday } from "@/lib/week";
 
-type PreviewTask = { title: string; detail?: string; done?: boolean };
+type PreviewTask = { title: string; detail?: ReactNode; done?: boolean };
+
+const TRIP = (
+  <span className="flex items-center gap-1.5">
+    <MountainSnowIcon className="size-3.5 shrink-0" />
+    Trip to Norway
+  </span>
+);
 
 // The week before a trip.
 const DAYS = getWeek("2026-06-04");
@@ -22,15 +29,15 @@ const TASKS: PreviewTask[][] = [
   ],
   [{ title: "Buy a birthday present for Tom", done: true }],
   [
-    { title: "Book the ferry to Bergen", detail: "🏔️ Trip to Norway" },
+    { title: "Book the ferry to Bergen", detail: TRIP },
     { title: "Reply to Marta", detail: "Work" },
     { title: "Return the library books", done: true },
   ],
   [
     { title: "Send the slides", detail: "Work" },
-    { title: "Pack for the trail", detail: "🏔️ Trip to Norway" },
+    { title: "Pack for the trail", detail: TRIP },
   ],
-  [{ title: "Ask Anna for her tent", detail: "🏔️ Trip to Norway" }],
+  [{ title: "Ask Anna for her tent", detail: TRIP }],
   [{ title: "Finish the novel", detail: "Reading" }],
 ];
 const TODAY = 3;

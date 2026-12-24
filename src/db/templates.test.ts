@@ -70,12 +70,12 @@ afterAll(async () => {
 describe("saveTemplate", () => {
   it("keeps the page with its tasks as text", async () => {
     const page = await addWritten("Trip");
-    await setPageIcon(userId, page, "🧳");
+    await setPageIcon(userId, page, "luggage");
     const { id } = (await saveTemplate(userId, page))!;
     expect(await getTemplate(userId, id)).toEqual({
       id,
       title: "Trip",
-      icon: "🧳",
+      icon: "luggage",
       content: {
         type: "doc",
         content: [{ type: "task", attrs: { id: null, text: "pack" } }],

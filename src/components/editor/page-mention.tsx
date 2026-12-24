@@ -28,7 +28,7 @@ const MentionTitle = ({
     <PageIcon
       icon={icon}
       isFolder={isFolder}
-      className="absolute top-[0.05em] left-0 size-[1.2em] text-[0.95em] [&_svg]:size-[1em] [&_svg]:text-muted-foreground"
+      className="absolute top-[0.05em] left-0 size-[1.2em] [&_svg]:size-[0.95em] [&_svg]:text-muted-foreground"
     />
     {children}
   </span>

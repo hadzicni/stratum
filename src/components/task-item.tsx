@@ -433,7 +433,7 @@ export function TaskItem({
                     board ? "min-w-4.5" : "min-w-10",
                   )}
                 >
-                  <PageIcon icon={page.icon} className="text-sm" />
+                  <PageIcon icon={page.icon} />
                   <span
                     className={cn(
                       "truncate",

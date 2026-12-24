@@ -134,7 +134,7 @@ describe("planImport", () => {
     };
     const archive = createArchive({
       pages: [
-        { ...page, id: "a", title: "Trip", icon: "🏔️" },
+        { ...page, id: "a", title: "Trip", icon: "luggage" },
         { ...page, id: "b", title: "Budget: 1/2", parentId: "a" },
       ],
       templates: [{ title: "Week", icon: null, content: { type: "doc" } }],
@@ -147,7 +147,7 @@ describe("planImport", () => {
     const { pages } = await plan({ ...archive, "tasks.md": "# Tasks" });
 
     expect(print(pages)).toBe("Trip(Budget: 1/2)");
-    expect(pages[0].icon).toBe("🏔️");
+    expect(pages[0].icon).toBe("luggage");
   });
 
   it("reads the only folder of an export again, and links to it", async () => {

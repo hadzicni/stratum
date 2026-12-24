@@ -30,7 +30,8 @@ import {
 import { parseDueDate } from "@/lib/due-date";
 import { parsePageContent } from "@/lib/editor/content";
 import { MAX_IMPORT_FILES } from "@/lib/markdown/import-limits";
-import { parseEmoji, parsePageTitle } from "@/lib/page-input";
+import { findPageIcon } from "@/lib/page-icons";
+import { parsePageTitle } from "@/lib/page-input";
 import { getToday } from "@/lib/request-date";
 import { getUser, requireUser } from "@/lib/session";
 import { isId, parseTask, type TaskInput } from "@/lib/task-input";
@@ -183,20 +184,18 @@ export async function addPageTaskAction(
   return task ? { task } : { error: "This page was deleted." };
 }
 
-/** Sets the emoji of a page, or removes it. */
+/** Sets the icon of a page, or removes it. */
 export async function setPageIconAction(
   id: string,
   icon: string | null,
-): Promise<{ error?: string }> {
+): Promise<void> {
   const user = await requireUser();
   requireId(id);
-  const emoji = icon === null ? null : parseEmoji(icon);
-  if (icon !== null && !emoji) {
-    return { error: "Enter a single emoji." };
+  if (icon !== null && !findPageIcon(icon)) {
+    throw new Error("Invalid icon.");
   }
-  await setPageIcon(user.id, id, emoji);
+  await setPageIcon(user.id, id, icon);
   refresh();
-  return {};
 }
 
 export async function setPageFavoriteAction(

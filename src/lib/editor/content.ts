@@ -7,7 +7,7 @@ import {
   MAX_LIST_START,
 } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
-import { parseEmoji } from "@/lib/page-input";
+import { findPageIcon } from "@/lib/page-icons";
 import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
 
 /** The size of a page as JSON, about 100 printed pages of text. */
@@ -39,7 +39,7 @@ const CHECKS: Record<string, AttributeCheck> = {
     language === null ||
     (typeof language === "string" && /^[\w#+.-]{1,40}$/.test(language)),
   taskItem: ({ checked }) => typeof checked === "boolean",
-  callout: ({ icon }) => typeof icon === "string" && parseEmoji(icon) === icon,
+  callout: ({ icon }) => findPageIcon(icon) !== undefined,
   toggle: ({ open }) => typeof open === "boolean",
   tableCell: isCell,
   tableHeader: isCell,

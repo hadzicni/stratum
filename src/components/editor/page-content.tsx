@@ -8,6 +8,7 @@ import { StaticCode } from "@/components/editor/static-code";
 import { StaticToggle } from "@/components/editor/static-toggle";
 import { TaskMentionLink } from "@/components/editor/task-mention";
 import { TaskItem } from "@/components/task-item";
+import { CalloutIcon } from "@/components/editor/callout";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { cn } from "@/lib/utils";
 
@@ -103,7 +104,9 @@ export function PageContent({
               ),
               callout: ({ node, children }) => (
                 <div data-callout="">
-                  <span data-callout-icon="">{node.attrs.icon}</span>
+                  <span data-callout-icon="">
+                    <CalloutIcon icon={node.attrs.icon} />
+                  </span>
                   <div data-callout-content="">{children}</div>
                 </div>
               ),

@@ -15,13 +15,11 @@ import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 
 import { schema } from "@/lib/editor/content";
-import { CALLOUT_ICON, HEADING_LEVELS } from "@/lib/editor/extensions";
+import { HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
-import {
-  MAX_PAGE_TITLE_LENGTH,
-  normalizeTitle,
-  parseEmoji,
-} from "@/lib/page-input";
+import { fromAlert } from "@/lib/markdown/alerts";
+import { findPageIcon } from "@/lib/page-icons";
+import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/page-input";
 
 export type ImportedPage = {
   title: string;
@@ -47,15 +45,13 @@ export function pageFromMarkdown(
   name: string,
   context: Context = {},
 ): ImportedPage {
-  const { children } = readMarkdown(withoutFrontMatter(source), {
+  const { icon, text } = splitFrontMatter(source);
+  const { children } = readMarkdown(text, {
     extensions: [gfm()],
     mdastExtensions: [gfmFromMarkdown()],
   }) satisfies Root;
   const [first] = children;
   const hasTitle = first?.type === "heading" && first.depth === 1;
-  const { icon, rest } = splitIcon(
-    normalizeTitle(hasTitle ? getPlainText(first) : name),
-  );
   const content = toBlocks(hasTitle ? children.slice(1) : children, {
     ...context,
     definitions: new Map(
@@ -66,7 +62,7 @@ export function pageFromMarkdown(
     above: hasTitle ? 1 : 0,
   });
   return {
-    title: truncate(rest),
+    title: truncate(normalizeTitle(hasTitle ? getPlainText(first) : name)),
     icon,
     content: content.length > 0 ? { type: "doc", content } : null,
   };
@@ -75,17 +71,20 @@ export function pageFromMarkdown(
 const truncate = (title: string) =>
   [...title].slice(0, MAX_PAGE_TITLE_LENGTH).join("");
 
-/** Other apps keep their own values between two lines of dashes at the start. */
-const withoutFrontMatter = (source: string) =>
-  source
-    .replace(/^\uFEFF/, "")
-    .replace(/^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/, "");
-
-/** Finds an emoji and a space at the start of a text. */
-function splitIcon(value: string): { icon: string | null; rest: string } {
-  const [start] = value.split(" ", 1);
-  const icon = parseEmoji(start);
-  return { icon, rest: icon ? value.slice(start.length).trimStart() : value };
+/** Takes off the values between two lines of dashes at the start, and finds the icon there. */
+function splitFrontMatter(source: string): {
+  icon: string | null;
+  text: string;
+} {
+  const text = source.replace(/^\uFEFF/, "");
+  const [values = ""] =
+    /^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/.exec(text) ?? [];
+  const icon = /^icon:[ \t]*([a-z-]+)[ \t]*\r?$/m.exec(values)?.[1];
+  return {
+    // Other apps have icons of their own.
+    icon: findPageIcon(icon)?.id ?? null,
+    text: text.slice(values.length),
+  };
 }
 
 const getPlainText = (node: Nodes): string =>
@@ -385,15 +384,7 @@ function toItem(
   };
 }
 
-const ALERTS: Record<string, string> = {
-  note: CALLOUT_ICON,
-  tip: CALLOUT_ICON,
-  important: "❗",
-  warning: "⚠️",
-  caution: "🛑",
-};
-
-/** A quote that starts with an emoji, or with a word such as "[!NOTE]", is a callout. */
+/** A quote that starts with a word such as "[!NOTE]" is a callout. */
 function toQuote([first, ...rest]: JSONContent[]): JSONContent {
   const quote = { type: "blockquote", content: [first, ...rest] };
   const [start, ...after] = first.content ?? [];
@@ -401,26 +392,15 @@ function toQuote([first, ...rest]: JSONContent[]): JSONContent {
     return quote;
   }
   const value = start.text!;
-  const alert = /^\[!(\w+)\]\s*/.exec(value);
-  const { icon, rest: remaining } = splitIcon(value);
-  const callout = alert
-    ? {
-        icon: ALERTS[alert[1].toLowerCase()] ?? CALLOUT_ICON,
-        text: value.slice(alert[0].length),
-      }
-    : icon
-      ? { icon, text: remaining }
-      : undefined;
-  if (!callout) {
+  const alert = /^\[!([\w-]+)\]\s*/.exec(value);
+  if (!alert) {
     return quote;
   }
-  const line = [
-    ...(callout.text ? [{ type: "text", text: callout.text }] : []),
-    ...after,
-  ];
+  const text = value.slice(alert[0].length);
+  const line = [...(text ? [{ type: "text", text }] : []), ...after];
   return {
     type: "callout",
-    attrs: { icon: callout.icon },
+    attrs: { icon: fromAlert(alert[1]) },
     content:
       line.length > 0 || rest.length === 0 ? [paragraph(line), ...rest] : rest,
   };

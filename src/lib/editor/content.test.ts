@@ -106,7 +106,7 @@ describe("parsePageContent", () => {
       { type: "horizontalRule" },
       {
         type: "callout",
-        attrs: { icon: "⚠️" },
+        attrs: { icon: "warning" },
         content: [paragraph(text("Careful"))],
       },
       {
@@ -158,7 +158,8 @@ describe("parsePageContent", () => {
     { type: "heading", attrs: { level: 7 } },
     { type: "heading", attrs: { level: "1 onclick" } },
     { type: "callout", attrs: { icon: "<b>" }, content: [paragraph()] },
-    { type: "callout", attrs: { icon: "⚠️" } },
+    { type: "callout", attrs: { icon: null }, content: [paragraph()] },
+    { type: "callout", attrs: { icon: "warning" } },
     { type: "codeBlock", attrs: { language: '"><script>' } },
     { type: "task", attrs: { id: "1" } },
     { type: "task", attrs: { id: null, text: { length: 1 } } },

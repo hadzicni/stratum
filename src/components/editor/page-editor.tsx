@@ -17,6 +17,7 @@ import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 import { savePageContentAction } from "@/app/page-actions";
 import { BlockHandle } from "@/components/editor/block-handle";
 import { BlockMotion } from "@/components/editor/block-motion";
+import { CalloutWithView } from "@/components/editor/callout";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
@@ -72,9 +73,12 @@ const moveWithKeyboard =
 const extensions = [
   ...contentExtensions.map(
     (extension) =>
-      [TaskBlockWithView, PageMentionWithView, TaskMentionWithView].find(
-        ({ name }) => name === extension.name,
-      ) ?? extension,
+      [
+        CalloutWithView,
+        TaskBlockWithView,
+        PageMentionWithView,
+        TaskMentionWithView,
+      ].find(({ name }) => name === extension.name) ?? extension,
   ),
   linkQuery.extension,
   slashQuery.extension,

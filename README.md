@@ -15,8 +15,7 @@ version with what is new in it, the source code and the shortcuts.
 After an update, a small card says so once, on whichever device comes first, and opens
 the list of what is new. A tab that was open during the update offers to reload.
 
-Pages have a title and an emoji as icon and can contain any number of other
-pages. The sidebar shows them as a tree, where they can be dragged to another
+Pages have a title and an icon and can contain any number of other pages. The sidebar shows them as a tree, where they can be dragged to another
 place; the menu next to each page does the same by keyboard and on a phone.
 Folders keep pages together. A folder has a name but no text, and can contain pages and other
 folders. A click on it in the sidebar folds it, and "Open" in its menu shows what is inside.
@@ -28,7 +27,8 @@ the trash until they are restored or deleted for good.
 
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
 the profile saves an archive with all pages in folders, the templates, and the tasks as
-Markdown and JSON, together with the picture of the user. "Import" next to it makes pages of Markdown files, folders and archives,
+Markdown and JSON, together with the picture of the user. In Markdown, the icon of a page is
+a value above its title, which an import reads again. "Import" next to it makes pages of Markdown files, folders and archives,
 such as those of other apps, which can also be dropped into the profile.
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,

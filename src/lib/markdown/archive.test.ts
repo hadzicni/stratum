@@ -62,7 +62,7 @@ describe("createArchive", () => {
     const files = createArchive({
       ...empty,
       pages: [
-        page("a", "Trip", { icon: "🏔️" }),
+        page("a", "Trip", { icon: "luggage" }),
         page("b", "Trip"),
         page("a1", "Budget", { parentId: "a", content: mention("b") }),
         page("n", "December 24, 2026", { day: "2026-12-24" }),
@@ -71,7 +71,7 @@ describe("createArchive", () => {
     });
 
     expect(files).toEqual({
-      "pages/Trip.md": "# 🏔️ Trip\n",
+      "pages/Trip.md": "---\nicon: luggage\n---\n\n# Trip\n",
       "pages/Trip 2.md": "# Trip\n",
       "pages/Trip/Budget.md": "# Budget\n\n[Trip](../Trip%202.md)\n",
       "pages/Days/2026-12-24.md": "# December 24, 2026\n",
