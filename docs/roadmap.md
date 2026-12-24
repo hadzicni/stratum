@@ -143,7 +143,7 @@ stays neutral. Depth, type and spacing do the work.
       strip.
 - [x] **Tables:** a block with rows and columns, which are added, moved and removed by
       mouse, keyboard and on a phone. A wide table scrolls inside the page.
-- [ ] **Colored code:** a code block has a language and shows it in quiet colors that fit
+- [x] **Colored code:** a code block has a language and shows it in quiet colors that fit
       both themes.
 
 ## 5. Navigation
@@ -249,3 +249,6 @@ stays neutral. Depth, type and spacing do the work.
   always the first row, also after another one was moved there.
 - The keys that move a block move the row or column inside a table, and at its edge the
   whole table.
+- Code has only four colors and a gray one for comments, about half as strong as those of
+  the days, so that no one takes them for a day. A language is never guessed: it is chosen,
+  or typed after the three backticks.

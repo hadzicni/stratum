@@ -4,6 +4,7 @@ import {
   Node,
   type Extensions,
 } from "@tiptap/core";
+import { CodeBlock } from "@tiptap/extension-code-block";
 import { Heading } from "@tiptap/extension-heading";
 import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
 import { Link } from "@tiptap/extension-link";
@@ -11,6 +12,7 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
+import { getLanguageName } from "@/lib/editor/languages";
 import { isSafeLink, parseLink } from "@/lib/editor/links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
@@ -36,6 +38,20 @@ const PageHeading = Heading.extend({
   renderHTML({ node }) {
     const { level } = node.attrs;
     return [`h${level + 1}`, { "data-heading": level }, 0];
+  },
+});
+
+/** Code that shows the name of its language. */
+const Code = CodeBlock.extend({
+  renderHTML({ node, HTMLAttributes }) {
+    const { language } = node.attrs;
+    return [
+      "pre",
+      mergeAttributes(HTMLAttributes, {
+        "data-language": getLanguageName(language),
+      }),
+      ["code", { class: language && `language-${language}` }, 0],
+    ];
   },
 });
 
@@ -237,6 +253,7 @@ export const TaskMention = createMention("taskMention", "data-linked-task");
  */
 export const contentExtensions: Extensions = [
   StarterKit.configure({
+    codeBlock: false,
     heading: false,
     horizontalRule: false,
     link: false,
@@ -245,6 +262,7 @@ export const contentExtensions: Extensions = [
     dropcursor: false,
   }),
   PageHeading.configure({ levels: [...HEADING_LEVELS] }),
+  Code,
   Divider,
   PageLink.configure({
     openOnClick: false,

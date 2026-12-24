@@ -12,6 +12,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  CodeIcon,
   CopyPlusIcon,
   GripVerticalIcon,
   PlusIcon,
@@ -51,6 +52,7 @@ import {
   moveBlock,
   moveBlockByStep,
 } from "@/lib/editor/move-block";
+import { LanguageItems } from "@/components/editor/language-items";
 import { cn, isTouch } from "@/lib/utils";
 
 /** Where the handle is, and the block it belongs to. */
@@ -439,6 +441,18 @@ export function BlockHandle({ editor }: { editor: Editor }) {
                     </MenuItem>
                   ))}
                 </Submenu>
+                {block && node.type.name === "codeBlock" && (
+                  <Submenu
+                    label={
+                      <>
+                        <CodeIcon />
+                        Language
+                      </>
+                    }
+                  >
+                    <LanguageItems editor={editor} pos={block.pos} />
+                  </Submenu>
+                )}
                 <MenuSeparator />
               </>
             )}

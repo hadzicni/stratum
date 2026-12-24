@@ -28,6 +28,8 @@ import {
 import { PageOutline } from "@/components/editor/page-outline";
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
+import { CodeColors } from "@/components/editor/code-colors";
+import { CodeControls } from "@/components/editor/code-controls";
 import { TableControls } from "@/components/editor/table-controls";
 import {
   applyTableChange,
@@ -42,6 +44,7 @@ import { linkQuery } from "@/lib/editor/link-menu";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
 import { replaceContent } from "@/lib/editor/replace-content";
 import { slashQuery } from "@/lib/editor/slash-menu";
+import { CodeKeys } from "@/lib/editor/code-keys";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
 import { announcePageChange } from "@/lib/page-changes";
 import { useAutosave } from "@/lib/use-autosave";
@@ -77,6 +80,8 @@ const extensions = [
   CurrentCell,
   TablePaste,
   TableKeys.configure({ apply: applyTableChange }),
+  CodeColors,
+  CodeKeys,
   CrossedOut,
   Selection,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),
@@ -262,6 +267,7 @@ export function PageEditor({
             <LinkMenu editor={editor} pageId={id} />
             <FormatToolbar editor={editor} />
             <BlockHandle editor={editor} />
+            <CodeControls editor={editor} />
             <TableControls editor={editor} />
             <CalloutIconPicker editor={editor} />
           </>

@@ -26,9 +26,10 @@ keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and `Alt+F
 the formatting. `Cmd+Enter` folds or unfolds a toggle, and `Tab` moves the line below
 one into it. In a table, `Tab` leads to the next cell and adds a row after the last one.
 The handles at its edge move a row or column and open a menu for it, the "+" next to it
-adds one, and by keyboard `Alt+Shift` with an arrow and `Cmd+/` do the same. Changes
-save themselves. If a page was changed somewhere else in the meantime, Stratum asks
-which version to keep.
+adds one, and by keyboard `Alt+Shift` with an arrow and `Cmd+/` do the same. Code is
+shown in the colors of its language, which is chosen at its corner or typed as in
+"```ts", and `Tab` indents it. Changes save themselves. If a page was changed somewhere
+else in the meantime, Stratum asks which version to keep.
 
 Type `[[` and a name to link to a task or another page, or to create the page. The link
 always shows the current title, and that of a task also completes and opens it. A page lists at its end which pages link to it.
