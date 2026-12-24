@@ -1,5 +1,7 @@
 import { CommandMenu } from "@/components/command-menu-dialog";
+import { GoToKeys } from "@/components/go-to-keys";
 import { NewTaskDialog } from "@/components/new-task-dialog";
+import { ShortcutsDialog } from "@/components/shortcuts";
 import { listLists } from "@/db/lists";
 import { getUserPages } from "@/lib/pages";
 import { getToday } from "@/lib/request-date";
@@ -17,6 +19,8 @@ export async function UserDialogs() {
     <>
       <CommandMenu pages={pages} lists={lists} today={today} />
       <NewTaskDialog lists={lists} today={today} />
+      <ShortcutsDialog />
+      <GoToKeys pages={pages} />
     </>
   );
 }

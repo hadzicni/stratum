@@ -150,8 +150,8 @@ stays neutral. Depth, type and spacing do the work.
 
 - [x] **Command menu:** it also changes the status and the date of a found task, moves
       pages and switches the theme. Recent things come first.
-- [ ] **All shortcuts:** `?` shows them, grouped by view, and only those that exist.
-- [ ] **Go to a view:** `g` followed by a letter opens board, week, month and pages.
+- [x] **All shortcuts:** `?` shows them, grouped by view, and only those that exist.
+- [x] **Go to a view:** `g` followed by a letter opens board, week, month and pages.
 - [ ] **Preview of links:** resting on a link to a page shows its beginning. It also
       works by keyboard focus.
 
@@ -256,3 +256,6 @@ stays neutral. Depth, type and spacing do the work.
   one level deeper, and `Esc` leads back one level. A date is typed as in a new task.
   What is recent is remembered in the browser only, also views and commands, but a name
   that starts with what was typed still comes first.
+- There is no view of all pages, so `g` and `p` open the page that was open last, and
+  pressing it again leads back to the one before. Someone who waits after `g` sees the
+  letters.

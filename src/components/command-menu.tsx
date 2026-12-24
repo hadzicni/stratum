@@ -6,10 +6,11 @@ import {
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
 } from "react";
+
+import { useIsApple } from "@/lib/use-is-apple";
 
 type State = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -62,11 +63,8 @@ export function useOpenOnClick() {
   };
 }
 
-const subscribe = () => () => {};
-const isApple = () => /mac|iphone|ipad/i.test(navigator.userAgent);
-
 export function CommandMenuHint() {
-  const apple = useSyncExternalStore(subscribe, isApple, () => undefined);
+  const apple = useIsApple();
   return (
     <kbd
       aria-hidden="true"

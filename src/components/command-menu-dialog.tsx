@@ -8,6 +8,7 @@ import {
   CheckCheckIcon,
   CirclePlusIcon,
   FilePlusIcon,
+  KeyboardIcon,
   LayersIcon,
   ListIcon,
   MoonIcon,
@@ -40,6 +41,7 @@ import { HighlightedText } from "@/components/highlighted-text";
 import { useCreatePage } from "@/components/new-page";
 import { useNewTask } from "@/components/new-task";
 import { PageIcon } from "@/components/page-icon";
+import { useShortcuts } from "@/components/shortcuts";
 import { TaskIcon } from "@/components/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
@@ -148,6 +150,7 @@ function Menu({
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
   const newTask = useNewTask();
+  const shortcuts = useShortcuts();
   const { openDayNote } = useOpenDayNote();
   const { resolvedTheme, systemTheme, theme } = useTheme();
   const setTheme = useSetTheme();
@@ -408,6 +411,14 @@ function Menu({
       run() {
         close();
         setTheme(getToggledTheme(resolvedTheme, systemTheme));
+      },
+    },
+    {
+      name: "Keyboard shortcuts",
+      icon: KeyboardIcon,
+      run() {
+        close();
+        shortcuts.setOpen(true);
       },
     },
     ...(theme === "system"
