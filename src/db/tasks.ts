@@ -148,6 +148,20 @@ export async function countTasksAfter(
   return result;
 }
 
+/** Lists the tasks with some IDs. */
+export async function listTasks(
+  userId: string,
+  ids: string[],
+): Promise<ListedTask[]> {
+  return ids.length === 0
+    ? []
+    : getDb()
+        .select(listedTask)
+        .from(tasks)
+        .leftJoin(pages, eq(pages.id, tasks.pageId))
+        .where(and(visibleTo(userId), inArray(tasks.id, ids)));
+}
+
 /** Lists the open tasks due until a date, also those from long ago. */
 export async function listOpenTasksUntil(
   userId: string,

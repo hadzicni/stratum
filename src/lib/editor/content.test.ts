@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MAX_CONTENT_LENGTH, parsePageContent } from "./content";
-import { getLinkedPageIds, getTaskIds } from "./block-ids";
+import { getLinkedPageIds, getLinkedTaskIds, getTaskIds } from "./block-ids";
 
 const text = (value: string, marks?: object[]) => ({
   type: "text",
@@ -14,7 +14,7 @@ const parse = (...content: object[]) =>
 const ID = "00000000-0000-4000-8000-000000000001";
 const invalid = { error: expect.any(String) };
 
-describe("getLinkedPageIds", () => {
+describe("getLinkedPageIds and getLinkedTaskIds", () => {
   it("finds links to pages anywhere, each once", () => {
     const link = { type: "pageMention", attrs: { id: ID, title: "Budget" } };
     const content = {
@@ -26,17 +26,28 @@ describe("getLinkedPageIds", () => {
       ],
     };
     expect(getLinkedPageIds(content)).toEqual([ID]);
+    expect(getLinkedTaskIds(content)).toEqual([]);
     expect(getLinkedPageIds(null)).toEqual([]);
   });
 
-  it("refuses links without a page", () => {
+  it("tells links to tasks from the tasks of the page", () => {
+    const link = { type: "taskMention", attrs: { id: ID, title: "Pack" } };
+    const content = { type: "doc", content: [paragraph(link)] };
+    expect(getLinkedTaskIds(content)).toEqual([ID]);
+    expect(getTaskIds(content)).toEqual([]);
+    expect(parse(paragraph(link))).toMatchObject({ content });
+  });
+
+  it("refuses links without a page or task", () => {
     for (const attrs of [
       { id: null, title: "" },
       { id: "x", title: "" },
       { id: ID, title: 1 },
       { id: ID, title: "a".repeat(201) },
     ]) {
-      expect(parse(paragraph({ type: "pageMention", attrs }))).toEqual(invalid);
+      for (const type of ["pageMention", "taskMention"]) {
+        expect(parse(paragraph({ type, attrs }))).toEqual(invalid);
+      }
     }
   });
 });

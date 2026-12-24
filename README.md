@@ -23,8 +23,8 @@ menu. By keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu a
 `Alt+F10` leads to the formatting. Changes save themselves. If a page was
 changed somewhere else in the meantime, Stratum asks which version to keep.
 
-Type `[[` and a name to link to another page, or to create it. The link always shows the
-current title. A page lists at its end which pages link to it.
+Type `[[` and a name to link to a task or another page, or to create the page. The link
+always shows the current title, and that of a task also completes and opens it. A page lists at its end which pages link to it.
 
 A task in a page is a full task. It also appears in the views
 below, with a link to its page. Removing it from the page deletes it, and undoing

@@ -132,7 +132,7 @@ stays neutral. Depth, type and spacing do the work.
       current icon and title, also after renaming, and says so if the page is in the
       trash.
 - [x] **Linked from:** a page lists the pages that link to it.
-- [ ] **Links to tasks:** a page can mention a task that exists. It shows the status and
+- [x] **Links to tasks:** a page can mention a task that exists. It shows the status and
       opens the task dialog.
 - [ ] **Toggle block:** a line that folds and unfolds the blocks inside it. It is found
       with `/` and by the search.
@@ -231,3 +231,5 @@ stays neutral. Depth, type and spacing do the work.
 - A link to a page stores its ID, and the title it had when the page is gone for good. The
   search finds pages by their own title, not by links to them. `[[` also offers to create
   the page, inside the one that links to it.
+- `[[` finds pages and tasks in one menu. A link to a task can complete it, but belongs to
+  the text: removing the link does not delete the task, unlike removing a task block.

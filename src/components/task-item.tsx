@@ -12,19 +12,13 @@ import {
 } from "react";
 import { RepeatIcon } from "lucide-react";
 
-import {
-  deleteTaskAction,
-  moveOnBoardAction,
-  restoreTaskAction,
-  setTaskCompletedAction,
-} from "@/app/actions";
+import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { StepCount } from "@/components/step-count";
 import { TaskDialog } from "@/components/task-dialog";
 import { TaskMenu, type BoardActions } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
-import { useOfferUndo } from "@/components/undo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
@@ -35,6 +29,7 @@ import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { pause } from "@/lib/motion";
 import { REPEAT_LABELS } from "@/lib/repeat";
+import { useDeleteTask } from "@/lib/use-delete-task";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
@@ -89,7 +84,7 @@ export function TaskItem({
 }: TaskItemProps) {
   const { id, title, dueDate, page } = task;
   const list = lists.find((list) => list.id === task.listId);
-  const offerUndo = useOfferUndo();
+  const deleteTask = useDeleteTask();
   const moveTasks = useMoveTasks(today);
   const duplicate = useDuplicateTask();
   const titleId = useId();
@@ -141,11 +136,7 @@ export function TaskItem({
     }
     startDelete(async () => {
       onRemove?.();
-      await deleteTaskAction(id);
-      offerUndo({
-        message: `Deleted "${title}"`,
-        undo: () => restoreTaskAction(id),
-      });
+      await deleteTask(task);
     });
   }
 

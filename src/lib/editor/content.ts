@@ -17,6 +17,9 @@ type AttributeCheck = (attrs: Attrs) => boolean;
 const isIntegerBetween = (value: unknown, min: number, max: number) =>
   Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
 
+const isMention: AttributeCheck = ({ id, title }) =>
+  isId(id) && typeof title === "string" && title.length <= MAX_TITLE_LENGTH;
+
 const CHECKS: Record<string, AttributeCheck> = {
   heading: ({ level }) => HEADING_LEVELS.includes(level),
   orderedList: ({ start, type }) =>
@@ -31,8 +34,8 @@ const CHECKS: Record<string, AttributeCheck> = {
     (id === null || isId(id)) &&
     typeof text === "string" &&
     text.length <= MAX_TITLE_LENGTH,
-  pageMention: ({ id, title }) =>
-    isId(id) && typeof title === "string" && title.length <= MAX_TITLE_LENGTH,
+  pageMention: isMention,
+  taskMention: isMention,
   link: ({ href }) => isSafeLink(href),
 };
 

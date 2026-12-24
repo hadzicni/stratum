@@ -141,8 +141,8 @@ with all of their days.
   returns. A new block needs an entry in `contentExtensions`, its attributes
   checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`,
   among those of its group.
-- A link to another page (`pageMention`) stores its ID, and `LinkedPagesProvider` has the
-  current titles. `pages.linkedPageIds` is written with the text, for "Linked from".
+- A link to a page or task (`pageMention`, `taskMention`) stores its ID, and
+  `LinksProvider` has what it shows. `pages.linkedPageIds` is written with the text, for "Linked from".
 - Menus that open while typing, such as `/` and `[[`, are a `createTypedQuery()` with a
   `SuggestionMenu`.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else
