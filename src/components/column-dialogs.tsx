@@ -8,13 +8,14 @@ import {
   renameColumnAction,
 } from "@/app/actions";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { StatusDialog } from "@/components/status-dialog";
+import { NameDialog } from "@/components/name-dialog";
 import {
   getNeighbor,
   getPlaceAfter,
   type Column,
   type ColumnId,
 } from "@/lib/board";
+import { MAX_STATUS_TITLE_LENGTH } from "@/lib/task-input";
 
 export type ColumnDialog = {
   kind: "new" | "rename" | "delete";
@@ -53,6 +54,11 @@ export function ColumnDialogs({
     return (id && menu) || true;
   }
 
+  const fieldProps = {
+    placeholder: "Such as Waiting or Review",
+    maxLength: MAX_STATUS_TITLE_LENGTH,
+  };
+
   const getProps = (of: ColumnDialog["kind"]) => ({
     open: dialog.open && kind === of,
     onOpenChange: (open: boolean) => onDialog({ ...dialog, open }),
@@ -60,8 +66,10 @@ export function ColumnDialogs({
 
   return (
     <>
-      <StatusDialog
+      <NameDialog
         {...getProps("new")}
+        {...fieldProps}
+        title="New status"
         finalFocus={finalFocus}
         save={async (name) => {
           const { id, error } = await addStatusAction(
@@ -75,8 +83,10 @@ export function ColumnDialogs({
           return { error };
         }}
       />
-      <StatusDialog
+      <NameDialog
         {...getProps("rename")}
+        {...fieldProps}
+        title="Rename status"
         finalFocus={finalFocus}
         name={column.title}
         save={(name) => renameColumnAction(column.id, name)}

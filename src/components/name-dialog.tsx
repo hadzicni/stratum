@@ -20,20 +20,25 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { describeFailure } from "@/lib/failure";
-import { MAX_STATUS_TITLE_LENGTH } from "@/lib/task-input";
 
-/** Asks for the name of a column of the board, a new one or one that is there. */
-export function StatusDialog({
+/** Asks for the name of something new, or another one for what is there. */
+export function NameDialog({
   open,
   onOpenChange,
+  title,
   name = "",
+  placeholder,
+  maxLength,
   save,
   finalFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Missing for a new status. */
+  title: string;
+  /** Missing for something new. */
   name?: string;
+  placeholder: string;
+  maxLength: number;
   save: (name: string) => Promise<SaveResult>;
 } & Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
   const errorId = useId();
@@ -75,20 +80,17 @@ export function StatusDialog({
         }
       }}
     >
-      <DialogContent
-        title={name ? "Rename status" : "New status"}
-        finalFocus={finalFocus}
-      >
+      <DialogContent title={title} finalFocus={finalFocus}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             ref={input}
             aria-label="Name"
             aria-describedby={errorId}
             aria-invalid={error !== undefined || undefined}
-            placeholder="Such as Waiting or Review"
+            placeholder={placeholder}
             autoComplete="off"
             required
-            maxLength={MAX_STATUS_TITLE_LENGTH}
+            maxLength={maxLength}
             defaultValue={name}
             onFocus={(event) => event.currentTarget.select()}
           />

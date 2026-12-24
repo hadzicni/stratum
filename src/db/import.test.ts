@@ -29,12 +29,24 @@ it("adds pages after the others, which can be found and are linked", async () =>
     { path: "Trip.md", text: "# 🏔️ Trip\n\nBy train" },
     { path: "Trip/Budget.md", text: "# Budget\n\nFor the [trip](../Trip.md)" },
     { path: "Books.md", text: "" },
+    { path: "Work/Plan.md", text: "" },
   ]);
   await importPages(userId, (await parseNewPages(pages))!);
 
   const tree = buildPageTree(await listPages(userId));
-  expect(tree.map(({ title }) => title)).toEqual(["Before", "Books", "Trip"]);
+  expect(tree.map(({ title }) => title)).toEqual([
+    "Before",
+    "Books",
+    "Trip",
+    "Work",
+  ]);
   const trip = tree[2];
+  expect(tree.map(({ isFolder }) => isFolder)).toEqual([
+    false,
+    false,
+    false,
+    true,
+  ]);
   expect(trip.icon).toBe("🏔️");
   expect(trip.children.map(({ title }) => title)).toEqual(["Budget"]);
   expect((await searchPages(userId, ["train"], 5))[0].id).toBe(trip.id);

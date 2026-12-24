@@ -20,7 +20,7 @@ export function TrashItem({
   /** The name of the day the page was deleted on. */
   deletedDay: string;
 }) {
-  const { id, icon, deletedOn, pagesInside } = page;
+  const { id, isFolder, icon, deletedOn, pagesInside } = page;
   const title = getPageTitle(page);
   const [restoring, startRestore] = useServerChange();
   const [deleting, setDeleting] = useState(false);
@@ -28,7 +28,7 @@ export function TrashItem({
   return (
     <li className="flex items-center gap-x-2 gap-y-2.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted max-sm:flex-col max-sm:items-stretch">
       <div className="flex min-w-0 flex-1 items-start gap-3 [&_svg]:size-4 [&_svg]:text-muted-foreground">
-        <PageIcon icon={icon} className="mt-px" />
+        <PageIcon icon={icon} isFolder={isFolder} className="mt-px" />
         <div className="min-w-0">
           <ViewLink
             href={`/pages/${id}`}
@@ -63,7 +63,12 @@ export function TrashItem({
           Restore
         </Button>
       </div>
-      <DeleteForeverDialog id={id} open={deleting} onOpenChange={setDeleting} />
+      <DeleteForeverDialog
+        id={id}
+        isFolder={isFolder}
+        open={deleting}
+        onOpenChange={setDeleting}
+      />
     </li>
   );
 }

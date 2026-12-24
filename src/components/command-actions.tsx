@@ -227,7 +227,11 @@ export function PageActions({
     <CommandList
       label={`Actions for "${title}"`}
       placeholder="Find an action"
-      subject={{ icon: <PageIcon icon={page.icon} />, title, onBack }}
+      subject={{
+        icon: <PageIcon icon={page.icon} isFolder={page.isFolder} />,
+        title,
+        onBack,
+      }}
       text={text}
       onText={setText}
       empty="Nothing fits."
@@ -249,7 +253,7 @@ export function PageActions({
                 : [
                     {
                       id: "move",
-                      name: "Move into another page",
+                      name: "Move into a page or folder",
                       icon: <FileSymlinkIcon />,
                       run: onMove,
                       more: onMove,
@@ -267,15 +271,19 @@ export function PageActions({
                 icon: <CopyPlusIcon />,
                 run: () => run(() => duplicatePage(page)),
               },
-              {
-                id: "download",
-                name: "Download as Markdown",
-                icon: <FileDownIcon />,
-                run() {
-                  onClose();
-                  downloadPage(page.id);
-                },
-              },
+              ...(page.isFolder
+                ? []
+                : [
+                    {
+                      id: "download",
+                      name: "Download as Markdown",
+                      icon: <FileDownIcon />,
+                      run() {
+                        onClose();
+                        downloadPage(page.id);
+                      },
+                    },
+                  ]),
               {
                 id: "trash",
                 name: "Move to trash",
@@ -292,7 +300,7 @@ export function PageActions({
   );
 }
 
-/** Lets the user choose the page that a page moves into. */
+/** Lets the user choose the page or folder that a page moves into. */
 export function MovePageActions({
   page,
   pages,
@@ -343,11 +351,15 @@ export function MovePageActions({
   return (
     <CommandList
       label={`Move "${title}" into`}
-      placeholder="Move into page"
-      subject={{ icon: <PageIcon icon={page.icon} />, title, onBack }}
+      placeholder="Move into page or folder"
+      subject={{
+        icon: <PageIcon icon={page.icon} isFolder={page.isFolder} />,
+        title,
+        onBack,
+      }}
       text={text}
       onText={setText}
-      empty={words.length ? "No page found." : "There is no page to move into."}
+      empty={words.length ? "Nothing found." : "There is nothing to move into."}
       sections={[
         {
           title: "Move into",
@@ -364,7 +376,7 @@ export function MovePageActions({
               : []),
             ...found.map((target) => ({
               id: target.id,
-              icon: <PageIcon icon={target.icon} />,
+              icon: <PageIcon icon={target.icon} isFolder={target.isFolder} />,
               label: (
                 <HighlightedText text={getPageTitle(target)} words={words} />
               ),

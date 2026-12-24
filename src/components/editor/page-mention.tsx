@@ -17,14 +17,17 @@ import { getPageTitle } from "@/lib/page-tree";
 /** The icon lies in the space before the title, so that no line ends between them. */
 const MentionTitle = ({
   icon,
+  isFolder,
   children,
 }: {
   icon: string | null;
+  isFolder?: boolean;
   children: ReactNode;
 }) => (
   <span className="relative pl-[1.45em]">
     <PageIcon
       icon={icon}
+      isFolder={isFolder}
       className="absolute top-[0.05em] left-0 size-[1.2em] text-[0.95em] [&_svg]:size-[1em] [&_svg]:text-muted-foreground"
     />
     {children}
@@ -58,7 +61,9 @@ export function PageMentionLink({
         className="page-mention"
         data-trashed={page.trashed ? "" : undefined}
       >
-        <MentionTitle icon={page.icon}>{getPageTitle(page)}</MentionTitle>
+        <MentionTitle icon={page.icon} isFolder={page.isFolder}>
+          {getPageTitle(page)}
+        </MentionTitle>
         {page.trashed && <small> (in the trash)</small>}
       </ViewLink>
     </WithPagePreview>

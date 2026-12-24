@@ -120,6 +120,7 @@ export function WithPagePreview({
 function Preview({
   title,
   icon,
+  inside,
   content,
   tasks,
   linkedPages,
@@ -129,10 +130,22 @@ function Preview({
     // The link leads to the page. Nothing in the preview does something else.
     <div inert className="px-4 pt-3.5">
       <p className="flex items-center gap-2 text-base font-semibold tracking-tight [&_svg]:size-4.5 [&_svg]:text-muted-foreground">
-        <PageIcon icon={icon} />
+        <PageIcon icon={icon} isFolder={inside !== null} />
         <span className="min-w-0 truncate">{getPageTitle({ title })}</span>
       </p>
-      {content ? (
+      {inside && inside.length > 0 ? (
+        <ul className="mt-1.5 space-y-1 pb-3.5">
+          {inside.map((page) => (
+            <li
+              key={page.id}
+              className="flex items-center gap-2 text-sm [&_svg]:size-4 [&_svg]:text-muted-foreground"
+            >
+              <PageIcon icon={page.icon} isFolder={page.isFolder} />
+              <span className="min-w-0 truncate">{getPageTitle(page)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : content ? (
         <LinksProvider
           pages={linkedPages}
           linkedTasks={[]}
@@ -159,7 +172,9 @@ function Preview({
         </LinksProvider>
       ) : (
         <p className="mt-1 pb-3.5 text-sm text-muted-foreground">
-          Nothing is written here yet.
+          {inside
+            ? "Nothing is in this folder yet."
+            : "Nothing is written here yet."}
         </p>
       )}
     </div>

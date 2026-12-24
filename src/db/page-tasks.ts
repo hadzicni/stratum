@@ -64,7 +64,7 @@ export async function createPageTask(
   const [page] = await getDb()
     .select({ id: pages.id })
     .from(pages)
-    .where(visiblePage(userId, block.pageId));
+    .where(and(visiblePage(userId, block.pageId), eq(pages.isFolder, false)));
   return page ? createTask(userId, input, block) : null;
 }
 

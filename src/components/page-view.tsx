@@ -6,7 +6,11 @@ import { LinksProvider } from "@/components/editor/links-context";
 import { PageHeader } from "@/components/page-header";
 import { DateSync } from "@/components/date-sync";
 import { PageTasksSummary } from "@/components/page-tasks-summary";
-import { LinkedFrom, PagesInside } from "@/components/pages-inside";
+import {
+  FolderContents,
+  LinkedFrom,
+  PagesInside,
+} from "@/components/pages-inside";
 import { TrashedPageNotice } from "@/components/trashed-page-notice";
 import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
@@ -40,6 +44,24 @@ export async function PageView({ id }: { id: string }) {
     notFound();
   }
   const { content, revision, deletedAt } = page;
+  const inside = pages.filter(({ parentId }) => parentId === id);
+  if (page.isFolder) {
+    const backlinks = await listBacklinks(user.id, id);
+    return (
+      <article className="max-w-2xl">
+        {deletedAt && <TrashedPageNotice id={id} isFolder />}
+        <PageHeader
+          page={page}
+          pages={pages}
+          today={today}
+          readOnly={!!deletedAt}
+        />
+        {!deletedAt && <FolderContents id={id} pages={inside} />}
+        {backlinks.length > 0 && <LinkedFrom pages={backlinks} />}
+      </article>
+    );
+  }
+
   const visibleIds = new Set(pages.map(({ id }) => id));
   const [tasks, linkedTasks, trashed, backlinks] = await Promise.all([
     listPageTasks(user.id, id, getTaskIds(content)),
@@ -51,8 +73,9 @@ export async function PageView({ id }: { id: string }) {
     listBacklinks(user.id, id),
   ]);
   const linkedPages = [
-    ...pages.map(({ id, title, icon }) => ({
+    ...pages.map(({ id, isFolder, title, icon }) => ({
       id,
+      isFolder,
       title,
       icon,
       trashed: false,
@@ -60,12 +83,11 @@ export async function PageView({ id }: { id: string }) {
     ...trashed,
   ];
   const taskProps = { tasks, lists, columns, today };
-  const inside = pages.filter(({ parentId }) => parentId === id);
 
   return (
     <article className="max-w-2xl">
       <DateSync today={today} timeZone={storedTimeZone} />
-      {deletedAt && <TrashedPageNotice id={id} />}
+      {deletedAt && <TrashedPageNotice id={id} isFolder={false} />}
       <PageHeader
         page={page}
         pages={pages}

@@ -14,7 +14,7 @@ import { toDateString } from "@/lib/today";
 
 export type ExportedPage = Pick<
   Page,
-  "id" | "parentId" | "title" | "icon" | "content" | "day"
+  "id" | "parentId" | "isFolder" | "title" | "icon" | "content" | "day"
 >;
 
 export type ExportedData = {
@@ -47,7 +47,10 @@ export const toTaskText = (
   ].filter((detail) => !!detail) as string[],
 });
 
-/** Finds a file for each page. The pages inside it are in a folder next to it. */
+/**
+ * Finds a file for each page. The pages inside it are in a folder next to it. What the
+ * user made as a folder is only that.
+ */
 function getPaths(pages: ExportedPage[]): Map<string, string> {
   const getName = createNames();
   const inside = Map.groupBy(pages, ({ parentId }) => parentId);
@@ -87,7 +90,9 @@ export function createArchive({
     listId ? listNames.get(listId) : undefined;
   const getPath = (id: string | null) => {
     const path = id && paths.get(id);
-    return path ? `${path}.md` : undefined;
+    return path
+      ? `${path}${pagesById.get(id)?.isFolder ? "/" : ".md"}`
+      : undefined;
   };
 
   const getContext = (from: string): MarkdownContext => ({
@@ -107,7 +112,10 @@ export function createArchive({
 
   for (const page of pages) {
     const path = getPath(page.id);
-    if (path) {
+    if (path && page.isFolder) {
+      // An archive also takes a folder with nothing in it.
+      files[path] = "";
+    } else if (path) {
       files[path] = pageToMarkdown(
         { ...page, title: getPageTitle(page) },
         getContext(path),

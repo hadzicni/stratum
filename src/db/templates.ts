@@ -129,7 +129,7 @@ export async function applyTemplate(
     const [page] = await tx
       .select()
       .from(pages)
-      .where(visiblePage(userId, pageId))
+      .where(and(visiblePage(userId, pageId), eq(pages.isFolder, false)))
       .for("update");
     if (!page || !isEmptyContent(page.content)) {
       return false;

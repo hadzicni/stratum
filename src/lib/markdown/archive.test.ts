@@ -13,6 +13,7 @@ const page = (
   id,
   title,
   parentId: null,
+  isFolder: false,
   icon: null,
   content: null,
   day: null,
@@ -75,6 +76,25 @@ describe("createArchive", () => {
       "pages/Trip/Budget.md": "# Budget\n\n[Trip](../Trip%202.md)\n",
       "pages/Days/2026-12-24.md": "# December 24, 2026\n",
       "pages/Untitled.md": "# Untitled\n",
+    });
+  });
+
+  it("has folders without a file of their own", () => {
+    const files = createArchive({
+      ...empty,
+      pages: [
+        page("f", "Work", { isFolder: true }),
+        page("e", "Empty", { isFolder: true, parentId: "f" }),
+        page("a", "Work", { content: mention("f") }),
+        page("b", "Plan", { parentId: "f" }),
+      ],
+    });
+
+    expect(files).toEqual({
+      "pages/Work/": "",
+      "pages/Work/Empty/": "",
+      "pages/Work/Plan.md": "# Plan\n",
+      "pages/Work 2.md": "# Work\n\n[Work](Work/)\n",
     });
   });
 

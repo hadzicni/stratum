@@ -148,6 +148,13 @@
       "when": 1798124765998,
       "tag": "0020_add_column_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798125303363,
+      "tag": "0021_add_page_folders",
+      "breakpoints": true
     }
   ]
 }

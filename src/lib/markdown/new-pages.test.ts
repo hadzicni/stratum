@@ -27,8 +27,22 @@ describe("parseNewPages", () => {
     ]);
   });
 
+  it("takes folders, and pages of a tab that knows none", async () => {
+    expect(
+      await parseNewPages([
+        { ...page, id: id(1), isFolder: true },
+        { ...page, id: id(2), parentId: id(1) },
+      ]),
+    ).toMatchObject([{ isFolder: true }, { isFolder: false }]);
+  });
+
   it.each([
     ["nothing", []],
+    [
+      "a folder with text",
+      [{ ...page, id: id(1), isFolder: true, content: text("x") }],
+    ],
+    ["an unknown kind", [{ ...page, id: id(1), isFolder: "yes" }]],
     ["no list", { id: id(1) }],
     ["no page", [null]],
     ["an invalid ID", [{ ...page, id: "1" }]],

@@ -125,6 +125,8 @@ export const pages = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     // Unset for pages at the top level.
     parentId: uuid("parent_id"),
+    /** Whether it only holds pages and other folders, and has no text. */
+    isFolder: boolean("is_folder").notNull().default(false),
     title: text("title").notNull().default(""),
     /** An emoji. */
     icon: text("icon"),

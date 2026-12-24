@@ -34,12 +34,13 @@ type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 /** A page as shown in the sidebar. */
 export type PageSummary = Pick<
   Page,
-  "id" | "parentId" | "title" | "icon" | "favoritedAt" | "day"
+  "id" | "parentId" | "isFolder" | "title" | "icon" | "favoritedAt" | "day"
 >;
 
 const summary = {
   id: pages.id,
   parentId: pages.parentId,
+  isFolder: pages.isFolder,
   title: pages.title,
   icon: pages.icon,
   favoritedAt: pages.favoritedAt,
@@ -89,8 +90,22 @@ export async function listPages(userId: string): Promise<PageSummary[]> {
     .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id));
 }
 
+/** Lists the first pages and folders that are directly inside one. */
+export async function listInside(
+  userId: string,
+  id: string,
+  limit: number,
+): Promise<PageSummary[]> {
+  return getDb()
+    .select(summary)
+    .from(pages)
+    .where(and(visiblePages(userId), eq(pages.parentId, id)))
+    .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id))
+    .limit(limit);
+}
+
 /** A page as shown in a link to it. */
-export type LinkedPage = Pick<Page, "id" | "title" | "icon"> & {
+export type LinkedPage = Pick<Page, "id" | "isFolder" | "title" | "icon"> & {
   trashed: boolean;
 };
 
@@ -104,6 +119,7 @@ export async function listLinkedPages(
     : getDb()
         .select({
           id: pages.id,
+          isFolder: pages.isFolder,
           title: pages.title,
           icon: pages.icon,
           trashed: sql<boolean>`${pages.deletedAt} is not null`,
@@ -131,7 +147,7 @@ export async function listBacklinks(
 }
 
 /** A page found by its title or text, with the text around the first match. */
-export type FoundPage = Pick<Page, "id" | "title" | "icon"> & {
+export type FoundPage = Pick<Page, "id" | "isFolder" | "title" | "icon"> & {
   excerpt: string;
 };
 
@@ -155,6 +171,7 @@ export async function searchPages(
   return getDb()
     .select({
       id: pages.id,
+      isFolder: pages.isFolder,
       title: pages.title,
       icon: pages.icon,
       // Starts with a whole word.
@@ -206,10 +223,14 @@ export async function getNextPosition(
   return (last ?? -1) + 1;
 }
 
-/** Creates an empty page at the end. Returns null if its parent is gone. */
+/** Creates an empty page or folder at the end. Returns null if its parent is gone. */
 export async function createPage(
   userId: string,
-  { parentId, title = "" }: { parentId: string | null; title?: string },
+  {
+    parentId,
+    title = "",
+    isFolder = false,
+  }: { parentId: string | null; title?: string; isFolder?: boolean },
 ): Promise<string | null> {
   return changeTree(userId, async (tx) => {
     if (parentId && !(await isVisible(tx, userId, parentId))) {
@@ -218,7 +239,7 @@ export async function createPage(
     const position = await getNextPosition(tx, userId, parentId);
     const [{ id }] = await tx
       .insert(pages)
-      .values({ userId, parentId, title, position })
+      .values({ userId, parentId, isFolder, title, position })
       .returning({ id: pages.id });
     return id;
   });
@@ -289,7 +310,7 @@ export async function savePageContent(
         same: sql<boolean>`${pages.content} = ${JSON.stringify(content)}::jsonb`,
       })
       .from(pages)
-      .where(visiblePage(userId, id))
+      .where(and(visiblePage(userId, id), eq(pages.isFolder, false)))
       .for("no key update");
     if (!page) {
       return { status: "missing" };
@@ -472,10 +493,10 @@ export async function deletePageForever(
   });
 }
 
-export type TrashedPage = Pick<Page, "id" | "title" | "icon"> & {
+export type TrashedPage = Pick<Page, "id" | "isFolder" | "title" | "icon"> & {
   /** The day the page was deleted, in the given time zone. */
   deletedOn: string;
-  /** How many pages inside it went to the trash together with it. */
+  /** How many pages inside it went to the trash together with it, without folders. */
   pagesInside: number;
 };
 
@@ -491,6 +512,7 @@ export async function listTrash(
     .select({
       id: pages.id,
       parentId: pages.parentId,
+      isFolder: pages.isFolder,
       title: pages.title,
       icon: pages.icon,
       // As text, because a Date drops the microseconds.
@@ -509,13 +531,14 @@ export async function listTrash(
       root = parent;
       parent = byId.get(root.parentId ?? "");
     }
-    if (root !== page) {
+    if (root !== page && !page.isFolder) {
       pagesInside.set(root.id, (pagesInside.get(root.id) ?? 0) + 1);
     }
     return root === page;
   });
-  return roots.map(({ id, title, icon, deletedOn }) => ({
+  return roots.map(({ id, isFolder, title, icon, deletedOn }) => ({
     id,
+    isFolder,
     title,
     icon,
     deletedOn,

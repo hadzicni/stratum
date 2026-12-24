@@ -1,7 +1,9 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { FolderPlusIcon, PlusIcon } from "lucide-react";
 
+import { EmptyState } from "@/components/empty-state";
+import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
 import { PageIcon } from "@/components/page-icon";
 import { WithPagePreview } from "@/components/page-preview";
@@ -40,6 +42,47 @@ export function PagesInside({
   );
 }
 
+/** What is in a folder, which is all there is to see of it. */
+export function FolderContents({
+  id,
+  pages,
+}: {
+  id: string;
+  pages: PageSummary[];
+}) {
+  const { createPage, creating } = useCreatePage();
+  const newFolder = useNewFolder();
+
+  return (
+    <nav aria-label="In this folder" className="mt-5">
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={creating}
+          onClick={() => createPage(id)}
+        >
+          <PlusIcon />
+          New page
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => newFolder(id)}>
+          <FolderPlusIcon />
+          New folder
+        </Button>
+      </div>
+      {pages.length > 0 ? (
+        <PageLinks pages={pages} />
+      ) : (
+        <div className="pt-4">
+          <EmptyState drawing="nothing" title="Nothing in here yet">
+            Create a page here, or move one into this folder in the sidebar.
+          </EmptyState>
+        </div>
+      )}
+    </nav>
+  );
+}
+
 /** The pages that link to this one. */
 export const LinkedFrom = ({ pages }: { pages: PageSummary[] }) => (
   <nav aria-label="Linked from" className="mt-4 border-t pt-4">
@@ -57,7 +100,7 @@ const PageLinks = ({ pages }: { pages: PageSummary[] }) => (
             href={`/pages/${page.id}`}
             className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
           >
-            <PageIcon icon={page.icon} />
+            <PageIcon icon={page.icon} isFolder={page.isFolder} />
             <span className="truncate">{getPageTitle(page)}</span>
           </ViewLink>
         </WithPagePreview>
