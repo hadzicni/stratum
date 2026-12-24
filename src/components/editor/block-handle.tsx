@@ -99,7 +99,9 @@ export function BlockHandle({ editor }: { editor: Editor }) {
       parseFloat(paddingTop) + (parseFloat(lineHeight) || 24) / 2,
     );
     const { top } = toFrame(editor, box);
-    setHandle({ pos, middle: top + middle });
+    // On a phone, the handles of the rows take the place next to a table.
+    const isAbove = isTouch() && node.type.name === "table";
+    setHandle({ pos, middle: isAbove ? top - 14 : top + middle });
   }
 
   const handlePointerMove = useEffectEvent((event: globalThis.PointerEvent) => {
@@ -144,7 +146,8 @@ export function BlockHandle({ editor }: { editor: Editor }) {
     if (event.key === "/" && (event.metaKey || event.ctrlKey)) {
       const { doc, selection } = editor.state;
       const block = getBlockAt(doc, selection.from);
-      if (block) {
+      // A table has a menu for its rows and columns instead.
+      if (block && block.node.type.name !== "table") {
         event.preventDefault();
         showAt(block.pos);
         setMenuOpen(true);
@@ -417,27 +420,28 @@ export function BlockHandle({ editor }: { editor: Editor }) {
             return false;
           }}
         >
-          {node && !["horizontalRule", "task"].includes(node.type.name) && (
-            <>
-              <Submenu
-                finalFocus={() => getNewTaskField(editor) ?? true}
-                label={
-                  <>
-                    <RefreshCwIcon />
-                    Turn into
-                  </>
-                }
-              >
-                {TEXT_BLOCK_TYPES.map((type) => (
-                  <MenuItem key={type.id} onClick={() => turnInto(type)}>
-                    <type.icon />
-                    {type.name}
-                  </MenuItem>
-                ))}
-              </Submenu>
-              <MenuSeparator />
-            </>
-          )}
+          {node &&
+            !["horizontalRule", "table", "task"].includes(node.type.name) && (
+              <>
+                <Submenu
+                  finalFocus={() => getNewTaskField(editor) ?? true}
+                  label={
+                    <>
+                      <RefreshCwIcon />
+                      Turn into
+                    </>
+                  }
+                >
+                  {TEXT_BLOCK_TYPES.map((type) => (
+                    <MenuItem key={type.id} onClick={() => turnInto(type)}>
+                      <type.icon />
+                      {type.name}
+                    </MenuItem>
+                  ))}
+                </Submenu>
+                <MenuSeparator />
+              </>
+            )}
           <MenuItem onClick={() => step("up")}>
             <ArrowUpIcon />
             Move up

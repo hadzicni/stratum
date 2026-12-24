@@ -1,3 +1,4 @@
+import { isInTable } from "@/lib/editor/table";
 import { createTypedQuery } from "@/lib/editor/typed-query";
 
 /** Notices when "/" is typed at the start of a word, to offer blocks. */
@@ -7,4 +8,6 @@ export const slashQuery = createTypedQuery({
   start: /(?:^|\s)(\/[^\s/]*)$/,
   end: /^\s|\n|\s\s/,
   maxLength: 24,
+  // A cell only has text.
+  isAllowed: ($pos) => !isInTable($pos),
 });

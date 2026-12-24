@@ -1,6 +1,6 @@
 import { getSchema } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
-import { EditorState, NodeSelection } from "@tiptap/pm/state";
+import { EditorState, NodeSelection, TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 
 import { contentExtensions } from "./extensions";
@@ -203,6 +203,28 @@ describe("moveBlockByStep", () => {
     const state = stateOf(ul(li("a", ul(li("b"))), li("c")));
     expect(step(state, "b", "down")).toBe("ul(a b c)");
     expect(step(state, "b", "up")).toBe("ul(b a c)");
+  });
+});
+
+describe("the cursor", () => {
+  it.each([
+    ["a paragraph", [p("ab"), p("target")]],
+    ["an item that gets its own list", [ul(li("ab"), li("c")), p("target")]],
+    ["a paragraph that becomes an item", [p("ab"), ul(li("target"))]],
+  ])("stays where it was in %s", (_, content) => {
+    const state = stateOf(...content);
+    const { pos, node } = find(state, "ab");
+    const cursor = pos + (node.isTextblock ? 2 : 3);
+    const target = find(state, "target");
+    const tr = moveBlock(
+      state.apply(
+        state.tr.setSelection(TextSelection.create(state.doc, cursor)),
+      ),
+      pos,
+      target.pos + target.node.nodeSize,
+    )!;
+    const { $from } = tr.selection;
+    expect([$from.parent.textContent, $from.parentOffset]).toEqual(["ab", 1]);
   });
 });
 

@@ -108,9 +108,16 @@ export function moveBlock(
   const tr = state.tr.insert(to, moved);
   deleteBlock(tr, tr.mapping.map(from));
   const pos = tr.mapping.slice(1).map(to, 1);
+  // The cursor goes along, if it was in the block.
+  const node = state.doc.nodeAt(from)!;
+  const { anchor, empty } = state.selection;
+  const isInside = empty && anchor > from && anchor < from + node.nodeSize;
+  const wrapper = moved.firstChild === node ? 1 : 0;
   const selection = moved.isAtom
     ? NodeSelection.create(tr.doc, pos)
-    : Selection.near(tr.doc.resolve(pos + 1));
+    : Selection.near(
+        tr.doc.resolve(isInside ? pos + wrapper + anchor - from : pos + 1),
+      );
   return tr.setSelection(selection).scrollIntoView();
 }
 

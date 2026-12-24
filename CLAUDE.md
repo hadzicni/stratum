@@ -149,6 +149,9 @@ with all of their days.
   opened, `buildPageTree()` leaves it out, and a small sheet (`DayNoteMark`) marks its day.
 - `mapContent()` changes the blocks of a page one by one, for copies and templates. A
   template (`src/lib/templates.ts`) has tasks without an ID, which are only text.
+- A table is changed only by the pure functions in `src/lib/editor/table.ts`, which say
+  where each cell came from, so that `applyTableChange()` can let it slide. A cell only
+  has text: an input rule that adds a block must check `isInTable()`.
 - What a toggle hides must never have the cursor in it: `reveal()` unfolds it then.
   `getBlocks()` and the outline leave hidden blocks out.
 - A task block only stores the ID that `tasks.blockId` refers to; everything else
