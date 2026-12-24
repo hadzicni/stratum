@@ -126,7 +126,8 @@ to another day can be undone.
 what comes next. One click moves the rest to the next Monday, or to today for a week that
 is over.
 
-The "Completed" view lists the last 100 completed tasks.
+The "Completed" view lists what got done, day by day: the last 100 tasks, and with "Show
+more" those before. "Filter" (`f`) shows only certain lists.
 Each task can have notes with links.
 A task can repeat every day, weekday, week, month or year. "Custom…" makes it every so many
 of them, on several weekdays or on the last day of the month.

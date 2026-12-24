@@ -29,6 +29,7 @@ import {
 } from "@/db/schema";
 import { findStatusId, lockOrder } from "@/db/statuses";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
+import { NO_LIST } from "@/lib/board-filter";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
 import type { TasksChange, TaskState } from "@/lib/task-changes";
@@ -237,11 +238,27 @@ export async function listCompletedTasksOfDays(
     .orderBy(asc(tasks.completedAt), asc(tasks.id));
 }
 
-/** Lists the tasks completed last, latest first, with their completion day. */
+/** Whether a task is in one of some lists, or in none for `NO_LIST`. */
+const inLists = (listIds: string[]) =>
+  listIds.length === 0
+    ? undefined
+    : or(
+        inArray(
+          tasks.listId,
+          listIds.filter((id) => id !== NO_LIST),
+        ),
+        listIds.includes(NO_LIST) ? isNull(tasks.listId) : undefined,
+      );
+
+/**
+ * Lists the tasks completed last, latest first, with their completion day. Without
+ * `listIds`, those of all lists.
+ */
 export async function listCompletedTasks(
   userId: string,
   timeZone: string,
-  limit = 100,
+  limit: number,
+  listIds: string[] = [],
 ): Promise<(ListedTask & { completedOn: string })[]> {
   return getDb()
     .select({
@@ -250,7 +267,9 @@ export async function listCompletedTasks(
     })
     .from(tasks)
     .leftJoin(pages, eq(pages.id, tasks.pageId))
-    .where(and(visibleTo(userId), isNotNull(tasks.completedAt)))
+    .where(
+      and(visibleTo(userId), isNotNull(tasks.completedAt), inLists(listIds)),
+    )
     .orderBy(desc(tasks.completedAt), asc(tasks.id))
     .limit(limit);
 }
@@ -260,12 +279,15 @@ export async function countCompletedByDay(
   userId: string,
   from: string,
   timeZone: string,
+  listIds: string[] = [],
 ): Promise<Map<string, number>> {
   const day = sql<string>`${completionDay(timeZone)}`;
   const rows = await getDb()
     .select({ day, count: count() })
     .from(tasks)
-    .where(and(visibleTo(userId), completedFrom(from, timeZone)))
+    .where(
+      and(visibleTo(userId), completedFrom(from, timeZone), inLists(listIds)),
+    )
     .groupBy(sql`1`);
   return new Map(rows.map(({ day, count }) => [day, count]));
 }

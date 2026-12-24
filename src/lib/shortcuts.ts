@@ -90,6 +90,11 @@ const GROUPS: ShortcutGroup[] = [
     ],
   },
   {
+    title: "Completed",
+    view: /^\/completed\b/,
+    shortcuts: [{ does: "Filter by list", keys: ["f"] }],
+  },
+  {
     title: "Page",
     view: /^\/pages\b/,
     shortcuts: [

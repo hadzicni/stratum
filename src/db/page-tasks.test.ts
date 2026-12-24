@@ -203,7 +203,7 @@ describe("tasks in pages", () => {
 
     await completeTask(userId, id, TODAY);
     await write(page);
-    expect(await listCompletedTasks(userId, "UTC")).toHaveLength(1);
+    expect(await listCompletedTasks(userId, "UTC", 10)).toHaveLength(1);
     expect(await getDb().$count(tasks, eq(tasks.userId, userId))).toBe(2);
     await write(page, ONE);
     expect(await shown(ONE)).toEqual([["water", "2026-12-25", false]]);

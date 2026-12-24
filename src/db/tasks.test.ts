@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "./index";
+import { NO_LIST } from "@/lib/board-filter";
 import type { TaskInput } from "@/lib/task-input";
 import { addDays } from "@/lib/week";
 
@@ -212,7 +213,7 @@ describe("tasks without a date", () => {
       .set({ completedAt: new Date("2026-12-24T09:00:00Z") });
     expect(await listWeek()).toEqual([]);
     expect(await listBoard()).toEqual(["someday"]);
-    expect(await listCompletedTasks(userId, ZURICH)).toHaveLength(1);
+    expect(await listCompletedTasks(userId, ZURICH, 10)).toHaveLength(1);
   });
 
   it("get a date and lose it again", async () => {
@@ -333,12 +334,43 @@ describe("listCompletedTasks", () => {
       ]);
     await addTask("open", TODAY);
 
-    expect(await listCompletedTasks(userId, ZURICH)).toMatchObject([
+    expect(await listCompletedTasks(userId, ZURICH, 10)).toMatchObject([
       { title: "after midnight", completedOn: "2026-12-24" },
       { title: "noon", completedOn: "2026-12-23" },
     ]);
     expect(await listCompletedTasks(userId, ZURICH, 1)).toHaveLength(1);
-    expect(await listCompletedTasks(otherUserId, ZURICH)).toEqual([]);
+    expect(await listCompletedTasks(otherUserId, ZURICH, 10)).toEqual([]);
+  });
+});
+
+describe("completed tasks of some lists", () => {
+  it("are listed and counted, also those without a list", async () => {
+    const work = (await createList(userId, "Work"))!;
+    const home = (await createList(userId, "Home"))!;
+    for (const [title, listId] of [
+      ["work", work],
+      ["home", home],
+      ["none", null],
+    ] as const) {
+      await getDb()
+        .insert(tasks)
+        .values({
+          ...input({ title, listId }),
+          userId,
+          completedAt: new Date("2026-12-24T09:00:00Z"),
+        });
+    }
+    const find = async (...listIds: string[]) => {
+      const found = await listCompletedTasks(userId, ZURICH, 10, listIds);
+      const counts = await countCompletedByDay(userId, TODAY, ZURICH, listIds);
+      expect(counts.get(TODAY) ?? 0).toBe(found.length);
+      return found.map(({ title }) => title).sort();
+    };
+
+    expect(await find()).toEqual(["home", "none", "work"]);
+    expect(await find(work)).toEqual(["work"]);
+    expect(await find(NO_LIST)).toEqual(["none"]);
+    expect(await find(home, NO_LIST)).toEqual(["home", "none"]);
   });
 });
 
@@ -633,7 +665,7 @@ describe("changing tasks", () => {
     expect(await listTitles()).toEqual([]);
     expect(await listUpcomingTasks(userId, TODAY)).toEqual([]);
     expect(await listBoardTasks(userId, listId, TODAY, ZURICH)).toEqual([]);
-    expect(await listCompletedTasks(userId, ZURICH)).toEqual([]);
+    expect(await listCompletedTasks(userId, ZURICH, 10)).toEqual([]);
   });
 
   it("rejects empty titles in the database", async () => {
