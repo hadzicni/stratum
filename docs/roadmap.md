@@ -103,7 +103,7 @@ stays neutral. Depth, type and spacing do the work.
 - [x] **On a phone:** a bar at the bottom leads to board, week, search and new task.
       Dialogs come from the bottom and close with a swipe.
 - [x] **Sign-in and registration:** the first look is as good as the app itself.
-- [ ] **Settings:** one view for the theme, the density of cards (comfortable or
+- [x] **Settings:** one view for the theme, the density of cards (comfortable or
       compact), the view to start with and the account.
 
 ## 3. Tasks
@@ -207,3 +207,7 @@ stays neutral. Depth, type and spacing do the work.
 - Motion that follows the layout is a small engine of our own (`src/lib/glide.ts`)
   instead of a package: it only needs to compare places before and after a change.
 - Tables and colored code are part of the round, since new packages are fine now.
+- The theme, the density of cards and the first view belong to the device and not to the
+  account: a phone can start with the week and a desktop with the board.
+- The board has its own address, `/board`. `/` leads to the view the user starts with, so
+  that "Board" always means the board.

@@ -198,8 +198,8 @@ export function TaskItem({
         "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
           ? // What is being done lies on top, and what is done sinks back.
-            "bg-card py-2.5 pr-1.5 pl-3 shadow-card in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none"
-          : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
+            "bg-card py-2.5 pr-1.5 pl-3 shadow-card in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none compact:py-1.5 compact:text-sm"
+          : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted compact:py-1",
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
         found && "bg-accent",
@@ -257,7 +257,7 @@ export function TaskItem({
               className={cn(
                 "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
                 board
-                  ? "mt-0.5"
+                  ? "mt-0.5 compact:mt-0"
                   : "@md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end",
               )}
             >
@@ -323,7 +323,10 @@ export function TaskItem({
         {task.notes && (
           <TaskNotes
             notes={task.notes}
-            className={cn(board && "line-clamp-2 in-data-[column=done]:hidden")}
+            className={cn(
+              board &&
+                "line-clamp-2 in-data-[column=done]:hidden compact:hidden",
+            )}
           />
         )}
       </div>
@@ -334,7 +337,7 @@ export function TaskItem({
           actionClass,
           readOnly && "invisible",
           // The line below the title may use all of the width.
-          board && "absolute top-1.5 right-1.5",
+          board && "absolute top-1.5 right-1.5 compact:top-0.5",
         )}
         disabled={busy}
         column={column}

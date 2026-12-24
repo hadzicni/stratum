@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* The user wants more tasks on the screen. */
+@custom-variant compact (&:is([data-density="compact"] *));
 /*
  * Around a view with `data-wide`. Next.js keeps the views before it in the page,
  * hidden, and those do not count.
@@ -172,7 +174,9 @@
   }
 }
 
-:root {
+/* The class shows something in this theme, whatever the theme of the app is. */
+:root,
+.light {
   color-scheme: light;
   --background: #ffffff;
   --foreground: oklch(0.24 0.012 260);
@@ -297,6 +301,15 @@
   ::view-transition-old(*) {
     display: none;
   }
+  /* The new theme is there, and the old one fades away from it. */
+  :root[data-theme-change]::view-transition-old(root) {
+    z-index: 1;
+    display: block;
+    animation: theme-out var(--transition-duration-travel) linear both;
+  }
+  :root[data-theme-change]::view-transition-image-pair(root) {
+    isolation: auto;
+  }
   ::view-transition-image-pair(.view) {
     isolation: auto;
   }
@@ -359,6 +372,11 @@
     }
   }
   @keyframes view-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes theme-out {
     to {
       opacity: 0;
     }

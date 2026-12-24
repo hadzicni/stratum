@@ -17,7 +17,7 @@ export function NotFoundMessage({
       <Drawing name="missing" className="-ml-3.5" />
       <h1 className="text-title font-bold">{title}</h1>
       <p className="max-w-md text-muted-foreground">{children}</p>
-      <ViewLink href="/" className={buttonVariants()}>
+      <ViewLink href="/board" className={buttonVariants()}>
         Go to your board
       </ViewLink>
     </div>

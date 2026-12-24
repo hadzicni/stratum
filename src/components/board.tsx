@@ -268,7 +268,7 @@ export function Board({
                 </h2>
                 <ul
                   data-glide-clip=""
-                  className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2"
+                  className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2 compact:gap-1"
                 >
                   {tasks.map((task) => {
                     const up = getStep(ids, task.id, "up");

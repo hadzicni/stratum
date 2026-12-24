@@ -112,6 +112,10 @@ the tasks with a date, as seven strips, one of them open.
   `getDayHref()`. Weeks start on Monday (`FIRST_DAY_OF_WEEK`).
 - A task may have no due date (`null`). It is on the board, but never in the week, and
   cannot repeat.
+- `/` only leads to the view the user starts with, in `src/proxy.ts`. Link to the board
+  with `/board`.
+- Settings of the device are in cookies set by `saveSettingsAction()`; the theme is in
+  `next-themes`, and `useSetTheme()` fades to it. Style denser tasks with `compact:`.
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The

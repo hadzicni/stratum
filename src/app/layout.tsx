@@ -3,6 +3,7 @@ import { Anybody, Schibsted_Grotesk } from "next/font/google";
 
 import { ThemeColor } from "@/components/theme-color";
 import { ThemeProvider } from "@/components/theme-provider";
+import { DENSITY_SCRIPT } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: DENSITY_SCRIPT }} />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

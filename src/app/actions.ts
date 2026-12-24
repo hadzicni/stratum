@@ -160,5 +160,5 @@ export async function deleteListAction(id: string): Promise<void> {
   }
   await deleteList(user.id, id);
   refresh();
-  redirect("/", RedirectType.replace);
+  redirect("/board", RedirectType.replace);
 }

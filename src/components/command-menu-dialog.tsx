@@ -21,6 +21,7 @@ import {
   FilePlusIcon,
   ListIcon,
   SearchIcon,
+  SettingsIcon,
   SquareKanbanIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -57,10 +58,11 @@ const MAX_RECENT = 5;
 const MAX_NAMES = 6;
 
 const VIEWS = [
-  { href: "/", name: "Board", icon: SquareKanbanIcon },
+  { href: "/board", name: "Board", icon: SquareKanbanIcon },
   { href: "/week", name: "Week", icon: CalendarRangeIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
+  { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
 
 const TASK_ICONS = {

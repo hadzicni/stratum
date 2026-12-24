@@ -99,17 +99,25 @@ export function LoadingPage() {
   );
 }
 
-/** The outline of the account. */
-export function LoadingAccount() {
+/** The outline of the settings. */
+export function LoadingSettings() {
   return (
     <div role="status" className="loading">
-      <span className="sr-only">Loading account…</span>
-      <div aria-hidden="true" className="flex items-center gap-4">
-        <Bar className="size-14 rounded-full" />
-        <div className="space-y-3">
-          <Bar className="w-32" />
-          <Bar className="w-48" />
-        </div>
+      <span className="sr-only">Loading settings…</span>
+      <div aria-hidden="true" className="divide-y *:py-8 *:first:pt-0">
+        {[3, 2, 2].map((count, section) => (
+          <div
+            key={section}
+            className="grid gap-x-10 gap-y-4 md:grid-cols-[13rem_minmax(0,1fr)]"
+          >
+            <Bar className="my-1 h-4.5 w-24" />
+            <div className="mb-7.5 grid grid-cols-3 gap-3">
+              {Array.from({ length: count }, (_, index) => (
+                <Bar key={index} className="aspect-3/2 h-auto rounded-lg" />
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
