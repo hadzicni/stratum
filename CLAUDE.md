@@ -19,7 +19,8 @@ that works.
 
 ## Commands
 
-- `pnpm dev`: start the development server
+- `pnpm dev`: start the database, apply pending migrations and start the
+  development server
 - `pnpm lint`: run ESLint
 - `pnpm format`: format all files with Prettier
 - `pnpm format:check`: check formatting

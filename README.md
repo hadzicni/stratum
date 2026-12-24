@@ -29,10 +29,12 @@ pnpm and Docker.
 mise install
 pnpm install
 cp .env.example .env # then set BETTER_AUTH_SECRET
-docker compose up -d --wait
-pnpm db:migrate
 pnpm dev
 ```
+
+`pnpm dev` starts the database in Docker, applies pending migrations and then
+starts the app. The database keeps running afterwards; stop it with
+`docker compose stop`.
 
 Then open <http://localhost:3000> and create an account.
 
@@ -40,7 +42,7 @@ Then open <http://localhost:3000> and create an account.
 
 | Command             | Description                            |
 | ------------------- | -------------------------------------- |
-| `pnpm dev`          | Start the development server           |
+| `pnpm dev`          | Start the database and the app         |
 | `pnpm build`        | Create a production build              |
 | `pnpm start`        | Serve the production build             |
 | `pnpm test`         | Run the tests (needs the database)     |
