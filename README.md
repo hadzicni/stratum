@@ -33,6 +33,9 @@ Every other view shows the status too: a task in "Doing" has a dot in its circle
 The menu next to a task changes its status everywhere, also by keyboard and on a
 phone. Checking a task off moves it to "Done".
 
+A click on a task opens it in a dialog with its notes, status, date, repetition
+and list. Changes apply with "Save"; `Esc` discards them.
+
 The "Week" view shows the same tasks by date: seven days, each weekday in its
 own color. One day is open and lists its tasks; the others are strips with a
 circle for each open task, and a click opens them. It starts with today, which

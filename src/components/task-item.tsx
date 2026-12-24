@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  useEffect,
   useId,
   useOptimistic,
   useRef,
   useState,
   useTransition,
   type DragEvent,
+  type KeyboardEvent,
+  type MouseEvent,
 } from "react";
 import Link from "next/link";
-import { PencilIcon } from "lucide-react";
 
 import {
   deleteTaskAction,
@@ -20,11 +20,10 @@ import {
 } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
-import { TaskEditForm } from "@/components/task-edit-form";
+import { TaskDialog } from "@/components/task-dialog";
 import { TaskMenu, type BoardActions } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
 import { useOfferUndo } from "@/components/undo";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -89,10 +88,8 @@ export function TaskItem({
   const [moving, startMove] = useTransition();
   const [dragging, setDragging] = useState(false);
   const busy = deleting || moving;
-  const [editing, setEditing] = useState(false);
-  // Focused again after editing: the button, or the menu of a card.
-  const editButton = useRef<HTMLButtonElement>(null);
-  const wasEditing = useRef(false);
+  const [open, setOpen] = useState(false);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const row = useRef<HTMLDivElement & HTMLLIElement>(null);
   const found = useIsFoundTask(id, row);
   const completed = column === "done";
@@ -100,13 +97,6 @@ export function TaskItem({
   const completedOn = completed ? task.completedOn : null;
   const date = completedOn ?? dueDate;
   const day = date === today ? "Today" : formatDueDate(date, today);
-
-  useEffect(() => {
-    if (wasEditing.current && !editing) {
-      editButton.current?.focus();
-    }
-    wasEditing.current = editing;
-  }, [editing]);
 
   function handleToggle(next: boolean) {
     startToggle(async () => {
@@ -165,19 +155,24 @@ export function TaskItem({
     onDrag(task);
   }
 
-  if (editing) {
-    return (
-      <Element
-        className={cn("px-2 py-2", board && "rounded-lg bg-card shadow-card")}
-      >
-        <TaskEditForm
-          task={task}
-          lists={lists}
-          today={today}
-          onClose={() => setEditing(false)}
-        />
-      </Element>
-    );
+  function handleTitleKey(event: KeyboardEvent) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setOpen(true);
+    }
+  }
+
+  /** Opens the task, unless the click was for something inside it. */
+  function handleClick(event: MouseEvent<HTMLElement>) {
+    const target = event.target as Element;
+    if (
+      !readOnly &&
+      // Clicks in the menu and the dialog also arrive here.
+      event.currentTarget.contains(target) &&
+      !target.closest("a, button, input, [role=checkbox]")
+    ) {
+      setOpen(true);
+    }
   }
 
   return (
@@ -186,6 +181,7 @@ export function TaskItem({
       data-task-row=""
       data-task-id={id}
       draggable={onDrag && !busy ? true : undefined}
+      onClick={handleClick}
       onDragStart={handleDragStart}
       onDragEnd={() => {
         setDragging(false);
@@ -194,17 +190,17 @@ export function TaskItem({
       className={cn(
         "group/task @container/task flex items-start gap-0.5 rounded-lg",
         board
-          ? "bg-card py-2.5 pr-1.5 pl-3 shadow-card pointer-fine:cursor-grab"
+          ? "bg-card py-2.5 pr-1.5 pl-3 shadow-card"
           : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
         // The actions lie beside the column where there is room for them.
-        !board && "xl:pointer-fine:-mr-14",
+        !board && "xl:pointer-fine:-mr-7.5",
         found && "bg-accent",
         (busy || dragging) && "opacity-50",
-        readOnly && "hover:bg-transparent",
+        readOnly ? "hover:bg-transparent" : "cursor-pointer",
       )}
     >
       <div className="mr-1 min-w-0 flex-1 space-y-0.5">
-        <label className="flex items-start gap-3">
+        <div className="flex items-start gap-3">
           <Checkbox
             className="mt-0.5"
             data-weekday={getWeekday(date)}
@@ -216,9 +212,17 @@ export function TaskItem({
           />
           <span className="flex min-w-0 flex-1 flex-col gap-x-4 @md/task:flex-row @md/task:items-baseline @md/task:justify-between">
             <span
+              ref={titleRef}
               id={titleId}
+              // Firefox does not drag a task by a real button.
+              {...(!readOnly && {
+                role: "button",
+                tabIndex: 0,
+                "aria-haspopup": "dialog",
+                onKeyDown: handleTitleKey,
+              })}
               className={cn(
-                "min-w-0 wrap-anywhere transition-colors",
+                "min-w-0 rounded-sm wrap-anywhere transition-colors",
                 completed && "text-muted-foreground line-through",
               )}
             >
@@ -263,33 +267,29 @@ export function TaskItem({
               )}
             </span>
           </span>
-        </label>
+        </div>
         {task.notes && <TaskNotes notes={task.notes} />}
       </div>
-      {!board && (
-        <Button
-          ref={editButton}
-          variant="ghost"
-          size="icon-xs"
-          className={cn(actionClass, readOnly && "invisible")}
-          aria-label={`Edit "${title}"`}
-          onClick={() => setEditing(true)}
-          disabled={busy}
-        >
-          <PencilIcon />
-        </Button>
-      )}
       <TaskMenu
         task={task}
         today={today}
         className={cn(actionClass, readOnly && "invisible")}
         disabled={busy}
-        triggerRef={board && editButton}
         column={column}
         onColumn={handleColumn}
         board={board}
-        onEdit={board && (() => setEditing(true))}
+        onEdit={() => setOpen(true)}
         onMove={handleMove}
+        onDelete={handleDelete}
+      />
+      <TaskDialog
+        open={open}
+        onOpenChange={setOpen}
+        finalFocus={titleRef}
+        task={task}
+        lists={lists}
+        today={today}
+        onColumn={handleColumn}
         onDelete={handleDelete}
       />
     </Element>
