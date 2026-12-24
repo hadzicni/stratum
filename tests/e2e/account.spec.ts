@@ -42,13 +42,24 @@ userTest("saves, corrects and removes a date of birth", async ({ page }) => {
   await page.reload();
   await expect(field).toHaveValue("1990-05-17");
 
+  await page.getByRole("button", { name: "Open calendar" }).click();
+  const calendar = page.getByRole("dialog", { name: "Date of birth" });
+  await calendar.getByRole("combobox", { name: "Year" }).selectOption("1988");
+  await calendar.getByRole("combobox", { name: "Month" }).selectOption("Feb");
+  saved = waitForSave(page);
+  await calendar.getByRole("button", { name: "February 29th, 1988" }).click();
+  await saved;
+  await expect(calendar).toBeHidden();
+  await page.reload();
+  await expect(field).toHaveValue("1988-02-29");
+
   // A day that was deleted alone is no date, and leaves what was saved.
   await field.click({ position: { x: 45, y: 20 } });
   await page.keyboard.press("Backspace");
   await field.blur();
   await expect(alert).toBeVisible();
   await page.reload();
-  await expect(field).toHaveValue("1990-05-17");
+  await expect(field).toHaveValue("1988-02-29");
 
   saved = waitForSave(page);
   await field.fill("");

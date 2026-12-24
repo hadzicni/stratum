@@ -122,17 +122,22 @@ export function DatePopoverContent({
   label,
   value,
   today,
+  range,
   onChange,
   onClear,
   ...props
 }: Pick<ComponentProps<typeof DatePicker>, "label" | "value" | "today"> &
   Pick<ComponentProps<typeof PopoverContent>, "anchor" | "finalFocus"> & {
+    /** The first and last date there is, with menus to go far back in it. */
+    range?: { from: string; until: string };
     onChange: (date: string) => void;
     /** Offers to have no date. */
     onClear?: () => void;
   }) {
   const calendar = useRef<HTMLDivElement>(null);
   const selected = value ? toLocalDate(value) : undefined;
+  const firstDay = range ? toLocalDate(range.from) : FIRST_DAY;
+  const lastDay = range && toLocalDate(range.until);
 
   // It is not part of the page, but there before anyone opens it.
   useEffect(() => {
@@ -157,9 +162,14 @@ export function DatePopoverContent({
           defaultMonth={selected}
           today={toLocalDate(today)}
           weekStartsOn={FIRST_DAY_OF_WEEK}
-          startMonth={FIRST_DAY}
-          endMonth={LAST_MONTH}
-          disabled={{ before: FIRST_DAY }}
+          captionLayout={range && "dropdown"}
+          reverseYears
+          startMonth={firstDay}
+          endMonth={lastDay ?? LAST_MONTH}
+          disabled={[
+            { before: firstDay },
+            ...(lastDay ? [{ after: lastDay }] : []),
+          ]}
           onSelect={(date) => onChange(fromLocalDate(date))}
         />
       </div>
