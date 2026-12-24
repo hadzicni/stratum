@@ -1,6 +1,6 @@
 {
   "name": "stratum",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "docker compose up -d --wait && pnpm db:migrate && next dev",
