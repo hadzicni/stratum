@@ -136,6 +136,10 @@ with all of their days.
 - Validate all Server Action arguments; they are public endpoints.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
+- What every page or task in a list has, such as its menu and dialogs, only does work once
+  it is open: put it into a component inside of the popup. With 1500 pages, anything else
+  takes seconds.
+- Compare `completedAt` with `completedFrom()` and `completedUntil()`, which use its index.
 - Every query on user data filters by `userId`. Task queries use `visibleTo()`,
   which also hides deleted tasks.
 - Changes to the page tree lock the user's row first, so two moves at once cannot

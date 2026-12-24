@@ -31,6 +31,32 @@ export function MovePageDialog({
   onOpenChange: (open: boolean) => void;
   onMove: (parentId: string | null) => void;
 }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title={`Move "${getPageTitle(page)}"`}>
+        <Targets
+          page={page}
+          pages={pages}
+          onMove={(parentId) => {
+            onMove(parentId);
+            onOpenChange(false);
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Only rendered while the dialog is open, since every page in the sidebar has one. */
+function Targets({
+  page,
+  pages,
+  onMove,
+}: {
+  page: PageNode;
+  pages: PageNode[];
+  onMove: (parentId: string | null) => void;
+}) {
   const [query, setQuery] = useState("");
   const excluded = getSubtreeIds(pages, page.id);
   const word = query.trim().toLowerCase();
@@ -41,67 +67,56 @@ export function MovePageDialog({
       getPageTitle(target).toLowerCase().includes(word),
   );
 
-  function move(parentId: string | null) {
-    onMove(parentId);
-    onOpenChange(false);
-  }
-
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      onOpenChangeComplete={() => setQuery("")}
-    >
-      <DialogContent title={`Move "${getPageTitle(page)}"`}>
-        <Input
-          aria-label="Search pages"
-          placeholder="Move into page"
-          autoComplete="off"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-        />
-        <ul className="-mx-2 min-h-0 overflow-y-auto overscroll-contain">
-          {page.parentId && !word && (
-            <li>
+    <>
+      <Input
+        aria-label="Search pages"
+        placeholder="Move into page"
+        autoComplete="off"
+        value={query}
+        onChange={(event) => setQuery(event.currentTarget.value)}
+      />
+      <ul className="-mx-2 min-h-0 overflow-y-auto overscroll-contain">
+        {page.parentId && !word && (
+          <li>
+            <button
+              type="button"
+              className={optionClass}
+              onClick={() => onMove(null)}
+            >
+              <span className="grid size-5 place-items-center">
+                <CornerLeftUpIcon />
+              </span>
+              Top level
+            </button>
+          </li>
+        )}
+        {targets.map((target) => {
+          const path = getAncestors(pages, target.id).map(getPageTitle);
+          return (
+            <li key={target.id}>
               <button
                 type="button"
                 className={optionClass}
-                onClick={() => move(null)}
+                onClick={() => onMove(target.id)}
               >
-                <span className="grid size-5 place-items-center">
-                  <CornerLeftUpIcon />
-                </span>
-                Top level
+                <PageIcon icon={target.icon} />
+                <span className="truncate">{getPageTitle(target)}</span>
+                {path.length > 0 && (
+                  <span className="ml-auto max-w-1/2 shrink-0 truncate text-sm text-muted-foreground">
+                    {path.join(" / ")}
+                  </span>
+                )}
               </button>
             </li>
-          )}
-          {targets.map((target) => {
-            const path = getAncestors(pages, target.id).map(getPageTitle);
-            return (
-              <li key={target.id}>
-                <button
-                  type="button"
-                  className={optionClass}
-                  onClick={() => move(target.id)}
-                >
-                  <PageIcon icon={target.icon} />
-                  <span className="truncate">{getPageTitle(target)}</span>
-                  {path.length > 0 && (
-                    <span className="ml-auto max-w-1/2 shrink-0 truncate text-sm text-muted-foreground">
-                      {path.join(" / ")}
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-          {targets.length === 0 && (
-            <li className="px-2 py-1.5 text-muted-foreground">
-              {word ? "No page found." : "There is no other page to move into."}
-            </li>
-          )}
-        </ul>
-      </DialogContent>
-    </Dialog>
+          );
+        })}
+        {targets.length === 0 && (
+          <li className="px-2 py-1.5 text-muted-foreground">
+            {word ? "No page found." : "There is no other page to move into."}
+          </li>
+        )}
+      </ul>
+    </>
   );
 }

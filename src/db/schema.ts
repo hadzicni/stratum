@@ -186,6 +186,8 @@ export const tasks = pgTable(
     unique("tasks_repeat_of_key").on(table.repeatOf),
     check("tasks_notes_length", sql`char_length(${table.notes}) <= 5000`),
     index("tasks_user_id_due_date_idx").on(table.userId, table.dueDate),
+    // Finds the few open tasks among all that were ever completed.
+    index("tasks_user_id_completed_at_idx").on(table.userId, table.completedAt),
     index("tasks_list_id_idx").on(table.listId),
     // Includes the user, so that a task can only be in a page of its owner.
     foreignKey({

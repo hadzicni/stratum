@@ -85,7 +85,9 @@ const INSIDE: Partial<Record<LanguageId, LanguageId[]>> = {
 /** Longer code has no colors, since they are found again with every letter. */
 const MAX_LENGTH = 20_000;
 
-type Highlighter = ReturnType<(typeof import("lowlight"))["createLowlight"]>;
+type Highlighter = ReturnType<
+  (typeof import("./highlighter"))["createLowlight"]
+>;
 let highlighter: Highlighter | undefined;
 const loads = new Map<LanguageId, Promise<void>>();
 
@@ -94,7 +96,7 @@ export function loadLanguage(id: LanguageId): Promise<void> {
   let load = loads.get(id);
   if (!load) {
     load = Promise.all([
-      import("lowlight"),
+      import("./highlighter"),
       LOADERS[id](),
       ...(INSIDE[id] ?? []).map(loadLanguage),
     ]).then(([{ createLowlight }, { default: language }]) => {

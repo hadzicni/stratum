@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { CalendarIcon, CalendarOffIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
@@ -22,6 +21,42 @@ import { FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/week";
 // The dates that parseDueDate() accepts.
 const FIRST_DAY = new Date(2000, 0, 1);
 const LAST_MONTH = new Date(9999, 11);
+
+type Calendar = (typeof import("@/components/ui/calendar"))["Calendar"];
+let loadedCalendar: Calendar | undefined;
+let loading: Promise<Calendar> | undefined;
+
+function loadCalendar(): Promise<Calendar> {
+  loading ??= import("@/components/ui/calendar").then(
+    ({ Calendar }) => (loadedCalendar = Calendar),
+  );
+  // Tried again the next time, for example after being offline.
+  loading.catch(() => (loading = undefined));
+  return loading;
+}
+
+/** The calendar, which leaves its room empty in the rare case that it still loads. */
+function LazyCalendar(props: ComponentProps<Calendar>) {
+  const [Calendar, setCalendar] = useState<Calendar | undefined>(
+    () => loadedCalendar,
+  );
+  const [late] = useState(!Calendar);
+
+  useEffect(() => {
+    if (!Calendar) {
+      loadCalendar().then(
+        (Calendar) => setCalendar(() => Calendar),
+        () => {},
+      );
+    }
+  }, [Calendar]);
+
+  return Calendar ? (
+    <Calendar {...props} autoFocus={late} />
+  ) : (
+    <div className="h-72 w-63" />
+  );
+}
 
 /** Picks a calendar date (YYYY-MM-DD), or none. */
 export function DatePicker({
@@ -99,6 +134,11 @@ export function DatePopoverContent({
   const calendar = useRef<HTMLDivElement>(null);
   const selected = value ? toLocalDate(value) : undefined;
 
+  // It is not part of the page, but there before anyone opens it.
+  useEffect(() => {
+    loadCalendar().catch(() => {});
+  }, []);
+
   return (
     <PopoverContent
       label={label}
@@ -110,7 +150,7 @@ export function DatePopoverContent({
       {...props}
     >
       <div ref={calendar}>
-        <Calendar
+        <LazyCalendar
           mode="single"
           required
           selected={selected}

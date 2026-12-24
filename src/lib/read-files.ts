@@ -1,5 +1,3 @@
-import { strFromU8, unzip } from "fflate";
-
 import {
   MAX_IMPORT_FILES,
   MAX_IMPORT_LENGTH,
@@ -74,10 +72,10 @@ export async function readFiles(
     }
     try {
       if (isArchive) {
-        const { unzipped, size } = await openArchive(file);
+        const { texts, size } = await openArchive(file);
         length += size > MAX_BYTES ? size : 0;
-        for (const [name, bytes] of Object.entries(unzipped)) {
-          add(name, strFromU8(bytes));
+        for (const [name, text] of texts) {
+          add(name, text);
         }
       } else if (file.size > MAX_BYTES) {
         return { error: TOO_MUCH };
@@ -98,6 +96,8 @@ export async function readFiles(
 
 /** Only unpacks texts, and none after they get too large for the memory. */
 async function openArchive(file: File) {
+  // Only loaded when it is needed.
+  const { strFromU8, unzip } = await import("fflate");
   const bytes = new Uint8Array(await file.arrayBuffer());
   let size = 0;
   const unzipped = await new Promise<Record<string, Uint8Array>>(
@@ -113,5 +113,8 @@ async function openArchive(file: File) {
         (error, unzipped) => (error ? reject(error) : resolve(unzipped)),
       ),
   );
-  return { unzipped, size };
+  const texts = Object.entries(unzipped).map(
+    ([name, bytes]) => [name, strFromU8(bytes)] as const,
+  );
+  return { texts, size };
 }
