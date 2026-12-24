@@ -39,7 +39,7 @@ const input = (values: Partial<TaskInput>): TaskInput => ({
 
 const addTask = (
   title: string,
-  dueDate: string,
+  dueDate: string | null,
   listId: string | null = null,
 ) => createTask(userId, input({ title, dueDate, listId }));
 
@@ -163,6 +163,64 @@ describe("countTasksAfter", () => {
       count: 2,
       next: "2026-12-28",
     });
+  });
+});
+
+describe("tasks without a date", () => {
+  const listWeek = async () =>
+    (
+      await listTasksOfDays(
+        userId,
+        { from: "2026-12-21", to: "2026-12-27" },
+        TODAY,
+        ZURICH,
+      )
+    ).map(({ title }) => title);
+  const listBoard = async () =>
+    (await listBoardTasks(userId, null, TODAY, ZURICH)).map(
+      ({ title }) => title,
+    );
+
+  it("are on the board after those with a date, but not in the week", async () => {
+    await addTask("someday", null);
+    await addTask("later", "2027-03-01");
+    expect(await listBoard()).toEqual(["later", "someday"]);
+    expect(await listWeek()).toEqual([]);
+    expect(await countTasksAfter(userId, TODAY)).toEqual({
+      count: 1,
+      next: "2027-03-01",
+    });
+  });
+
+  it("stay out of the week when completed", async () => {
+    await addTask("someday", null);
+    await getDb()
+      .update(tasks)
+      .set({ completedAt: new Date("2026-12-24T09:00:00Z") });
+    expect(await listWeek()).toEqual([]);
+    expect(await listBoard()).toEqual(["someday"]);
+    expect(await listCompletedTasks(userId, ZURICH)).toHaveLength(1);
+  });
+
+  it("get a date and lose it again", async () => {
+    const { id } = await addTask("a", null);
+    await moveTasks(userId, [{ id, dueDate: TODAY }]);
+    expect(await listWeek()).toEqual(["a"]);
+    await moveTasks(userId, [{ id, dueDate: null }]);
+    expect(await listWeek()).toEqual([]);
+    await updateTask(userId, id, input({ repeat: "weekly" }));
+    const [task] = await getDb().select().from(tasks);
+    expect(task).toMatchObject({ dueDate: TODAY, repeatStart: TODAY });
+    await updateTask(userId, id, input({ dueDate: null }));
+    expect(await getDb().select().from(tasks)).toMatchObject([
+      { dueDate: null, repeat: null, repeatStart: null },
+    ]);
+  });
+
+  it("does not take the date of a repeating task away", async () => {
+    const { id } = await createTask(userId, input({ repeat: "weekly" }));
+    await moveTasks(userId, [{ id, dueDate: null }]);
+    expect(await listWeek()).toEqual(["a"]);
   });
 });
 

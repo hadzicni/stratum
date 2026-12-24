@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ComponentProps } from "react";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, CalendarOffIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -16,13 +16,14 @@ import {
   isTomorrow,
   toLocalDate,
 } from "@/lib/due-date";
+import { cn } from "@/lib/utils";
 import { FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/week";
 
 // The dates that parseDueDate() accepts.
 const FIRST_DAY = new Date(2000, 0, 1);
 const LAST_MONTH = new Date(9999, 11);
 
-/** Picks a calendar date (YYYY-MM-DD). */
+/** Picks a calendar date (YYYY-MM-DD), or none. */
 export function DatePicker({
   label,
   value,
@@ -30,28 +31,34 @@ export function DatePicker({
   onChange,
 }: {
   label: string;
-  value: string;
+  value: string | null;
   today: string;
-  onChange: (date: string) => void;
+  onChange: (date: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const text =
-    value === today
-      ? "Today"
-      : isTomorrow(value, today)
-        ? "Tomorrow"
-        : formatDueDate(value, today);
+    value === null
+      ? "No date"
+      : value === today
+        ? "Today"
+        : isTomorrow(value, today)
+          ? "Tomorrow"
+          : formatDueDate(value, today);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={`${label}: ${text}`}
-        data-weekday={getWeekday(value)}
+        data-weekday={value && getWeekday(value)}
         render={
           <Button
-            variant="ghost"
+            variant={value ? "ghost" : "outline"}
             size="sm"
-            className="bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
+            className={cn(
+              value
+                ? "bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
+                : "font-normal text-muted-foreground",
+            )}
           />
         }
       >
@@ -66,6 +73,10 @@ export function DatePicker({
           onChange(date);
           setOpen(false);
         }}
+        onClear={() => {
+          onChange(null);
+          setOpen(false);
+        }}
       />
     </Popover>
   );
@@ -77,19 +88,23 @@ export function DatePopoverContent({
   value,
   today,
   onChange,
+  onClear,
   ...props
-}: ComponentProps<typeof DatePicker> &
-  Pick<ComponentProps<typeof PopoverContent>, "anchor" | "finalFocus">) {
+}: Pick<ComponentProps<typeof DatePicker>, "label" | "value" | "today"> &
+  Pick<ComponentProps<typeof PopoverContent>, "anchor" | "finalFocus"> & {
+    onChange: (date: string) => void;
+    /** Offers to have no date. */
+    onClear?: () => void;
+  }) {
   const calendar = useRef<HTMLDivElement>(null);
-  const selected = toLocalDate(value);
+  const selected = value ? toLocalDate(value) : undefined;
 
   return (
     <PopoverContent
       label={label}
       initialFocus={() =>
-        calendar.current?.querySelector<HTMLElement>(
-          "[data-selected-single=true]",
-        )
+        // The selected day, or today.
+        calendar.current?.querySelector<HTMLElement>("[data-day][tabindex='0']")
       }
       className="p-2"
       {...props}
@@ -108,6 +123,17 @@ export function DatePopoverContent({
           onSelect={(date) => onChange(fromLocalDate(date))}
         />
       </div>
+      {value && onClear && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-1 w-full text-muted-foreground"
+          onClick={onClear}
+        >
+          <CalendarOffIcon />
+          No date
+        </Button>
+      )}
     </PopoverContent>
   );
 }

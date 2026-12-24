@@ -34,7 +34,8 @@ export function parseListName(value: unknown): TextResult {
 export type TaskInput = {
   title: string;
   notes: string;
-  dueDate: string;
+  /** Null for a task without a date, which cannot repeat. */
+  dueDate: string | null;
   repeat: Repeat | null;
   listId: string | null;
 };
@@ -57,11 +58,15 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     return { error: `Notes: ${notesResult.error}` };
   }
   const date = parseDueDate(dueDate);
-  if (!date) {
+  // Leaving out the date by mistake is not the same as wanting none.
+  if (!date && dueDate !== null) {
     return { error: "Enter a valid due date." };
   }
   if (repeat !== null && !REPEATS.includes(repeat)) {
     return { error: "Choose a valid repetition." };
+  }
+  if (repeat !== null && !date) {
+    return { error: "A repeating task needs a due date." };
   }
   if (listId !== null && !isId(listId)) {
     return { error: "Choose a valid list." };
@@ -75,7 +80,8 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   };
 }
 
-export type TaskMove = { id: string; dueDate: string };
+/** Null takes the date away. */
+export type TaskMove = { id: string; dueDate: string | null };
 
 const MAX_MOVES = 1000;
 
@@ -88,7 +94,7 @@ export function parseTaskMoves(input: unknown): TaskMove[] | null {
   for (const move of input) {
     const { id, dueDate } = Object(move);
     const date = parseDueDate(dueDate);
-    if (!isId(id) || !date) {
+    if (!isId(id) || (!date && dueDate !== null)) {
       return null;
     }
     moves.push({ id, dueDate: date });

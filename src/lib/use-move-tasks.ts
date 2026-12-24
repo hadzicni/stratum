@@ -3,20 +3,27 @@ import { useOfferUndo } from "@/components/undo";
 import type { Task } from "@/db/schema";
 import { formatDueDate, isTomorrow } from "@/lib/due-date";
 
-/** Returns a function that moves tasks to a date and offers to undo it. */
+/**
+ * Returns a function that moves tasks to a date, or takes it away, and offers to
+ * undo it.
+ */
 export function useMoveTasks(today: string) {
   const offerUndo = useOfferUndo();
 
-  return async (tasks: Task[], date: string) => {
+  return async (tasks: Task[], date: string | null) => {
+    const moved =
+      tasks.length === 1 ? `"${tasks[0].title}"` : `${tasks.length} tasks`;
     const name =
       date === today
         ? "today"
-        : isTomorrow(date, today)
+        : date && isTomorrow(date, today)
           ? "tomorrow"
-          : formatDueDate(date, today);
+          : date && formatDueDate(date, today);
     await moveTasksAction(tasks.map(({ id }) => ({ id, dueDate: date })));
     offerUndo({
-      message: `Moved ${tasks.length === 1 ? `"${tasks[0].title}"` : `${tasks.length} tasks`} to ${name}`,
+      message: name
+        ? `Moved ${moved} to ${name}`
+        : `Removed the date of ${moved}`,
       undo: () =>
         moveTasksAction(tasks.map(({ id, dueDate }) => ({ id, dueDate }))),
     });

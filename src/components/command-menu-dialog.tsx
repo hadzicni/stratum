@@ -265,7 +265,7 @@ function Menu({
             id: `task-${task.id}`,
             icon: (
               <TaskIcon
-                data-weekday={getWeekday(task.dueDate)}
+                data-weekday={task.dueDate && getWeekday(task.dueDate)}
                 className="text-day!"
               />
             ),
@@ -279,7 +279,7 @@ function Menu({
               </span>
             ),
             detail: task.page && getPageTitle(task.page),
-            tag: (
+            tag: task.dueDate && (
               <DayTag date={task.dueDate}>
                 {task.dueDate === today
                   ? "Today"

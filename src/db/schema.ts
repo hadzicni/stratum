@@ -111,7 +111,8 @@ export const tasks = pgTable(
     // the block shows the open one.
     blockId: uuid("block_id"),
     // A calendar date without a time zone, so a task never shifts to another day.
-    dueDate: date("due_date", { mode: "string" }).notNull(),
+    // Tasks without one are only on the board.
+    dueDate: date("due_date", { mode: "string" }),
     repeat: text("repeat", { enum: REPEATS }),
     // The first due date of a repeating task, which sets the day of the others.
     repeatStart: date("repeat_start", { mode: "string" }),
@@ -138,6 +139,10 @@ export const tasks = pgTable(
     check(
       "tasks_repeat",
       sql`${table.repeat} in ('daily', 'weekly', 'monthly', 'yearly')`,
+    ),
+    check(
+      "tasks_repeat_due_date",
+      sql`${table.repeat} is null or ${table.dueDate} is not null`,
     ),
     // Completing a task twice at the same time creates only one next task.
     unique("tasks_repeat_of_key").on(table.repeatOf),

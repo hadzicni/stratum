@@ -1,0 +1,2 @@
+ALTER TABLE "tasks" ALTER COLUMN "due_date" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "tasks" ADD CONSTRAINT "tasks_repeat_due_date" CHECK ("tasks"."repeat" is null or "tasks"."due_date" is not null);

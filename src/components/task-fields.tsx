@@ -63,6 +63,8 @@ export function TaskFields({
     ...lists.map(({ id, name }) => ({ value: id, label: name })),
   ];
 
+  const weekday = values.dueDate && getWeekday(values.dueDate);
+
   function submitWithEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -75,7 +77,7 @@ export function TaskFields({
       <div className="relative pt-2">
         {column ? (
           <Checkbox
-            data-weekday={getWeekday(values.dueDate)}
+            data-weekday={weekday}
             data-doing={column === "doing" ? "" : undefined}
             className="absolute top-5.5 left-5"
             aria-label="Done"
@@ -86,7 +88,7 @@ export function TaskFields({
           // Turns into the circle of a task as soon as there is one.
           <span
             aria-hidden="true"
-            data-weekday={getWeekday(values.dueDate)}
+            data-weekday={weekday}
             className={cn(
               "pointer-events-none absolute top-5.5 left-5 size-5 rounded-full border-[1.5px] border-day/75 transition-colors",
               !values.title.trim() && "border-dashed",
@@ -151,12 +153,25 @@ export function TaskFields({
           label="Due date"
           value={values.dueDate}
           today={today}
-          onChange={(dueDate) => onChange({ ...values, dueDate })}
+          onChange={(dueDate) =>
+            onChange({
+              ...values,
+              dueDate,
+              // Without a date there is nothing to repeat.
+              repeat: dueDate ? values.repeat : null,
+            })
+          }
         />
         <Select
           items={REPEAT_ITEMS}
           value={values.repeat}
-          onValueChange={(repeat) => onChange({ ...values, repeat })}
+          onValueChange={(repeat) =>
+            onChange({
+              ...values,
+              repeat,
+              dueDate: values.dueDate ?? (repeat ? today : null),
+            })
+          }
         >
           <SelectTrigger
             icon={<RepeatIcon />}
