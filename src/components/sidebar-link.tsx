@@ -10,12 +10,14 @@ export const sidebarItemClass =
 export function SidebarLink({
   current,
   icon,
+  hint,
   className,
   children,
   ...props
 }: Omit<ComponentProps<typeof Link>, "children"> & {
   current: boolean;
   icon?: ReactNode;
+  hint?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -30,6 +32,7 @@ export function SidebarLink({
     >
       {icon}
       <span className="truncate">{children}</span>
+      {hint}
     </Link>
   );
 }

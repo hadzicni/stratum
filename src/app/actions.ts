@@ -23,15 +23,18 @@ import {
 
 export type SaveResult = { error?: string };
 
-export async function addTaskAction(input: TaskInput): Promise<SaveResult> {
+/** Creates a task and returns its ID. */
+export async function addTaskAction(
+  input: TaskInput,
+): Promise<SaveResult & { id?: string }> {
   const user = await requireUser();
   const result = parseTask(input);
   if ("error" in result) {
     return result;
   }
-  await createTask(user.id, result);
+  const { id } = await createTask(user.id, result);
   refresh();
-  return {};
+  return { id };
 }
 
 export async function updateTaskAction(

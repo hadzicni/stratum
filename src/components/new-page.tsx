@@ -10,9 +10,9 @@ export function useCreatePage() {
   const router = useRouter();
   const [creating, startCreate] = useTransition();
 
-  const createPage = (parentId: string | null) =>
+  const createPage = (parentId: string | null, title?: string) =>
     startCreate(async () => {
-      const { id } = await createPageAction(parentId);
+      const { id } = await createPageAction(parentId, title);
       if (id) {
         router.push(`/pages/${id}`);
       }

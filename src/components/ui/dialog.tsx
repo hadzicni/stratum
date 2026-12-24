@@ -10,12 +10,15 @@ const DialogClose = DialogPrimitive.Close;
 
 function DialogContent({
   title,
+  titleHidden,
   description,
   className,
   children,
   ...props
 }: Omit<ComponentProps<typeof DialogPrimitive.Popup>, "title"> & {
   title: ReactNode;
+  /** Leaves the title to screen readers. */
+  titleHidden?: boolean;
   description?: ReactNode;
 }) {
   return (
@@ -28,7 +31,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <div className="space-y-1.5">
+        <div className={titleHidden ? "sr-only" : "space-y-1.5"}>
           <DialogPrimitive.Title className="text-lg font-semibold wrap-anywhere">
             {title}
           </DialogPrimitive.Title>

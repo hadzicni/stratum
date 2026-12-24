@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   CalendarCheckIcon,
   CalendarRangeIcon,
@@ -8,6 +8,11 @@ import {
   SearchIcon,
 } from "lucide-react";
 
+import {
+  CommandMenuHint,
+  useCommandMenu,
+  useOpenOnClick,
+} from "@/components/command-menu";
 import { SidebarLink } from "@/components/sidebar-link";
 import { useShortcut } from "@/lib/use-shortcut";
 
@@ -20,12 +25,12 @@ const views = [
 
 export function ViewNav() {
   const pathname = usePathname();
-  const router = useRouter();
+  const { setOpen } = useCommandMenu();
 
   useShortcut("/", () => {
     // The search page moves the focus to its field instead.
     if (pathname !== "/search") {
-      router.push("/search");
+      setOpen(true);
     }
   });
 
@@ -34,6 +39,11 @@ export function ViewNav() {
 
 /** The links without a current page, for while the path is not known yet. */
 export function ViewLinks({ pathname }: { pathname?: string }) {
+  const openMenu = useOpenOnClick();
+  const searchProps = {
+    hint: <CommandMenuHint />,
+    ...openMenu,
+  };
   return (
     <nav aria-label="Views" className="space-y-px">
       {views.map(({ href, label, icon: Icon }) => (
@@ -42,6 +52,7 @@ export function ViewLinks({ pathname }: { pathname?: string }) {
           href={href}
           current={pathname === href}
           icon={<Icon />}
+          {...(href === "/search" && searchProps)}
         >
           {label}
         </SidebarLink>

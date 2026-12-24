@@ -61,8 +61,8 @@ export function SearchField() {
         className="h-11"
         ref={inputRef}
         type="search"
-        aria-label="Search tasks"
-        placeholder="Search titles and notes"
+        aria-label="Search pages and tasks"
+        placeholder="Search pages and tasks"
         autoComplete="off"
         enterKeyHint="search"
         maxLength={SEARCH_MAX_LENGTH}

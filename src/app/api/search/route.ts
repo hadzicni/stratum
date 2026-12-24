@@ -1,0 +1,44 @@
+import type { NextRequest } from "next/server";
+
+import { searchPages, type FoundPage } from "@/db/pages";
+import { searchTasks, type ListedTask } from "@/db/tasks";
+import { getToday } from "@/lib/request-date";
+import { getSearchWords } from "@/lib/search";
+import { getUser } from "@/lib/session";
+
+const MAX_PAGES = 10;
+const MAX_TASKS = 7;
+
+export type FoundTask = Pick<
+  ListedTask,
+  "id" | "title" | "dueDate" | "completedAt" | "page"
+>;
+
+export type SearchResponse = { pages: FoundPage[]; tasks: FoundTask[] };
+
+/** Finds pages and tasks while the user types in the command menu. */
+export async function GET(request: NextRequest): Promise<Response> {
+  const user = await getUser();
+  if (!user) {
+    return Response.json({ error: "Not signed in." }, { status: 401 });
+  }
+  const words = getSearchWords(request.nextUrl.searchParams.get("q"));
+  const { timeZone } = await getToday();
+  const [pages, tasks] = await Promise.all([
+    searchPages(user.id, words, MAX_PAGES),
+    searchTasks(user.id, words, timeZone, MAX_TASKS),
+  ]);
+  return Response.json(
+    {
+      pages,
+      tasks: tasks.map(({ id, title, dueDate, completedAt, page }) => ({
+        id,
+        title,
+        dueDate,
+        completedAt,
+        page,
+      })),
+    } satisfies SearchResponse,
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}

@@ -11,7 +11,11 @@ import {
 
 import { Button } from "@/components/ui/button";
 
-type UndoOffer = { message: string; undo: () => Promise<void> };
+type UndoOffer = {
+  message: string;
+  /** Missing if there is nothing to undo. */
+  undo?: () => Promise<void>;
+};
 
 const VISIBLE_FOR_MS = 10_000;
 
@@ -35,9 +39,10 @@ export function UndoProvider({ children }: { children: ReactNode }) {
   }, [offer, paused, undoing]);
 
   function handleUndo() {
-    if (offer) {
+    if (offer?.undo) {
+      const { undo } = offer;
       startUndo(async () => {
-        await offer.undo();
+        await undo();
         setOffer(undefined);
         setPaused(false);
       });
@@ -60,15 +65,17 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             onBlur={() => setPaused(false)}
           >
             <span className="truncate">{offer.message}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-background underline underline-offset-4 hover:bg-background/15 hover:text-background focus-visible:outline-background"
-              onClick={handleUndo}
-              disabled={undoing}
-            >
-              Undo
-            </Button>
+            {offer.undo && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-background underline underline-offset-4 hover:bg-background/15 hover:text-background focus-visible:outline-background"
+                onClick={handleUndo}
+                disabled={undoing}
+              >
+                Undo
+              </Button>
+            )}
           </div>
         )}
       </div>

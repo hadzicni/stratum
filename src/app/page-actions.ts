@@ -37,10 +37,15 @@ function requireOptionalId(id: unknown): asserts id is string | null {
 /** Creates an empty page. Returns no ID if the page around it is gone. */
 export async function createPageAction(
   parentId: string | null,
+  title = "",
 ): Promise<{ id: string | null }> {
   const user = await requireUser();
   requireOptionalId(parentId);
-  const id = await createPage(user.id, { parentId });
+  const result = parsePageTitle(title);
+  if ("error" in result) {
+    throw new Error("Invalid page title.");
+  }
+  const id = await createPage(user.id, { parentId, title: result.text });
   refresh();
   return { id };
 }

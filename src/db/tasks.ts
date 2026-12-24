@@ -17,6 +17,7 @@ import {
 import { getDb } from "@/db";
 import { lists, pages, tasks, type Page, type Task } from "@/db/schema";
 import { nextDueDate } from "@/lib/repeat";
+import { toLikePattern } from "@/lib/search";
 import type { TaskInput } from "@/lib/task-input";
 
 /**
@@ -153,7 +154,7 @@ export async function searchTasks(
       and(
         visibleTo(userId),
         ...words.map((word) => {
-          const pattern = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
+          const pattern = toLikePattern(word);
           return or(ilike(tasks.title, pattern), ilike(tasks.notes, pattern));
         }),
       ),

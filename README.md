@@ -33,8 +33,11 @@ A date at the end of a new task sets its due date, for example "Call Anna
 tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday". Press `n` to
 start typing a new task.
 
-The search finds open and completed tasks by the words in their title and notes.
-Press `/` to open it.
+`Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
+and text, tasks by their title and notes, and lists by their name, and jumps to
+them. Whatever you type can also become a new page or a task, such as "Call Anna
+tomorrow". While text in a page is selected, `Cmd+K` adds a link instead.
+`/` opens the search too.
 
 Users create an account with email and password and only see their own tasks. A
 click on the name opens the account page, where they can change the password.
