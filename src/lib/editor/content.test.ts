@@ -38,6 +38,22 @@ describe("getLinkedPageIds and getLinkedTaskIds", () => {
     expect(parse(paragraph(link))).toMatchObject({ content });
   });
 
+  it("takes links with a title as long as it may be, and cleans it", () => {
+    const title = `${"x".repeat(199)}🏔️`.slice(0, 201);
+    const link = { type: "pageMention", attrs: { id: ID, title } };
+    expect(parse(paragraph(link))).toMatchObject({
+      content: { content: [paragraph(link)] },
+    });
+    link.attrs.title = "a\0b\ud800";
+    expect(parse(paragraph(link))).toMatchObject({
+      content: {
+        content: [
+          paragraph({ ...link, attrs: { id: ID, title: "a\uFFFDb\uFFFD" } }),
+        ],
+      },
+    });
+  });
+
   it("refuses links without a page or task", () => {
     for (const attrs of [
       { id: null, title: "" },

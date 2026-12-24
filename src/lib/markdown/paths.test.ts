@@ -14,6 +14,8 @@ describe("toFileName", () => {
     expect(toFileName("../../etc/passwd")).toBe("etc passwd");
     expect(toFileName("Café 🏔️")).toBe("Café 🏔️");
     expect(toFileName("...")).toBe("Untitled");
+    // The folder for what is inside would have the name of another file.
+    expect(toFileName("README.md.")).toBe("README");
     expect(toFileName("x".repeat(200))).toHaveLength(80);
   });
 });

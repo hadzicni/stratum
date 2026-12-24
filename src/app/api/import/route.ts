@@ -1,17 +1,9 @@
 import { importPages } from "@/db/import";
-import { parseImportFiles, planImport } from "@/lib/markdown/import";
+import { MAX_IMPORT_SIZE } from "@/lib/markdown/import-limits";
+import { parseNewPages } from "@/lib/markdown/new-pages";
 import { getUser } from "@/lib/session";
 
-export type ImportResponse = {
-  /** The number of all new pages. */
-  count: number;
-  /** The new pages at the top level. */
-  ids: string[];
-  /** The names of files that could not be read. */
-  failed: string[];
-};
-
-/** Makes pages of files. A Server Action would only take small ones. */
+/** Adds pages that the browser made of files. A Server Action would only take a few. */
 export async function POST(request: Request): Promise<Response> {
   const user = await getUser();
   if (!user) {
@@ -21,15 +13,14 @@ export async function POST(request: Request): Promise<Response> {
   if (request.headers.get("content-type") !== "application/json") {
     return Response.json({ error: "Invalid type." }, { status: 415 });
   }
-  const files = parseImportFiles(await request.json().catch(() => null));
-  if (!files) {
-    return Response.json({ error: "Invalid files." }, { status: 400 });
+  const size = Number(request.headers.get("content-length"));
+  if (!(size > 0 && size <= MAX_IMPORT_SIZE)) {
+    return Response.json({ error: "Invalid size." }, { status: 413 });
   }
-  const { pages, failed } = planImport(files);
+  const pages = await parseNewPages(await request.json().catch(() => null));
+  if (!pages) {
+    return Response.json({ error: "Invalid pages." }, { status: 400 });
+  }
   await importPages(user.id, pages);
-  return Response.json({
-    count: pages.length,
-    ids: pages.filter(({ parentId }) => !parentId).map(({ id }) => id),
-    failed,
-  } satisfies ImportResponse);
+  return new Response(null, { status: 204 });
 }

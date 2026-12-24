@@ -34,6 +34,27 @@ describe("readFiles", () => {
     ]);
   });
 
+  it("reads names as macOS writes them, and archives in an archive", async () => {
+    // The name as UTF-8, without the mark that says so.
+    const bytes = zipSync({ "Kaese.md": strToU8("K") });
+    const name = strToU8("Käse.md");
+    for (const start of [30, bytes.length - 22 - 8]) {
+      bytes.set(name, start);
+    }
+    expect(
+      await readFiles([
+        new File([bytes], "mac.zip"),
+        new File(
+          [zipSync({ "Part 1.zip": zipSync({ "Größe.md": strToU8("G") }) })],
+          "all.zip",
+        ),
+      ]),
+    ).toEqual([
+      { path: "Käse.md", text: "K" },
+      { path: "Größe.md", text: "G" },
+    ]);
+  });
+
   it("says why nothing was read", async () => {
     expect(await readFiles([new File([""], "a.png")])).toEqual({
       error: "There is no Markdown in these files.",

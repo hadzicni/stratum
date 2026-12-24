@@ -217,6 +217,18 @@ describe("delete account", () => {
   const remove = (body: object, headers: HeadersInit = { cookie }) =>
     post("/delete-user", body, headers);
 
+  it("offers no other way to try passwords or to read tokens", async () => {
+    const { password } = account;
+    const headers = { cookie };
+    expect((await post("/verify-password", { password }, headers)).status).toBe(
+      404,
+    );
+    const response = await getAuth().handler(
+      new Request(`${ORIGIN}/api/auth/list-sessions`, { headers }),
+    );
+    expect(response.status).toBe(404);
+  });
+
   it("removes everything of the user, and nothing of others", async () => {
     const other = await post("/sign-up/email", {
       ...account,

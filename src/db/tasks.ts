@@ -490,7 +490,8 @@ const lockOrder = (
     .select({ id: user.id })
     .from(user)
     .where(eq(user.id, userId))
-    .for("update");
+    // Adding a task at the same time only needs the user to stay.
+    .for("no key update");
 
 /**
  * Puts a task at a place in "To do" or "Doing", and reopens it if it was

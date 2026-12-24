@@ -265,7 +265,9 @@ stays neutral. Depth, type and spacing do the work.
   as relative links, and the notes of days by their date. What is in the trash stays out.
   Tasks are written where they are in a page, and once more together, since most of them
   are in no page. There is no format of its own: everything can be read without Stratum.
-- Files, folders and archives can be imported, up to 500 files with 5 MB of text. The page
+- Files, folders and archives can be imported, up to 500 files with 5 MB of text. The
+  browser makes pages of them, since some Markdown takes very long to read, and the
+  server only checks the result. The page
   next to a folder with its name gets what is in it, and links between the files become
   links between the pages. To-dos become checklists and not tasks, so that importing old
   notes does not fill the board. What does not exist here keeps its text, and an image

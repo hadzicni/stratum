@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import type { ImportResponse } from "@/app/api/import/route";
 import { trashPagesAction } from "@/app/page-actions";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
+import {
+  MAX_IMPORT_PAGES,
+  MAX_IMPORT_SIZE,
+} from "@/lib/markdown/import-limits";
 import { getTiming, pause } from "@/lib/motion";
-import { readFiles } from "@/lib/read-files";
+import { readFiles, TOO_MUCH } from "@/lib/read-files";
 
 /** Returns functions that make pages of files, and offer to undo it. */
 export function useImport() {
@@ -63,22 +66,39 @@ export function useImport() {
   return { importFiles, chooseFiles, importing };
 }
 
-async function send(
-  files: File[],
-): Promise<ImportResponse | { error: string }> {
+async function send(files: File[]): Promise<
+  | {
+      /** The number of all new pages. */
+      count: number;
+      /** The new pages at the top level. */
+      ids: string[];
+      /** The names of files that could not be read. */
+      failed: string[];
+    }
+  | { error: string }
+> {
   const texts = await readFiles(files);
   if ("error" in texts) {
     return texts;
   }
-  const response = await fetch("/api/import", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(texts),
-  });
-  if (!response.ok) {
-    throw new Error("Not imported.");
+  // Only loaded when it is needed.
+  const { planImport } = await import("@/lib/markdown/import");
+  const { pages, failed } = await planImport(texts);
+  const body = new Blob([JSON.stringify(pages)], { type: "application/json" });
+  if (pages.length > MAX_IMPORT_PAGES || body.size > MAX_IMPORT_SIZE) {
+    return { error: TOO_MUCH };
   }
-  return response.json();
+  if (pages.length > 0) {
+    const response = await fetch("/api/import", { method: "POST", body });
+    if (!response.ok) {
+      throw new Error("Not imported.");
+    }
+  }
+  return {
+    count: pages.length,
+    ids: pages.filter(({ parentId }) => !parentId).map(({ id }) => id),
+    failed,
+  };
 }
 
 function getMessage(count: number, failed: string[]): string {

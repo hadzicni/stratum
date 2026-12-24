@@ -3,7 +3,7 @@ import { and, eq, isNull, max } from "drizzle-orm";
 import { changeTree } from "@/db/pages";
 import { pages } from "@/db/schema";
 import { getLinkedPageIds } from "@/lib/editor/block-ids";
-import type { NewPage } from "@/lib/markdown/import";
+import type { NewPage } from "@/lib/markdown/new-pages";
 
 /** Adds pages after those at the top level. */
 export async function importPages(
