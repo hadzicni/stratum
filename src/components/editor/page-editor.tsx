@@ -16,8 +16,13 @@ import { savePageContentAction } from "@/app/page-actions";
 import { BlockHandle } from "@/components/editor/block-handle";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
 import { FormatToolbar } from "@/components/editor/format-toolbar";
+import {
+  PageTasksProvider,
+  type PageTasks,
+} from "@/components/editor/page-tasks";
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
+import { TaskBlockWithView } from "@/components/editor/task-block";
 import { Button } from "@/components/ui/button";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
@@ -45,7 +50,9 @@ const moveWithKeyboard =
   };
 
 const extensions = [
-  ...contentExtensions,
+  ...contentExtensions.map((extension) =>
+    extension.name === TaskBlockWithView.name ? TaskBlockWithView : extension,
+  ),
   SlashMenuExtension,
   Selection,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),
@@ -70,12 +77,16 @@ export function PageEditor({
   id,
   revision,
   content,
+  tasks,
+  lists,
+  today,
   children,
-}: Version & {
-  id: string;
-  /** Shown until the editor has loaded. */
-  children: ReactNode;
-}) {
+}: Version &
+  Omit<PageTasks, "pageId"> & {
+    id: string;
+    /** Shown until the editor has loaded. */
+    children: ReactNode;
+  }) {
   const [initial] = useState<Version>(() => {
     const saved = savedVersions.get(id);
     return saved && saved.revision > revision ? saved : { revision, content };
@@ -200,7 +211,15 @@ export function PageEditor({
       )}
       {editor ? (
         <>
-          <EditorContent editor={editor} />
+          <PageTasksProvider
+            pageId={id}
+            tasks={tasks}
+            lists={lists}
+            today={today}
+            unsaved={status !== "saved"}
+          >
+            <EditorContent editor={editor} />
+          </PageTasksProvider>
           <SlashMenu editor={editor} />
           <FormatToolbar editor={editor} />
           <BlockHandle editor={editor} />

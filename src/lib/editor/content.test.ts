@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MAX_CONTENT_LENGTH, parsePageContent } from "./content";
+import { getTaskIds } from "./task-ids";
 
 const text = (value: string, marks?: object[]) => ({
   type: "text",
@@ -10,6 +11,7 @@ const text = (value: string, marks?: object[]) => ({
 const paragraph = (...content: object[]) => ({ type: "paragraph", content });
 const parse = (...content: object[]) =>
   parsePageContent(JSON.stringify({ type: "doc", content }));
+const ID = "00000000-0000-4000-8000-000000000001";
 const invalid = { error: expect.any(String) };
 
 describe("parsePageContent", () => {
@@ -53,6 +55,8 @@ describe("parsePageContent", () => {
         attrs: { icon: "⚠️" },
         content: [paragraph(text("Careful"))],
       },
+      { type: "task", attrs: { id: ID, text: "" } },
+      { type: "task", attrs: { id: null, text: "Not added yet" } },
     ];
     expect(parse(...content)).toEqual({
       content: { type: "doc", content },
@@ -90,6 +94,9 @@ describe("parsePageContent", () => {
     { type: "callout", attrs: { icon: "<b>" }, content: [paragraph()] },
     { type: "callout", attrs: { icon: "⚠️" } },
     { type: "codeBlock", attrs: { language: '"><script>' } },
+    { type: "task", attrs: { id: "1" } },
+    { type: "task", attrs: { id: null, text: { length: 1 } } },
+    { type: "task", attrs: { id: null, text: "a".repeat(201) } },
     { type: "bulletList", content: [paragraph()] },
     {
       type: "taskList",
@@ -131,5 +138,23 @@ describe("parsePageContent", () => {
     expect(parse(paragraph(text("a\0b\uD800c")))).toMatchObject({
       text: "a\uFFFDb\uFFFDc",
     });
+  });
+});
+
+describe("getTaskIds", () => {
+  it("finds every task once, also in other blocks", () => {
+    const task = (id: string | null) => ({ type: "task", attrs: { id } });
+    const other = ID.replace("1", "2");
+    expect(
+      getTaskIds({
+        type: "doc",
+        content: [
+          task(ID),
+          task(null),
+          { type: "callout", content: [task(other), task(ID)] },
+        ],
+      }),
+    ).toEqual([ID, other]);
+    expect(getTaskIds(null)).toEqual([]);
   });
 });

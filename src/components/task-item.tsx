@@ -8,6 +8,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import Link from "next/link";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
 import {
@@ -15,24 +16,32 @@ import {
   restoreTaskAction,
   setTaskCompletedAction,
 } from "@/app/actions";
+import { PageIcon } from "@/components/page-icon";
 import { TaskEditForm } from "@/components/task-edit-form";
 import { TaskNotes } from "@/components/task-notes";
 import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
+import type { ListedTask } from "@/db/tasks";
 import { formatDueDate } from "@/lib/due-date";
+import { getPageTitle } from "@/lib/page-tree";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { cn } from "@/lib/utils";
 
 export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
-  task: Task & { completedOn?: string | null };
+  task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
   lists: List[];
   today: string;
   /** Hidden where the surrounding page already shows it. */
   hideDueDate?: boolean;
   hideList?: boolean;
+  /** Outside of a list. */
+  as?: "li" | "div";
+  readOnly?: boolean;
+  /** Replaces deleting the task right away. */
+  onDelete?: () => void;
 };
 
 // Shown while pointing at the task or moving through it with the keyboard.
@@ -45,8 +54,11 @@ export function TaskItem({
   today,
   hideDueDate,
   hideList,
+  as: Element = "li",
+  readOnly,
+  onDelete,
 }: TaskItemProps) {
-  const { id, title, dueDate } = task;
+  const { id, title, dueDate, page } = task;
   const completed = task.completedAt !== null;
   const list = lists.find((list) => list.id === task.listId);
   const offerUndo = useOfferUndo();
@@ -75,6 +87,10 @@ export function TaskItem({
   }
 
   function handleDelete() {
+    if (onDelete) {
+      onDelete();
+      return;
+    }
     startDelete(async () => {
       await deleteTaskAction(id);
       offerUndo({
@@ -86,21 +102,23 @@ export function TaskItem({
 
   if (editing) {
     return (
-      <li className="px-2 py-2">
+      <Element className="px-2 py-2">
         <TaskEditForm
           task={task}
           lists={lists}
           onClose={() => setEditing(false)}
         />
-      </li>
+      </Element>
     );
   }
 
   return (
-    <li
+    <Element
+      data-task-row=""
       className={cn(
         "group/task flex items-start gap-0.5 rounded-md px-2 py-1.5 transition-colors focus-within:bg-muted/60 hover:bg-muted/60",
         deleting && "opacity-50",
+        readOnly && "hover:bg-transparent",
       )}
     >
       <div className="mr-1 min-w-0 flex-1 space-y-0.5">
@@ -110,7 +128,7 @@ export function TaskItem({
             aria-labelledby={titleId}
             checked={optimisticCompleted}
             onCheckedChange={handleToggle}
-            disabled={deleting}
+            disabled={deleting || readOnly}
           />
           <span className="flex min-w-0 flex-1 flex-col gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
             <span
@@ -143,6 +161,15 @@ export function TaskItem({
               {list && !hideList && (
                 <span className="wrap-anywhere">{list.name}</span>
               )}
+              {page && (
+                <Link
+                  href={`/pages/${page.id}`}
+                  className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground hover:underline [&_svg]:size-3.5"
+                >
+                  <PageIcon icon={page.icon} />
+                  <span className="truncate">{getPageTitle(page)}</span>
+                </Link>
+              )}
             </span>
           </span>
         </label>
@@ -152,7 +179,7 @@ export function TaskItem({
         ref={editButton}
         variant="ghost"
         size="icon-xs"
-        className={actionClass}
+        className={cn(actionClass, readOnly && "invisible")}
         aria-label={`Edit "${title}"`}
         onClick={() => setEditing(true)}
         disabled={deleting}
@@ -162,13 +189,13 @@ export function TaskItem({
       <Button
         variant="ghost"
         size="icon-xs"
-        className={actionClass}
+        className={cn(actionClass, readOnly && "invisible")}
         aria-label={`Delete "${title}"`}
         onClick={handleDelete}
         disabled={deleting}
       >
         <Trash2Icon />
       </Button>
-    </li>
+    </Element>
   );
 }

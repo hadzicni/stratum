@@ -90,6 +90,8 @@ the default shadcn/ui style.
 - Page text is Tiptap JSON. The server only stores what `parsePageContent()`
   returns. A new block needs an entry in `contentExtensions`, its attributes
   checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`.
+- A task block only stores the ID that `tasks.blockId` refers to; everything else
+  is in the task. Saving the page deletes or restores tasks to match its blocks.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.

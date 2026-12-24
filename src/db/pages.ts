@@ -13,8 +13,10 @@ import {
 import type { JSONContent } from "@tiptap/core";
 
 import { getDb } from "@/db";
+import { syncPageTasks } from "@/db/page-tasks";
 import { pages, user, type Page } from "@/db/schema";
 import type { PageContent } from "@/lib/editor/content";
+import { getTaskIds } from "@/lib/editor/task-ids";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
@@ -150,7 +152,7 @@ export async function renamePage(
 }
 
 export type SaveResult =
-  | { status: "saved"; revision: number }
+  | { status: "saved"; revision: number; tasksChanged?: boolean }
   | { status: "conflict"; revision: number; content: JSONContent | null }
   | { status: "missing" };
 
@@ -163,34 +165,43 @@ export async function savePageContent(
   id: string,
   { baseRevision, content, text }: PageContent & { baseRevision: number },
 ): Promise<SaveResult> {
-  const [saved] = await getDb()
-    .update(pages)
-    .set({
-      content,
-      contentText: text,
-      revision: sql`${pages.revision} + 1`,
-    })
-    .where(and(visiblePage(userId, id), eq(pages.revision, baseRevision)))
-    .returning({ revision: pages.revision });
-  if (saved) {
-    return { status: "saved", revision: saved.revision };
-  }
-  const [page] = await getDb()
-    .select({
-      revision: pages.revision,
-      content: pages.content,
-      // The answer to an earlier attempt may have been lost on the way.
-      same: sql<boolean>`${pages.content} = ${JSON.stringify(content)}::jsonb`,
-    })
-    .from(pages)
-    .where(visiblePage(userId, id));
-  if (!page) {
-    return { status: "missing" };
-  }
-  const { revision, same } = page;
-  return same
-    ? { status: "saved", revision }
-    : { status: "conflict", revision, content: page.content };
+  return getDb().transaction(async (tx) => {
+    const [page] = await tx
+      .select({
+        revision: pages.revision,
+        content: pages.content,
+        // The answer to an earlier attempt may have been lost on the way.
+        same: sql<boolean>`${pages.content} = ${JSON.stringify(content)}::jsonb`,
+      })
+      .from(pages)
+      .where(visiblePage(userId, id))
+      .for("no key update");
+    if (!page) {
+      return { status: "missing" };
+    }
+    if (page.same) {
+      return { status: "saved", revision: page.revision };
+    }
+    if (page.revision !== baseRevision) {
+      const { revision, content } = page;
+      return { status: "conflict", revision, content };
+    }
+    const revision = page.revision + 1;
+    await tx
+      .update(pages)
+      .set({ content, contentText: text, revision })
+      .where(ownPage(userId, id));
+    const before = getTaskIds(page.content);
+    const after = getTaskIds(content);
+    const removed = before.filter((block) => !after.includes(block));
+    const added = after.filter((block) => !before.includes(block));
+    await syncPageTasks(tx, userId, id, { removed, added });
+    return {
+      status: "saved",
+      revision,
+      ...(removed.length + added.length > 0 && { tasksChanged: true }),
+    };
+  });
 }
 
 export async function setPageIcon(

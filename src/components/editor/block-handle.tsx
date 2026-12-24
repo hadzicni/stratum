@@ -25,7 +25,13 @@ import {
   pickDropPlace,
   type DropPlace,
 } from "@/components/editor/drag";
-import { getFrame, isTouch, toFrame } from "@/components/editor/position";
+import {
+  getFrame,
+  isTouch,
+  toFrame,
+  focusEditor,
+  getNewTaskField,
+} from "@/components/editor/position";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -79,7 +85,7 @@ export function BlockHandle({ editor }: { editor: Editor }) {
     }
     const line = element.matches("li")
       ? (element.querySelector("p") ?? element)
-      : element;
+      : (element.querySelector("[data-task-row]") ?? element);
     const box = line.getBoundingClientRect();
     const { lineHeight, paddingTop } = getComputedStyle(line);
     const middle = Math.min(
@@ -308,10 +314,15 @@ export function BlockHandle({ editor }: { editor: Editor }) {
   const block = handle && node ? { pos: handle.pos, node } : undefined;
 
   function turnInto(type: BlockType) {
-    if (handle) {
-      const { doc } = editor.state;
-      const { from } = TextSelection.near(doc.resolve(handle.pos + 1));
-      type.apply(editor.chain().setTextSelection(from).focus()).run();
+    if (block) {
+      const { doc, selection } = editor.state;
+      const chain = editor.chain();
+      if (getBlockAt(doc, selection.from)?.pos !== block.pos) {
+        const { from } = TextSelection.near(doc.resolve(block.pos + 1));
+        chain.setTextSelection(from);
+      }
+      // The menu gives the focus back.
+      type.apply(chain).run();
     }
   }
 
@@ -379,13 +390,14 @@ export function BlockHandle({ editor }: { editor: Editor }) {
         <MenuContent
           anchor={grip}
           finalFocus={() => {
-            editor.view.focus();
+            focusEditor(editor);
             return false;
           }}
         >
-          {node && node.type.name !== "horizontalRule" && (
+          {node && !["horizontalRule", "task"].includes(node.type.name) && (
             <>
               <Submenu
+                finalFocus={() => getNewTaskField(editor) ?? true}
                 label={
                   <>
                     <RefreshCwIcon />
@@ -411,20 +423,22 @@ export function BlockHandle({ editor }: { editor: Editor }) {
             <ArrowDownIcon />
             Move down
           </MenuItem>
-          <MenuItem
-            onClick={() =>
-              block &&
-              editor.view.dispatch(
-                editor.state.tr.insert(
-                  block.pos + block.node.nodeSize,
-                  block.node,
-                ),
-              )
-            }
-          >
-            <CopyPlusIcon />
-            Duplicate
-          </MenuItem>
+          {node?.type.name !== "task" && (
+            <MenuItem
+              onClick={() =>
+                block &&
+                editor.view.dispatch(
+                  editor.state.tr.insert(
+                    block.pos + block.node.nodeSize,
+                    block.node,
+                  ),
+                )
+              }
+            >
+              <CopyPlusIcon />
+              Duplicate
+            </MenuItem>
+          )}
           <MenuSeparator />
           <MenuItem
             onClick={() =>

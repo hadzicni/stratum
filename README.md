@@ -11,13 +11,17 @@ place; the menu next to each page does the same by keyboard and on a phone.
 Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 
-The text of a page consists of blocks: headings, lists, checklists, quotes,
-callouts, code and dividers. Press `/` for the list of blocks, or type the usual
+The text of a page consists of blocks: headings, lists, checklists, tasks,
+quotes, callouts, code and dividers. Press `/` for the list of blocks, or type the usual
 Markdown, such as `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
 The handle next to a block drags it to another place, and a click on it opens a
 menu. By keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and
 `Alt+F10` leads to the formatting. Changes save themselves. If a page was
 changed somewhere else in the meantime, Stratum asks which version to keep.
+
+A task in a page is a full task with a due date. It also appears in the views
+below, with a link to its page. Removing it from the page deletes it, and undoing
+that brings it back. A checklist is for things that need no date.
 
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today. The "Upcoming" view lists open tasks due later, grouped by day.
