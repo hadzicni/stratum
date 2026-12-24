@@ -7,6 +7,8 @@ type Spot = {
   box: Box;
   /** What cuts the element off where it scrolls out of sight. */
   clip: Element | null;
+  /** It lies behind text, as the mark of the current view does, and must stay there. */
+  behind: boolean;
 };
 
 /** Where everything that can move is, by its name. */
@@ -56,6 +58,17 @@ export function getInset(box: Box, frame: Box): string | null {
   return `inset(${top}px ${right}px ${bottom}px ${left}px)`;
 }
 
+/** Where something lies while it slides: over what only appears. */
+export const getLayer = (behind: boolean, isLead: boolean): Keyframe =>
+  behind ? {} : { zIndex: isLead ? 2 : 1 };
+
+/** Whether something gets to its new place on a copy, which lies above everything. */
+export const needsCopy = (
+  old: Pick<Spot, "clip">,
+  spot: Pick<Spot, "clip" | "behind">,
+  scale: number,
+) => !spot.behind && (old.clip !== spot.clip || scale !== 1);
+
 /** What moves furthest goes over the others: the one that was moved. */
 export function getLead<T extends { x: number; y: number }>(
   slides: T[],
@@ -103,7 +116,8 @@ function findSpots(
     const box = toBox(seen.getBoundingClientRect());
     if (box.width > 0 && !spots.has(name)) {
       const clip = element.closest("[data-glide-clip]");
-      spots.set(name, { element, box, clip });
+      const behind = Number(getComputedStyle(element).zIndex) < 0;
+      spots.set(name, { element, box, clip, behind });
     }
   }
   return spots;
@@ -262,7 +276,10 @@ export function glideFrom(before: Spots, root: HTMLElement, selector?: string) {
     return !!outer && !spots.has(outer.dataset.glide!);
   };
 
-  const slides = new Map<Element, { x: number; y: number; box: Box }>();
+  const slides = new Map<
+    Element,
+    { x: number; y: number; box: Box; behind: boolean }
+  >();
   for (const [name, spot] of after) {
     const { element, box } = spot;
     const old = before.get(name);
@@ -292,10 +309,10 @@ export function glideFrom(before: Spots, root: HTMLElement, selector?: string) {
       continue;
     }
     const { x, y, scale } = getOffset(old.box, box);
-    if (old.clip !== spot.clip || scale !== 1) {
+    if (needsCopy(old, spot, scale)) {
       fly(name, spot, old.box, travel);
     } else {
-      slides.set(element, { x, y, box });
+      slides.set(element, { x, y, box, behind: spot.behind });
     }
   }
 
@@ -306,13 +323,12 @@ export function glideFrom(before: Spots, root: HTMLElement, selector?: string) {
     const moved = outer ? slides.get(outer) : undefined;
     const x = slide.x - (moved?.x ?? 0);
     const y = slide.y - (moved?.y ?? 0);
-    // Over what only appears.
-    const zIndex = slide === lead ? 2 : 1;
+    const layer = getLayer(slide.behind, slide === lead);
     start(
       element,
       [
-        { transform: `translate(${x}px, ${y}px)`, zIndex },
-        { transform: "none", zIndex },
+        { transform: `translate(${x}px, ${y}px)`, ...layer },
+        { transform: "none", ...layer },
       ],
       travel,
       slide.box,
@@ -325,6 +341,8 @@ export function glideFrom(before: Spots, root: HTMLElement, selector?: string) {
       const isListGone = spot.clip && !spot.clip.isConnected;
       if (
         !isListGone &&
+        // A copy would fade out in front of the text.
+        !spot.behind &&
         !isPartOfMissing(spot.element, after) &&
         isInSight(spot)
       ) {
