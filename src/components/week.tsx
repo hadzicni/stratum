@@ -19,6 +19,7 @@ import {
   CalendarDaysIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  LayersIcon,
 } from "lucide-react";
 
 import { Glide } from "@/components/glide";
@@ -31,6 +32,7 @@ import type { ListedTask } from "@/db/tasks";
 import { startDrag } from "@/lib/drag";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
 import { getMonthHref } from "@/lib/month";
+import { getReviewHref } from "@/lib/review";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import {
@@ -182,6 +184,15 @@ export function Week({
           </Link>
         )}
         <div className="ml-auto flex items-center gap-1.5">
+          {dates[0] <= today && (
+            <ViewLink
+              href={getReviewHref(dates[0], today)}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              <LayersIcon />
+              <span className="max-sm:sr-only">Review</span>
+            </ViewLink>
+          )}
           <ViewLink
             href={getMonthHref(openDate.slice(0, 7), today)}
             className={buttonVariants({ variant: "ghost", size: "sm" })}

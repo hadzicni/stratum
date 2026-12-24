@@ -283,7 +283,7 @@ export function TaskItem({
                 board
                   ? // In one line with the title, it leaves room for the actions.
                     "mt-0.5 overflow-x-clip @md/task:mr-8 compact:mt-0"
-                  : "@md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end",
+                  : "flex-wrap @md/task:max-w-3/5 @md/task:shrink-0 @md/task:flex-nowrap @md/task:justify-end",
               )}
             >
               {overdue ? (

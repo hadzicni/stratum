@@ -67,9 +67,11 @@ export function PhoneBarLinks({
       <ViewLink
         href="/week"
         className={itemClass}
-        aria-current={pathname === "/week" ? "page" : undefined}
+        aria-current={
+          (pathname?.startsWith("/week") ?? false) ? "page" : undefined
+        }
       >
-        {mark(pathname === "/week")}
+        {mark(pathname?.startsWith("/week") ?? false)}
         <CalendarRangeIcon aria-hidden="true" />
         Week
       </ViewLink>

@@ -54,7 +54,8 @@ export function ViewLinks({ pathname }: { pathname?: string }) {
         <SidebarLink
           key={href}
           href={href}
-          current={pathname === href}
+          // The review belongs to the week.
+          current={`${pathname}/`.startsWith(`${href}/`)}
           icon={<Icon />}
           {...(href === "/search" && searchProps)}
         >

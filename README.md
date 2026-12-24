@@ -78,6 +78,10 @@ In the week, drag a task onto another day to move it, or use its menu in any
 view. "Left over" moves everything from earlier days to today at once. Each move
 to another day can be undone.
 
+"Review" in the week looks back on it: what got done on each day, what is still open and
+what comes next. One click moves the rest to the next Monday, or to today for a week that
+is over.
+
 The "Completed" view lists the last 100 completed tasks.
 Each task can have notes with links.
 Completing a repeating task creates it again for its next date. Moving one

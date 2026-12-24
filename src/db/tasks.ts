@@ -147,6 +147,40 @@ export async function countTasksAfter(
   return result;
 }
 
+/** Lists the open tasks due until a date, also those from long ago. */
+export async function listOpenTasksUntil(
+  userId: string,
+  date: string,
+): Promise<ListedTask[]> {
+  return getDb()
+    .select(listedTask)
+    .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
+    .where(
+      and(
+        visibleTo(userId),
+        isNull(tasks.completedAt),
+        lte(tasks.dueDate, date),
+      ),
+    )
+    .orderBy(asc(tasks.dueDate), asc(tasks.createdAt), asc(tasks.id));
+}
+
+/** Lists all tasks completed on some days, with or without a date, first one first. */
+export async function listCompletedTasksOfDays(
+  userId: string,
+  { from, to }: { from: string; to: string },
+  timeZone: string,
+): Promise<(ListedTask & { completedOn: string })[]> {
+  const completedOn = sql<string>`${completionDay(timeZone)}`;
+  return getDb()
+    .select({ ...listedTask, completedOn })
+    .from(tasks)
+    .leftJoin(pages, eq(pages.id, tasks.pageId))
+    .where(and(visibleTo(userId), gte(completedOn, from), lte(completedOn, to)))
+    .orderBy(asc(tasks.completedAt), asc(tasks.id));
+}
+
 /** Lists the tasks completed last, latest first, with their completion day. */
 export async function listCompletedTasks(
   userId: string,

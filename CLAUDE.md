@@ -72,7 +72,8 @@ with all of their days.
   "Doing" is the column that stands out, and "Done" steps back.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
   of the week come back wherever something is counted or listed by its place
-  (`DoneStrips`, `PageOutline`).
+  (`DoneStrips`, `PageOutline`). In the review of a week, each task that got done is a
+  layer in the strip of its day.
 - Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
   `DayTag`. Errors use `destructive`.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
