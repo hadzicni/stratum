@@ -18,6 +18,10 @@ saved with "Save as template" in its menu.
 Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 
+"Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
+the settings saves an archive with all pages in folders, the templates, and the tasks as
+Markdown and JSON.
+
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,
 tables, quotes, callouts, code and dividers. Press `/` for the list of blocks, or type
 the usual Markdown, such as `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.

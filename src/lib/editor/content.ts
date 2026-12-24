@@ -10,7 +10,7 @@ import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
 export const MAX_CONTENT_LENGTH = 500_000;
 const MAX_DEPTH = 60;
 
-const schema = getSchema(contentExtensions);
+export const schema = getSchema(contentExtensions);
 
 type AttributeCheck = (attrs: Attrs) => boolean;
 

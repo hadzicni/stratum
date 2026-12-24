@@ -157,7 +157,7 @@ stays neutral. Depth, type and spacing do the work.
 
 ## 6. Data and account
 
-- [ ] **Export:** one page as Markdown, and everything as an archive with the pages in
+- [x] **Export:** one page as Markdown, and everything as an archive with the pages in
       folders and the tasks as Markdown and JSON.
 - [ ] **Import:** Markdown files become pages. Only blocks that exist are used, checked
       by `parsePageContent()`.
@@ -262,3 +262,7 @@ stays neutral. Depth, type and spacing do the work.
 - The preview of a link is the page itself as a small sheet, not an excerpt of its text.
   It appears once it is loaded, so it never shows that it loads. In the editor, a link
   that is selected with the arrow keys counts as having the focus. A touch opens the page.
+- An export has the pages inside a page in a folder next to its file, links between them
+  as relative links, and the notes of days by their date. What is in the trash stays out.
+  Tasks are written where they are in a page, and once more together, since most of them
+  are in no page. There is no format of its own: everything can be read without Stratum.

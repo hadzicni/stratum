@@ -7,6 +7,7 @@ import {
   CopyPlusIcon,
   CornerDownRightIcon,
   CornerLeftUpIcon,
+  FileDownIcon,
   FileSymlinkIcon,
   SquareArrowOutUpRightIcon,
   StarIcon,
@@ -42,6 +43,7 @@ import { sortByRecent } from "@/lib/recent";
 import { findByName, getSearchWords } from "@/lib/search";
 import type { TasksChange } from "@/lib/task-changes";
 import { useChangeTasks } from "@/lib/use-change-tasks";
+import { downloadPage } from "@/lib/download";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { addDays } from "@/lib/week";
 
@@ -257,6 +259,15 @@ export function PageActions({
                 name: "Duplicate",
                 icon: <CopyPlusIcon />,
                 run: () => run(() => duplicatePage(page)),
+              },
+              {
+                id: "download",
+                name: "Download as Markdown",
+                icon: <FileDownIcon />,
+                run() {
+                  onClose();
+                  downloadPage(page.id);
+                },
               },
               {
                 id: "trash",

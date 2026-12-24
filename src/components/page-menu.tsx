@@ -6,6 +6,7 @@ import {
   ArrowUpIcon,
   CopyPlusIcon,
   CornerUpRightIcon,
+  FileDownIcon,
   LayoutTemplateIcon,
   PencilIcon,
   PlusIcon,
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/menu";
 import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
+import { downloadPage } from "@/lib/download";
 import { getPageTitle, getStepTarget, type MoveTarget } from "@/lib/page-tree";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { useSaveTemplate } from "@/lib/use-save-template";
@@ -96,6 +98,10 @@ export function PageMenu({
           <MenuItem onClick={() => saveTemplate(page)}>
             <LayoutTemplateIcon />
             Save as template
+          </MenuItem>
+          <MenuItem onClick={() => downloadPage(page.id)}>
+            <FileDownIcon />
+            Download as Markdown
           </MenuItem>
           <MenuSeparator />
           {/* The note of a day stays with its day. */}

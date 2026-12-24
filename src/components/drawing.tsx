@@ -104,6 +104,59 @@ const DRAWINGS = {
       ))}
     </>
   ),
+  /** Sheets in a box. They come out of it a little when what is around is used. */
+  archive: (
+    <>
+      <rect
+        x={16}
+        y={42}
+        width={124}
+        height={58}
+        rx={9}
+        className="fill-foreground/8"
+      />
+      {[
+        { x: 27, y: 27, angle: -5, lines: [30, 42] },
+        { x: 73, y: 24, angle: 6, lines: [40, 26] },
+        { x: 50, y: 16, angle: 0, lines: [36, 45] },
+      ].map(({ x, y, angle, lines }, index) => (
+        <g
+          key={x}
+          className="transition-transform duration-travel ease-travel group-focus-within/drawing:-translate-y-2 group-hover/drawing:-translate-y-2 motion-reduce:transition-none"
+          style={{ transitionDelay: `${index * 40}ms` }}
+        >
+          <g transform={`translate(${x} ${y}) rotate(${angle} 28 34)`}>
+            <Sheet>
+              <Line y={15} to={lines[0]} strong={index === 2} />
+              <Line y={26} to={lines[1]} />
+            </Sheet>
+          </g>
+        </g>
+      ))}
+      <rect
+        x={16}
+        y={62}
+        width={124}
+        height={38}
+        rx={9}
+        className="fill-background"
+      />
+      <rect
+        x={16}
+        y={62}
+        width={124}
+        height={38}
+        rx={9}
+        className="fill-foreground/12"
+      />
+      <path
+        d="M69 77H87"
+        strokeWidth={5}
+        strokeLinecap="round"
+        className="stroke-foreground/25"
+      />
+    </>
+  ),
   /** One line that stands out on a sheet. */
   search: (
     <>

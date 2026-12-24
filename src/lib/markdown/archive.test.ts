@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+
+import type { Task } from "@/db/schema";
+
+import { createArchive, type ExportedPage } from "./archive";
+
+const page = (
+  id: string,
+  title: string,
+  values: Partial<ExportedPage> = {},
+): ExportedPage => ({
+  id,
+  title,
+  parentId: null,
+  icon: null,
+  content: null,
+  day: null,
+  ...values,
+});
+
+const task = (values: Partial<Task>): Task =>
+  ({
+    id: "t",
+    title: "Task",
+    notes: "",
+    steps: [],
+    listId: null,
+    pageId: null,
+    blockId: null,
+    dueDate: null,
+    repeat: null,
+    doing: false,
+    completedAt: null,
+    createdAt: new Date("2026-12-23T23:30:00Z"),
+    ...values,
+  }) as Task;
+
+const mention = (id: string) => ({
+  type: "doc",
+  content: [
+    {
+      type: "paragraph",
+      content: [{ type: "pageMention", attrs: { id, title: "Old title" } }],
+    },
+  ],
+});
+
+const empty = {
+  pages: [],
+  tasks: [],
+  shownTasks: new Map(),
+  lists: [],
+  templates: [],
+  timeZone: "Europe/Zurich",
+};
+
+describe("createArchive", () => {
+  it("has the pages in folders, also those with the same title", () => {
+    const files = createArchive({
+      ...empty,
+      pages: [
+        page("a", "Trip", { icon: "🏔️" }),
+        page("b", "Trip"),
+        page("a1", "Budget", { parentId: "a", content: mention("b") }),
+        page("n", "December 24, 2026", { day: "2026-12-24" }),
+        page("u", ""),
+      ],
+    });
+
+    expect(files).toEqual({
+      "pages/Trip.md": "# 🏔️ Trip\n",
+      "pages/Trip 2.md": "# Trip\n",
+      "pages/Trip/Budget.md": "# Budget\n\n[Trip](../Trip%202.md)\n",
+      "pages/Days/2026-12-24.md": "# December 24, 2026\n",
+      "pages/Untitled.md": "# Untitled\n",
+    });
+  });
+
+  it("only has the title of a page that is not in it", () => {
+    const files = createArchive({
+      ...empty,
+      pages: [page("a", "A", { content: mention("trashed") })],
+      templates: [{ title: "Week", icon: null, content: mention("a") }],
+    });
+
+    expect(files["pages/A.md"]).toBe("# A\n\nOld title\n");
+    expect(files["templates/Week.md"]).toBe("# Week\n\n[A](../pages/A.md)\n");
+  });
+
+  it("has all tasks as text and as data", () => {
+    const files = createArchive({
+      ...empty,
+      pages: [page("a", "Trip")],
+      lists: [{ id: "l", name: "Home" }],
+      tasks: [
+        task({
+          title: "Water the plants",
+          dueDate: "2026-12-24",
+          repeat: "weekly",
+          listId: "l",
+          pageId: "a",
+          steps: [{ id: "s", title: "Balcony", done: true }],
+        }),
+        task({ title: "Rest", completedAt: new Date("2026-12-24T10:00:00Z") }),
+      ],
+    });
+
+    expect(files["tasks.md"]).toBe(
+      [
+        "# Tasks",
+        "",
+        "## To do",
+        "",
+        '- [ ] Water the plants (2026-12-24, every week, Home, in "Trip")',
+        "  - [x] Balcony",
+        "",
+        "## Done",
+        "",
+        "- [x] Rest",
+        "",
+      ].join("\n"),
+    );
+    expect(JSON.parse(files["tasks.json"])[0]).toEqual({
+      title: "Water the plants",
+      status: "todo",
+      dueDate: "2026-12-24",
+      repeat: "weekly",
+      list: "Home",
+      notes: "",
+      steps: [{ title: "Balcony", done: true }],
+      page: "pages/Trip.md",
+      createdOn: "2026-12-24",
+      completedOn: null,
+    });
+  });
+});
