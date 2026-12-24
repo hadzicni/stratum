@@ -69,6 +69,9 @@ the tasks with a date, as seven strips, one of them open.
   `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
 - A card has its title and below it one line, which starts with the date and never wraps.
   "Doing" is the column that stands out, and "Done" steps back.
+- In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
+  of the week come back wherever something is counted or listed by its place
+  (`DoneStrips`, `PageOutline`).
 - Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
   `DayTag`. Errors use `destructive`.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on

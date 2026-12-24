@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useEditorState, type Editor } from "@tiptap/react";
+
+import {
+  getCurrentHeading,
+  getOutline,
+  MIN_HEADINGS,
+} from "@/lib/editor/outline";
+import { prefersLessMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+/** How far down the window a heading is when its part counts as being read. */
+const READING_LINE_PX = 140;
+
+const STRIPS = ["w-4", "w-2.5", "w-1.5"];
+
+/** The headings next to a long page, if there is room. Each has a strip. */
+export function PageOutline({ editor }: { editor: Editor }) {
+  const entries = useEditorState({
+    editor,
+    selector: ({ editor }) => getOutline(editor.state.doc),
+  });
+  const [current, setCurrent] = useState(-1);
+  // The heading that was clicked stays current until the user scrolls on, also if
+  // the page is too short to bring it up.
+  const picked = useRef<number>(undefined);
+  const shown = entries.length >= MIN_HEADINGS;
+
+  const getHeadings = () => [
+    ...editor.view.dom.querySelectorAll<HTMLElement>("[data-heading]"),
+  ];
+
+  useEffect(() => {
+    if (!shown) {
+      return;
+    }
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (editor.isDestroyed) {
+        return;
+      }
+      const { scrollHeight, clientHeight, scrollTop } =
+        document.documentElement;
+      setCurrent(
+        picked.current ??
+          getCurrentHeading(
+            [...editor.view.dom.querySelectorAll("[data-heading]")].map(
+              (heading) => heading.getBoundingClientRect().top,
+            ),
+            READING_LINE_PX,
+            scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2,
+          ),
+      );
+    }
+    const schedule = () => (frame ||= requestAnimationFrame(update));
+    const release = () => (picked.current = undefined);
+    schedule();
+    const controller = new AbortController();
+    const options = { passive: true, signal: controller.signal };
+    window.addEventListener("scroll", schedule, options);
+    window.addEventListener("resize", schedule, options);
+    for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) {
+      window.addEventListener(type, release, options);
+    }
+    return () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+    };
+  }, [editor, shown, entries]);
+
+  if (!shown) {
+    return null;
+  }
+  return (
+    <nav
+      aria-label="On this page"
+      className="absolute inset-y-0 left-full ml-7 hidden w-[min(14rem,(100vw-16.5rem-42rem)/2-2.75rem)] animate-in fade-in xl:block"
+    >
+      <ul className="sticky top-16 max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain py-1 text-xs">
+        {entries.map(({ level, text }, index) => (
+          <li key={index}>
+            <button
+              type="button"
+              aria-current={index === current ? "location" : undefined}
+              className="group/entry flex w-full items-start gap-2.5 rounded-sm py-1 text-left text-muted-foreground transition-colors duration-calm hover:text-foreground aria-[current]:text-foreground"
+              onClick={() => {
+                picked.current = index;
+                setCurrent(index);
+                getHeadings()[index]?.scrollIntoView({
+                  behavior: prefersLessMotion() ? "auto" : "smooth",
+                  block: "start",
+                });
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-[1lh] w-4 shrink-0 items-center"
+              >
+                <span
+                  className={cn(
+                    "h-0.5 rounded-full bg-foreground/25 transition-[width,background-color] duration-calm ease-settle group-hover/entry:bg-foreground/60 group-aria-[current]/entry:w-4 group-aria-[current]/entry:bg-foreground",
+                    STRIPS[level - 1],
+                  )}
+                />
+              </span>
+              <span className="line-clamp-2 min-w-0 wrap-anywhere">
+                {text || "Heading"}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

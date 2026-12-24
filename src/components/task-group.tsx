@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from "react";
 
+import { Count } from "@/components/count";
+import { getDayId } from "@/components/done-strips";
 import { formatDueDate, getDayParts, isTomorrow } from "@/lib/due-date";
 import { getWeekday } from "@/lib/week";
 
@@ -7,10 +9,13 @@ import { getWeekday } from "@/lib/week";
 export function DayGroup({
   date,
   today,
+  count,
   children,
 }: {
   date: string;
   today: string;
+  /** How many tasks were done on that day. */
+  count: number;
   children: ReactNode;
 }) {
   const headingId = useId();
@@ -20,9 +25,10 @@ export function DayGroup({
 
   return (
     <section
+      id={getDayId(date)}
       aria-labelledby={headingId}
       data-weekday={getWeekday(date)}
-      className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-3 border-t py-5 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+      className="grid scroll-mt-20 grid-cols-[4rem_minmax(0,1fr)] gap-x-3 border-t py-5 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
     >
       <h2 id={headingId}>
         <span className="sr-only">
@@ -36,6 +42,9 @@ export function DayGroup({
           className="mt-0.5 block text-xs font-medium text-muted-foreground sm:text-sm"
         >
           {name ?? rest}
+        </span>
+        <span className="block text-xs text-day sm:text-sm">
+          <Count value={count} /> done
         </span>
       </h2>
       {children}
