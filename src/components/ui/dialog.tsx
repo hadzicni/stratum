@@ -1,13 +1,24 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { Drawer as DialogPrimitive } from "@base-ui/react/drawer";
 
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
 const DialogClose = DialogPrimitive.Close;
 
+/**
+ * Whether the user means to leave a dialog, or may only have missed it. The latter
+ * should not discard what was typed.
+ */
+export const isCasualClose = (reason: string) =>
+  reason === "outside-press" || reason === "swipe";
+
+/**
+ * A dialog in the upper half of the window. On a phone it is a sheet that comes from
+ * the bottom and leaves with a swipe, see `.dialog`.
+ */
 function DialogContent({
   title,
   titleHidden,
@@ -22,28 +33,43 @@ function DialogContent({
   description?: ReactNode;
 }) {
   return (
-    <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-shade transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0" />
-      <DialogPrimitive.Popup
-        className={cn(
-          "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 pop flex-col gap-4 rounded-xl bg-popover p-5 text-popover-foreground shadow-raised outline-none [--pop-x:-50%] [--pop-y:0.75rem]",
-          className,
-        )}
-        {...props}
-      >
-        <div className={titleHidden ? "sr-only" : "space-y-1.5"}>
-          <DialogPrimitive.Title className="text-lg font-semibold wrap-anywhere">
-            {title}
-          </DialogPrimitive.Title>
-          {description && (
-            <DialogPrimitive.Description className="text-muted-foreground">
-              {description}
-            </DialogPrimitive.Description>
-          )}
-        </div>
-        {children}
-      </DialogPrimitive.Popup>
-    </DialogPrimitive.Portal>
+    <DialogPrimitive.VirtualKeyboardProvider>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-shade opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
+        <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex justify-center max-sm:items-end max-sm:pt-10 max-sm:pb-[var(--drawer-keyboard-inset,0px)] sm:items-start sm:px-4 sm:pt-[12dvh] sm:pb-[12dvh]">
+          <DialogPrimitive.Popup
+            className={cn(
+              "dialog relative z-50 flex max-h-full w-full pop flex-col rounded-t-sheet bg-popover pb-[env(safe-area-inset-bottom)] text-popover-foreground shadow-raised outline-none [--pop-y:0.75rem] sm:max-w-md sm:rounded-xl",
+              className,
+            )}
+            {...props}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute top-2 left-1/2 z-10 h-1 w-9 -translate-x-1/2 rounded-full bg-foreground/20 sm:hidden"
+            />
+            <DialogPrimitive.Content
+              className={cn(
+                "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-[inherit]",
+                titleHidden ? "max-sm:pt-3" : "gap-4 p-5 max-sm:pt-7",
+              )}
+            >
+              <div className={titleHidden ? "sr-only" : "space-y-1.5"}>
+                <DialogPrimitive.Title className="text-lg font-semibold wrap-anywhere">
+                  {title}
+                </DialogPrimitive.Title>
+                {description && (
+                  <DialogPrimitive.Description className="text-muted-foreground">
+                    {description}
+                  </DialogPrimitive.Description>
+                )}
+              </div>
+              {children}
+            </DialogPrimitive.Content>
+          </DialogPrimitive.Popup>
+        </DialogPrimitive.Viewport>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.VirtualKeyboardProvider>
   );
 }
 

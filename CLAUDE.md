@@ -77,6 +77,9 @@ the tasks with a date, as seven strips, one of them open.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
   the background of the sidebar. The board and the week lie on that background
   themselves (`data-wide`; style what is around them with `wide:`).
+- Below `md`, there is no head: `PhoneBar` at the bottom leads to everything, and leaves
+  while the user types. Below `sm`, every dialog is a sheet from the bottom that closes
+  with a swipe. Ask `isCasualClose()` before something typed would be lost.
 - Tasks have round checkboxes, plain to-dos in a page square ones. `DayGroup`
   puts tasks next to their date as in an agenda.
 - Schibsted Grotesk is the typeface. Anybody is only for the large numbers of

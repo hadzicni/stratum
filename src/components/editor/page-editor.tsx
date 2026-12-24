@@ -205,7 +205,7 @@ export function PageEditor({
         {status === "conflict" && conflict && (
           <div
             role="alert"
-            className="sticky top-15 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground md:top-3"
+            className="sticky top-3 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground"
           >
             <p className="mr-auto min-w-48 flex-1">
               This page was changed somewhere else while you were writing. Only

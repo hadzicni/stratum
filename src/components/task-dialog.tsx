@@ -14,7 +14,12 @@ import { updateTaskAction, type SaveResult } from "@/app/actions";
 import { PageIcon } from "@/components/page-icon";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  isCasualClose,
+} from "@/components/ui/dialog";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -71,8 +76,8 @@ export function TaskDialog({
     <Dialog
       open={open}
       onOpenChange={(open, { reason }) => {
-        // A click next to the dialog should not discard changes.
-        if (reason === "outside-press" && changed.current) {
+        // A click next to the dialog or a swipe should not discard changes.
+        if (isCasualClose(reason) && changed.current) {
           titleRef.current?.focus();
         } else if (!open) {
           close();
@@ -93,7 +98,7 @@ export function TaskDialog({
           return titleRef.current;
         }}
         finalFocus={finalFocus}
-        className="max-w-xl gap-0 overflow-y-auto rounded-sheet p-0"
+        className="sm:max-w-xl sm:rounded-sheet"
       >
         <TaskForm
           {...props}

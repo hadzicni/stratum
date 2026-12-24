@@ -16,6 +16,7 @@ import {
   DialogActions,
   DialogClose,
   DialogContent,
+  isCasualClose,
 } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import type { List } from "@/db/schema";
@@ -42,8 +43,8 @@ export function NewTaskDialog(props: NewTaskProps) {
     <Dialog
       open={open}
       onOpenChange={(open, { reason }) => {
-        // A click next to the dialog should not discard what was typed.
-        if (reason === "outside-press" && titleRef.current?.value) {
+        // A click next to the dialog or a swipe should not discard what was typed.
+        if (isCasualClose(reason) && titleRef.current?.value) {
           titleRef.current.focus();
         } else {
           setOpen(open);
@@ -54,7 +55,7 @@ export function NewTaskDialog(props: NewTaskProps) {
         title="New task"
         titleHidden
         initialFocus={titleRef}
-        className="max-w-xl gap-0 overflow-y-auto rounded-sheet p-0"
+        className="sm:max-w-xl sm:rounded-sheet"
       >
         <NewTaskForm
           {...props}

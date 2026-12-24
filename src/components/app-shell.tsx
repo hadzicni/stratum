@@ -10,14 +10,12 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { MenuIcon, SearchIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 
-import { useOpenOnClick } from "@/components/command-menu";
-import { Logo } from "@/components/logo";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { PhoneBar, PhoneBarLinks } from "@/components/phone-bar";
+import { Button } from "@/components/ui/button";
 import { ViewChange } from "@/components/view-change";
-import { VIEW_CHANGE, ViewLink } from "@/components/view-link";
-import { cn } from "@/lib/utils";
+import { VIEW_CHANGE } from "@/components/view-link";
 
 /**
  * Shows the sidebar next to the content. On small screens it slides in over the
@@ -34,7 +32,11 @@ export function AppShell({
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
-  const openSearch = useOpenOnClick();
+  const bar = {
+    menuOpen: open,
+    onMenu: () => setOpen(true),
+    menuRef: menuButton,
+  };
 
   useEffect(() => {
     if (open) {
@@ -104,33 +106,6 @@ export function AppShell({
         className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet md:transition-[background-color,box-shadow] md:duration-calm md:wide:bg-transparent md:wide:shadow-none"
         inert={open}
       >
-        <header className="sticky top-0 z-20 flex h-13 items-center gap-1 border-b bg-background px-2 [view-transition-name:header] md:hidden">
-          <Button
-            ref={menuButton}
-            variant="ghost"
-            size="icon"
-            aria-label="Open sidebar"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-          >
-            <MenuIcon />
-          </Button>
-          <ViewLink
-            href="/"
-            className="mr-auto flex items-center gap-2 rounded-sm font-semibold tracking-tight"
-          >
-            <Logo className="size-5" />
-            Stratum
-          </ViewLink>
-          <ViewLink
-            href="/search"
-            aria-label="Search"
-            {...openSearch}
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-          >
-            <SearchIcon />
-          </ViewLink>
-        </header>
         {/* The sidebar and the sheet stay, and only what lies on it changes. */}
         <ViewTransition
           default="none"
@@ -138,6 +113,9 @@ export function AppShell({
         >
           <div className="flex-1">{children}</div>
         </ViewTransition>
+        <Suspense fallback={<PhoneBarLinks {...bar} />}>
+          <PhoneBar {...bar} />
+        </Suspense>
       </div>
     </div>
   );

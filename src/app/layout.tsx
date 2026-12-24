@@ -28,6 +28,9 @@ export const metadata: Metadata = {
 const themeColors = { light: "#ffffff", dark: "#151618" };
 
 export const viewport: Viewport = {
+  // The bar at the bottom keeps its distance to the edge itself.
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: themeColors.light },
     { media: "(prefers-color-scheme: dark)", color: themeColors.dark },

@@ -198,9 +198,21 @@ export function shrinkInto(
   const progress = growing.get(dialog)?.getProgress() ?? 1;
   growing.get(dialog)?.end();
 
+  const { left, top, width, height } = dialog.getBoundingClientRect();
   const copy = dialog.cloneNode(true) as HTMLElement;
   copy.inert = true;
   copy.dataset.grown = "";
+  // Where the dialog is now, which may be halfway through a swipe.
+  Object.assign(copy.style, {
+    position: "fixed",
+    left: px(left),
+    top: px(top),
+    width: px(width),
+    height: px(height),
+    maxWidth: "none",
+    maxHeight: "none",
+    transform: "none",
+  });
   const fields = dialog.querySelectorAll("textarea");
   copy.querySelectorAll("textarea").forEach((field, index) => {
     field.value = fields[index].value;
@@ -209,8 +221,15 @@ export function shrinkInto(
   shade.className = "fixed inset-0 z-50 bg-shade";
   shade.style.pointerEvents = "none";
   document.body.append(shade, copy);
-  copy.scrollTop = dialog.scrollTop;
-  dialog.parentElement!.style.visibility = "hidden";
+  // The part that scrolls is inside of the dialog.
+  const [to, from] = [copy, dialog].map(
+    (element) => element.querySelector("form")?.parentElement,
+  );
+  if (to && from) {
+    to.scrollTop = from.scrollTop;
+  }
+  // All of it, with the shade.
+  dialog.parentElement!.parentElement!.style.visibility = "hidden";
 
   requestAnimationFrame(() => {
     shade.animate({ opacity: [progress, 0] }, calm).onfinish = () =>
