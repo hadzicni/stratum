@@ -1,17 +1,35 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { statuses } from "@/db/schema";
-import { getColumns, type Column } from "@/lib/board";
+import { statuses, user } from "@/db/schema";
+import {
+  getColumns,
+  insertBefore,
+  isInProgress,
+  MAX_STATUSES,
+  type Column,
+  type ColumnId,
+} from "@/lib/board";
+
+type Db = ReturnType<typeof getDb>;
+
+const statusOrder = [asc(statuses.position), asc(statuses.id)];
 
 /** Lists the columns of the board, from left to right. */
 export async function listColumns(userId: string): Promise<Column[]> {
+  const rows = await getDb()
+    .select({
+      todo: user.todoTitle,
+      done: user.doneTitle,
+      status: { id: statuses.id, title: statuses.title },
+    })
+    .from(user)
+    .leftJoin(statuses, eq(statuses.userId, user.id))
+    .where(eq(user.id, userId))
+    .orderBy(...statusOrder);
   return getColumns(
-    await getDb()
-      .select({ id: statuses.id, title: statuses.title })
-      .from(statuses)
-      .where(eq(statuses.userId, userId))
-      .orderBy(asc(statuses.position), asc(statuses.id)),
+    rows.flatMap(({ status }) => status ?? []),
+    rows[0],
   );
 }
 
@@ -22,11 +40,94 @@ export async function createFirstStatus(userId: string): Promise<void> {
     .values({ userId, title: "Doing", position: 1 });
 }
 
+/** Two changes to the order of cards or columns at once would mix it up. */
+export const lockOrder = (tx: Pick<Db, "select">, userId: string) =>
+  tx
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, userId))
+    // Adding a task at the same time only needs the user to stay.
+    .for("no key update");
+
+const listStatusIds = async (tx: Pick<Db, "select">, userId: string) =>
+  (
+    await tx
+      .select({ id: statuses.id })
+      .from(statuses)
+      .where(eq(statuses.userId, userId))
+      .orderBy(...statusOrder)
+  ).map(({ id }) => id);
+
+const saveOrder = (tx: Pick<Db, "execute">, userId: string, order: string[]) =>
+  tx.execute(sql`
+    update statuses set position = ordered.position
+    from unnest(${sql.param(order)}::uuid[]) with ordinality as ordered (id, position)
+    where statuses.id = ordered.id and statuses.user_id = ${userId}
+  `);
+
+/**
+ * Adds a status before another one, or before "Done". Returns its ID, or undefined if
+ * there are as many as fit already.
+ */
+export async function createStatus(
+  userId: string,
+  title: string,
+  beforeId: string | null,
+): Promise<string | undefined> {
+  return getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    const ids = await listStatusIds(tx, userId);
+    if (ids.length >= MAX_STATUSES) {
+      return undefined;
+    }
+    const [{ id }] = await tx
+      .insert(statuses)
+      .values({ userId, title, position: ids.length + 1 })
+      .returning({ id: statuses.id });
+    await saveOrder(tx, userId, insertBefore(ids, id, beforeId));
+    return id;
+  });
+}
+
+/** Renames a status, or "To do" or "Done". */
+export async function renameColumn(
+  userId: string,
+  column: ColumnId,
+  title: string,
+): Promise<void> {
+  if (isInProgress(column)) {
+    await getDb()
+      .update(statuses)
+      .set({ title })
+      .where(and(eq(statuses.id, column), eq(statuses.userId, userId)));
+  } else {
+    await getDb()
+      .update(user)
+      .set(column === "todo" ? { todoTitle: title } : { doneTitle: title })
+      .where(eq(user.id, userId));
+  }
+}
+
+/** Puts a status before another one, or before "Done". */
+export async function moveStatus(
+  userId: string,
+  id: string,
+  beforeId: string | null,
+): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    const ids = await listStatusIds(tx, userId);
+    if (ids.includes(id)) {
+      await saveOrder(tx, userId, insertBefore(ids, id, beforeId));
+    }
+  });
+}
+
 /** The status of a column, or null for "To do", also if the status is gone. */
 export async function findStatusId(
-  db: Pick<ReturnType<typeof getDb>, "select">,
+  db: Pick<Db, "select">,
   userId: string,
-  column: string,
+  column: ColumnId,
 ): Promise<string | null> {
   if (column === "todo") {
     return null;

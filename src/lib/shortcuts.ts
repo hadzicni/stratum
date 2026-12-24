@@ -63,7 +63,7 @@ const GROUPS: ShortcutGroup[] = [
     shortcuts: [
       { does: "Go from card to card", keys: ["↑", "↓", "←", "→"] },
       { does: "Open the card", keys: ["Enter"] },
-      { does: "To do, Doing, Done", keys: ["1", "2", "3"] },
+      { does: "Move to the 1st, 2nd or 3rd column", keys: ["1", "2", "3"] },
       { does: "Move the card up or down", keys: ["Alt+↑", "Alt+↓"] },
       { does: "Duplicate", keys: ["d"] },
       { does: "Select", keys: ["x"] },

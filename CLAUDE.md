@@ -53,7 +53,7 @@ finishing a change. CI runs the same checks.
 ## Design
 
 The look is modern, calm and its own, neither a copy of Notion nor the default
-shadcn/ui style. Its heart is the board: three quiet columns with cards. The week shows
+shadcn/ui style. Its heart is the board: quiet columns with cards. The week shows
 the tasks with a date, as seven strips, one of them open. The month shows the same strips
 with all of their days.
 
@@ -66,12 +66,12 @@ with all of their days.
 - Code is the only other thing with color: `data-token` has one of four hues in
   `--code-shade`, which stays about half as strong as the days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
-  columns of the board. A task in "Doing" has a dot in its circle, and the word next to it
+  columns of the board. A task that is in progress has a dot in its circle, and its status next to it
   outside of the board.
 - The app icon is a circle in two halves that have moved apart, like layers of rock, white on
   black in both themes. Keep `Logo`, `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
 - A card has its title and below it one line, which starts with the date and never wraps.
-  "Doing" is the column that stands out, and "Done" steps back.
+  The columns in progress stand out, and "Done" steps back. A status has no color.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
   of the week come back wherever something is counted or listed by its place
   (`DoneStrips`, `PageOutline`). In the review of a week, each task that got done is a
@@ -196,7 +196,8 @@ with all of their days.
 - The status of a task is its column on the board: `getColumn()` derives it from
   `completedAt` and `statusId`. The user's own `statuses` are between "To do" (`null`) and
   "Done", which are always there. Pass on what `listColumns()` returns, and ask
-  `isInProgress()` instead of comparing with one of them. `tasks.doing` is only written, for
+  `isInProgress()` instead of comparing with one of them. Both ends can have another name
+  (`user.todoTitle`, `user.doneTitle`), so never write "To do" or "Done" for a column. `tasks.doing` is only written, for
   the version before. Change it with `moveOnBoardAction()`; `placeTask()` keeps
   the order. A list is the same board with only its tasks.
 - The filter of the board is in the address, read by `parseFilter()`. The board has all of

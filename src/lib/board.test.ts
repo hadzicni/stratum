@@ -7,10 +7,12 @@ import {
   getColumns,
   getNeighbor,
   getNextCard,
+  getPlaceAfter,
   getRange,
   getStep,
   insertBefore,
   isInProgress,
+  moveColumn,
   parseBoardMove,
 } from "./board";
 
@@ -54,6 +56,46 @@ describe("getColumns", () => {
       false,
       true,
       false,
+    ]);
+  });
+});
+
+describe("own columns", () => {
+  const columns = getColumns(
+    ["a", "b", "c"].map((id) => ({ id, title: id })),
+    { todo: "Backlog", done: null },
+  );
+  const move = (id: string, beforeId: string | null) =>
+    moveColumn(columns, { id, beforeId })
+      .map(({ id }) => id)
+      .join(" ");
+
+  it("can have other names at the ends", () => {
+    expect(columns.map(({ title }) => title)).toEqual([
+      "Backlog",
+      "a",
+      "b",
+      "c",
+      "Done",
+    ]);
+  });
+
+  it("move, but never past the ends", () => {
+    expect(move("c", "a")).toBe("todo c a b done");
+    expect(move("a", null)).toBe("todo b c a done");
+    // Someone else removed that one in the meantime.
+    expect(move("a", "gone")).toBe("todo b c a done");
+    expect(move("todo", null)).toBe("todo a b c done");
+    expect(move("gone", null)).toBe("todo a b c done");
+  });
+
+  it("find the place next to them", () => {
+    expect(columns.map(({ id }) => getPlaceAfter(columns, id))).toEqual([
+      "a",
+      "b",
+      "c",
+      null,
+      null,
     ]);
   });
 });

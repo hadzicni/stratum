@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   onConfirm,
+  finalFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -26,7 +27,7 @@ export function ConfirmDialog({
   description: string;
   confirmLabel: string;
   onConfirm: () => Promise<void>;
-}) {
+} & Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
   const [pending, startConfirm] = useTransition();
   const [error, setError] = useState<string>();
 
@@ -38,7 +39,12 @@ export function ConfirmDialog({
         onOpenChange(open);
       }}
     >
-      <DialogContent title={title} description={description} role="alertdialog">
+      <DialogContent
+        title={title}
+        description={description}
+        role="alertdialog"
+        finalFocus={finalFocus}
+      >
         <p aria-live="polite" className="text-sm text-destructive empty:hidden">
           {error}
         </p>

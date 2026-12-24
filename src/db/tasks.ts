@@ -20,8 +20,15 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { lists, pages, tasks, user, type Page, type Task } from "@/db/schema";
-import { findStatusId } from "@/db/statuses";
+import {
+  lists,
+  pages,
+  statuses,
+  tasks,
+  type Page,
+  type Task,
+} from "@/db/schema";
+import { findStatusId, lockOrder } from "@/db/statuses";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
@@ -490,18 +497,6 @@ export async function completeTask(
   });
 }
 
-/** Two moves on the board at once would mix up the order. */
-const lockOrder = (
-  tx: Pick<ReturnType<typeof getDb>, "select">,
-  userId: string,
-) =>
-  tx
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.id, userId))
-    // Adding a task at the same time only needs the user to stay.
-    .for("no key update");
-
 /**
  * Puts a task at a place in any column but "Done", and reopens it if it was
  * completed.
@@ -534,6 +529,38 @@ export async function placeTask(
     );
     await tx.update(tasks).set(toStatus(statusId)).where(ownTask(userId, id));
     await saveOrder(tx, userId, order);
+  });
+}
+
+/** Deletes a status. Its open tasks go to the top of "To do", in their order. */
+export async function deleteStatus(userId: string, id: string): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    if (!(await findStatusId(tx, userId, id))) {
+      return;
+    }
+    const isOpen = and(visibleTo(userId), isNull(tasks.completedAt));
+    const moved = await tx
+      .select({ id: tasks.id })
+      .from(tasks)
+      .where(and(isOpen, inStatus(id)))
+      .orderBy(...boardOrder);
+    const [{ first }] = await tx
+      .select({ first: min(tasks.position) })
+      .from(tasks)
+      .where(and(isOpen, inStatus(null)));
+    // Also those that are done or in the trash.
+    await tx
+      .update(tasks)
+      .set(toStatus(null))
+      .where(and(eq(tasks.userId, userId), inStatus(id)));
+    await tx.delete(statuses).where(eq(statuses.id, id));
+    await saveOrder(
+      tx,
+      userId,
+      moved.map(({ id }) => id),
+      Math.min(first ?? 0, 0) - moved.length,
+    );
   });
 }
 

@@ -12,6 +12,7 @@ import {
   CopyIcon,
   EllipsisIcon,
   PencilIcon,
+  SquareKanbanIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -31,6 +32,9 @@ import type { Task } from "@/db/schema";
 import type { Column, ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import { addDays } from "@/lib/week";
+
+/** With more of them, the statuses have a menu of their own. */
+const MAX_COLUMN_ITEMS = 3;
 
 /** What a card on the board can do in addition. */
 export type BoardActions = {
@@ -130,6 +134,15 @@ export function TaskMenu({
     />
   );
 
+  const columnItems = columns
+    .filter(({ id }) => id !== column)
+    .map(({ id, title }) => (
+      <MenuItem key={id} onClick={() => onColumn(id)}>
+        <ArrowRightIcon />
+        Move to &ldquo;{title}&rdquo;
+      </MenuItem>
+    ));
+
   return (
     <>
       <Menu>
@@ -162,14 +175,20 @@ export function TaskMenu({
               Select
             </MenuItem>
           )}
-          {columns
-            .filter(({ id }) => id !== column)
-            .map(({ id, title }) => (
-              <MenuItem key={id} onClick={() => onColumn(id)}>
-                <ArrowRightIcon />
-                Move to &ldquo;{title}&rdquo;
-              </MenuItem>
-            ))}
+          {columnItems.length <= MAX_COLUMN_ITEMS ? (
+            columnItems
+          ) : (
+            <Submenu
+              label={
+                <>
+                  <SquareKanbanIcon />
+                  Status
+                </>
+              }
+            >
+              {columnItems}
+            </Submenu>
+          )}
           {board && !completedAt && (
             <>
               <MenuItem disabled={!board.onUp} onClick={board.onUp}>

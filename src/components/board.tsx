@@ -14,9 +14,11 @@ import { useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 import { PlusIcon } from "lucide-react";
 
-import { moveOnBoardAction } from "@/app/actions";
+import { moveOnBoardAction, moveStatusAction } from "@/app/actions";
 import { FilterButton } from "@/components/board-filter";
 import { DueSummary, TodayHead } from "@/components/board-head";
+import { ColumnDialogs, type ColumnDialog } from "@/components/column-dialogs";
+import { ColumnMenu } from "@/components/column-menu";
 import { Count } from "@/components/count";
 import { EmptyState } from "@/components/empty-state";
 import { Glide } from "@/components/glide";
@@ -36,6 +38,8 @@ import {
   getRange,
   getStep,
   isInProgress,
+  MAX_STATUSES,
+  moveColumn,
   type Column,
   type ColumnId,
 } from "@/lib/board";
@@ -49,6 +53,7 @@ import {
 import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
 import type { Box } from "@/lib/glide";
+import { prefersLessMotion } from "@/lib/motion";
 import type { TasksChange } from "@/lib/task-changes";
 import { useChangeTasks } from "@/lib/use-change-tasks";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
@@ -68,7 +73,7 @@ const getEmptyText = (column: ColumnId) =>
     ? "Nothing to do. Add a task, or write one inside a page."
     : column === "done"
       ? "What you finish stays here for seven days."
-      : "Nothing in progress. Drag a task here when you start on it.";
+      : "Drag a task here.";
 
 /** Finds the column at the pointer, and the card that the dragged one lies above. */
 function findPlace(
@@ -134,7 +139,7 @@ const isArrow = (key: string) =>
 export function Board({
   tasks: savedTasks,
   lists,
-  columns: allColumns,
+  columns: savedColumns,
   list,
   today,
 }: {
@@ -149,6 +154,7 @@ export function Board({
     savedTasks,
     applyBoardChange<BoardTask>,
   );
+  const [allColumns, showColumnMove] = useOptimistic(savedColumns, moveColumn);
   const searchParams = useSearchParams();
   // On the board of a list, all tasks are in it.
   const filterLists = useMemo(() => (list ? [] : lists), [list, lists]);
@@ -172,13 +178,18 @@ export function Board({
     );
     return found?.id ?? "todo";
   };
-  const [shown, setShown] = useState<ColumnId>(() =>
+  const [lastShown, setShown] = useState<ColumnId>(() =>
     isFiltering(filter) ? getFirstColumn(filter) : "todo",
   );
+  // It may have been deleted since.
+  const shown = allColumns.some(({ id }) => id === lastShown)
+    ? lastShown
+    : "todo";
   const foundId = useFoundTaskId();
   const [lastFoundId, setLastFoundId] = useState<string>();
   const [drag, setDrag] = useState<{ id: string; place?: Place }>();
   const board = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
   // What gets the focus once the board has changed: the card itself or its menu.
   const focus = useRef<{ id: string; on: "card" | "menu"; next?: string }>(
     undefined,
@@ -211,6 +222,10 @@ export function Board({
         : tasks,
     [tasks, drag, today],
   );
+  const glideOn = useMemo(
+    () => [shownTasks, allColumns],
+    [shownTasks, allColumns],
+  );
   const columns = allColumns.map((column) => ({
     ...column,
     tasks: shownTasks.filter((task) => getColumn(task) === column.id),
@@ -236,6 +251,68 @@ export function Board({
     }
     focus.current = undefined;
   }, [tasks, shown, selecting]);
+
+  // The buttons may not all fit.
+  useEffect(() => {
+    const button = picker.current?.querySelector<HTMLElement>(
+      `[data-shows="${shown}"]`,
+    );
+    if (button) {
+      const middle = button.offsetLeft + button.offsetWidth / 2;
+      picker.current!.scrollTo({
+        left: middle - picker.current!.clientWidth / 2,
+        behavior: prefersLessMotion() ? "auto" : "smooth",
+      });
+    }
+  }, [shown, allColumns.length]);
+
+  const [dialog, setDialog] = useState<ColumnDialog>();
+  // A column that was added appears. Those that were there from the start do not.
+  const [knownIds, setKnownIds] = useState(() =>
+    savedColumns.map(({ id }) => id),
+  );
+  const canAdd = allColumns.length < MAX_STATUSES + 2;
+
+  const openDialog = (kind: ColumnDialog["kind"], column: Column) =>
+    setDialog({ kind, column, open: true });
+
+  function moveStatus(column: Column, beforeId: string | null) {
+    const { id, title } = column;
+    startMove(async () => {
+      showColumnMove({ id, beforeId });
+      const place = moveColumn(allColumns, { id, beforeId }).findIndex(
+        (column) => column.id === id,
+      );
+      setMoved(`Moved "${title}" to ${place + 1} of ${allColumns.length}`);
+      await moveStatusAction(id, beforeId);
+    });
+  }
+
+  function renderColumnMenu(id: ColumnId, className: string) {
+    const column = allColumns.find((column) => column.id === id)!;
+    const ids = allColumns.map(({ id }) => id).filter(isInProgress);
+    const left = getStep(ids, id, "up");
+    const right = getStep(ids, id, "down");
+    return (
+      <ColumnMenu
+        title={column.title}
+        className={className}
+        onRename={() => openDialog("rename", column)}
+        onAdd={canAdd ? () => openDialog("new", column) : undefined}
+        move={
+          isInProgress(id)
+            ? {
+                onLeft: left && (() => moveStatus(column, left.beforeId)),
+                onRight: right && (() => moveStatus(column, right.beforeId)),
+              }
+            : undefined
+        }
+        onDelete={
+          isInProgress(id) ? () => openDialog("delete", column) : undefined
+        }
+      />
+    );
+  }
 
   // What a screen reader says after a card was moved with the keyboard.
   const [moved, setMoved] = useState("");
@@ -487,28 +564,37 @@ export function Board({
         className="@container/board flex flex-col gap-2 lg:min-h-0 lg:flex-1"
       >
         <div
-          role="group"
-          aria-label="Column to show"
-          className="flex gap-1 rounded-xl bg-column p-1 @2xl/board:hidden"
+          data-column-picker=""
+          className="flex items-center gap-1 rounded-xl bg-column p-1 @2xl/board:hidden"
         >
-          {columns.map(({ id, title, tasks }) => (
-            <button
-              key={id}
-              type="button"
-              data-shows={id}
-              aria-pressed={id === shown}
-              className="h-10 flex-1 rounded-lg text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
-              onClick={() => setShown(id)}
-            >
-              {title}{" "}
-              <Count
-                value={tasks.length}
-                className="font-normal text-muted-foreground"
-              />
-            </button>
-          ))}
+          <div
+            ref={picker}
+            role="group"
+            aria-label="Column to show"
+            className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-1 overflow-x-auto rounded-lg"
+          >
+            {columns.map(({ id, title, tasks }) => (
+              <button
+                key={id}
+                type="button"
+                data-shows={id}
+                aria-pressed={id === shown}
+                className="h-10 min-w-max flex-1 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
+                onClick={() => setShown(id)}
+              >
+                <span className="inline-block max-w-40 truncate align-bottom">
+                  {title}
+                </span>{" "}
+                <Count
+                  value={tasks.length}
+                  className="font-normal text-muted-foreground"
+                />
+              </button>
+            ))}
+          </div>
+          {renderColumnMenu(shown, "h-10 w-9 rounded-lg")}
         </div>
-        <div className="grid gap-2 lg:min-h-0 lg:flex-1 @2xl/board:grid-cols-3">
+        <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1 @2xl/board:flex-row @2xl/board:overflow-x-auto @2xl/board:overflow-y-hidden">
           {columns.map(({ id: column, title, tasks }) => {
             const ids = tasks.map(({ id }) => id);
             return (
@@ -518,20 +604,32 @@ export function Board({
                 data-column={column}
                 data-doing={isInProgress(column) ? "" : undefined}
                 className={cn(
-                  "min-h-48 min-w-0 flex-col rounded-xl bg-column data-doing:bg-column-doing data-[column=done]:bg-transparent lg:min-h-0 @2xl/board:flex",
+                  "relative min-h-48 min-w-0 flex-col rounded-xl bg-column data-doing:bg-column-doing data-[column=done]:bg-transparent lg:min-h-0 @2xl/board:flex @2xl/board:min-w-51 @2xl/board:flex-1",
                   column === shown ? "flex" : "hidden",
+                  !knownIds.includes(column) &&
+                    "animate-in duration-calm ease-settle zoom-in-95 fade-in",
                 )}
+                data-glide={`column-${column}`}
+                onAnimationEnd={({ target, currentTarget }) => {
+                  if (target === currentTarget) {
+                    setKnownIds((ids) => [...ids, column]);
+                  }
+                }}
               >
                 <h2
                   id={`${headingId}-${column}`}
-                  className="flex shrink-0 items-baseline gap-2 px-4 pt-3.5 pb-2.5 text-sm font-semibold @max-2xl/board:sr-only"
+                  className="flex shrink-0 items-baseline gap-2 pt-3.5 pr-10 pb-2.5 pl-4 text-sm font-semibold @max-2xl/board:sr-only"
                 >
-                  {title}{" "}
+                  <span className="truncate">{title}</span>{" "}
                   <Count
                     value={tasks.length}
                     className="font-normal text-muted-foreground"
                   />
                 </h2>
+                {renderColumnMenu(
+                  column,
+                  "absolute top-2.5 right-3.5 @max-2xl/board:hidden",
+                )}
                 <ul
                   data-glide-clip=""
                   className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2 compact:gap-1"
@@ -612,14 +710,38 @@ export function Board({
               </section>
             );
           })}
+          {canAdd && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="New status"
+              title="New status"
+              aria-haspopup="dialog"
+              className="mt-1.5 mr-1 text-muted-foreground @max-2xl/board:hidden"
+              onClick={() => openDialog("new", allColumns.at(-1)!)}
+            >
+              <PlusIcon />
+            </Button>
+          )}
         </div>
         <Glide
+          // With more or fewer columns, all of them have another width.
+          key={allColumns.length}
           within={board}
           // The one that is dragged follows the pointer instead.
           selector="[data-glide]:not([data-dragged])"
-          on={shownTasks}
+          on={glideOn}
         />
       </div>
+      {dialog && (
+        <ColumnDialogs
+          dialog={dialog}
+          onDialog={setDialog}
+          columns={allColumns}
+          board={board}
+          onAdded={setShown}
+        />
+      )}
       <SelectionBar
         count={selected.length}
         lists={lists}

@@ -4,6 +4,7 @@ import { REPEATS, type Repeat } from "./repeat";
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 5000;
 export const MAX_LIST_NAME_LENGTH = 50;
+export const MAX_STATUS_TITLE_LENGTH = 30;
 
 export type TextResult = { text: string } | { error: string };
 
@@ -29,6 +30,10 @@ export function parseText(
 
 export function parseListName(value: unknown): TextResult {
   return parseText(value, MAX_LIST_NAME_LENGTH, "Enter a name.");
+}
+
+export function parseStatusTitle(value: unknown): TextResult {
+  return parseText(value, MAX_STATUS_TITLE_LENGTH, "Enter a name.");
 }
 
 /** A part of a task. Steps have an order, but no date and no notes. */
