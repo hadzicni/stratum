@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  startTransition,
   useActionState,
   useId,
   useLayoutEffect,
@@ -10,7 +11,11 @@ import {
 } from "react";
 import { Trash2Icon } from "lucide-react";
 
-import { updateTaskAction, type SaveResult } from "@/app/actions";
+import {
+  setStepDoneAction,
+  updateTaskAction,
+  type SaveResult,
+} from "@/app/actions";
 import { PageIcon } from "@/components/page-icon";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
@@ -27,7 +32,7 @@ import { getColumn, type ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
 import { growFrom, shrinkInto } from "@/lib/grow";
 import { getPageTitle } from "@/lib/page-tree";
-import type { TaskInput } from "@/lib/task-input";
+import type { Step, TaskInput } from "@/lib/task-input";
 import { isTouch } from "@/lib/utils";
 
 type TaskDialogProps = {
@@ -141,12 +146,13 @@ function TaskForm({
       return growFrom(card.current, dialog);
     }
   }, [card]);
-  const [saved] = useState<TaskInput & { column: ColumnId }>({
+  const [saved, setSaved] = useState<TaskInput & { column: ColumnId }>({
     title: task.title,
     notes: task.notes,
     dueDate: task.dueDate,
     repeat: task.repeat,
     listId: task.listId,
+    steps: task.steps,
     column: getColumn(task),
   });
   const [{ column, ...values }, setValues] = useState(saved);
@@ -156,6 +162,20 @@ function TaskForm({
     const all = { ...values, column, ...next };
     setValues(all);
     onChanged(JSON.stringify(all) !== JSON.stringify(saved));
+  }
+
+  /** Doing a step is not editing the task, so it needs no "Save". */
+  function checkStep({ id }: Step, done: boolean) {
+    const check = (steps: Step[] = []) =>
+      steps.map((step) => (step.id === id ? { ...step, done } : step));
+    const now = { ...saved, steps: check(saved.steps) };
+    const all = { ...values, column, steps: check(values.steps) };
+    setSaved(now);
+    setValues(all);
+    onChanged(JSON.stringify(all) !== JSON.stringify(now));
+    if (saved.steps?.some((step) => step.id === id)) {
+      startTransition(() => setStepDoneAction(task.id, id, done));
+    }
   }
 
   const [state, submit, pending] = useActionState(
@@ -181,6 +201,7 @@ function TaskForm({
         onChange={change}
         column={column}
         onColumnChange={(column) => change({ column })}
+        onStepCheck={checkStep}
         titleRef={titleRef}
         errorId={messageId}
         invalid={state.error !== undefined}

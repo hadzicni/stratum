@@ -12,6 +12,7 @@ import {
   placeTask,
   reopenTask,
   restoreTask,
+  setStepDone,
   updateTask,
 } from "@/db/tasks";
 import { parseBoardMove, type BoardMove } from "@/lib/board";
@@ -57,6 +58,19 @@ export async function updateTaskAction(
   await updateTask(user.id, id, result);
   refresh();
   return {};
+}
+
+export async function setStepDoneAction(
+  id: string,
+  stepId: string,
+  done: boolean,
+): Promise<void> {
+  const user = await requireUser();
+  if (!isId(id) || !isId(stepId) || typeof done !== "boolean") {
+    throw new Error("Invalid step.");
+  }
+  await setStepDone(user.id, id, stepId, done);
+  refresh();
 }
 
 export async function moveTasksAction(moves: TaskMove[]): Promise<void> {

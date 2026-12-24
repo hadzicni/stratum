@@ -166,7 +166,8 @@ export async function countCompletedByDay(
 }
 
 /**
- * Lists the tasks that contain every word in the title or notes, ignoring case.
+ * Lists the tasks that contain every word in the title, notes or steps, ignoring
+ * case.
  * Open tasks come first, then completed ones with their completion day.
  */
 export async function searchTasks(
@@ -190,7 +191,14 @@ export async function searchTasks(
         visibleTo(userId),
         ...words.map((word) => {
           const pattern = toLikePattern(word);
-          return or(ilike(tasks.title, pattern), ilike(tasks.notes, pattern));
+          return or(
+            ilike(tasks.title, pattern),
+            ilike(tasks.notes, pattern),
+            sql`exists (
+              select 1 from jsonb_array_elements(${tasks.steps}) as step
+              where step ->> 'title' ilike ${pattern}
+            )`,
+          );
         }),
       ),
     )
@@ -268,6 +276,30 @@ export async function updateTask(
     .where(ownTask(userId, id));
 }
 
+/** Checks a step of a task, without touching what else may be changing in it. */
+export async function setStepDone(
+  userId: string,
+  id: string,
+  stepId: string,
+  done: boolean,
+): Promise<void> {
+  await getDb()
+    .update(tasks)
+    .set({
+      steps: sql`(
+        select coalesce(jsonb_agg(
+          case when step ->> 'id' = ${stepId}
+            then jsonb_set(step, '{done}', to_jsonb(${done}::boolean))
+            else step
+          end
+          order by place
+        ), '[]')
+        from jsonb_array_elements(${tasks.steps}) with ordinality as steps (step, place)
+      )`,
+    })
+    .where(ownTask(userId, id));
+}
+
 /**
  * Moves open tasks to other dates, or takes their date away. Unlike with a new due
  * date from the form, the next dates of a repeating task stay the same.
@@ -327,7 +359,7 @@ export async function completeTask(
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
-    const { doing, position } = task;
+    const { doing, position, steps } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -335,6 +367,7 @@ export async function completeTask(
         userId,
         title,
         notes,
+        steps: steps.map((step) => ({ ...step, done: false })),
         listId,
         pageId,
         blockId,

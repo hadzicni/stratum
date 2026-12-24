@@ -108,7 +108,7 @@ stays neutral. Depth, type and spacing do the work.
 
 ## 3. Tasks
 
-- [ ] **Subtasks:** a task has steps, which are added, checked, sorted and removed in
+- [x] **Subtasks:** a task has steps, which are added, checked, sorted and removed in
       its dialog. The card shows "2 of 5". The next task of a repeating one starts with
       all steps open.
 - [ ] **Board by keyboard:** arrow keys go from card to card, `1`, `2` and `3` set the
@@ -211,3 +211,6 @@ stays neutral. Depth, type and spacing do the work.
   account: a phone can start with the week and a desktop with the board.
 - The board has its own address, `/board`. `/` leads to the view the user starts with, so
   that "Board" always means the board.
+- The parts of a task are called steps. Checking one is saved at once, since it is doing
+  and not editing, while a changed text waits for "Save". Doing the last step does not
+  complete the task.

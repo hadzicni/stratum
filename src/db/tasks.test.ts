@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "./index";
@@ -20,6 +21,7 @@ import {
   reopenTask,
   restoreTask,
   searchTasks,
+  setStepDone,
   updateTask,
 } from "./tasks";
 
@@ -753,5 +755,71 @@ describe("repeating tasks", () => {
       { dueDate: "2026-12-26" },
       { dueDate: "2027-01-04", repeat: "weekly" },
     ]);
+  });
+});
+
+describe("steps", () => {
+  const steps = ["Compare", "Pay", "Pack 100%"].map((title, index) => ({
+    id: `00000000-0000-4000-8000-00000000000${index}`,
+    title,
+    done: index === 0,
+  }));
+  const getSteps = async (id: string) => {
+    const [task] = await getDb()
+      .select({ steps: tasks.steps })
+      .from(tasks)
+      .where(eq(tasks.id, id));
+    return task.steps;
+  };
+
+  it("are kept in their order, and stay when they are not part of a change", async () => {
+    const { id } = await createTask(userId, input({ steps }));
+    await updateTask(userId, id, input({ title: "b" }));
+    expect(await getSteps(id)).toEqual(steps);
+    await updateTask(userId, id, input({ steps: [steps[2]] }));
+    expect(await getSteps(id)).toEqual([steps[2]]);
+    expect((await addTask("without", null)).steps).toEqual([]);
+  });
+
+  it("are checked one by one, also at the same time", async () => {
+    const { id } = await createTask(userId, input({ steps }));
+    await Promise.all([
+      setStepDone(userId, id, steps[0].id, false),
+      setStepDone(userId, id, steps[1].id, true),
+      setStepDone(userId, id, steps[2].id, true),
+    ]);
+    expect((await getSteps(id)).map(({ done }) => done)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    // Neither the steps of others nor a step that is gone.
+    await setStepDone(otherUserId, id, steps[0].id, true);
+    await setStepDone(userId, id, otherUserId, true);
+    expect((await getSteps(id)).map(({ title }) => title)).toEqual(
+      steps.map(({ title }) => title),
+    );
+    expect((await getSteps(id))[0].done).toBe(false);
+  });
+
+  it("are all open in the next task of a repeating one", async () => {
+    const { id } = await createTask(userId, input({ steps, repeat: "daily" }));
+    await completeTask(userId, id, TODAY);
+    const [next] = await getDb()
+      .select()
+      .from(tasks)
+      .where(eq(tasks.repeatOf, id));
+    expect(next.steps).toEqual(steps.map((step) => ({ ...step, done: false })));
+    expect(await getSteps(id)).toEqual(steps);
+  });
+
+  it("are found by the search", async () => {
+    await createTask(userId, input({ title: "Trip", steps }));
+    const find = async (...words: string[]) =>
+      (await searchTasks(userId, words, ZURICH, 10)).length;
+    expect(await find("compare")).toBe(1);
+    expect(await find("trip", "100%")).toBe(1);
+    // What is stored around the text is not text.
+    expect(await find("title")).toBe(0);
   });
 });

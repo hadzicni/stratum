@@ -3,7 +3,11 @@
 A calm workspace for pages and tasks. Tasks move across a board, and pages
 nest inside each other.
 
-The sidebar leads to every view. On a phone it opens with the menu button.
+The sidebar leads to every view. On a phone, a bar at the bottom leads to the board,
+the week, a new task, the search and the sidebar.
+
+The settings, behind the name in the sidebar, change the theme, how dense the cards
+are and which view opens first. These belong to the device. The password is there too.
 
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another
@@ -24,7 +28,7 @@ below, with a link to its page. Removing it from the page deletes it, and undoin
 that brings it back. A checklist is for things that need neither a date nor a
 status.
 
-The app opens with the board. Its columns show the status of each task: "To do",
+The app opens with the board, unless the settings say otherwise. Its columns show the status of each task: "To do",
 "Doing" and "Done". Drag a task to another column, or up and down to put what
 matters most at the top. "Done" goes back seven days. On a phone, the board
 shows one column at a time. A list such as "Home" or "Work" is a board with only
@@ -36,6 +40,11 @@ phone. Checking a task off moves it to "Done".
 
 A click on a task opens it in a dialog with its notes, status, date, repetition
 and list. Changes apply with "Save"; `Esc` discards them.
+
+A task can have steps, and its card shows how many are done. `Enter` adds the next step
+and `Backspace` removes an empty one; pasting a list adds one for each line.
+`Alt+↑/↓` moves a step, as does the handle next to it. Checking a step saves it at once. The next
+task of a repeating one starts with all steps open.
 
 A task needs no date. Choose "No date" in its dialog or menu, and it stays on the
 board, in lists, in its page and in the search, but out of the week. Only repeating

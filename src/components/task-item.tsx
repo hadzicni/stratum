@@ -20,6 +20,7 @@ import {
 } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
+import { StepCount } from "@/components/step-count";
 import { TaskDialog } from "@/components/task-dialog";
 import { TaskMenu, type BoardActions } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
@@ -257,7 +258,7 @@ export function TaskItem({
               className={cn(
                 "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
                 board
-                  ? "mt-0.5 compact:mt-0"
+                  ? "mt-0.5 overflow-x-clip compact:mt-0"
                   : "@md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end",
               )}
             >
@@ -296,6 +297,12 @@ export function TaskItem({
                   </span>
                 </span>
               )}
+              {task.steps.length > 0 && (
+                <StepCount
+                  steps={task.steps}
+                  weekday={date ? getWeekday(date) : null}
+                />
+              )}
               {list && !hideList && (
                 <span
                   className={cn(
@@ -311,10 +318,21 @@ export function TaskItem({
                 <ViewLink
                   href={`/pages/${page.id}`}
                   draggable={false}
-                  className="flex min-w-10 items-center gap-1 rounded-sm transition-colors hover:text-foreground [&_svg]:size-3.5"
+                  className={cn(
+                    "flex items-center gap-1 rounded-sm transition-colors hover:text-foreground [&_svg]:size-3.5",
+                    // Of the page, the icon is enough.
+                    board ? "min-w-4.5" : "min-w-10",
+                  )}
                 >
                   <PageIcon icon={page.icon} className="text-sm" />
-                  <span className="truncate">{getPageTitle(page)}</span>
+                  <span
+                    className={cn(
+                      "truncate",
+                      board && "@max-[18rem]/task:sr-only",
+                    )}
+                  >
+                    {getPageTitle(page)}
+                  </span>
                 </ViewLink>
               )}
             </span>
