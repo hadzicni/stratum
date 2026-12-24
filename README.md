@@ -29,7 +29,8 @@ Pages marked with the star also appear under "Favorites". Deleted pages and task
 the trash until they are restored or deleted for good, one by one or all at once with
 "Empty trash".
 
-"Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
+"Copy link" in the menu of a page copies its address, and "Download as Markdown" saves it as a
+file. "Download everything" in
 the profile saves an archive with all pages in folders, the templates, and the tasks as
 Markdown and JSON, together with the picture and the date of birth of the user. In Markdown, the icon of a page is
 a value above its title, which an import reads again. "Import" next to it makes pages of Markdown files, folders and archives,
