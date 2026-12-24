@@ -9,6 +9,7 @@ import { UserNameField } from "@/components/user-name-field";
 import { ViewSection } from "@/components/view-section";
 import { listDevices } from "@/db/account";
 import { countExported } from "@/db/export";
+import { getPictureId } from "@/db/picture";
 import { describeDevice } from "@/lib/device";
 import { formatDueDate } from "@/lib/due-date";
 import { getToday } from "@/lib/request-date";
@@ -18,10 +19,11 @@ import { toDateString } from "@/lib/today";
 /** What belongs to the user, on every device. */
 export async function ProfileView(): Promise<ReactNode> {
   const { id, name, email, sessionId } = await requireUser();
-  const [{ today, timeZone }, counts, devices] = await Promise.all([
+  const [{ today, timeZone }, counts, devices, pictureId] = await Promise.all([
     getToday(),
     countExported(id),
     listDevices(id),
+    getPictureId(id),
   ]);
   const listedDevices = devices.map((device) => {
     const usedOn = toDateString(device.usedAt, timeZone);
@@ -37,7 +39,7 @@ export async function ProfileView(): Promise<ReactNode> {
   return (
     <>
       <header className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 md:mb-12">
-        <UserNameField name={name} email={email} />
+        <UserNameField name={name} email={email} pictureId={pictureId} />
         <SignOutButton />
       </header>
       <div className="divide-y *:py-8 *:first:pt-0">

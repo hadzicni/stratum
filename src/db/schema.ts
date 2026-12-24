@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  customType,
   date,
   foreignKey,
   index,
@@ -24,6 +25,28 @@ import type { Step } from "@/lib/task-input";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
+
+const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
+  dataType: () => "bytea",
+  toDriver: (bytes) => Buffer.from(bytes),
+});
+
+/** Apart from the user, who is read with every request. */
+export const userPictures = pgTable(
+  "user_pictures",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** A new one for each picture, so that browsers can keep what they have. */
+    id: uuid("id").notNull(),
+    /** A JPEG. */
+    data: bytea("data").notNull(),
+  },
+  (table) => [
+    check("user_pictures_size", sql`octet_length(${table.data}) <= 512000`),
+  ],
+);
 
 export const lists = pgTable(
   "lists",

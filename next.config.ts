@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   },
   // Where views used to be, for bookmarks.
   redirects: async () => [
-    { source: "/account", destination: "/settings", permanent: false },
+    { source: "/account", destination: "/profile", permanent: false },
     { source: "/upcoming", destination: "/week", permanent: false },
     {
       source: "/",
