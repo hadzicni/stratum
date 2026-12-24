@@ -5,11 +5,13 @@ import { redirect, RedirectType } from "next/navigation";
 
 import { createList, deleteList, renameList } from "@/db/lists";
 import {
+  completeTask,
   createTask,
   deleteTask,
-  setTaskCompleted,
+  reopenTask,
   updateTask,
 } from "@/db/tasks";
+import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import {
   isId,
@@ -56,7 +58,12 @@ export async function setTaskCompletedAction(
   if (!isId(id) || typeof completed !== "boolean") {
     throw new Error("Invalid task update.");
   }
-  await setTaskCompleted(user.id, id, completed);
+  if (completed) {
+    const { today } = await getToday();
+    await completeTask(user.id, id, today);
+  } else {
+    await reopenTask(user.id, id);
+  }
   refresh();
 }
 

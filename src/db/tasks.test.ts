@@ -6,12 +6,13 @@ import type { TaskInput } from "@/lib/task-input";
 import { createList, deleteList, listLists, renameList } from "./lists";
 import { tasks, user } from "./schema";
 import {
+  completeTask,
   createTask,
   deleteTask,
   listTasksInList,
   listTodayTasks,
   listUpcomingTasks,
-  setTaskCompleted,
+  reopenTask,
   updateTask,
 } from "./tasks";
 
@@ -25,6 +26,7 @@ const input = (values: Partial<TaskInput>): TaskInput => ({
   title: "a",
   notes: "",
   dueDate: TODAY,
+  repeat: null,
   listId: null,
   ...values,
 });
@@ -156,13 +158,13 @@ describe("changing tasks", () => {
     await addTask("b", TODAY);
     const [a] = await listTodayTasks(userId, TODAY, ZURICH);
 
-    await setTaskCompleted(userId, a.id, true);
+    await completeTask(userId, a.id, TODAY);
     const completed = await getDb().select().from(tasks);
     expect(
       completed.filter((task) => task.completedAt).map((task) => task.id),
     ).toEqual([a.id]);
 
-    await setTaskCompleted(userId, a.id, false);
+    await reopenTask(userId, a.id);
     const reopened = await getDb().select().from(tasks);
     expect(reopened.every((task) => task.completedAt === null)).toBe(true);
   });
@@ -196,7 +198,8 @@ describe("access by another user", () => {
         listId: null,
       }),
     );
-    await setTaskCompleted(otherUserId, task.id, true);
+    await completeTask(otherUserId, task.id, TODAY);
+    await reopenTask(otherUserId, task.id);
     await deleteTask(otherUserId, task.id);
 
     expect(await listTodayTasks(userId, TODAY, ZURICH)).toEqual([task]);
@@ -293,5 +296,94 @@ describe("lists", () => {
     expect(await listTodayTasks(otherUserId, TODAY, ZURICH)).toMatchObject([
       { title: "intruder", listId: null },
     ]);
+  });
+});
+
+describe("repeating tasks", () => {
+  const allTasks = () => getDb().select().from(tasks).orderBy(tasks.dueDate);
+
+  const addRepeating = async (values: Partial<TaskInput>) => {
+    await createTask(userId, input({ repeat: "weekly", ...values }));
+    return (await allTasks())[0];
+  };
+
+  it("creates the next task with the same details when completed", async () => {
+    const home = await createList(userId, "Home");
+    const first = await addRepeating({
+      title: "Water plants",
+      notes: "Not the cactus",
+      listId: home,
+    });
+
+    await completeTask(userId, first.id, TODAY);
+
+    expect(await listUpcomingTasks(userId, TODAY)).toMatchObject([
+      {
+        title: "Water plants",
+        notes: "Not the cactus",
+        listId: home,
+        repeat: "weekly",
+        dueDate: "2026-12-31",
+      },
+    ]);
+  });
+
+  it("creates only one next task when completed twice", async () => {
+    const first = await addRepeating({});
+    await Promise.all([
+      completeTask(userId, first.id, TODAY),
+      completeTask(userId, first.id, TODAY),
+    ]);
+    expect(await allTasks()).toHaveLength(2);
+  });
+
+  it("removes the next task when reopened, unless it is completed", async () => {
+    const first = await addRepeating({});
+    await completeTask(userId, first.id, TODAY);
+    await reopenTask(userId, first.id);
+    expect(await allTasks()).toMatchObject([
+      { id: first.id, completedAt: null },
+    ]);
+
+    await completeTask(userId, first.id, TODAY);
+    const next = (await allTasks())[1];
+    await completeTask(userId, next.id, TODAY);
+    await reopenTask(userId, first.id);
+    expect((await allTasks()).map(({ dueDate }) => dueDate)).toEqual([
+      TODAY,
+      "2026-12-31",
+      "2027-01-07",
+    ]);
+  });
+
+  it("returns to the original day after a shorter month", async () => {
+    await addRepeating({ repeat: "monthly", dueDate: "2027-01-31" });
+    for (const today of ["2027-01-31", "2027-02-28"]) {
+      const open = (await allTasks()).find((task) => !task.completedAt)!;
+      await completeTask(userId, open.id, today);
+    }
+    expect((await allTasks()).map(({ dueDate }) => dueDate)).toEqual([
+      "2027-01-31",
+      "2027-02-28",
+      "2027-03-31",
+    ]);
+  });
+
+  it("starts a new series only if the date or repetition changes", async () => {
+    const { id } = await addRepeating({
+      repeat: "monthly",
+      dueDate: "2027-01-31",
+    });
+    const start = async (values: Partial<TaskInput>) => {
+      await updateTask(userId, id, input(values));
+      return (await allTasks())[0].repeatStart;
+    };
+    const same = { repeat: "monthly", dueDate: "2027-01-31" } as const;
+    await getDb().update(tasks).set({ repeatStart: "2026-12-31" });
+
+    expect(await start({ ...same, title: "renamed" })).toBe("2026-12-31");
+    expect(await start({ ...same, dueDate: "2027-01-15" })).toBe("2027-01-15");
+    expect(await start({ ...same, repeat: null })).toBeNull();
+    expect(await start(same)).toBe("2027-01-31");
   });
 });

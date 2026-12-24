@@ -21,6 +21,7 @@ export function TaskEditForm({ task, lists, onClose }: TaskEditFormProps) {
     title: task.title,
     notes: task.notes,
     dueDate: task.dueDate,
+    repeat: task.repeat,
     listId: task.listId,
   });
   const [state, submit, pending] = useActionState(

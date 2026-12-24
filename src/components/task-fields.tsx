@@ -6,6 +6,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import type { List } from "@/db/schema";
+import { REPEAT_LABELS, REPEATS, type Repeat } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH, type TaskInput } from "@/lib/task-input";
 
 type TaskFieldsProps = {
@@ -58,6 +59,23 @@ export function TaskFields({
           onChange({ ...values, dueDate: event.currentTarget.value })
         }
       />
+      <NativeSelect
+        aria-label="Repeat"
+        value={values.repeat ?? ""}
+        onChange={(event) =>
+          onChange({
+            ...values,
+            repeat: (event.currentTarget.value || null) as Repeat | null,
+          })
+        }
+      >
+        <NativeSelectOption value="">Does not repeat</NativeSelectOption>
+        {REPEATS.map((repeat) => (
+          <NativeSelectOption key={repeat} value={repeat}>
+            {REPEAT_LABELS[repeat]}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
       {lists.length > 0 && (
         <NativeSelect
           className="max-w-40"

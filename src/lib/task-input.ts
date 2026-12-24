@@ -1,4 +1,5 @@
 import { parseDueDate } from "./due-date";
+import { REPEATS, type Repeat } from "./repeat";
 
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 5000;
@@ -34,12 +35,19 @@ export type TaskInput = {
   title: string;
   notes: string;
   dueDate: string;
+  repeat: Repeat | null;
   listId: string | null;
 };
 
 /** Validates the fields of a task sent by a client. */
 export function parseTask(input: unknown): TaskInput | { error: string } {
-  const { title, notes = "", dueDate, listId = null } = Object(input);
+  const {
+    title,
+    notes = "",
+    dueDate,
+    repeat = null,
+    listId = null,
+  } = Object(input);
   const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
   if ("error" in titleResult) {
     return titleResult;
@@ -52,6 +60,9 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (!date) {
     return { error: "Enter a valid due date." };
   }
+  if (repeat !== null && !REPEATS.includes(repeat)) {
+    return { error: "Choose a valid repetition." };
+  }
   if (listId !== null && !isId(listId)) {
     return { error: "Choose a valid list." };
   }
@@ -59,6 +70,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     title: titleResult.text,
     notes: notesResult.text,
     dueDate: date,
+    repeat,
     listId,
   };
 }

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { List, Task } from "@/db/schema";
 import { formatDueDate } from "@/lib/due-date";
+import { REPEAT_LABELS } from "@/lib/repeat";
 import { cn } from "@/lib/utils";
 
 export type TaskItemProps = {
@@ -115,6 +116,7 @@ export function TaskItem({
                   </span>
                 )
               )}
+              {task.repeat && <span>{REPEAT_LABELS[task.repeat]}</span>}
               {list && !hideList && (
                 <span className="wrap-anywhere">{list.name}</span>
               )}
