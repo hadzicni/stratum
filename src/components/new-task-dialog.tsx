@@ -27,7 +27,7 @@ type NewTaskProps = { today: string; lists: List[] };
 
 export function NewTaskDialog(props: NewTaskProps) {
   const { open, setOpen } = useNewTask();
-  const titleRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   // A task added from the page of a list belongs to it.
   const pathname = usePathname();
   const currentListId = /^\/lists\/([^/]+)/.exec(pathname)?.[1];
@@ -78,7 +78,7 @@ function NewTaskForm({
 }: NewTaskProps & {
   currentListId?: string;
   defaultDate: string;
-  titleRef: Ref<HTMLInputElement>;
+  titleRef: Ref<HTMLTextAreaElement>;
   onClose: () => void;
 }) {
   const messageId = useId();
@@ -147,12 +147,9 @@ function NewTaskForm({
             setPickedRepeat(values.repeat);
           }
         }}
-        titleLabel="Task"
         titleRef={titleRef}
-        placeholder="What needs doing?"
         errorId={messageId}
         invalid={state.error !== undefined}
-        large
       />
       <div className="flex items-center gap-4 border-t py-3 pr-3 pl-5 max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
         <p

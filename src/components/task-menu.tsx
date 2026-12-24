@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type RefObject } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -43,7 +43,6 @@ export function TaskMenu({
   today,
   className,
   disabled,
-  triggerRef,
   column,
   onColumn,
   board,
@@ -55,17 +54,14 @@ export function TaskMenu({
   today: string;
   className?: string;
   disabled?: boolean;
-  triggerRef?: RefObject<HTMLButtonElement | null>;
   column: ColumnId;
   onColumn: (column: ColumnId) => void;
   board?: BoardActions;
-  /** Missing where a button next to the menu does it. */
-  onEdit?: () => void;
+  onEdit: () => void;
   onMove: (date: string) => void;
   onDelete: () => void;
 }) {
-  const ownRef = useRef<HTMLButtonElement>(null);
-  const trigger = triggerRef ?? ownRef;
+  const trigger = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const dates = [
     { label: "Today", date: today },
@@ -109,12 +105,10 @@ export function TaskMenu({
           }
         />
         <MenuContent align="end" className="min-w-56">
-          {onEdit && (
-            <MenuItem onClick={onEdit}>
-              <PencilIcon />
-              Edit
-            </MenuItem>
-          )}
+          <MenuItem onClick={onEdit}>
+            <PencilIcon />
+            Edit
+          </MenuItem>
           {COLUMNS.filter(({ id }) => id !== column).map(({ id, title }) => (
             <MenuItem key={id} onClick={() => onColumn(id)}>
               <ArrowRightIcon />

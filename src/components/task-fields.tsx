@@ -1,10 +1,10 @@
 "use client";
 
-import type { Ref } from "react";
-import { ListIcon, RepeatIcon } from "lucide-react";
+import type { KeyboardEvent, Ref } from "react";
+import { ListIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
-import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { List } from "@/db/schema";
+import { COLUMNS, type ColumnId } from "@/lib/board";
 import { REPEAT_LABELS, REPEATS, type Repeat } from "@/lib/repeat";
 import {
   MAX_NOTES_LENGTH,
@@ -27,19 +28,22 @@ const REPEAT_ITEMS: { value: Repeat | null; label: string }[] = [
   ...REPEATS.map((value) => ({ value, label: REPEAT_LABELS[value] })),
 ];
 
+const COLUMN_ITEMS = COLUMNS.map(({ id, title }) => ({
+  value: id,
+  label: title,
+}));
+
 type TaskFieldsProps = {
   values: TaskInput;
   onChange: (values: TaskInput) => void;
   lists: List[];
   today: string;
-  titleLabel: string;
-  titleRef?: Ref<HTMLInputElement>;
-  placeholder?: string;
-  autoFocus?: boolean;
+  /** The status. A new task has none yet. */
+  column?: ColumnId;
+  onColumnChange?: (column: ColumnId) => void;
+  titleRef: Ref<HTMLTextAreaElement>;
   errorId: string;
   invalid: boolean;
-  /** Gives the title more weight, where the fields stand on their own. */
-  large?: boolean;
 };
 
 /** The fields of a task, without a frame around them. */
@@ -48,23 +52,37 @@ export function TaskFields({
   onChange,
   lists,
   today,
-  titleLabel,
+  column,
+  onColumnChange,
   titleRef,
-  placeholder,
-  autoFocus,
   errorId,
   invalid,
-  large,
 }: TaskFieldsProps) {
   const listItems: { value: string | null; label: string }[] = [
     { value: null, label: "No list" },
     ...lists.map(({ id, name }) => ({ value: id, label: name })),
   ];
 
+  function submitWithEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
+
   return (
     <>
-      <div className="relative">
-        {large && (
+      <div className="relative pt-2">
+        {column ? (
+          <Checkbox
+            data-weekday={getWeekday(values.dueDate)}
+            data-doing={column === "doing" ? "" : undefined}
+            className="absolute top-5.5 left-5"
+            aria-label="Done"
+            checked={column === "done"}
+            onCheckedChange={(done) => onColumnChange?.(done ? "done" : "todo")}
+          />
+        ) : (
           // Turns into the circle of a task as soon as there is one.
           <span
             aria-hidden="true"
@@ -75,33 +93,30 @@ export function TaskFields({
             )}
           />
         )}
-        <Input
+        <Textarea
           ref={titleRef}
-          className={cn(
-            "rounded-none border-0 bg-transparent text-ellipsis focus-visible:outline-none",
-            large
-              ? "mt-2 h-12 pr-5 pl-13 text-xl font-semibold tracking-tight md:text-xl"
-              : "h-12 px-3.5 font-medium",
-          )}
-          aria-label={titleLabel}
+          rows={1}
+          className="min-h-12 resize-none rounded-none border-0 bg-transparent py-2.5 pr-5 pl-13 text-xl font-semibold tracking-tight focus-visible:outline-none md:text-xl"
+          aria-label="Task"
           aria-describedby={errorId}
           aria-invalid={invalid || undefined}
-          placeholder={placeholder}
+          placeholder="What needs doing?"
           autoComplete="off"
-          autoFocus={autoFocus}
           required
           maxLength={MAX_TITLE_LENGTH}
           value={values.title}
           onChange={(event) =>
-            onChange({ ...values, title: event.currentTarget.value })
+            onChange({
+              ...values,
+              // Pasted text may have more than one line.
+              title: event.currentTarget.value.replace(/\s*\n\s*/g, " "),
+            })
           }
+          onKeyDown={submitWithEnter}
         />
       </div>
       <Textarea
-        className={cn(
-          "resize-none rounded-none border-0 bg-transparent pt-0 focus-visible:outline-none",
-          large ? "min-h-20 pr-5 pl-13" : "min-h-14 px-3.5",
-        )}
+        className="resize-none rounded-none border-0 bg-transparent pt-0 pr-5 pl-13 focus-visible:outline-none"
         aria-label="Notes"
         placeholder="Notes"
         maxLength={MAX_NOTES_LENGTH}
@@ -110,17 +125,28 @@ export function TaskFields({
           onChange({ ...values, notes: event.currentTarget.value })
         }
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-            event.currentTarget.form?.requestSubmit();
+          if (event.metaKey || event.ctrlKey) {
+            submitWithEnter(event);
           }
         }}
       />
-      <div
-        className={cn(
-          "flex flex-wrap items-center gap-1.5",
-          large ? "px-5 pt-1 pb-5 sm:pl-13" : "px-3.5 pb-3.5",
+      <div className="flex flex-wrap items-center gap-1.5 px-5 pt-1 pb-5 sm:pl-13">
+        {column && (
+          <Select
+            items={COLUMN_ITEMS}
+            value={column}
+            onValueChange={(column) => column && onColumnChange?.(column)}
+          >
+            <SelectTrigger icon={<SquareKanbanIcon />} aria-label="Status" />
+            <SelectContent>
+              {COLUMN_ITEMS.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
-      >
         <DatePicker
           label="Due date"
           value={values.dueDate}

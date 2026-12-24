@@ -1,0 +1,199 @@
+"use client";
+
+import { useActionState, useId, useRef, useState, type RefObject } from "react";
+import Link from "next/link";
+import { Trash2Icon } from "lucide-react";
+
+import { updateTaskAction, type SaveResult } from "@/app/actions";
+import { PageIcon } from "@/components/page-icon";
+import { TaskFields } from "@/components/task-fields";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import type { List, Task } from "@/db/schema";
+import type { ListedTask } from "@/db/tasks";
+import { getColumn, type ColumnId } from "@/lib/board";
+import { formatDueDate } from "@/lib/due-date";
+import { getPageTitle } from "@/lib/page-tree";
+import type { TaskInput } from "@/lib/task-input";
+import { isTouch } from "@/lib/utils";
+
+type TaskDialogProps = {
+  task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
+  lists: List[];
+  today: string;
+  onColumn: (column: ColumnId) => void;
+  onDelete: () => void;
+};
+
+/** Everything about a task, to read and to change. */
+export function TaskDialog({
+  open,
+  onOpenChange,
+  finalFocus,
+  ...props
+}: TaskDialogProps & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  finalFocus: RefObject<HTMLElement | null>;
+}) {
+  const popupRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const changed = useRef(false);
+
+  function close() {
+    changed.current = false;
+    onOpenChange(false);
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(open, { reason }) => {
+        // A click next to the dialog should not discard changes.
+        if (reason === "outside-press" && changed.current) {
+          titleRef.current?.focus();
+        } else if (!open) {
+          close();
+        }
+      }}
+    >
+      <DialogContent
+        ref={popupRef}
+        title="Task"
+        titleHidden
+        initialFocus={() => {
+          // Reading a task should not open the keyboard of a phone.
+          if (isTouch()) {
+            return popupRef.current;
+          }
+          const end = titleRef.current?.value.length ?? 0;
+          titleRef.current?.setSelectionRange(end, end);
+          return titleRef.current;
+        }}
+        finalFocus={finalFocus}
+        className="max-w-xl gap-0 overflow-y-auto rounded-sheet p-0"
+      >
+        <TaskForm
+          {...props}
+          titleRef={titleRef}
+          onChanged={(value) => {
+            changed.current = value;
+          }}
+          onClose={close}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TaskForm({
+  task,
+  lists,
+  today,
+  titleRef,
+  onChanged,
+  onColumn,
+  onDelete,
+  onClose,
+}: TaskDialogProps & {
+  titleRef: RefObject<HTMLTextAreaElement | null>;
+  /** Says whether something differs from what is saved. */
+  onChanged: (changed: boolean) => void;
+  onClose: () => void;
+}) {
+  const messageId = useId();
+  const [saved] = useState<TaskInput & { column: ColumnId }>({
+    title: task.title,
+    notes: task.notes,
+    dueDate: task.dueDate,
+    repeat: task.repeat,
+    listId: task.listId,
+    column: getColumn(task),
+  });
+  const [{ column, ...values }, setValues] = useState(saved);
+  const { page, completedOn } = task;
+
+  function change(next: Partial<typeof saved>) {
+    const all = { ...values, column, ...next };
+    setValues(all);
+    onChanged(JSON.stringify(all) !== JSON.stringify(saved));
+  }
+
+  const [state, submit, pending] = useActionState(
+    async (): Promise<SaveResult> => {
+      const result = await updateTaskAction(task.id, values);
+      if (!result.error) {
+        onClose();
+        if (column !== saved.column) {
+          onColumn(column);
+        }
+      }
+      return result;
+    },
+    {},
+  );
+
+  return (
+    <form action={submit}>
+      <TaskFields
+        lists={lists}
+        today={today}
+        values={values}
+        onChange={change}
+        column={column}
+        onColumnChange={(column) => change({ column })}
+        titleRef={titleRef}
+        errorId={messageId}
+        invalid={state.error !== undefined}
+      />
+      {(page || completedOn) && (
+        <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
+          {page && (
+            <Link
+              href={`/pages/${page.id}`}
+              className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5"
+            >
+              <PageIcon icon={page.icon} className="text-sm" />
+              <span className="truncate underline decoration-foreground/30 underline-offset-3">
+                {getPageTitle(page)}
+              </span>
+            </Link>
+          )}
+          {completedOn && (
+            <span>
+              Completed{" "}
+              {completedOn === today
+                ? "today"
+                : formatDueDate(completedOn, today)}
+            </span>
+          )}
+        </p>
+      )}
+      <p
+        id={messageId}
+        aria-live="polite"
+        className="px-5 pb-4 text-sm text-destructive empty:hidden sm:pl-13"
+      >
+        {state.error}
+      </p>
+      <div className="flex items-center gap-2 border-t p-3">
+        <Button
+          variant="ghost"
+          className="mr-auto text-muted-foreground"
+          disabled={pending}
+          onClick={() => {
+            onClose();
+            onDelete();
+          }}
+        >
+          <Trash2Icon />
+          Delete
+        </Button>
+        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <Button type="submit" disabled={pending}>
+          Save
+        </Button>
+      </div>
+    </form>
+  );
+}

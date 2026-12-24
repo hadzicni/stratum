@@ -36,6 +36,3 @@ export function getNewTaskField(editor: Editor): HTMLElement | null {
 /** Puts the focus into the text, or into the selected line for a new task. */
 export const focusEditor = (editor: Editor) =>
   (getNewTaskField(editor) ?? editor.view).focus();
-
-/** Whether a finger is used instead of a mouse. */
-export const isTouch = () => matchMedia("(pointer: coarse)").matches;

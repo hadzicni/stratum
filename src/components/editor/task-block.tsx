@@ -21,7 +21,7 @@ import { restoreTaskAction } from "@/app/actions";
 import { addPageTaskAction } from "@/app/page-actions";
 import { DayTag } from "@/components/day-tag";
 import { usePageTasks } from "@/components/editor/page-tasks";
-import { focusEditor, isTouch } from "@/components/editor/position";
+import { focusEditor } from "@/components/editor/position";
 import { TaskItem } from "@/components/task-item";
 import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ import { getTaskIds } from "@/lib/editor/task-ids";
 import { parseQuickAdd } from "@/lib/quick-add";
 import { REPEAT_LABELS } from "@/lib/repeat";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { isTouch } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
 
 /**
@@ -257,7 +258,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           onBlur={add}
         />
         {title.trim() && (
-          <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground sm:mr-14">
+          <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground sm:mr-7.5">
             <DayTag date={dueDate}>
               {dueDate === today ? "Today" : formatDueDate(dueDate, today)}
             </DayTag>

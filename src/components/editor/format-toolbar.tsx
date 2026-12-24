@@ -17,12 +17,7 @@ import {
 } from "lucide-react";
 
 import { LinkForm } from "@/components/editor/link-form";
-import {
-  clampLeft,
-  isTouch,
-  toFrame,
-  focusEditor,
-} from "@/components/editor/position";
+import { clampLeft, toFrame, focusEditor } from "@/components/editor/position";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -34,7 +29,7 @@ import {
 import { TEXT_BLOCK_TYPES } from "@/lib/editor/block-types";
 import { isSafeLink } from "@/lib/editor/links";
 import { getTextRange } from "@/lib/editor/text-range";
-import { cn } from "@/lib/utils";
+import { cn, isTouch } from "@/lib/utils";
 
 const MARKS = [
   { name: "bold", label: "Bold", icon: BoldIcon, key: "B" },

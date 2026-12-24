@@ -27,7 +27,6 @@ import {
 } from "@/components/editor/drag";
 import {
   getFrame,
-  isTouch,
   toFrame,
   focusEditor,
   getNewTaskField,
@@ -47,7 +46,7 @@ import {
   moveBlock,
   moveBlockByStep,
 } from "@/lib/editor/move-block";
-import { cn } from "@/lib/utils";
+import { cn, isTouch } from "@/lib/utils";
 
 /** Where the handle is, and the block it belongs to. */
 type Handle = { pos: number; middle: number };

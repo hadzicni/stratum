@@ -62,7 +62,7 @@ export function Board({
     tasks: tasks.filter((task) => getColumn(task) === column.id),
   }));
 
-  // The focus follows a card that was moved with its menu. If its column is not
+  // The focus follows a card moved with its menu or dialog. If its column is not
   // shown, it goes to the button that shows it.
   useEffect(() => {
     const card =

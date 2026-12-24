@@ -119,6 +119,8 @@ the same tasks by date, as seven strips, one of them open.
   the order. A list is the same board with only its tasks.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
   the series of a repeating task. `updateTask()` starts a new one.
+- A click on a task opens `TaskDialog`, wherever `TaskItem` shows it. Both dialogs share
+  `TaskFields`.
 - New tasks are added in `NewTaskDialog`, which opens from anywhere with `useNewTask()`.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
