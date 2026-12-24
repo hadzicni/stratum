@@ -134,7 +134,7 @@ stays neutral. Depth, type and spacing do the work.
 - [x] **Linked from:** a page lists the pages that link to it.
 - [x] **Links to tasks:** a page can mention a task that exists. It shows the status and
       opens the task dialog.
-- [ ] **Toggle block:** a line that folds and unfolds the blocks inside it. It is found
+- [x] **Toggle block:** a line that folds and unfolds the blocks inside it. It is found
       with `/` and by the search.
 - [ ] **Duplicate a page:** with the pages inside it. Its tasks become new, open tasks.
 - [ ] **Templates:** a page can be saved as a template, and a new page can start from
@@ -233,3 +233,6 @@ stays neutral. Depth, type and spacing do the work.
   the page, inside the one that links to it.
 - `[[` finds pages and tasks in one menu. A link to a task can complete it, but belongs to
   the text: removing the link does not delete the task, unlike removing a task block.
+- The title of a toggle is its first block, also a heading, so that whole sections fold.
+  Whether it is open is saved with the page, but cannot be undone. `>>` starts one, since
+  `>` is a quote. Its blocks can be moved in and out one by one, unlike those of a callout.

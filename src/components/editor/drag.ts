@@ -35,6 +35,7 @@ export function getDropPlaces(editor: Editor, from: number): DropPlace[] {
 
   function visit(parent: Node, start: number) {
     let previous: number | undefined;
+    const inToggle = parent.type.name === "toggle";
     parent.forEach((child, offset, index) => {
       const pos = start + offset;
       const element = editor.view.nodeDOM(pos);
@@ -51,12 +52,17 @@ export function getDropPlaces(editor: Editor, from: number): DropPlace[] {
           places.push({ pos, top, left, stays });
         }
       };
-      add(pos, previous === undefined ? top - 2 : (previous + top) / 2);
+      if (!inToggle || index > 0) {
+        add(pos, previous === undefined ? top - 2 : (previous + top) / 2);
+      }
       if (index === parent.childCount - 1) {
         add(pos + child.nodeSize, bottom + 2);
       }
       previous = bottom;
-      if (/List$/.test(child.type.name)) {
+      if (
+        /List$/.test(child.type.name) ||
+        (child.type.name === "toggle" && child.attrs.open)
+      ) {
         visit(child, pos + 1);
       } else if (/Item$/.test(child.type.name)) {
         child.forEach((inner, innerOffset) => {

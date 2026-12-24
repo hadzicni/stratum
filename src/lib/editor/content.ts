@@ -30,6 +30,7 @@ const CHECKS: Record<string, AttributeCheck> = {
     (typeof language === "string" && /^[\w#+.-]{1,40}$/.test(language)),
   taskItem: ({ checked }) => typeof checked === "boolean",
   callout: ({ icon }) => typeof icon === "string" && parseEmoji(icon) === icon,
+  toggle: ({ open }) => typeof open === "boolean",
   task: ({ id, text }) =>
     (id === null || isId(id)) &&
     typeof text === "string" &&

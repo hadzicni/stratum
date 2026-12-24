@@ -23,6 +23,8 @@ const todo = (text: string) =>
 const ul = (...items: Node[]) => nodes.bulletList.create(null, items);
 const ol = (...items: Node[]) => nodes.orderedList.create(null, items);
 const tasks = (...items: Node[]) => nodes.taskList.create(null, items);
+const toggle = (open: boolean, title: string, ...inside: Node[]) =>
+  nodes.toggle.create({ open }, [p(title), ...inside]);
 const stateOf = (...content: Node[]) =>
   EditorState.create({ doc: nodes.doc.create(null, content) });
 
@@ -31,6 +33,7 @@ const SHORT: Record<string, string> = {
   orderedList: "ol",
   taskList: "tasks",
   heading: "h",
+  toggle: "toggle",
 };
 
 /** Writes a document as text, such as "a ul(b c)". */
@@ -80,6 +83,36 @@ describe("getBlocks", () => {
       "d",
       "e",
     ]);
+  });
+});
+
+describe("blocks in a toggle", () => {
+  const state = stateOf(p("a"), toggle(true, "t", p("b"), p("c")), p("d"));
+  const list = ({ doc }: EditorState) =>
+    getBlocks(doc).map(({ node }) => node.firstChild!.textContent);
+
+  it("are listed without its title, unless they are hidden", () => {
+    expect(list(state)).toEqual(["a", "t", "b", "c", "d"]);
+    expect(list(stateOf(toggle(false, "t", p("b"))))).toEqual(["t"]);
+  });
+
+  it("move in and out, but never before the title", () => {
+    expect(move(state, "a", "b", "after")).toBe("toggle(t b a c) d");
+    expect(move(state, "b", "a", "before")).toBe("b a toggle(t c) d");
+    const { pos } = find(state, "t");
+    expect(moveBlock(state, 0, pos + 1)).toBeNull();
+    expect(move(state, "t", "a", "before")).toBe("toggle(t b c) a d");
+  });
+
+  it("pass one block at a time and leave it at its ends", () => {
+    expect(step(state, "c", "up")).toBe("a toggle(t c b) d");
+    expect(step(state, "b", "up")).toBe("a b toggle(t c) d");
+    expect(step(state, "c", "down")).toBe("a toggle(t b) c d");
+    expect(step(state, "t", "down")).toBe("a d toggle(t b c)");
+    const withList = stateOf(toggle(true, "t", ul(li("b"), li("c"))));
+    expect(step(withList, "b", "up")).toBe("toggle(t ul(b) ul(c))");
+    const alone = stateOf(toggle(true, "t", ul(li("b"))));
+    expect(step(alone, "b", "up")).toBe("ul(b) toggle(t)");
   });
 });
 
