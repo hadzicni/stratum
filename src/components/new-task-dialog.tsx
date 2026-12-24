@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import type { List } from "@/db/schema";
+import { parseFilter } from "@/lib/board-filter";
 import { getAddedMessage, parseDueDate } from "@/lib/due-date";
 import { describeFailure } from "@/lib/failure";
 import { completeList, parseListTag, suggestLists } from "@/lib/list-tag";
@@ -30,18 +31,28 @@ const MAX_SUGGESTIONS = 4;
 
 type NewTaskProps = { today: string; lists: List[] };
 
+/** No date, unless the view would not show the new task then. */
+function getDefaultDate(
+  pathname: string,
+  params: Pick<URLSearchParams, "get">,
+  today: string,
+): string | null {
+  if (pathname === "/week") {
+    // The open day, unless that has passed.
+    const openDay = parseDueDate(params.get("day"));
+    return openDay && openDay > today ? openDay : today;
+  }
+  return parseFilter(params, []).due.includes("today") ? today : null;
+}
+
 export function NewTaskDialog(props: NewTaskProps) {
   const { open, setOpen } = useNewTask();
   const titleRef = useRef<HTMLTextAreaElement>(null);
   // A task added from the page of a list belongs to it.
   const pathname = usePathname();
   const currentListId = /^\/lists\/([^/]+)/.exec(pathname)?.[1];
-  // One added from the week is for the open day, unless that has passed.
-  const openDay = parseDueDate(useSearchParams().get("day"));
-  const defaultDate =
-    pathname === "/week" && openDay && openDay > props.today
-      ? openDay
-      : props.today;
+  const params = useSearchParams();
+  const defaultDate = getDefaultDate(pathname, params, props.today);
 
   return (
     <Dialog
@@ -82,7 +93,7 @@ function NewTaskForm({
   onClose,
 }: NewTaskProps & {
   currentListId?: string;
-  defaultDate: string;
+  defaultDate: string | null;
   titleRef: Ref<HTMLTextAreaElement>;
   onClose: () => void;
 }) {

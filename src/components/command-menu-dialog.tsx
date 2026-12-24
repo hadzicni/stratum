@@ -69,7 +69,6 @@ import { useSearch } from "@/lib/use-search";
 import { useServerChange } from "@/lib/use-server-change";
 import { useSetTheme } from "@/lib/use-set-theme";
 import { cn } from "@/lib/utils";
-import { getWeekday } from "@/lib/week";
 
 const MAX_RECENT = 5;
 const MAX_NAMES = 6;
@@ -238,15 +237,9 @@ function Menu({
     const list = lists.find(({ id }) => id === listId);
     return {
       id: "add-task",
-      icon: (
-        <CirclePlusIcon
-          data-weekday={getWeekday(today)}
-          className="text-day!"
-        />
-      ),
+      icon: <CirclePlusIcon />,
       label: <>Add task &ldquo;{title}&rdquo;</>,
       detail: list?.name,
-      tag: <DayTag date={today}>Today</DayTag>,
       run() {
         close();
         startAdd(async () => {
@@ -254,14 +247,14 @@ function Menu({
           const { id, error } = await addTaskAction({
             title,
             notes: "",
-            dueDate: today,
+            dueDate: null,
             repeat: null,
             listId: listId ?? null,
           });
           offerUndo(
             id
               ? {
-                  message: getAddedMessage(title, today, today),
+                  message: getAddedMessage(title, null, today),
                   undo: () => deleteTaskAction(id),
                 }
               : { message: error ?? "The task was not added." },

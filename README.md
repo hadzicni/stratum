@@ -99,9 +99,9 @@ A task with a date can have a time, such as 14:30, which is picked next to the d
 then comes before the others of its day, in the order of the clock, and keeps the time when
 it moves to another day or repeats. It is not overdue before the day is over.
 
-A task needs no date. Choose "No date" in its dialog or menu, and it stays on the
-board, in lists, in its page and in the search, but out of the week. Only repeating
-tasks always have a date.
+A task needs no date, and starts without one. "No date" in its dialog or menu takes it away
+again. Such a task is on the board, in lists, in its page and in the search, but out of the
+week. Only repeating tasks always have a date.
 
 The "Week" view shows the tasks with a date: seven days, each weekday in its
 own color. One day is open and lists its tasks; the others are strips with a
@@ -132,16 +132,16 @@ Completing a repeating task creates it again for its next date. Moving one
 keeps the dates of the others: a task for every Monday stays on Mondays. Changing its
 date in the form starts a new series instead.
 
-Press `n` to start typing a new task. It is for today, or in the week for the open day,
-unless you pick another one from the calendar. `#` and the name of a list puts the task
-there, as in "Call Anna #Work", and `Tab` completes the name. This works wherever a task
-can be typed.
+Press `n` to start typing a new task. It has no date until you pick one from the
+calendar. Only in the week, it is for the open day. `#` and the name of a list puts the
+task there, as in "Call Anna #Work", and `Tab` completes the name. This works wherever a
+task can be typed.
 
 `Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
 and text, tasks by their title, notes and steps, and lists by their name, and jumps to
-them. Whatever you type can also become a new page or a task for today. `→` shows what
-can be done with a task or page that was found: change its status or its date, or move the
-page into another one. What you used last comes first, on whichever device it was. While
+them. Whatever you type can also become a new page or a task. `→` shows what can be done
+with a task or page that was found: change its status or its date, or move the page into
+another one. What you used last comes first, on whichever device it was. While
 text in a page is selected, `Cmd+K` adds a link instead. `/` opens the search too.
 
 `g` and a letter lead to a view: `b` to the board, `w` to the week, `m` to the month and

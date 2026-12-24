@@ -441,7 +441,7 @@ function WeekDay({
                     ? "All done."
                     : date < today
                       ? "Nothing was left to do."
-                      : "Nothing planned. Add a task, or write one inside a page."}
+                      : "Nothing planned. Add a task for this day."}
                 </p>
               )
             )}

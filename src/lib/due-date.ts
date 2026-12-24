@@ -133,5 +133,5 @@ export function getAddedMessage(
 ): string {
   const day =
     dueDate === today ? "today" : dueDate && formatDueDate(dueDate, today);
-  return `Added "${title}" ${day ? `for ${day}` : "without a date"}`;
+  return `Added "${title}"${day ? ` for ${day}` : ""}`;
 }
