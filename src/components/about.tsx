@@ -2,13 +2,9 @@ import { Logo } from "@/components/logo";
 import { ShortcutsButton } from "@/components/shortcuts";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewSection } from "@/components/view-section";
-import { RELEASE_HREF, REPOSITORY_HREF, version } from "@/lib/repository";
+import { WhatsNewButton } from "@/components/whats-new";
+import { REPOSITORY_HREF, version } from "@/lib/repository";
 import { cn } from "@/lib/utils";
-
-const LINKS = [
-  { href: RELEASE_HREF, name: "Release notes" },
-  { href: REPOSITORY_HREF, name: "Source code" },
-];
 
 /** What the app is, and where to find out more. */
 export function About() {
@@ -28,18 +24,16 @@ export function About() {
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          {LINKS.map(({ href, name }) => (
-            <a
-              key={name}
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              // Merges the border of all buttons with the one of this kind.
-              className={cn(buttonVariants({ variant: "outline" }))}
-            >
-              {name}
-            </a>
-          ))}
+          <WhatsNewButton />
+          <a
+            href={REPOSITORY_HREF}
+            target="_blank"
+            rel="noreferrer"
+            // Merges the border of all buttons with the one of this kind.
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            Source code
+          </a>
           <ShortcutsButton />
         </div>
       </div>

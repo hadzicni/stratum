@@ -1,10 +1,10 @@
-import { RELEASE_HREF, version } from "@/lib/repository";
+import { getReleaseHref, version } from "@/lib/repository";
 
 /** Shows the running version and links to its release notes. */
 export function AppVersion() {
   return (
     <a
-      href={RELEASE_HREF}
+      href={getReleaseHref(version)}
       target="_blank"
       rel="noreferrer"
       aria-label={`v${version} release notes`}
