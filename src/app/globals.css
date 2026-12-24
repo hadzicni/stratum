@@ -627,6 +627,15 @@
     }
   }
 
+  /* A small copy of the start of a page, which goes on below. */
+  .template-sheet {
+    /* Also there while it is lifted. */
+    height: calc(100% + 0.5rem);
+    & > .page-content {
+      zoom: 0.52;
+    }
+  }
+
   /*
    * The text of a page, in the editor and without it.
    */

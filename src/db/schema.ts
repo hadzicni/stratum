@@ -95,6 +95,35 @@ export const pages = pgTable(
 
 export type Page = typeof pages.$inferSelect;
 
+/** What the user saved to start new pages from. */
+export const templates = pgTable(
+  "templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** An emoji. */
+    icon: text("icon"),
+    /** As in a page, but its tasks are only text. */
+    content: jsonb("content").$type<JSONContent>().notNull(),
+    // Kept for a while so that deleting can be undone.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check("templates_title_length", sql`char_length(${table.title}) <= 200`),
+    check(
+      "templates_icon_length",
+      sql`char_length(${table.icon}) between 1 and 16`,
+    ),
+    index("templates_user_id_idx").on(table.userId),
+  ],
+);
+
 export const tasks = pgTable(
   "tasks",
   {

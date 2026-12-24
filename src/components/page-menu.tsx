@@ -6,6 +6,7 @@ import {
   ArrowUpIcon,
   CopyPlusIcon,
   CornerUpRightIcon,
+  LayoutTemplateIcon,
   PencilIcon,
   PlusIcon,
   StarIcon,
@@ -32,6 +33,7 @@ import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
 import { getPageTitle, getStepTarget, type MoveTarget } from "@/lib/page-tree";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
+import { useSaveTemplate } from "@/lib/use-save-template";
 
 /** Everything that can be done with a page. */
 export function PageMenu({
@@ -51,6 +53,7 @@ export function PageMenu({
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
   const duplicatePage = useDuplicatePage();
+  const saveTemplate = useSaveTemplate();
   const offerUndo = useOfferUndo();
   const up = getStepTarget(pages, page.id, "up");
   const down = getStepTarget(pages, page.id, "down");
@@ -89,6 +92,10 @@ export function PageMenu({
           <MenuItem onClick={() => duplicatePage(page)}>
             <CopyPlusIcon />
             Duplicate
+          </MenuItem>
+          <MenuItem onClick={() => saveTemplate(page)}>
+            <LayoutTemplateIcon />
+            Save as template
           </MenuItem>
           <MenuSeparator />
           <MenuItem disabled={!up} onClick={() => up && onMove(page.id, up)}>
