@@ -18,7 +18,7 @@ export function StepCount({
       {steps.length <= MAX_STRIPS && (
         <span
           aria-hidden="true"
-          className="flex gap-0.5 @max-[18rem]/task:hidden"
+          className="flex gap-0.5 @max-[17rem]/task:hidden"
         >
           {steps.map(({ id }, index) => (
             <span

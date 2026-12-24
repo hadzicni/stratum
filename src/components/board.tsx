@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   useTransition,
+  type KeyboardEvent,
   type PointerEvent,
 } from "react";
 import { flushSync } from "react-dom";
@@ -30,12 +31,14 @@ import {
   COLUMNS,
   getColumn,
   getNeighbor,
+  getNextCard,
   getStep,
   type ColumnId,
 } from "@/lib/board";
 import { getDropIndex, startDrag, type Point } from "@/lib/drag";
 import { useFoundTaskId } from "@/lib/found-task";
 import type { Box } from "@/lib/glide";
+import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
 
 type BoardTask = ListedTask & { completedOn: string | null };
@@ -102,6 +105,15 @@ function findPlace(
   return { column, beforeId: cards[index]?.dataset.taskId ?? null };
 }
 
+/** What stands for a card when it has the focus. */
+const CARD_TITLE = "[role=button][aria-haspopup=dialog]";
+
+const isArrow = (key: string) =>
+  key === "ArrowUp" ||
+  key === "ArrowDown" ||
+  key === "ArrowLeft" ||
+  key === "ArrowRight";
+
 /** The tasks in columns. Small screens show one column at a time. */
 export function Board({
   tasks: savedTasks,
@@ -126,7 +138,8 @@ export function Board({
   const [lastFoundId, setLastFoundId] = useState<string>();
   const [drag, setDrag] = useState<{ id: string; place?: Place }>();
   const board = useRef<HTMLDivElement>(null);
-  const focusId = useRef<string>(undefined);
+  // What gets the focus once the board has changed: the card itself or its menu.
+  const focus = useRef<{ id: string; on: "card" | "menu" }>(undefined);
   const headingId = useId();
 
   // Small screens show the column of a task that was just searched for.
@@ -154,20 +167,22 @@ export function Board({
   // The focus follows a card moved with its menu or dialog. If its column is not
   // shown, it goes to the button that shows it.
   useEffect(() => {
+    const to = focus.current;
     const card =
-      focusId.current &&
-      board.current?.querySelector(`[data-task-id="${focusId.current}"]`);
+      to && board.current?.querySelector(`[data-task-id="${to.id}"]`);
     if (card) {
       const column = card.closest("section")!;
       const target = column.checkVisibility()
-        ? card.querySelector<HTMLElement>('[aria-haspopup="menu"]')
+        ? card.querySelector<HTMLElement>(
+            to.on === "card" ? CARD_TITLE : '[aria-haspopup="menu"]',
+          )
         : board.current!.querySelector<HTMLElement>(
             `[data-shows="${column.dataset.column}"]`,
           );
       target?.focus();
     }
-    focusId.current = undefined;
-  }, [tasks]);
+    focus.current = undefined;
+  }, [tasks, shown]);
 
   function move(id: string, column: ColumnId, beforeId?: string | null) {
     startMove(async () => {
@@ -177,9 +192,96 @@ export function Board({
   }
 
   function moveFromMenu(...args: Parameters<typeof move>) {
-    focusId.current = args[0];
+    focus.current = { id: args[0], on: "menu" };
     move(...args);
   }
+
+  function focusCard(id: string) {
+    const card = board.current!.querySelector(`[data-task-id="${id}"]`)!;
+    const column = card.closest<HTMLElement>("section")!;
+    if (column.checkVisibility()) {
+      card.querySelector<HTMLElement>(CARD_TITLE)?.focus();
+    } else {
+      focus.current = { id, on: "card" };
+      setShown(column.dataset.column as ColumnId);
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    const target = event.target as Element;
+    const id = target.closest<HTMLElement>("[data-task-id]")?.dataset.taskId;
+    const { key, altKey } = event;
+    if (
+      !id ||
+      // Keys in the menu and the dialog of a task also arrive here.
+      !board.current!.contains(target) ||
+      !target.matches(`${CARD_TITLE}, [role=checkbox]`) ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+    const from = columns.find(({ tasks }) => tasks.some((t) => t.id === id))!;
+    const to = altKey ? undefined : COLUMNS[Number(key) - 1];
+    if (to) {
+      if (to.id !== from.id) {
+        focus.current = { id, on: "card" };
+        // Where only one column is shown, it follows the card.
+        setShown(to.id);
+        move(id, to.id);
+      }
+    } else if (!isArrow(key)) {
+      return;
+    } else if (altKey) {
+      const step =
+        key === "ArrowUp" || key === "ArrowDown"
+          ? getStep(
+              from.tasks.map(({ id }) => id),
+              id,
+              key === "ArrowUp" ? "up" : "down",
+            )
+          : undefined;
+      // Tasks in "Done" have the order in which they were completed.
+      if (step && from.id !== "done") {
+        focus.current = { id, on: "card" };
+        move(id, from.id, step.beforeId);
+      }
+    } else {
+      const next = getNextCard(
+        [...board.current!.querySelectorAll("section")].map((column) =>
+          [...column.querySelectorAll<HTMLElement>("[data-task-id]")].map(
+            (card) => {
+              const { top, height } = card.getBoundingClientRect();
+              return { id: card.dataset.taskId!, middle: top + height / 2 };
+            },
+          ),
+        ),
+        id,
+        key,
+      );
+      if (next) {
+        focusCard(next);
+      }
+    }
+    event.preventDefault();
+  }
+
+  // The first arrow key leads to the board.
+  useShortcut("ArrowDown", () => {
+    const first = [
+      ...columns.filter(({ id }) => id === shown),
+      ...columns,
+    ].find(({ tasks }) => tasks.length > 0)?.tasks[0];
+    if (
+      document.activeElement !== document.body ||
+      !first ||
+      !board.current!.checkVisibility()
+    ) {
+      return false;
+    }
+    focusCard(first.id);
+  });
 
   function handlePointerDown(event: PointerEvent<HTMLElement>, task: Task) {
     const { id } = task;
@@ -219,6 +321,7 @@ export function Board({
       )}
       <div
         ref={board}
+        onKeyDown={handleKeyDown}
         className="@container/board flex flex-col gap-2 lg:min-h-0 lg:flex-1"
       >
         <div
@@ -283,7 +386,10 @@ export function Board({
                         onPointerDown={handlePointerDown}
                         dragged={drag?.id === task.id}
                         onRemove={() => {
-                          focusId.current = getNeighbor(ids, task.id);
+                          const next = getNeighbor(ids, task.id);
+                          focus.current = next
+                            ? { id: next, on: "menu" }
+                            : undefined;
                           showChange({ id: task.id, deleted: true });
                         }}
                         board={{

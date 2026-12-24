@@ -108,6 +108,34 @@ export function getNeighbor(ids: string[], id: string): string | undefined {
   return index === -1 ? undefined : (ids[index + 1] ?? ids[index - 1]);
 }
 
+/**
+ * The card that an arrow key leads to. To the side, it is the one at the same height
+ * in the next column that has any, given by where the middle of each card is.
+ */
+export function getNextCard(
+  columns: { id: string; middle: number }[][],
+  id: string,
+  key: "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight",
+): string | undefined {
+  const at = columns.findIndex((cards) => cards.some((card) => card.id === id));
+  if (at === -1) {
+    return undefined;
+  }
+  const index = columns[at].findIndex((card) => card.id === id);
+  if (key === "ArrowUp" || key === "ArrowDown") {
+    return columns[at][index + (key === "ArrowUp" ? -1 : 1)]?.id;
+  }
+  const others =
+    key === "ArrowLeft"
+      ? columns.slice(0, at).reverse()
+      : columns.slice(at + 1);
+  const { middle } = columns[at][index];
+  const way = (card: { middle: number }) => Math.abs(card.middle - middle);
+  return others
+    .find((cards) => cards.length > 0)
+    ?.reduce((nearest, card) => (way(card) < way(nearest) ? card : nearest)).id;
+}
+
 /** The neighbor to swap with, or undefined at the end of the column. */
 export function getStep(
   ids: string[],

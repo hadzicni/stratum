@@ -46,6 +46,10 @@ and `Backspace` removes an empty one; pasting a list adds one for each line.
 `Alt+↑/↓` moves a step, as does the handle next to it. Checking a step saves it at once. The next
 task of a repeating one starts with all steps open.
 
+The board also works by keyboard. The arrow keys go from card to card, `1`, `2` and `3`
+move a card to "To do", "Doing" and "Done", `Alt+↑/↓` moves it up and down, and `Enter`
+opens it.
+
 A task needs no date. Choose "No date" in its dialog or menu, and it stays on the
 board, in lists, in its page and in the search, but out of the week. Only repeating
 tasks always have a date.
@@ -72,13 +76,13 @@ start typing a new task. It is for today, or in the week for the open day,
 unless you choose another one.
 
 `Cmd+K` (`Ctrl+K`) opens the search from anywhere. It finds pages by their title
-and text, tasks by their title and notes, and lists by their name, and jumps to
+and text, tasks by their title, notes and steps, and lists by their name, and jumps to
 them. Whatever you type can also become a new page or a task, such as "Call Anna
 tomorrow". While text in a page is selected, `Cmd+K` adds a link instead.
 `/` opens the search too.
 
 Users create an account with email and password and only see their own tasks. A
-click on the name opens the account page, where they can change the password.
+click on the name opens the settings, where they can change the password.
 
 The app follows the light or dark mode of the system. The button at the bottom of
 the sidebar switches between the two.

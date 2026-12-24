@@ -199,7 +199,7 @@ export function TaskItem({
         "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
           ? // What is being done lies on top, and what is done sinks back.
-            "bg-card py-2.5 pr-1.5 pl-3 shadow-card in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none compact:py-1.5 compact:text-sm"
+            "bg-card py-2.5 pr-1.5 pl-3 shadow-card in-data-[column=doing]:bg-card-doing in-data-[column=doing]:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring compact:py-1.5 compact:text-sm"
           : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted compact:py-1",
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
@@ -245,7 +245,8 @@ export function TaskItem({
               })}
               className={cn(
                 "min-w-0 rounded-sm wrap-anywhere transition-colors",
-                board && "mr-6 line-clamp-3 pointer-coarse:mr-7",
+                // The card shows the focus.
+                board && "mr-6 line-clamp-3 outline-none pointer-coarse:mr-7",
                 board && !completed && "font-medium",
                 completed && "text-muted-foreground",
               )}
@@ -258,7 +259,8 @@ export function TaskItem({
               className={cn(
                 "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
                 board
-                  ? "mt-0.5 overflow-x-clip compact:mt-0"
+                  ? // In one line with the title, it leaves room for the actions.
+                    "mt-0.5 overflow-x-clip @md/task:mr-8 compact:mt-0"
                   : "@md/task:max-w-3/5 @md/task:shrink-0 @md/task:justify-end",
               )}
             >
@@ -308,7 +310,7 @@ export function TaskItem({
                   className={cn(
                     "truncate",
                     // A percentage needs a line that does not shrink to fit.
-                    board ? "max-w-2/5 shrink-0" : "min-w-8",
+                    board ? "max-w-2/5 shrink-0 @md/task:max-w-32" : "min-w-8",
                   )}
                 >
                   {list.name}
@@ -328,7 +330,7 @@ export function TaskItem({
                   <span
                     className={cn(
                       "truncate",
-                      board && "@max-[18rem]/task:sr-only",
+                      board && "@max-[17rem]/task:sr-only",
                     )}
                   >
                     {getPageTitle(page)}
