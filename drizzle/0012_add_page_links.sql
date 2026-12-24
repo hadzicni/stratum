@@ -1,0 +1,1 @@
+ALTER TABLE "pages" ADD COLUMN "linked_page_ids" uuid[] DEFAULT '{}' NOT NULL;

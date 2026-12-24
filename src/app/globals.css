@@ -685,6 +685,23 @@
       @apply cursor-pointer text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary;
     }
 
+    /* A link to a page: its icon, and its title as a link. */
+    & a.page-mention {
+      @apply font-medium text-foreground no-underline;
+      & > span {
+        @apply underline decoration-foreground/25 transition-[text-decoration-color];
+      }
+      &:hover > span {
+        @apply decoration-foreground;
+      }
+      & small {
+        @apply text-sm;
+      }
+    }
+    & .page-mention:is([data-trashed], s) {
+      @apply font-normal text-muted-foreground;
+    }
+
     & ul:not([data-type]),
     & ol {
       padding-left: 1.5rem;

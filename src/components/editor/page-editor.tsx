@@ -19,6 +19,8 @@ import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
 import { FormatToolbar } from "@/components/editor/format-toolbar";
+import { LinkMenu } from "@/components/editor/link-menu";
+import { PageMentionWithView } from "@/components/editor/page-mention";
 import {
   PageTasksProvider,
   type PageTasks,
@@ -30,9 +32,10 @@ import { TaskBlockWithView } from "@/components/editor/task-block";
 import { takeCreatedPage } from "@/components/new-page";
 import { Button } from "@/components/ui/button";
 import { contentExtensions } from "@/lib/editor/extensions";
+import { linkQuery } from "@/lib/editor/link-menu";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
 import { replaceContent } from "@/lib/editor/replace-content";
-import { SlashMenuExtension } from "@/lib/editor/slash-menu";
+import { slashQuery } from "@/lib/editor/slash-menu";
 import { announcePageChange } from "@/lib/page-changes";
 import { useAutosave } from "@/lib/use-autosave";
 
@@ -55,10 +58,14 @@ const moveWithKeyboard =
   };
 
 const extensions = [
-  ...contentExtensions.map((extension) =>
-    extension.name === TaskBlockWithView.name ? TaskBlockWithView : extension,
+  ...contentExtensions.map(
+    (extension) =>
+      [TaskBlockWithView, PageMentionWithView].find(
+        ({ name }) => name === extension.name,
+      ) ?? extension,
   ),
-  SlashMenuExtension,
+  linkQuery.extension,
+  slashQuery.extension,
   BlockMotion,
   CrossedOut,
   Selection,
@@ -240,6 +247,7 @@ export function PageEditor({
               </div>
             </PageTasksProvider>
             <SlashMenu editor={editor} />
+            <LinkMenu editor={editor} pageId={id} />
             <FormatToolbar editor={editor} />
             <BlockHandle editor={editor} />
             <CalloutIconPicker editor={editor} />

@@ -3,10 +3,11 @@ import { EditorState, TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 
 import { contentExtensions } from "./extensions";
-import { getSlashQuery, SlashMenuExtension } from "./slash-menu";
+import { slashQuery } from "./slash-menu";
 
 const schema = getSchema(contentExtensions);
-const plugins = SlashMenuExtension.config.addProseMirrorPlugins!.call(
+const { getQuery: getSlashQuery } = slashQuery;
+const plugins = slashQuery.extension.config.addProseMirrorPlugins!.call(
   {} as never,
 );
 

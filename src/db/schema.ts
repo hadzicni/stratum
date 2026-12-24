@@ -66,6 +66,8 @@ export const pages = pgTable(
     content: jsonb("content").$type<JSONContent>(),
     /** The words of the content, for the search. */
     contentText: text("content_text").notNull().default(""),
+    /** The pages that the content links to, to list this page on them. */
+    linkedPageIds: uuid("linked_page_ids").array().notNull().default([]),
     // Counts the saves of the content, so that no save overwrites a newer one.
     revision: integer("revision").notNull().default(0),
     // Pages moved to the trash together share the same time.
