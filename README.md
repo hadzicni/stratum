@@ -7,6 +7,10 @@ today. The "Upcoming" view lists open tasks due later, grouped by day.
 Lists such as "Home" or "Work" keep related tasks together, and each task can have notes with links.
 Completing a repeating task creates it again for its next date.
 
+A date at the end of a new task sets its due date, for example "Call Anna
+tomorrow", "Pay rent on Jan 31" or "Water the plants every Monday". Press `n` to
+start typing a new task.
+
 Users create an account with email and password and only see their own tasks. A
 click on the name opens the account page, where they can change the password.
 
