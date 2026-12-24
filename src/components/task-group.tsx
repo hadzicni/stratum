@@ -51,19 +51,3 @@ export function DayGroup({
     </section>
   );
 }
-
-/** Says what belongs here, instead of tasks or pages. */
-export function EmptyState({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="rounded-xl bg-muted px-5 py-6 sm:px-6">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <p className="mt-1 max-w-md text-muted-foreground">{children}</p>
-    </section>
-  );
-}

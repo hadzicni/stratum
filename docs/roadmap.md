@@ -98,7 +98,7 @@ stays neutral. Depth, type and spacing do the work.
       current one and jumps to a click.
 - [x] **Completed:** a timeline by day with the number of tasks, in the color of the
       day.
-- [ ] **Empty views:** each has its own small drawing, made of the strips and sheets of
+- [x] **Empty views:** each has its own small drawing, made of the strips and sheets of
       the app, which works in both themes.
 - [ ] **On a phone:** a bar at the bottom leads to board, week, search and new task.
       Dialogs come from the bottom and close with a swipe.

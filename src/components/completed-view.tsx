@@ -1,6 +1,7 @@
 import { DateSync } from "@/components/date-sync";
 import { DoneStrips, STRIP_DAYS } from "@/components/done-strips";
-import { DayGroup, EmptyState } from "@/components/task-group";
+import { EmptyState } from "@/components/empty-state";
+import { DayGroup } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import { listLists } from "@/db/lists";
 import { countCompletedByDay, listCompletedTasks } from "@/db/tasks";
@@ -22,7 +23,7 @@ export async function CompletedView() {
     <div>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
-        <EmptyState title="Nothing completed yet">
+        <EmptyState drawing="completed" title="Nothing completed yet">
           Tasks you check off are kept here, day by day.
         </EmptyState>
       )}
