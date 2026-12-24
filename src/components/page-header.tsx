@@ -24,6 +24,10 @@ import type { Page } from "@/db/schema";
 import { getAncestors, getPageTitle } from "@/lib/page-tree";
 import { cn } from "@/lib/utils";
 
+// As high as a line of the title.
+const iconClass =
+  "size-9 text-[1.875rem] md:-mt-0.5 md:size-12 md:text-[2.5rem]";
+
 export function PageHeader({
   page,
   pages,
@@ -103,56 +107,67 @@ export function PageHeader({
           </>
         )}
       </div>
-      {readOnly ? (
-        icon && <PageIcon icon={icon} className="mb-4 size-14 text-[3.25rem]" />
-      ) : (
-        <Popover open={pickingIcon} onOpenChange={setPickingIcon}>
-          <PopoverTrigger
-            aria-label={icon ? `Change icon ${icon}` : "Add icon"}
-            render={
-              icon ? (
-                <button
-                  type="button"
-                  className="mb-2.5 -ml-1.5 rounded-xl p-1.5 transition-colors hover:bg-muted"
-                />
+      {/* One head: the icon lies in front of the title, outside of the text if there is
+          room for that. */}
+      <div
+        className={cn(
+          "relative flex items-start",
+          icon ? "gap-2.5 md:gap-3 xl:-ml-15" : "flex-col",
+        )}
+      >
+        {readOnly ? (
+          icon && <PageIcon icon={icon} className={iconClass} />
+        ) : (
+          <Popover open={pickingIcon} onOpenChange={setPickingIcon}>
+            <PopoverTrigger
+              aria-label={icon ? `Change icon ${icon}` : "Add icon"}
+              render={
+                icon ? (
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-xl transition-colors hover:bg-muted"
+                  />
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="-ml-2.5 opacity-0 group-focus-within/header:opacity-100 group-hover/header:opacity-100 data-popup-open:opacity-100 md:absolute md:bottom-full md:mb-1 pointer-coarse:opacity-100"
+                  />
+                )
+              }
+            >
+              {icon ? (
+                <PageIcon icon={icon} className={iconClass} />
               ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="mb-1 -ml-2.5 opacity-0 group-focus-within/header:opacity-100 group-hover/header:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
-                />
-              )
-            }
-          >
-            {icon ? (
-              <PageIcon icon={icon} className="size-14 text-[3.25rem]" />
-            ) : (
-              <>
-                <SmilePlusIcon />
-                Add icon
-              </>
-            )}
-          </PopoverTrigger>
-          <PopoverContent label="Choose an icon">
-            <EmojiPicker
-              current={icon}
-              onSelect={(emoji) => {
-                setPickingIcon(false);
-                startChange(async () => {
-                  await setPageIconAction(id, emoji);
-                });
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-      )}
-      {readOnly ? (
-        <h1 className="text-title font-bold wrap-anywhere">
-          {getPageTitle(page)}
-        </h1>
-      ) : (
-        <PageTitle id={id} title={title} />
-      )}
+                <>
+                  <SmilePlusIcon />
+                  Add icon
+                </>
+              )}
+            </PopoverTrigger>
+            <PopoverContent label="Choose an icon">
+              <EmojiPicker
+                current={icon}
+                onSelect={(emoji) => {
+                  setPickingIcon(false);
+                  startChange(async () => {
+                    await setPageIconAction(id, emoji);
+                  });
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+        )}
+        <div className="w-full min-w-0 grow">
+          {readOnly ? (
+            <h1 className="text-title font-bold wrap-anywhere">
+              {getPageTitle(page)}
+            </h1>
+          ) : (
+            <PageTitle id={id} title={title} />
+          )}
+        </div>
+      </div>
     </header>
   );
 }

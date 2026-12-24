@@ -92,11 +92,11 @@ stays neutral. Depth, type and spacing do the work.
       what is overdue. The board starts with the day, not with a label.
 - [x] **Columns:** "Doing" stands out quietly as the place of attention, and "Done"
       steps back. Empty columns say what belongs there.
-- [ ] **Pages:** better rhythm of headings, lists, quotes, callouts and code. The icon
+- [x] **Pages:** better rhythm of headings, lists, quotes, callouts and code. The icon
       and the title form one head.
-- [ ] **Outline:** a long page shows its headings at the side on wide screens, marks the
+- [x] **Outline:** a long page shows its headings at the side on wide screens, marks the
       current one and jumps to a click.
-- [ ] **Completed:** a timeline by day with the number of tasks, in the color of the
+- [x] **Completed:** a timeline by day with the number of tasks, in the color of the
       day.
 - [ ] **Empty views:** each has its own small drawing, made of the strips and sheets of
       the app, which works in both themes.

@@ -150,6 +150,21 @@ export async function listCompletedTasks(
     .limit(limit);
 }
 
+/** Counts the tasks completed on each day since `from`, without empty days. */
+export async function countCompletedByDay(
+  userId: string,
+  from: string,
+  timeZone: string,
+): Promise<Map<string, number>> {
+  const day = sql<string>`${completionDay(timeZone)}`;
+  const rows = await getDb()
+    .select({ day, count: count() })
+    .from(tasks)
+    .where(and(visibleTo(userId), gte(day, from)))
+    .groupBy(sql`1`);
+  return new Map(rows.map(({ day, count }) => [day, count]));
+}
+
 /**
  * Lists the tasks that contain every word in the title or notes, ignoring case.
  * Open tasks come first, then completed ones with their completion day.

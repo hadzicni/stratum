@@ -9,6 +9,7 @@ import { tasks, user } from "./schema";
 import {
   completeTask,
   countTasksAfter,
+  countCompletedByDay,
   createTask,
   deleteTask,
   listBoardTasks,
@@ -221,6 +222,35 @@ describe("tasks without a date", () => {
     const { id } = await createTask(userId, input({ repeat: "weekly" }));
     await moveTasks(userId, [{ id, dueDate: null }]);
     expect(await listWeek()).toEqual(["a"]);
+  });
+});
+
+describe("countCompletedByDay", () => {
+  it("counts by the day in the given time zone, only for the user", async () => {
+    const done = (completedAt: string, values = {}) => ({
+      ...input({}),
+      userId,
+      completedAt: new Date(completedAt),
+      ...values,
+    });
+    await getDb()
+      .insert(tasks)
+      .values([
+        done("2026-12-22T11:00:00Z"),
+        done("2026-12-23T11:00:00Z"),
+        done("2026-12-23T23:30:00Z"),
+        done("2026-12-24T09:00:00Z"),
+        done("2026-12-24T09:00:00Z", { deletedAt: new Date() }),
+        done("2026-12-24T09:00:00Z", { userId: otherUserId }),
+      ]);
+    await addTask("open", TODAY);
+
+    expect(await countCompletedByDay(userId, "2026-12-23", ZURICH)).toEqual(
+      new Map([
+        ["2026-12-23", 1],
+        ["2026-12-24", 2],
+      ]),
+    );
   });
 });
 

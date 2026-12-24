@@ -567,36 +567,47 @@
     & > * + *,
     & [data-callout-content] > * + *,
     & blockquote > * + * {
-      margin-top: 0.625rem;
+      margin-top: 0.75rem;
     }
 
     & > :is([data-callout], pre, blockquote):not(:first-child),
     & > :is([data-callout], pre, blockquote) + :not([data-heading]) {
-      margin-top: 1.25rem;
+      margin-top: 1.5rem;
     }
 
     & [data-heading] {
       font-weight: 650;
       letter-spacing: -0.018em;
       line-height: 1.25;
+      scroll-margin-top: 4.5rem;
+      /* What it introduces lies closer to it than what came before. */
+      & + * {
+        margin-top: 0.5rem;
+      }
     }
     & [data-heading="1"] {
       font-size: 1.625rem;
       &:not(:first-child) {
-        margin-top: 2.5rem;
+        margin-top: 2.75rem;
       }
     }
     & [data-heading="2"] {
       font-size: 1.3125rem;
       &:not(:first-child) {
-        margin-top: 2rem;
+        margin-top: 2.25rem;
       }
     }
     & [data-heading="3"] {
       font-size: 1.125rem;
       &:not(:first-child) {
-        margin-top: 1.5rem;
+        margin-top: 1.625rem;
       }
+    }
+    & [data-heading] + [data-heading]:not(:first-child) {
+      margin-top: 1rem;
+    }
+    & > [data-heading] + :is([data-callout], pre, blockquote) {
+      margin-top: 0.875rem;
     }
 
     & a {
@@ -675,14 +686,29 @@
     }
 
     & blockquote {
-      border-left: 2px solid var(--foreground);
-      padding-left: 1.125rem;
-      font-size: 1.125rem;
-      line-height: 1.55;
+      position: relative;
+      padding-left: 1.75rem;
+      font-size: 1.1875rem;
+      line-height: 1.5;
+      letter-spacing: -0.008em;
+      &::before {
+        content: "\201c";
+        position: absolute;
+        top: -0.02em;
+        left: -0.04em;
+        font-size: 2.875rem;
+        font-weight: 600;
+        line-height: 1;
+        color: color-mix(in oklab, var(--foreground) 28%, transparent);
+      }
     }
 
+    /* A note that lies on the page. */
     & [data-callout] {
-      @apply flex gap-2 rounded-xl border py-3.5 pr-4 pl-2.5;
+      @apply flex gap-2 rounded-xl bg-card py-3.5 pr-4 pl-2.5;
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+        var(--resting);
     }
     & [data-callout-icon] {
       @apply grid size-7 shrink-0 place-items-center self-start rounded-md text-[1.125rem] leading-none select-none;
@@ -699,7 +725,10 @@
       @apply rounded-sm bg-secondary px-1 py-0.5 font-mono text-[0.875em];
     }
     & pre {
-      @apply overflow-x-auto rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed;
+      /* Sunk into the page. */
+      @apply overflow-x-auto rounded-xl bg-muted px-4 py-3.5 text-sm leading-relaxed;
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--foreground) 5%, transparent);
       white-space: pre;
       overflow-wrap: normal;
       & code {

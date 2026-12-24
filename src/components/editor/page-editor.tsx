@@ -23,6 +23,7 @@ import {
   PageTasksProvider,
   type PageTasks,
 } from "@/components/editor/page-tasks";
+import { PageOutline } from "@/components/editor/page-outline";
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
 import { TaskBlockWithView } from "@/components/editor/task-block";
@@ -199,53 +200,56 @@ export function PageEditor({
   }
 
   return (
-    <div data-editor-frame="" className="relative min-h-48">
-      {status === "conflict" && conflict && (
-        <div
-          role="alert"
-          className="sticky top-15 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground md:top-3"
-        >
-          <p className="mr-auto min-w-48 flex-1">
-            This page was changed somewhere else while you were writing. Only
-            one of the two versions can stay.
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => resolveConflict(false)}
-            >
-              Use the other
-            </Button>
-            <Button size="sm" onClick={() => resolveConflict(true)}>
-              Keep mine
-            </Button>
-          </div>
-        </div>
-      )}
-      {editor ? (
-        <>
-          <PageTasksProvider
-            pageId={id}
-            tasks={tasks}
-            lists={lists}
-            today={today}
-            unsaved={status !== "saved"}
+    <div className="relative">
+      <div data-editor-frame="" className="relative min-h-48">
+        {status === "conflict" && conflict && (
+          <div
+            role="alert"
+            className="sticky top-15 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground md:top-3"
           >
-            <div className="relative">
-              <EditorContent editor={editor} />
-              <EmptyPageStarters editor={editor} />
+            <p className="mr-auto min-w-48 flex-1">
+              This page was changed somewhere else while you were writing. Only
+              one of the two versions can stay.
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => resolveConflict(false)}
+              >
+                Use the other
+              </Button>
+              <Button size="sm" onClick={() => resolveConflict(true)}>
+                Keep mine
+              </Button>
             </div>
-          </PageTasksProvider>
-          <SlashMenu editor={editor} />
-          <FormatToolbar editor={editor} />
-          <BlockHandle editor={editor} />
-          <CalloutIconPicker editor={editor} />
-        </>
-      ) : (
-        children
-      )}
-      <SaveStatus status={status} problem={problem} />
+          </div>
+        )}
+        {editor ? (
+          <>
+            <PageTasksProvider
+              pageId={id}
+              tasks={tasks}
+              lists={lists}
+              today={today}
+              unsaved={status !== "saved"}
+            >
+              <div className="relative">
+                <EditorContent editor={editor} />
+                <EmptyPageStarters editor={editor} />
+              </div>
+            </PageTasksProvider>
+            <SlashMenu editor={editor} />
+            <FormatToolbar editor={editor} />
+            <BlockHandle editor={editor} />
+            <CalloutIconPicker editor={editor} />
+          </>
+        ) : (
+          children
+        )}
+        <SaveStatus status={status} problem={problem} />
+      </div>
+      {editor && <PageOutline editor={editor} />}
     </div>
   );
 }
