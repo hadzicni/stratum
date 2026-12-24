@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "List · Stratum" };
 
 export default function ListPage({ params }: PageProps<"/lists/[id]">) {
   return (
-    <Suspense fallback={<LoadingTasks title form />}>
+    <Suspense fallback={<LoadingTasks title />}>
       {params.then(({ id }) => (
         <ListView key={id} id={id} />
       ))}

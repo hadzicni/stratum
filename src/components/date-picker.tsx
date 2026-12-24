@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useRef, useState } from "react";
 import { CalendarIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,13 +28,12 @@ export function DatePicker({
   value,
   today,
   onChange,
-  container,
 }: {
   label: string;
   value: string;
   today: string;
   onChange: (date: string) => void;
-} & Pick<ComponentProps<typeof PopoverContent>, "container">) {
+}) {
   const [open, setOpen] = useState(false);
   const calendar = useRef<HTMLDivElement>(null);
   const selected = toLocalDate(value);
@@ -62,7 +61,6 @@ export function DatePicker({
       </PopoverTrigger>
       <PopoverContent
         label={label}
-        container={container}
         initialFocus={() =>
           calendar.current?.querySelector<HTMLElement>(
             "[data-selected-single=true]",
