@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  applyBoardMove,
+  applyBoardChange,
   getColumn,
+  getNeighbor,
   getStep,
   insertBefore,
   parseBoardMove,
@@ -47,7 +48,7 @@ describe("insertBefore", () => {
   });
 });
 
-describe("applyBoardMove", () => {
+describe("applyBoardChange", () => {
   const task = (id: string, doing = false) => ({
     id,
     doing,
@@ -60,13 +61,13 @@ describe("applyBoardMove", () => {
 
   it("moves between columns and within one", () => {
     const doing = { id: "a", column: "doing", beforeId: "b" } as const;
-    expect(show(applyBoardMove(tasks, { ...doing, today: TODAY }))).toEqual([
+    expect(show(applyBoardChange(tasks, { ...doing, today: TODAY }))).toEqual([
       "a doing",
       "b doing",
       "c todo",
     ]);
     const up = { id: "c", column: "todo", beforeId: "a" } as const;
-    expect(show(applyBoardMove(tasks, { ...up, today: TODAY }))).toEqual([
+    expect(show(applyBoardChange(tasks, { ...up, today: TODAY }))).toEqual([
       "c todo",
       "a todo",
       "b doing",
@@ -74,7 +75,7 @@ describe("applyBoardMove", () => {
   });
 
   it("completes and reopens", () => {
-    const done = applyBoardMove(tasks, {
+    const done = applyBoardChange(tasks, {
       id: "b",
       column: "done",
       beforeId: null,
@@ -82,7 +83,7 @@ describe("applyBoardMove", () => {
     });
     expect(done[0]).toMatchObject({ id: "b", completedOn: TODAY });
     expect(getColumn(done[0])).toBe("done");
-    const open = applyBoardMove(done, {
+    const open = applyBoardChange(done, {
       id: "b",
       column: "todo",
       beforeId: null,
@@ -90,6 +91,25 @@ describe("applyBoardMove", () => {
     });
     expect(show(open)).toEqual(["a todo", "c todo", "b todo"]);
     expect(open[2].completedOn).toBeNull();
+  });
+
+  it("deletes", () => {
+    expect(show(applyBoardChange(tasks, { id: "a", deleted: true }))).toEqual([
+      "b doing",
+      "c todo",
+    ]);
+  });
+});
+
+describe("getNeighbor", () => {
+  it("is the next one, or the last one at the end", () => {
+    expect(getNeighbor(["a", "b", "c"], "b")).toBe("c");
+    expect(getNeighbor(["a", "b", "c"], "c")).toBe("b");
+  });
+
+  it("is missing when nothing is left", () => {
+    expect(getNeighbor(["a"], "a")).toBeUndefined();
+    expect(getNeighbor([], "a")).toBeUndefined();
   });
 });
 

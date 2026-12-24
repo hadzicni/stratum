@@ -54,13 +54,18 @@ export function insertBefore(
   return order;
 }
 
-/** Moves a task before the server has. The last one done comes first. */
-export function applyBoardMove<
+/** What the board shows before the server has answered. */
+export type BoardChange =
+  (BoardMove & { today: string }) | { id: string; deleted: true };
+
+/** Moves or deletes a task. The last one done comes first. */
+export function applyBoardChange<
   T extends BoardTask & { completedOn: string | null },
->(
-  tasks: T[],
-  { id, column, beforeId, today }: BoardMove & { today: string },
-): T[] {
+>(tasks: T[], change: BoardChange): T[] {
+  if ("deleted" in change) {
+    return tasks.filter(({ id }) => id !== change.id);
+  }
+  const { id, column, beforeId, today } = change;
   const task = tasks.find((task) => task.id === id);
   if (!task) {
     return tasks;
@@ -82,6 +87,12 @@ export function applyBoardMove<
     id,
     beforeId,
   ).map((id) => byId.get(id)!);
+}
+
+/** The task that takes the place of another one: the next, or else the last. */
+export function getNeighbor(ids: string[], id: string): string | undefined {
+  const index = ids.indexOf(id);
+  return index === -1 ? undefined : (ids[index + 1] ?? ids[index - 1]);
 }
 
 /** The neighbor to swap with, or undefined at the end of the column. */

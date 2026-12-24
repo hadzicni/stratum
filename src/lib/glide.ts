@@ -1,4 +1,4 @@
-import { getTiming } from "@/lib/motion";
+import { getTiming, type Timing } from "@/lib/motion";
 
 export type Box = { left: number; top: number; width: number; height: number };
 
@@ -12,9 +12,12 @@ type Spot = {
 /** Where everything that can move is, by its name. */
 export type Spots = Map<string, Spot>;
 
-const motions = new WeakMap<Element, Animation>();
-/** What is on its way from one place to another, by its name. */
-const flights = new Map<string, { element: HTMLElement; end: () => void }>();
+type Motion = { animation: Animation; to?: Box };
+
+/** What an element is doing, and where that ends. */
+const motions = new WeakMap<Element, Motion>();
+/** Copies on their way from one place to another, by name. */
+const flights = new Map<string, { copy: HTMLElement; end: () => void }>();
 
 const toBox = ({ left, top, width, height }: DOMRect): Box => ({
   left,
@@ -51,6 +54,23 @@ export function getInset(box: Box, frame: Box): string | null {
   return `inset(${top}px ${right}px ${bottom}px ${left}px)`;
 }
 
+/** What moves furthest goes over the others: the one that was moved. */
+export function getLead<T extends { x: number; y: number }>(
+  slides: T[],
+): T | undefined {
+  const way = ({ x, y }: T) => Math.hypot(x, y);
+  return slides.reduce<T | undefined>(
+    (lead, slide) =>
+      // Of two that change places, the one that goes up.
+      !lead ||
+      way(slide) - way(lead) > 1 ||
+      (way(lead) - way(slide) <= 1 && slide.y > lead.y)
+        ? slide
+        : lead,
+    undefined,
+  );
+}
+
 const getWindowBox = (): Box => ({
   left: 0,
   top: 0,
@@ -63,11 +83,15 @@ const isInSight = ({ box, clip }: Spot) =>
   (!clip || getInset(box, toBox(clip.getBoundingClientRect())) !== null);
 
 /** Finds everything with a name inside an element, as it is seen right now. */
-export function findSpots(root: ParentNode, selector = "[data-glide]"): Spots {
+export function findSpots(
+  root: ParentNode,
+  selector = "[data-glide]",
+  inFlight = true,
+): Spots {
   const spots: Spots = new Map();
   for (const element of root.querySelectorAll<HTMLElement>(selector)) {
     const name = element.dataset.glide!;
-    const seen = flights.get(name)?.element ?? element;
+    const seen = (inFlight && flights.get(name)?.copy) || element;
     const box = toBox(seen.getBoundingClientRect());
     if (box.width > 0 && !spots.has(name)) {
       const clip = element.closest("[data-glide-clip]");
@@ -84,7 +108,6 @@ function copyAbove(element: HTMLElement, box: Box): HTMLElement {
   copy.ariaHidden = "true";
   copy.removeAttribute("id");
   delete copy.dataset.glide;
-  copy.dataset.flying = "";
   Object.assign(copy.style, {
     position: "fixed",
     left: `${box.left}px`,
@@ -103,25 +126,37 @@ function start(
   element: Element,
   frames: Keyframe[],
   options: KeyframeAnimationOptions,
+  to?: Box,
 ) {
-  motions.get(element)?.cancel();
-  const motion = element.animate(frames, options);
-  motions.set(element, motion);
-  return motion;
+  motions.get(element)?.animation.cancel();
+  const animation = element.animate(frames, options);
+  motions.set(element, { animation, to });
+  return animation;
+}
+
+function stop(element: Element) {
+  motions.get(element)?.animation.cancel();
+  motions.delete(element);
 }
 
 /** Takes an element to its new place on a copy, also out of a list that scrolls. */
-function fly(name: string, { element, box }: Spot, from: Box) {
-  const timing = getTiming("travel")!;
+function fly(name: string, { element, box }: Spot, from: Box, timing: Timing) {
   const copy = copyAbove(element, box);
   const { x, y, scale } = getOffset(from, box);
   const end = () => {
     copy.remove();
-    motions.get(element)?.cancel();
     flights.delete(name);
+    stop(element);
   };
-  flights.set(name, { element: copy, end });
+  flights.set(name, { copy, end });
   copy.style.transformOrigin = "0 0";
+  // Lifted off the page on the way.
+  copy.animate(
+    {
+      boxShadow: [null, "var(--shadow-raised)", null],
+    } as PropertyIndexedKeyframes,
+    timing.duration,
+  );
   start(
     copy,
     [
@@ -130,14 +165,15 @@ function fly(name: string, { element, box }: Spot, from: Box) {
     ],
     timing,
   ).finished.then(end, () => {});
-  start(element, [{ opacity: 0 }, { opacity: 0 }], {
-    ...timing,
-    fill: "forwards",
-  });
+  start(
+    element,
+    [{ opacity: 0 }, { opacity: 0 }],
+    { ...timing, fill: "forwards" },
+    box,
+  );
 }
 
-function leave({ element, box, clip }: Spot) {
-  const timing = getTiming("calm")!;
+function leave({ element, box, clip }: Spot, timing: Timing) {
   const inset = clip && getInset(box, toBox(clip.getBoundingClientRect()));
   const copy = copyAbove(element, box);
   if (inset) {
@@ -150,10 +186,37 @@ function leave({ element, box, clip }: Spot) {
   }).finished.then(remove, remove);
 }
 
+function isOnItsWay(name: string, element: Element, box: Box) {
+  const motion = motions.get(element);
+  return (
+    !!motion?.to &&
+    isSame(motion.to, box) &&
+    (flights.has(name) || motion.animation.playState !== "finished")
+  );
+}
+
+/** Measures where things come to rest, without disturbing what still moves. */
+function findPlaces(root: ParentNode, selector?: string): Spots {
+  const moving = [...root.querySelectorAll(selector ?? "[data-glide]")].flatMap(
+    (element) => motions.get(element)?.animation ?? [],
+  );
+  const times = moving.map((animation) => animation.currentTime);
+  for (const animation of moving) {
+    animation.currentTime = animation.effect!.getComputedTiming()
+      .endTime as number;
+  }
+  const spots = findSpots(root, selector, false);
+  moving.forEach((animation, index) => {
+    animation.currentTime = times[index];
+  });
+  return spots;
+}
+
 /**
  * Shows how things got from where they were to where they are now: what stayed in
  * its list slides, what went somewhere else flies there, what is new appears and
- * what is gone fades. It starts from what is seen, also in the middle of a move.
+ * what is gone fades. It starts from what is seen, also in the middle of a move,
+ * and leaves alone what is already on its way to the right place.
  */
 export function glideFrom(before: Spots, root: ParentNode, selector?: string) {
   const travel = getTiming("travel");
@@ -161,53 +224,66 @@ export function glideFrom(before: Spots, root: ParentNode, selector?: string) {
   if (!travel || !calm) {
     return;
   }
-  for (const name of before.keys()) {
-    flights.get(name)?.end();
-  }
-  for (const { element } of before.values()) {
-    motions.get(element)?.cancel();
-  }
-  const after = findSpots(root, selector);
+  const after = findPlaces(root, selector);
 
-  const slides = new Map<Element, { x: number; y: number }>();
+  const slides = new Map<Element, { x: number; y: number; box: Box }>();
   for (const [name, spot] of after) {
+    const { element, box } = spot;
     const old = before.get(name);
+    if (isOnItsWay(name, element, box)) {
+      continue;
+    }
+    flights.get(name)?.end();
+    stop(element);
     if (!old) {
       if (isInSight(spot)) {
-        start(spot.element, [{ opacity: 0, transform: "scale(0.94)" }, {}], {
-          ...calm,
+        start(
+          element,
+          [{ opacity: 0, transform: "scale(0.94)" }, {}],
           // The others make room first.
-          delay: 60,
-          fill: "backwards",
-        });
+          { ...calm, delay: 60, fill: "backwards" },
+          box,
+        );
       }
       continue;
     }
-    if (isSame(old.box, spot.box) || !(isInSight(old) || isInSight(spot))) {
+    if (isSame(old.box, box) || !(isInSight(old) || isInSight(spot))) {
       continue;
     }
-    const { x, y, scale } = getOffset(old.box, spot.box);
+    const { x, y, scale } = getOffset(old.box, box);
     if (old.clip !== spot.clip || scale !== 1) {
-      fly(name, spot, old.box);
+      fly(name, spot, old.box, travel);
     } else {
-      slides.set(spot.element, { x, y });
+      slides.set(element, { x, y, box });
     }
   }
-  for (const [element, { x, y }] of slides) {
+
+  const lead = getLead([...slides.values()]);
+  for (const [element, slide] of slides) {
     // Something that moves takes along what is inside it.
     const outer = element.parentElement?.closest("[data-glide]");
     const moved = outer ? slides.get(outer) : undefined;
-    const dx = x - (moved?.x ?? 0);
-    const dy = y - (moved?.y ?? 0);
+    const x = slide.x - (moved?.x ?? 0);
+    const y = slide.y - (moved?.y ?? 0);
+    // Over what only appears.
+    const zIndex = slide === lead ? 2 : 1;
     start(
       element,
-      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+      [
+        { transform: `translate(${x}px, ${y}px)`, zIndex },
+        { transform: "none", zIndex },
+      ],
       travel,
+      slide.box,
     );
   }
+
   for (const [name, spot] of before) {
-    if (!after.has(name) && isInSight(spot)) {
-      leave(spot);
+    if (!after.has(name)) {
+      flights.get(name)?.end();
+      if (isInSight(spot)) {
+        leave(spot, calm);
+      }
     }
   }
 }

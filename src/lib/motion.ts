@@ -1,4 +1,5 @@
 export type Pace = "quick" | "calm" | "travel";
+export type Timing = { duration: number; easing: string };
 
 /** Turns a duration from a style sheet, such as "0.46s" or "460ms", into ms. */
 export function parseDuration(value: string): number {
@@ -16,9 +17,7 @@ export const prefersLessMotion = () =>
  * Reads how long something takes and how it speeds up from the theme, so that
  * motion from JavaScript matches the rest. Nothing moves with reduced motion.
  */
-export function getTiming(
-  pace: Pace,
-): { duration: number; easing: string } | null {
+export function getTiming(pace: Pace): Timing | null {
   if (prefersLessMotion()) {
     return null;
   }

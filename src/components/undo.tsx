@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   useTransition,
   type ReactNode,
@@ -35,6 +36,8 @@ export function UndoProvider({ children }: { children: ReactNode }) {
   // Someone about to undo should not see the button disappear.
   const [paused, setPaused] = useState(false);
   const [undoing, startUndo] = useTransition();
+  /** Where the focus was before it came to the button, which leaves. */
+  const origin = useRef<HTMLElement>(undefined);
 
   const showOffer = useCallback(
     (offer: UndoOffer) =>
@@ -58,6 +61,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
         await undo();
         leave();
         setPaused(false);
+        origin.current?.focus();
       });
     }
   }
@@ -82,7 +86,12 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             }}
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
+            onFocus={({ relatedTarget }) => {
+              setPaused(true);
+              if (relatedTarget instanceof HTMLElement) {
+                origin.current = relatedTarget;
+              }
+            }}
             onBlur={() => setPaused(false)}
           >
             <span className="truncate">{offer.message}</span>

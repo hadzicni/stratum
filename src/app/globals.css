@@ -433,14 +433,28 @@
     }
   }
 
-  /* Draws the check mark when someone checks the box. */
+  /*
+   * Checking something off: a disc fills the circle, the mark is drawn from left
+   * to right, and a line runs through the title, over all of its rows.
+   */
   [data-slot="checkbox-indicator"] path {
     stroke-dasharray: 24;
-    transition: stroke-dashoffset var(--transition-duration-calm)
+    transition: stroke-dashoffset var(--transition-duration-calm) 80ms
       var(--ease-settle);
   }
   [data-slot="checkbox-indicator"][data-starting-style] path {
-    stroke-dashoffset: 24;
+    stroke-dashoffset: -24;
+  }
+  .crossed-out {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 0
+      1px;
+    transition: background-size var(--transition-duration-calm)
+      var(--ease-settle);
+    &[data-done] {
+      background-size: 100% 1px;
+      transition-delay: 100ms;
+      transition-duration: calc(var(--transition-duration-calm) * 1.3);
+    }
   }
 
   /*

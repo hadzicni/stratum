@@ -13,14 +13,16 @@ import {
 
 import { moveOnBoardAction } from "@/app/actions";
 import { Count } from "@/components/count";
+import { Glide } from "@/components/glide";
 import { TaskItem } from "@/components/task-item";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import {
-  applyBoardMove,
+  applyBoardChange,
   COLUMNS,
   getColumn,
+  getNeighbor,
   getStep,
   type ColumnId,
 } from "@/lib/board";
@@ -48,9 +50,9 @@ export function Board({
   today: string;
   hideList: boolean;
 }) {
-  const [tasks, showMove] = useOptimistic(
+  const [tasks, showChange] = useOptimistic(
     savedTasks,
-    applyBoardMove<BoardTask>,
+    applyBoardChange<BoardTask>,
   );
   const [, startMove] = useTransition();
   const [shown, setShown] = useState<ColumnId>("todo");
@@ -96,7 +98,7 @@ export function Board({
 
   function move(id: string, column: ColumnId, beforeId?: string | null) {
     startMove(async () => {
-      showMove({ id, column, beforeId, today });
+      showChange({ id, column, beforeId, today });
       await moveOnBoardAction({ id, column, beforeId });
     });
   }
@@ -223,7 +225,10 @@ export function Board({
                   className="font-normal text-muted-foreground"
                 />
               </h2>
-              <ul className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2">
+              <ul
+                data-glide-clip=""
+                className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2"
+              >
                 {tasks.map((task) => {
                   const up = getStep(ids, task.id, "up");
                   const down = getStep(ids, task.id, "down");
@@ -236,6 +241,10 @@ export function Board({
                         today={today}
                         hideList={hideList}
                         onDrag={handleDrag}
+                        onRemove={() => {
+                          focusId.current = getNeighbor(ids, task.id);
+                          showChange({ id: task.id, deleted: true });
+                        }}
                         board={{
                           onColumn: (to) => moveFromMenu(task.id, to),
                           onUp:
@@ -271,6 +280,7 @@ export function Board({
           );
         })}
       </div>
+      <Glide within={board} on={tasks} />
     </div>
   );
 }
