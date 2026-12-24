@@ -12,7 +12,7 @@ export function SidebarContent({ children }: { children: ReactNode }) {
     <div
       ref={content}
       // The marks lie behind all links, on the way from one to another.
-      className="isolate flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 pt-1 pb-6"
+      className="isolate flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 pt-1 pb-6 not-hover:not-focus-within:[scrollbar-color:transparent_transparent]"
     >
       {children}
       <Suspense>

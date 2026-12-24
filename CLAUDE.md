@@ -67,6 +67,8 @@ the tasks with a date, as seven strips, one of them open.
   outside of the board.
 - The app icon is an open day between two others, in fixed colors. Keep `Logo`,
   `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
+- A card has its title and below it one line, which starts with the date and never wraps.
+  "Doing" is the column that stands out, and "Done" steps back.
 - Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
   `DayTag`. Errors use `destructive`.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on

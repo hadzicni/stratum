@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyBoardChange,
+  countDue,
   getColumn,
   getNeighbor,
   getStep,
@@ -98,6 +99,33 @@ describe("applyBoardChange", () => {
       "b doing",
       "c todo",
     ]);
+  });
+});
+
+describe("countDue", () => {
+  const task = (dueDate: string | null, completedOn: string | null = null) => ({
+    id: "1",
+    doing: false,
+    dueDate,
+    completedOn,
+    completedAt: completedOn ? new Date(`${completedOn}T12:00:00Z`) : null,
+  });
+
+  it("counts open tasks of today and before, and those done today", () => {
+    const tasks = [
+      task(TODAY),
+      task("2026-12-23"),
+      task("2026-12-01"),
+      task("2026-12-25"),
+      task(null),
+      task("2026-12-20", TODAY),
+      task(TODAY, "2026-12-23"),
+    ];
+    expect(countDue(tasks, TODAY)).toEqual({ due: 1, overdue: 2, done: 1 });
+  });
+
+  it("is zero without tasks", () => {
+    expect(countDue([], TODAY)).toEqual({ due: 0, overdue: 0, done: 0 });
   });
 });
 

@@ -24,6 +24,16 @@ export function formatDueDate(date: string, today: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** Formats a calendar date without its weekday, such as "Dec 24". */
+export function formatShortDate(date: string, today: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
 /** Turns a calendar date into midnight of that day, for a date picker. */
 export function toLocalDate(date: string): Date {
   const [year, month, day] = date.split("-").map(Number);

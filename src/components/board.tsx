@@ -13,8 +13,10 @@ import {
 import { flushSync } from "react-dom";
 
 import { moveOnBoardAction } from "@/app/actions";
+import { DueSummary, TodayHead } from "@/components/board-head";
 import { Count } from "@/components/count";
 import { Glide } from "@/components/glide";
+import { ListHeader } from "@/components/list-header";
 import { TaskItem } from "@/components/task-item";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
@@ -41,8 +43,8 @@ const LEAVE_PX = 40;
 
 const EMPTY: Record<ColumnId, string> = {
   todo: "Nothing to do. Add a task, or write one inside a page.",
-  doing: "What you are working on right now.",
-  done: "What you finished in the last seven days.",
+  doing: "Nothing in progress. Drag a task here when you start on it.",
+  done: "What you finish stays here for seven days.",
 };
 
 /** Finds the column at the pointer, and the card that the dragged one lies above. */
@@ -100,13 +102,14 @@ function findPlace(
 export function Board({
   tasks: savedTasks,
   lists,
+  list,
   today,
-  hideList,
 }: {
   tasks: BoardTask[];
   lists: List[];
+  /** The list that all of the tasks are in, if it is the board of one. */
+  list?: List;
   today: string;
-  hideList: boolean;
 }) {
   const [tasks, showChange] = useOptimistic(
     savedTasks,
@@ -201,113 +204,123 @@ export function Board({
   }
 
   return (
-    <div
-      ref={board}
-      className="@container/board flex flex-col gap-2 lg:min-h-0 lg:flex-1"
-    >
+    <>
+      {list ? (
+        <ListHeader id={list.id} name={list.name}>
+          <DueSummary tasks={tasks} today={today} />
+        </ListHeader>
+      ) : (
+        <TodayHead tasks={tasks} today={today} />
+      )}
       <div
-        role="group"
-        aria-label="Column to show"
-        className="flex gap-1 rounded-xl bg-column p-1 @2xl/board:hidden"
+        ref={board}
+        className="@container/board flex flex-col gap-2 lg:min-h-0 lg:flex-1"
       >
-        {columns.map(({ id, title, tasks }) => (
-          <button
-            key={id}
-            type="button"
-            data-shows={id}
-            aria-pressed={id === shown}
-            className="h-10 flex-1 rounded-lg text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
-            onClick={() => setShown(id)}
-          >
-            {title}{" "}
-            <Count
-              value={tasks.length}
-              className="font-normal text-muted-foreground"
-            />
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-2 lg:min-h-0 lg:flex-1 @2xl/board:grid-cols-3">
-        {columns.map(({ id: column, title, tasks }) => {
-          const ids = tasks.map(({ id }) => id);
-          return (
-            <section
-              key={column}
-              aria-labelledby={`${headingId}-${column}`}
-              data-column={column}
-              className={cn(
-                "min-h-48 min-w-0 flex-col rounded-xl bg-column lg:min-h-0 @2xl/board:flex",
-                column === shown ? "flex" : "hidden",
-              )}
+        <div
+          role="group"
+          aria-label="Column to show"
+          className="flex gap-1 rounded-xl bg-column p-1 @2xl/board:hidden"
+        >
+          {columns.map(({ id, title, tasks }) => (
+            <button
+              key={id}
+              type="button"
+              data-shows={id}
+              aria-pressed={id === shown}
+              className="h-10 flex-1 rounded-lg text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
+              onClick={() => setShown(id)}
             >
-              <h2
-                id={`${headingId}-${column}`}
-                className="flex shrink-0 items-baseline gap-2 px-4 pt-3.5 pb-2.5 text-sm font-semibold @max-2xl/board:sr-only"
-              >
-                {title}{" "}
-                <Count
-                  value={tasks.length}
-                  className="font-normal text-muted-foreground"
-                />
-              </h2>
-              <ul
-                data-glide-clip=""
-                className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2"
-              >
-                {tasks.map((task) => {
-                  const up = getStep(ids, task.id, "up");
-                  const down = getStep(ids, task.id, "down");
-                  return (
-                    <TaskItem
-                      key={task.id}
-                      task={task}
-                      lists={lists}
-                      today={today}
-                      hideList={hideList}
-                      onPointerDown={handlePointerDown}
-                      dragged={drag?.id === task.id}
-                      onRemove={() => {
-                        focusId.current = getNeighbor(ids, task.id);
-                        showChange({ id: task.id, deleted: true });
-                      }}
-                      board={{
-                        onColumn: (to) => moveFromMenu(task.id, to),
-                        onUp:
-                          up &&
-                          (() => moveFromMenu(task.id, column, up.beforeId)),
-                        onDown:
-                          down &&
-                          (() => moveFromMenu(task.id, column, down.beforeId)),
-                      }}
-                    />
-                  );
-                })}
-                {tasks.length === 0 && (
-                  <li className="px-2 py-1 text-sm text-muted-foreground">
-                    {EMPTY[column]}
-                  </li>
+              {title}{" "}
+              <Count
+                value={tasks.length}
+                className="font-normal text-muted-foreground"
+              />
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-2 lg:min-h-0 lg:flex-1 @2xl/board:grid-cols-3">
+          {columns.map(({ id: column, title, tasks }) => {
+            const ids = tasks.map(({ id }) => id);
+            return (
+              <section
+                key={column}
+                aria-labelledby={`${headingId}-${column}`}
+                data-column={column}
+                className={cn(
+                  "min-h-48 min-w-0 flex-col rounded-xl bg-column data-[column=doing]:bg-column-doing data-[column=done]:bg-transparent lg:min-h-0 @2xl/board:flex",
+                  column === shown ? "flex" : "hidden",
                 )}
-                {column === "done" && (
-                  <li className="px-2 pt-1 text-sm">
-                    <ViewLink
-                      href="/completed"
-                      className="rounded-sm text-muted-foreground underline decoration-foreground/30 underline-offset-3 hover:text-foreground"
-                    >
-                      All completed tasks
-                    </ViewLink>
-                  </li>
-                )}
-              </ul>
-            </section>
-          );
-        })}
+              >
+                <h2
+                  id={`${headingId}-${column}`}
+                  className="flex shrink-0 items-baseline gap-2 px-4 pt-3.5 pb-2.5 text-sm font-semibold @max-2xl/board:sr-only"
+                >
+                  {title}{" "}
+                  <Count
+                    value={tasks.length}
+                    className="font-normal text-muted-foreground"
+                  />
+                </h2>
+                <ul
+                  data-glide-clip=""
+                  className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2"
+                >
+                  {tasks.map((task) => {
+                    const up = getStep(ids, task.id, "up");
+                    const down = getStep(ids, task.id, "down");
+                    return (
+                      <TaskItem
+                        key={task.id}
+                        task={task}
+                        lists={lists}
+                        today={today}
+                        hideList={!!list}
+                        onPointerDown={handlePointerDown}
+                        dragged={drag?.id === task.id}
+                        onRemove={() => {
+                          focusId.current = getNeighbor(ids, task.id);
+                          showChange({ id: task.id, deleted: true });
+                        }}
+                        board={{
+                          onColumn: (to) => moveFromMenu(task.id, to),
+                          onUp:
+                            up &&
+                            (() => moveFromMenu(task.id, column, up.beforeId)),
+                          onDown:
+                            down &&
+                            (() =>
+                              moveFromMenu(task.id, column, down.beforeId)),
+                        }}
+                      />
+                    );
+                  })}
+                  {tasks.length === 0 && (
+                    <li className="px-2 py-1 text-sm text-muted-foreground">
+                      {EMPTY[column]}
+                    </li>
+                  )}
+                  {column === "done" && (
+                    <li className="px-2 pt-1 text-sm">
+                      <ViewLink
+                        href="/completed"
+                        className="rounded-sm text-muted-foreground underline decoration-foreground/30 underline-offset-3 hover:text-foreground"
+                      >
+                        All completed tasks
+                      </ViewLink>
+                    </li>
+                  )}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+        <Glide
+          within={board}
+          // The one that is dragged follows the pointer instead.
+          selector="[data-glide]:not([data-dragged])"
+          on={shownTasks}
+        />
       </div>
-      <Glide
-        within={board}
-        // The one that is dragged follows the pointer instead.
-        selector="[data-glide]:not([data-dragged])"
-        on={shownTasks}
-      />
-    </div>
+    </>
   );
 }

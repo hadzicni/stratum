@@ -86,11 +86,11 @@ its own, and nothing bounces for show.
 Calm, precise and its own. Weekday colors keep their meaning, and everything else
 stays neutral. Depth, type and spacing do the work.
 
-- [ ] **Cards:** a clear order of title, date and details, with less weight on what
+- [x] **Cards:** a clear order of title, date and details, with less weight on what
       matters less. Long titles, notes and many details still look tidy.
-- [ ] **Head of the board:** the date of today and one line that says what is due and
+- [x] **Head of the board:** the date of today and one line that says what is due and
       what is overdue. The board starts with the day, not with a label.
-- [ ] **Columns:** "Doing" stands out quietly as the place of attention, and "Done"
+- [x] **Columns:** "Doing" stands out quietly as the place of attention, and "Done"
       steps back. Empty columns say what belongs there.
 - [ ] **Pages:** better rhythm of headings, lists, quotes, callouts and code. The icon
       and the title form one head.

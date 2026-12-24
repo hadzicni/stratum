@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import { deleteListAction, renameListAction } from "@/app/actions";
@@ -10,7 +10,17 @@ import { NewTaskButton } from "@/components/new-task";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 
-export function ListHeader({ id, name }: { id: string; name: string }) {
+/** The name of a list and what one can do with it, above its board. */
+export function ListHeader({
+  id,
+  name,
+  children,
+}: {
+  id: string;
+  name: string;
+  /** A line below the name. */
+  children: ReactNode;
+}) {
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -35,34 +45,39 @@ export function ListHeader({ id, name }: { id: string; name: string }) {
   }
 
   return (
-    <header className="mb-3 flex items-center gap-1 md:mb-2.5">
-      <h1 className="ml-1 truncate text-lg font-semibold tracking-tight">
-        {name}
-      </h1>
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="mr-auto shrink-0"
-              aria-label={`Actions for the list "${name}"`}
-            >
-              <EllipsisIcon />
-            </Button>
-          }
-        />
-        <MenuContent>
-          <MenuItem onClick={() => setRenaming(true)}>
-            <PencilIcon />
-            Rename
-          </MenuItem>
-          <MenuItem onClick={() => setDeleting(true)}>
-            <Trash2Icon />
-            Delete
-          </MenuItem>
-        </MenuContent>
-      </Menu>
+    <header className="mb-3 flex items-center gap-3 md:mb-2.5">
+      <div className="mr-auto ml-1 min-w-0">
+        <div className="flex h-7 items-center gap-1">
+          <h1 className="truncate text-lg font-semibold tracking-tight">
+            {name}
+          </h1>
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="shrink-0"
+                  aria-label={`Actions for the list "${name}"`}
+                >
+                  <EllipsisIcon />
+                </Button>
+              }
+            />
+            <MenuContent>
+              <MenuItem onClick={() => setRenaming(true)}>
+                <PencilIcon />
+                Rename
+              </MenuItem>
+              <MenuItem onClick={() => setDeleting(true)}>
+                <Trash2Icon />
+                Delete
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </div>
+        {children}
+      </div>
       <NewTaskButton />
       <ConfirmDialog
         open={deleting}

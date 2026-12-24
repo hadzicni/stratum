@@ -41,6 +41,19 @@ export function parseBoardMove(input: unknown): BoardMove | null {
     : null;
 }
 
+/** Counts what a day is about: open tasks due then and before, and those done. */
+export function countDue(
+  tasks: (BoardTask & { dueDate: string | null; completedOn: string | null })[],
+  today: string,
+) {
+  const open = tasks.filter(({ completedAt }) => !completedAt);
+  return {
+    due: open.filter(({ dueDate }) => dueDate === today).length,
+    overdue: open.filter(({ dueDate }) => dueDate && dueDate < today).length,
+    done: tasks.filter(({ completedOn }) => completedOn === today).length,
+  };
+}
+
 /** Puts an ID in its place, or at the end if the other one is not there. */
 export function insertBefore(
   ids: string[],

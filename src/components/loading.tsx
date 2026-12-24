@@ -34,8 +34,12 @@ export function LoadingBoard() {
   return (
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading board…</span>
-      <div aria-hidden="true" className="mb-3 flex h-8 items-center md:mb-2.5">
-        <Bar className="w-28" />
+      <div
+        aria-hidden="true"
+        className="mb-3 ml-1 flex h-12 flex-col justify-center gap-2 md:mb-2.5"
+      >
+        <Bar className="w-40" />
+        <Bar className="h-3 w-28" />
       </div>
       <div
         aria-hidden="true"
@@ -45,7 +49,7 @@ export function LoadingBoard() {
           {COLUMNS.map(({ id }) => (
             <div
               key={id}
-              className="h-72 rounded-xl bg-column lg:h-auto not-first:@max-2xl/board:hidden"
+              className="h-72 rounded-xl bg-column last:bg-transparent nth-2:bg-column-doing lg:h-auto not-first:@max-2xl/board:hidden"
             />
           ))}
         </div>

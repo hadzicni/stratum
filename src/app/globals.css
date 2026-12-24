@@ -58,6 +58,8 @@
   --shadow-sheet: var(--sheet);
   --shadow-card: var(--card-shadow);
   --color-column: var(--column);
+  --color-column-doing: var(--column-doing);
+  --color-card-doing: var(--card-doing);
   --color-gap: var(--gap);
   /* Over everything behind a dialog. */
   --color-shade: rgb(13 20 27 / 0.45);
@@ -208,7 +210,9 @@
   --sheet:
     0 0 0 1px rgb(20 22 28 / 0.06), 0 8px 28px -12px rgb(20 22 28 / 0.14);
   /* The columns of the board, and the cards that lie on them. */
-  --column: oklch(0.948 0.004 260);
+  --column: oklch(0.952 0.004 260);
+  --column-doing: oklch(0.934 0.006 260);
+  --card-doing: #ffffff;
   /* The room in a column where a card will land. */
   --gap: rgb(20 22 28 / 0.06);
   --card-shadow: 0 1px 2px rgb(20 22 28 / 0.09);
@@ -244,7 +248,9 @@
   --raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -6px rgb(0 0 0 / 0.55);
   --resting: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
   --sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 28px -10px rgb(0 0 0 / 0.6);
-  --column: oklch(0.205 0.006 260);
+  --column: oklch(0.195 0.006 260);
+  --column-doing: oklch(0.222 0.008 260);
+  --card-doing: oklch(0.275 0.01 260);
   --gap: rgb(0 0 0 / 0.3);
   --card-shadow: none;
   --day-shade: 0.8 0.1;
@@ -256,6 +262,11 @@
 @layer base {
   * {
     @apply border-border;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent)
+      transparent;
   }
   html {
     @apply font-sans;
