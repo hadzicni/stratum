@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 
 import { popupClass } from "@/components/ui/menu";
@@ -12,12 +12,15 @@ const PopoverTrigger = PopoverPrimitive.Trigger;
 function PopoverContent({
   className,
   label,
+  anchor,
+  finalFocus,
   children,
-}: {
-  className?: string;
-  label: string;
-  children: ReactNode;
-}) {
+}: Pick<ComponentProps<typeof PopoverPrimitive.Positioner>, "anchor"> &
+  Pick<ComponentProps<typeof PopoverPrimitive.Popup>, "finalFocus"> & {
+    className?: string;
+    label: string;
+    children: ReactNode;
+  }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -25,9 +28,11 @@ function PopoverContent({
         align="start"
         sideOffset={6}
         collisionPadding={8}
+        anchor={anchor}
       >
         <PopoverPrimitive.Popup
           aria-label={label}
+          finalFocus={finalFocus}
           className={cn(popupClass, "p-3", className)}
         >
           {children}

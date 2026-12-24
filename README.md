@@ -11,6 +11,14 @@ place; the menu next to each page does the same by keyboard and on a phone.
 Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 
+The text of a page consists of blocks: headings, lists, checklists, quotes,
+callouts, code and dividers. Press `/` for the list of blocks, or type the usual
+Markdown, such as `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
+The handle next to a block drags it to another place, and a click on it opens a
+menu. By keyboard, `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and
+`Alt+F10` leads to the formatting. Changes save themselves. If a page was
+changed somewhere else in the meantime, Stratum asks which version to keep.
+
 The "Today" view lists open tasks due today or earlier, plus tasks completed
 today. The "Upcoming" view lists open tasks due later, grouped by day.
 The "Completed" view lists the last 100 completed tasks.
@@ -37,6 +45,7 @@ the sidebar switches between the two.
 - [shadcn/ui](https://ui.shadcn.com)
 - [PostgreSQL](https://www.postgresql.org) with
   [Drizzle ORM](https://orm.drizzle.team)
+- [Tiptap](https://tiptap.dev) for the block editor
 - [Better Auth](https://www.better-auth.com)
 - [Vitest](https://vitest.dev)
 - [pnpm](https://pnpm.io)

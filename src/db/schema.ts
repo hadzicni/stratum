@@ -5,6 +5,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -12,6 +13,8 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+
+import type { JSONContent } from "@tiptap/core";
 
 import { REPEATS } from "@/lib/repeat";
 
@@ -57,6 +60,12 @@ export const pages = pgTable(
     // The order among the pages with the same parent.
     position: integer("position").notNull().default(0),
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),
+    /** The document of the editor. Unset until something is written. */
+    content: jsonb("content").$type<JSONContent>(),
+    /** The words of the content, for the search. */
+    contentText: text("content_text").notNull().default(""),
+    // Counts the saves of the content, so that no save overwrites a newer one.
+    revision: integer("revision").notNull().default(0),
     // Pages moved to the trash together share the same time.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

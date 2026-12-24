@@ -10,8 +10,11 @@ import {
   type SQL,
 } from "drizzle-orm";
 
+import type { JSONContent } from "@tiptap/core";
+
 import { getDb } from "@/db";
 import { pages, user, type Page } from "@/db/schema";
+import type { PageContent } from "@/lib/editor/content";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
@@ -144,6 +147,50 @@ export async function renamePage(
   return page.title === title
     ? { status: "saved" }
     : { status: "conflict", title: page.title };
+}
+
+export type SaveResult =
+  | { status: "saved"; revision: number }
+  | { status: "conflict"; revision: number; content: JSONContent | null }
+  | { status: "missing" };
+
+/**
+ * Saves the content of a page, if it still has the revision that the user
+ * started from. Otherwise it returns the newer content.
+ */
+export async function savePageContent(
+  userId: string,
+  id: string,
+  { baseRevision, content, text }: PageContent & { baseRevision: number },
+): Promise<SaveResult> {
+  const [saved] = await getDb()
+    .update(pages)
+    .set({
+      content,
+      contentText: text,
+      revision: sql`${pages.revision} + 1`,
+    })
+    .where(and(visiblePage(userId, id), eq(pages.revision, baseRevision)))
+    .returning({ revision: pages.revision });
+  if (saved) {
+    return { status: "saved", revision: saved.revision };
+  }
+  const [page] = await getDb()
+    .select({
+      revision: pages.revision,
+      content: pages.content,
+      // The answer to an earlier attempt may have been lost on the way.
+      same: sql<boolean>`${pages.content} = ${JSON.stringify(content)}::jsonb`,
+    })
+    .from(pages)
+    .where(visiblePage(userId, id));
+  if (!page) {
+    return { status: "missing" };
+  }
+  const { revision, same } = page;
+  return same
+    ? { status: "saved", revision }
+    : { status: "conflict", revision, content: page.content };
 }
 
 export async function setPageIcon(

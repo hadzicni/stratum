@@ -179,4 +179,164 @@
   .core-segment {
     clip-path: polygon(0 0, 100% 0.375rem, 100% 100%, 0 calc(100% - 0.375rem));
   }
+
+  /*
+   * The text of a page, in the editor and without it.
+   */
+  .page-content {
+    @apply text-[1rem] leading-[1.65] outline-none;
+    overflow-wrap: anywhere;
+    white-space: break-spaces;
+
+    & > * + *,
+    & [data-callout-content] > * + *,
+    & blockquote > * + * {
+      margin-top: 0.5rem;
+    }
+
+    & > :is([data-callout], pre, blockquote):not(:first-child),
+    & > :is([data-callout], pre, blockquote) + * {
+      margin-top: 0.875rem;
+    }
+
+    & [data-heading] {
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+    & [data-heading="1"] {
+      font-size: 1.5rem;
+      &:not(:first-child) {
+        margin-top: 2rem;
+      }
+    }
+    & [data-heading="2"] {
+      font-size: 1.25rem;
+      &:not(:first-child) {
+        margin-top: 1.625rem;
+      }
+    }
+    & [data-heading="3"] {
+      font-size: 1.0625rem;
+      &:not(:first-child) {
+        margin-top: 1.25rem;
+      }
+    }
+
+    & a {
+      @apply cursor-pointer text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary;
+    }
+
+    & ul:not([data-type]),
+    & ol {
+      padding-left: 1.5rem;
+    }
+    & ul:not([data-type]) {
+      list-style: disc;
+      & ul:not([data-type]) {
+        list-style: circle;
+      }
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & li {
+      margin-top: 0.1875rem;
+      &::marker {
+        font-variant-numeric: normal;
+        color: var(--muted-foreground);
+      }
+    }
+
+    & ul[data-type="taskList"] > li {
+      display: flex;
+      gap: 0.625rem;
+      & > label {
+        display: grid;
+        flex: none;
+        height: 1.65rem;
+        place-items: center;
+      }
+      & > div {
+        flex: 1;
+        min-width: 0;
+      }
+      &[data-checked="true"] > div > p {
+        color: var(--muted-foreground);
+        text-decoration: line-through;
+        text-decoration-color: var(--stratum-3);
+      }
+    }
+    & input[type="checkbox"] {
+      @apply relative size-[1.125rem] cursor-pointer appearance-none rounded-[5px] border-[1.5px] border-primary/65 bg-card transition-colors after:absolute after:-inset-x-2.5 after:-inset-y-1.5 checked:border-primary checked:bg-primary hover:border-primary disabled:cursor-default;
+      &:checked::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        background: var(--primary-foreground);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+    }
+
+    & blockquote {
+      border-left: 3px solid var(--stratum-2);
+      padding-left: 1rem;
+      color: var(--muted-foreground);
+    }
+
+    /* Lies one layer below the text, like the sidebar. */
+    & [data-callout] {
+      @apply flex gap-2 rounded-lg bg-secondary/70 py-3 pr-4 pl-2.5;
+    }
+    & [data-callout-icon] {
+      @apply grid size-7 shrink-0 place-items-center self-start rounded-md text-[1.125rem] leading-none select-none;
+    }
+    & button[data-callout-icon] {
+      @apply transition-colors hover:bg-foreground/10;
+    }
+    & [data-callout-content] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    & code {
+      @apply rounded-sm bg-secondary px-1 py-0.5 font-mono text-[0.875em];
+    }
+    & pre {
+      @apply overflow-x-auto rounded-lg bg-sidebar px-4 py-3 text-sm leading-relaxed;
+      white-space: pre;
+      overflow-wrap: normal;
+      & code {
+        @apply bg-transparent p-0 text-[1em];
+      }
+    }
+
+    & hr {
+      /* Leaves room to click on the line. */
+      height: 1.5rem;
+      border: 0;
+      background: linear-gradient(var(--stratum-1), var(--stratum-1)) center /
+        100% 1px no-repeat;
+    }
+
+    & .is-empty::before {
+      content: attr(data-placeholder);
+      float: left;
+      height: 0;
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+    & .selection {
+      background: color-mix(in oklab, var(--primary) 26%, transparent);
+    }
+    & .ProseMirror-selectednode {
+      @apply rounded-md outline-2 outline-ring;
+    }
+  }
+  .page-content[contenteditable="true"] {
+    /* Room to click below the text. */
+    min-height: 12rem;
+    padding-bottom: 4rem;
+  }
 }

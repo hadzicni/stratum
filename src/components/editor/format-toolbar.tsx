@@ -1,0 +1,284 @@
+"use client";
+
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { ChainedCommands, Editor } from "@tiptap/core";
+import { TextSelection } from "@tiptap/pm/state";
+import { useEditorState } from "@tiptap/react";
+import {
+  BoldIcon,
+  ChevronDownIcon,
+  CodeIcon,
+  ExternalLinkIcon,
+  ItalicIcon,
+  LinkIcon,
+  PencilIcon,
+  StrikethroughIcon,
+  UnlinkIcon,
+} from "lucide-react";
+
+import { LinkForm } from "@/components/editor/link-form";
+import { clampLeft, isTouch, toFrame } from "@/components/editor/position";
+import { Button } from "@/components/ui/button";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  popupClass,
+} from "@/components/ui/menu";
+import { TEXT_BLOCK_TYPES } from "@/lib/editor/block-types";
+import { isSafeLink } from "@/lib/editor/links";
+import { cn } from "@/lib/utils";
+
+const MARKS = [
+  { name: "bold", label: "Bold", icon: BoldIcon, key: "B" },
+  { name: "italic", label: "Italic", icon: ItalicIcon, key: "I" },
+  { name: "strike", label: "Strikethrough", icon: StrikethroughIcon },
+  { name: "code", label: "Code", icon: CodeIcon, key: "E" },
+] as const;
+
+const WIDTH = { format: 344, link: 304 };
+const HEIGHT = 44;
+/** The height of the header on small screens, which covers the page. */
+const HEADER_HEIGHT = 56;
+
+/** Formats the selected text, and shows where the link at the cursor leads. */
+export function FormatToolbar({ editor }: { editor: Editor }) {
+  const toolbar = useRef<HTMLDivElement>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [inside, setInside] = useState(false);
+  const [linking, setLinking] = useState(false);
+
+  const state = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      const { selection, doc } = editor.state;
+      const { from, to, empty } = selection;
+      const href: unknown = editor.getAttributes("link").href;
+      const hasLink = typeof href === "string";
+      if (
+        !(selection instanceof TextSelection) ||
+        editor.isActive("codeBlock") ||
+        (empty ? !hasLink : !doc.textBetween(from, to).trim())
+      ) {
+        return null;
+      }
+      const start = editor.view.coordsAtPos(from, 1);
+      const end = editor.view.coordsAtPos(to, -1);
+      const oneLine = Math.abs(start.top - end.top) < 4;
+      return {
+        empty,
+        href: hasLink ? href : "",
+        // The menu of the phone for selected text is above it.
+        above: !isTouch() && start.top > HEADER_HEIGHT + HEIGHT,
+        ...toFrame(editor, {
+          top: start.top,
+          bottom: end.bottom,
+          left: start.left,
+          right: oneLine ? end.right : start.left,
+        }),
+        focused: editor.isFocused,
+        block: TEXT_BLOCK_TYPES.findLast((type) => type.isActive!(editor))?.id,
+        marks: MARKS.filter(({ name }) => editor.isActive(name)).map(
+          ({ name }) => name as string,
+        ),
+      };
+    },
+  });
+
+  // Appears only once the selection is made, not while it grows.
+  useEffect(() => {
+    const { dom } = editor.view;
+    const start = () => setSelecting(true);
+    const end = () => setSelecting(false);
+    dom.addEventListener("pointerdown", start);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    return () => {
+      dom.removeEventListener("pointerdown", start);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+  }, [editor]);
+
+  const available = state !== null;
+  useEffect(() => {
+    function handleKeyDown(event: globalThis.KeyboardEvent) {
+      if (
+        available &&
+        event.key.toLowerCase() === "k" &&
+        (event.metaKey || event.ctrlKey)
+      ) {
+        event.preventDefault();
+        setLinking(true);
+      } else if (available && event.key === "F10" && event.altKey) {
+        event.preventDefault();
+        toolbar.current?.querySelector("button")?.focus();
+      }
+    }
+    const { dom } = editor.view;
+    dom.addEventListener("keydown", handleKeyDown);
+    return () => dom.removeEventListener("keydown", handleKeyDown);
+  }, [editor, available]);
+
+  if (!state || selecting || !(state.focused || inside)) {
+    return null;
+  }
+
+  const run = (change: (chain: ChainedCommands) => ChainedCommands) =>
+    change(editor.chain().focus()).run();
+
+  function closeLink() {
+    setLinking(false);
+    setInside(false);
+    editor.commands.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeLink();
+    }
+  }
+
+  const showsLink = linking || state.empty;
+  const width = showsLink ? WIDTH.link : WIDTH.format;
+  const current = TEXT_BLOCK_TYPES.find(({ id }) => id === state.block);
+
+  return (
+    <div
+      ref={toolbar}
+      role="toolbar"
+      aria-label={showsLink ? "Link" : "Format"}
+      className={cn(
+        popupClass,
+        "absolute z-30 flex max-w-full items-center gap-0.5 p-1",
+        state.above && "-translate-y-full",
+      )}
+      style={{
+        width: showsLink ? width : undefined,
+        left: clampLeft(
+          editor,
+          (state.left + state.right) / 2 - width / 2,
+          width,
+        ),
+        top: state.above ? state.top - 6 : state.bottom + 8,
+      }}
+      onMouseDown={(event) => {
+        // Keeps the text selected.
+        if (!(event.target instanceof HTMLInputElement)) {
+          event.preventDefault();
+        }
+      }}
+      onFocus={() => setInside(true)}
+      onBlur={(event) => {
+        if (
+          !event.currentTarget.contains(event.relatedTarget) &&
+          // The menu of this toolbar opens elsewhere in the document.
+          !event.currentTarget.querySelector("[aria-expanded=true]")
+        ) {
+          setInside(false);
+          setLinking(false);
+        }
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      {linking ? (
+        <LinkForm
+          href={state.href}
+          onSubmit={(href) => {
+            setLinking(false);
+            setInside(false);
+            run((chain) => chain.extendMarkRange("link").setLink({ href }));
+          }}
+        />
+      ) : state.empty ? (
+        <>
+          <a
+            href={isSafeLink(state.href) ? state.href : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-sm px-2 text-sm text-primary hover:bg-muted"
+          >
+            <span className="truncate">
+              {state.href.replace(/^(https?:\/\/|mailto:|tel:)/, "")}
+            </span>
+            <ExternalLinkIcon className="size-3.5 shrink-0" />
+          </a>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Edit link"
+            title="Edit link"
+            onClick={() => setLinking(true)}
+          >
+            <PencilIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Remove link"
+            title="Remove link"
+            onClick={() =>
+              run((chain) => chain.extendMarkRange("link").unsetLink())
+            }
+          >
+            <UnlinkIcon />
+          </Button>
+        </>
+      ) : (
+        <>
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="max-w-36 text-foreground"
+                  aria-label={`Turn into, now ${current?.name ?? "Text"}`}
+                />
+              }
+            >
+              <span className="truncate">{current?.name ?? "Text"}</span>
+              <ChevronDownIcon />
+            </MenuTrigger>
+            <MenuContent finalFocus={false}>
+              {TEXT_BLOCK_TYPES.map(({ id, name, icon: Icon, apply }) => (
+                <MenuItem key={id} onClick={() => run(apply)}>
+                  <Icon />
+                  {name}
+                </MenuItem>
+              ))}
+            </MenuContent>
+          </Menu>
+          <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
+          {MARKS.map(({ name, label, icon: Icon, ...mark }) => (
+            <Button
+              key={name}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={label}
+              title={"key" in mark ? `${label} (⌘/Ctrl ${mark.key})` : label}
+              aria-pressed={state.marks.includes(name)}
+              className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+              onClick={() => run((chain) => chain.toggleMark(name))}
+            >
+              <Icon />
+            </Button>
+          ))}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Link"
+            title="Link (⌘/Ctrl K)"
+            aria-pressed={state.href !== ""}
+            className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+            onClick={() => setLinking(true)}
+          >
+            <LinkIcon />
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}

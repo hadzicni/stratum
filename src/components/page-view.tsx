@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageContent } from "@/components/editor/page-content";
+import { PageEditor } from "@/components/editor/page-editor";
 import { PageHeader } from "@/components/page-header";
 import { PageIcon } from "@/components/page-icon";
 import { TrashedPageNotice } from "@/components/trashed-page-notice";
@@ -21,12 +23,22 @@ export async function PageView({ id }: { id: string }) {
   if (!page) {
     notFound();
   }
+  const { content, revision, deletedAt } = page;
   const inside = pages.filter(({ parentId }) => parentId === id);
 
   return (
     <article>
-      {page.deletedAt && <TrashedPageNotice id={id} />}
-      <PageHeader page={page} pages={pages} readOnly={!!page.deletedAt} />
+      {deletedAt && <TrashedPageNotice id={id} />}
+      <PageHeader page={page} pages={pages} readOnly={!!deletedAt} />
+      <div className="mt-5">
+        {deletedAt ? (
+          <PageContent content={content} />
+        ) : (
+          <PageEditor id={id} revision={revision} content={content}>
+            <PageContent content={content} />
+          </PageEditor>
+        )}
+      </div>
       {inside.length > 0 && (
         <nav aria-label="Pages inside" className="mt-10">
           <h2 className="mb-1 text-sm font-medium text-muted-foreground">

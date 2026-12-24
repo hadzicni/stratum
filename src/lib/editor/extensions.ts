@@ -1,0 +1,160 @@
+import { mergeAttributes, Node, type Extensions } from "@tiptap/core";
+import { Heading } from "@tiptap/extension-heading";
+import { Link } from "@tiptap/extension-link";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { isSafeLink, parseLink } from "@/lib/editor/links";
+
+export const HEADING_LEVELS = [1, 2, 3] as const;
+export const CALLOUT_ICON = "💡";
+
+/** Headings start at h2, because the title of the page is its h1. */
+const PageHeading = Heading.extend({
+  parseHTML() {
+    return [
+      ...HEADING_LEVELS.map((level) => ({
+        tag: `[data-heading="${level}"]`,
+        attrs: { level },
+        priority: 60,
+      })),
+      ...[1, 2, 3, 4, 5, 6].map((level) => ({
+        tag: `h${level}`,
+        attrs: { level: Math.min(level, 3) },
+      })),
+    ];
+  },
+  renderHTML({ node }) {
+    const { level } = node.attrs;
+    return [`h${level + 1}`, { "data-heading": level }, 0];
+  },
+});
+
+/** A link that only stores its address. */
+const PageLink = Link.extend({
+  addAttributes() {
+    return { href: { default: null } };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: "a[href]",
+        getAttrs: (element) =>
+          isSafeLink(element.getAttribute("href")) ? null : false,
+      },
+    ];
+  },
+});
+
+declare module "@tiptap/core" {
+  interface Commands<ReturnType> {
+    callout: { setCallout: () => ReturnType };
+  }
+}
+
+/** A box that sets a note apart from the text around it. */
+const Callout = Node.create({
+  name: "callout",
+  group: "block",
+  content: "block+",
+  defining: true,
+  addAttributes() {
+    return {
+      icon: {
+        default: CALLOUT_ICON,
+        parseHTML: (element) => element.getAttribute("data-icon"),
+        rendered: false,
+      },
+    };
+  },
+  parseHTML() {
+    return [
+      { tag: "div[data-callout]", contentElement: "[data-callout-content]" },
+    ];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    const { icon } = node.attrs;
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-callout": "",
+        "data-icon": icon,
+      }),
+      [
+        "button",
+        {
+          type: "button",
+          contenteditable: "false",
+          "data-callout-icon": "",
+          "aria-label": `Change icon ${icon}`,
+        },
+        icon,
+      ],
+      ["div", { "data-callout-content": "" }, 0],
+    ];
+  },
+  addCommands() {
+    return {
+      setCallout:
+        () =>
+        ({ commands }) =>
+          commands.wrapIn(this.name),
+    };
+  },
+  addKeyboardShortcuts() {
+    return {
+      // Leaves the box from an empty last line, or from its start.
+      Enter: ({ editor }) => {
+        const { empty, $from } = editor.state.selection;
+        if (
+          !empty ||
+          $from.depth < 2 ||
+          $from.node(-1).type !== this.type ||
+          $from.parent.content.size > 0 ||
+          $from.index(-1) !== $from.node(-1).childCount - 1
+        ) {
+          return false;
+        }
+        return editor.commands.lift(this.name);
+      },
+      Backspace: ({ editor }) => {
+        const { empty, $from } = editor.state.selection;
+        if (
+          !empty ||
+          $from.depth < 2 ||
+          $from.parentOffset > 0 ||
+          $from.node(-1).type !== this.type ||
+          $from.index(-1) > 0
+        ) {
+          return false;
+        }
+        return editor.commands.lift(this.name);
+      },
+    };
+  },
+});
+
+/**
+ * Everything a page can contain. The editor and the check on the server share
+ * it, so that they always agree on what is valid.
+ */
+export const contentExtensions: Extensions = [
+  StarterKit.configure({
+    heading: false,
+    link: false,
+    // Looks like a link, which it is not.
+    underline: false,
+    dropcursor: false,
+  }),
+  PageHeading.configure({ levels: [...HEADING_LEVELS] }),
+  PageLink.configure({
+    openOnClick: false,
+    defaultProtocol: "https",
+    // Also sees addresses without a scheme, which then get "https".
+    isAllowedUri: (url) => parseLink(url) !== null,
+    HTMLAttributes: { target: "_blank", rel: "noopener noreferrer nofollow" },
+  }),
+  TaskList,
+  TaskItem.configure({ nested: true }),
+  Callout,
+];

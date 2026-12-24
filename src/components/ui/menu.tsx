@@ -1,7 +1,8 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { ChevronRightIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -15,13 +16,16 @@ function MenuContent({
   className,
   align = "start",
   side = "bottom",
+  anchor,
+  finalFocus,
   children,
-}: {
-  className?: string;
-  align?: "start" | "center" | "end";
-  side?: "top" | "bottom" | "left" | "right";
-  children: React.ReactNode;
-}) {
+}: Pick<ComponentProps<typeof MenuPrimitive.Popup>, "finalFocus"> &
+  Pick<ComponentProps<typeof MenuPrimitive.Positioner>, "anchor"> & {
+    className?: string;
+    align?: "start" | "center" | "end";
+    side?: "top" | "bottom" | "left" | "right";
+    children: ReactNode;
+  }) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -29,9 +33,16 @@ function MenuContent({
         align={align}
         side={side}
         sideOffset={4}
+        collisionPadding={8}
+        anchor={anchor}
       >
         <MenuPrimitive.Popup
-          className={cn(popupClass, "min-w-48 p-1", className)}
+          finalFocus={finalFocus}
+          className={cn(
+            popupClass,
+            "max-h-(--available-height) min-w-48 overflow-y-auto p-1",
+            className,
+          )}
         >
           {children}
         </MenuPrimitive.Popup>
@@ -40,18 +51,34 @@ function MenuContent({
   );
 }
 
+const itemClass =
+  "flex h-8 cursor-default items-center gap-2.5 rounded-sm px-2 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground pointer-coarse:h-10 data-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+
 function MenuItem({
   className,
   ...props
 }: ComponentProps<typeof MenuPrimitive.Item>) {
+  return <MenuPrimitive.Item className={cn(itemClass, className)} {...props} />;
+}
+
+/** A menu inside a menu. */
+function Submenu({
+  label,
+  children,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <MenuPrimitive.Item
-      className={cn(
-        "flex h-8 cursor-default items-center gap-2.5 rounded-sm px-2 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground pointer-coarse:h-10 data-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
-        className,
-      )}
-      {...props}
-    />
+    <MenuPrimitive.SubmenuRoot>
+      <MenuPrimitive.SubmenuTrigger
+        className={cn(itemClass, "data-popup-open:bg-accent")}
+      >
+        {label}
+        <ChevronRightIcon className="ml-auto" />
+      </MenuPrimitive.SubmenuTrigger>
+      <MenuContent side="right">{children}</MenuContent>
+    </MenuPrimitive.SubmenuRoot>
   );
 }
 
@@ -59,4 +86,4 @@ function MenuSeparator() {
   return <MenuPrimitive.Separator className="mx-1 my-1 h-px bg-border" />;
 }
 
-export { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger };
+export { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Submenu };

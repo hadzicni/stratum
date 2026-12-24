@@ -13,6 +13,7 @@ import {
   movePage,
   renamePage,
   restorePage,
+  savePageContent,
   setPageFavorite,
   setPageIcon,
   trashPage,
@@ -53,6 +54,71 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await getDb().$client.end();
+});
+
+describe("savePageContent", () => {
+  const write = (text: string) => ({
+    text,
+    content: {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    },
+  });
+
+  it("counts the revisions and keeps the words for the search", async () => {
+    const id = await add("a");
+    expect(
+      await savePageContent(userId, id, { baseRevision: 0, ...write("one") }),
+    ).toEqual({ status: "saved", revision: 1 });
+    expect(
+      await savePageContent(userId, id, { baseRevision: 1, ...write("two") }),
+    ).toEqual({ status: "saved", revision: 2 });
+    expect(await getPage(userId, id)).toMatchObject({
+      content: write("two").content,
+      contentText: "two",
+      revision: 2,
+    });
+  });
+
+  it("does not overwrite a newer revision", async () => {
+    const id = await add("a");
+    const results = await Promise.all(
+      ["one", "two"].map((text) =>
+        savePageContent(userId, id, { baseRevision: 0, ...write(text) }),
+      ),
+    );
+    expect(results.map(({ status }) => status).sort()).toEqual([
+      "conflict",
+      "saved",
+    ]);
+    const page = await getPage(userId, id);
+    expect(results).toContainEqual({
+      status: "conflict",
+      revision: 1,
+      content: page!.content,
+    });
+  });
+
+  it("accepts the same content again after a lost answer", async () => {
+    const id = await add("a");
+    await savePageContent(userId, id, { baseRevision: 0, ...write("one") });
+    expect(
+      await savePageContent(userId, id, { baseRevision: 0, ...write("one") }),
+    ).toEqual({ status: "saved", revision: 1 });
+  });
+
+  it("does not change pages in the trash or of another user", async () => {
+    const id = await add("a");
+    const change = { baseRevision: 0, ...write("one") };
+    expect(await savePageContent(otherUserId, id, change)).toEqual({
+      status: "missing",
+    });
+    await trashPage(userId, id);
+    expect(await savePageContent(userId, id, change)).toEqual({
+      status: "missing",
+    });
+    expect(await getPage(userId, id)).toMatchObject({ content: null });
+  });
 });
 
 describe("createPage", () => {
