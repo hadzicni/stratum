@@ -217,6 +217,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
               key={page.id}
               href={`/pages/${page.id}`}
               current={page.id === currentId}
+              mark="current-favorite"
               icon={<PageIcon icon={page.icon} className="-ml-0.5" />}
               className="gap-2"
             >

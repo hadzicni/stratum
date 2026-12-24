@@ -71,7 +71,7 @@ the tasks with a date, as seven strips, one of them open.
   `DayTag`. Errors use `destructive`.
 - From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
   the background of the sidebar. The board and the week lie on that background
-  themselves (`data-wide`).
+  themselves (`data-wide`; style what is around them with `wide:`).
 - Tasks have round checkboxes, plain to-dos in a page square ones. `DayGroup`
   puts tasks next to their date as in an agenda.
 - Schibsted Grotesk is the typeface. Anybody is only for the large numbers of
@@ -81,6 +81,8 @@ the tasks with a date, as seven strips, one of them open.
   motion. It is `duration-quick` for a press or hover, `duration-calm` for what appears
   or leaves and `duration-travel` with `ease-travel` for what goes somewhere else; do not
   use other durations. Popups share `pop`, and a number that changes is a `Count`.
+- What keeps its name in `data-glide` moves to its new place when the `Glide` around it
+  renders again. Link to another view with `ViewLink`, which shows the change.
 - An empty view says what belongs there (`EmptyState`), and a missing one leads back
   (`NotFoundMessage`). While a view loads, show its
   outline from `loading.tsx`.

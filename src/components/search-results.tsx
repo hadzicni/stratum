@@ -1,9 +1,8 @@
-import Link from "next/link";
-
 import { DateSync } from "@/components/date-sync";
 import { HighlightedText } from "@/components/highlighted-text";
 import { PageIcon } from "@/components/page-icon";
 import { TaskList } from "@/components/task-list";
+import { ViewLink } from "@/components/view-link";
 import { listLists } from "@/db/lists";
 import { searchPages } from "@/db/pages";
 import { searchTasks } from "@/db/tasks";
@@ -36,7 +35,7 @@ export async function SearchResults({ query }: { query: unknown }) {
           <ul className="-mx-2">
             {pages.map(({ id, title, icon, excerpt }) => (
               <li key={id}>
-                <Link
+                <ViewLink
                   href={`/pages/${id}`}
                   className="flex gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
                 >
@@ -54,7 +53,7 @@ export async function SearchResults({ query }: { query: unknown }) {
                       </span>
                     )}
                   </span>
-                </Link>
+                </ViewLink>
               </li>
             ))}
           </ul>

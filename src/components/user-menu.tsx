@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { SignOutButton } from "@/components/sign-out-button";
 import { sidebarItemClass } from "@/components/sidebar-link";
+import { ViewLink } from "@/components/view-link";
 import { requireUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +9,7 @@ export async function UserMenu() {
 
   return (
     <>
-      <Link
+      <ViewLink
         href="/account"
         aria-label={`${user.name}, account`}
         className={cn(sidebarItemClass, "w-auto flex-1")}
@@ -22,7 +21,7 @@ export async function UserMenu() {
           {[...user.name][0]?.toUpperCase()}
         </span>
         <span className="truncate">{user.name}</span>
-      </Link>
+      </ViewLink>
       <SignOutButton />
     </>
   );

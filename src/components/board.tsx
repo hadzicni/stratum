@@ -10,11 +10,11 @@ import {
   useTransition,
   type DragEvent,
 } from "react";
-import Link from "next/link";
 
 import { moveOnBoardAction } from "@/app/actions";
 import { Count } from "@/components/count";
 import { TaskItem } from "@/components/task-item";
+import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import {
@@ -258,12 +258,12 @@ export function Board({
                 )}
                 {column === "done" && (
                   <li className="px-2 pt-1 text-sm">
-                    <Link
+                    <ViewLink
                       href="/completed"
                       className="rounded-sm text-muted-foreground underline decoration-foreground/30 underline-offset-3 hover:text-foreground"
                     >
                       All completed tasks
-                    </Link>
+                    </ViewLink>
                   </li>
                 )}
               </ul>

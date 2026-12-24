@@ -9,6 +9,7 @@ import { ListNameForm } from "@/components/list-name-form";
 import { SidebarLink } from "@/components/sidebar-link";
 import { SidebarSection } from "@/components/sidebar-section";
 import { Button } from "@/components/ui/button";
+import { VIEW_CHANGE } from "@/components/view-link";
 import type { List } from "@/db/schema";
 
 export function ListNav({ lists }: { lists: List[] }) {
@@ -49,7 +50,7 @@ export function ListNav({ lists }: { lists: List[] }) {
               const { id, error } = await addListAction(name);
               if (id) {
                 setAdding(false);
-                router.push(`/lists/${id}`);
+                router.push(`/lists/${id}`, { transitionTypes: [VIEW_CHANGE] });
               }
               return { error };
             }}

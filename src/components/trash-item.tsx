@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 
 import { restorePageAction } from "@/app/page-actions";
 import { DeleteForeverDialog } from "@/components/delete-forever-dialog";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { Button } from "@/components/ui/button";
+import { ViewLink } from "@/components/view-link";
 import type { TrashedPage } from "@/db/pages";
 import { getPageTitle } from "@/lib/page-tree";
 
@@ -29,12 +29,12 @@ export function TrashItem({
       <div className="flex min-w-0 flex-1 items-start gap-3 [&_svg]:size-4 [&_svg]:text-muted-foreground">
         <PageIcon icon={icon} className="mt-px" />
         <div className="min-w-0">
-          <Link
+          <ViewLink
             href={`/pages/${id}`}
             className="block truncate rounded-sm font-medium"
           >
             {title}
-          </Link>
+          </ViewLink>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Deleted <DayTag date={deletedOn}>{deletedDay}</DayTag>
             {pagesInside > 0 &&

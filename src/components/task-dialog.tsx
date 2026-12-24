@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useId, useRef, useState, type RefObject } from "react";
-import Link from "next/link";
 import { Trash2Icon } from "lucide-react";
 
 import { updateTaskAction, type SaveResult } from "@/app/actions";
@@ -9,6 +8,7 @@ import { PageIcon } from "@/components/page-icon";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type ColumnId } from "@/lib/board";
@@ -149,7 +149,7 @@ function TaskForm({
       {(page || completedOn) && (
         <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
           {page && (
-            <Link
+            <ViewLink
               href={`/pages/${page.id}`}
               className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5"
             >
@@ -157,7 +157,7 @@ function TaskForm({
               <span className="truncate underline decoration-foreground/30 underline-offset-3">
                 {getPageTitle(page)}
               </span>
-            </Link>
+            </ViewLink>
           )}
           {completedOn && (
             <span>

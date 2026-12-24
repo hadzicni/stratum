@@ -13,6 +13,9 @@ export function CalloutIconPicker({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (editor.isDestroyed) {
+      return;
+    }
     const { dom } = editor.view;
     function handleClick({ target }: MouseEvent) {
       const icon = (target as Element).closest<HTMLElement>(

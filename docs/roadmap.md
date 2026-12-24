@@ -62,7 +62,7 @@ its own, and nothing bounces for show.
 
 - [x] **Foundation:** durations and easings are theme tokens, and everything that moves
       uses them. The rule for reduced motion also covers `::view-transition-*`.
-- [ ] **Between views:** the content changes with a short transition while the sidebar
+- [x] **Between views:** the content changes with a short transition while the sidebar
       stays still. The mark of the current view in the sidebar glides to the next one.
 - [ ] **Cards on the board:** a card glides to its new place when it is moved, by menu,
       keyboard or drag, and the others make room. Adding, deleting and undoing are
@@ -197,4 +197,8 @@ stays neutral. Depth, type and spacing do the work.
 
 - Motion has three durations: `quick` for a press, `calm` for what appears or leaves,
   and `travel` for what goes from one place to another. More would look like chance.
+- Going to another view is animated, and going back with the browser is not: it shows
+  the view as it was left, also how far it was scrolled.
+- Motion that follows the layout is a small engine of our own (`src/lib/glide.ts`)
+  instead of a package: it only needs to compare places before and after a change.
 - Tables and colored code are part of the round, since new packages are fine now.
