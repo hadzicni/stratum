@@ -16,7 +16,7 @@ export default function NotFoundPage() {
         This address leads nowhere. The link may be incomplete.
       </p>
       <Link href="/" className={buttonVariants()}>
-        Go to Today
+        Go to your week
       </Link>
     </main>
   );

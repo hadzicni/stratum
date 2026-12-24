@@ -1,8 +1,8 @@
 # Stratum
 
 A calm workspace for one person, similar to Notion: nested pages with a block
-editor, and tasks that also appear in the Today and Upcoming views. Prefer the
-simplest solution that works.
+editor, and tasks that also appear in the week. Prefer the simplest solution that
+works.
 
 Not planned for now: databases with properties, images and files, sharing and
 editing together.
@@ -53,17 +53,22 @@ finishing a change. CI runs the same checks.
 ## Design
 
 The look is modern, calm and its own, neither a copy of Notion nor the default
-shadcn/ui style. It is built around the day: large dates carry the task views.
+shadcn/ui style. It is built around the week: seven strips, one of them open.
 
-- Neutrals lean towards blue. From `md` on, the content is a sheet (`rounded-sheet`,
-  `shadow-sheet`) that lies on the tinted background of the sidebar.
-- Blue (`primary`) marks what can be operated: links, buttons, checkboxes and
-  the current page. Do not use it as decoration; only the panel next to the sign-in
-  form (`AuthPreview`) is blue.
+- Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
+  element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
+  `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
+  decoration. Only the panel next to the sign-in form (`AuthPreview`) shows the week.
+- How strong these colors are is set once per theme in `globals.css`
+  (`--day-shade`, `--day-tint-shade`). Keep them quiet.
+- Everything else is neutral, also `primary`: buttons, links and the current page.
 - Rust (`overdue`) is only for overdue tasks. Errors use `destructive`.
+- From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
+  the background of the sidebar. The week lies on that background itself.
 - Tasks have round checkboxes, plain to-dos in a page square ones. `TaskGroup` puts
   tasks under a title, `DayGroup` next to their date as in an agenda.
-- Schibsted Grotesk is the only typeface. Use the text sizes of the theme.
+- Schibsted Grotesk is the typeface. Anybody is only for the numbers of the days in
+  the week (`date-number`). Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
 - Motion only answers an action, and respects reduced motion.
 - An empty view says what belongs there (`EmptyState`). While a view loads, show its
@@ -76,6 +81,8 @@ shadcn/ui style. It is built around the day: large dates carry the task views.
 - Use Server Components by default; add `"use client"` only where needed.
 - Style with theme tokens such as `bg-background` and `text-muted-foreground`,
   not hard-coded colors, so both themes keep working.
+- The open day of the week is in the address (`/?day=2026-12-24`); link to it with
+  `getDayHref()`. Weeks start on Monday (`FIRST_DAY_OF_WEEK`).
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The

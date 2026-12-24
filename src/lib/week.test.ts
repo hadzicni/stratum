@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  addDays,
+  getDayHref,
+  getOpenDay,
+  getShownWeek,
+  getWeek,
+  getWeekday,
+  getWeekTitle,
+  groupByDay,
+} from "./week";
+
+// A Thursday.
+const TODAY = "2026-12-24";
+const week = getWeek(TODAY);
+
+describe("addDays", () => {
+  it("crosses months, years and days on which clocks change", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2028-03-01", -1)).toBe("2028-02-29");
+    expect(addDays("2026-03-28", 2)).toBe("2026-03-30");
+  });
+});
+
+describe("getWeek", () => {
+  it("starts on Monday and contains the date", () => {
+    expect(week).toEqual([
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+    ]);
+    expect(week.map(getWeekday)).toEqual([1, 2, 3, 4, 5, 6, 0]);
+    expect(getWeek("2026-12-27")).toEqual(week);
+    expect(getWeek("2026-12-28")[0]).toBe("2026-12-28");
+  });
+});
+
+describe("getShownWeek", () => {
+  it("shows the week of the day in the address", () => {
+    expect(getShownWeek("2027-01-01", TODAY)[0]).toBe("2026-12-28");
+  });
+
+  it.each([
+    undefined,
+    "",
+    "tomorrow",
+    "2026-02-30",
+    ["2027-01-01", "2027-01-08"],
+    // Weeks that reach beyond the dates a task can have.
+    "2000-01-01",
+    "9999-12-31",
+  ])("shows this week for %j", (day) => {
+    expect(getShownWeek(day, TODAY)).toEqual(week);
+  });
+});
+
+describe("getOpenDay", () => {
+  it("prefers the day asked for, then today, then the first", () => {
+    const nextWeek = getWeek("2026-12-31");
+    expect(getOpenDay(week, "2026-12-26", TODAY)).toBe("2026-12-26");
+    expect(getOpenDay(week, null, TODAY)).toBe(TODAY);
+    expect(getOpenDay(week, "2027-01-01", TODAY)).toBe(TODAY);
+    expect(getOpenDay(nextWeek, null, TODAY)).toBe("2026-12-28");
+  });
+});
+
+describe("getDayHref", () => {
+  it("leads to the start for today", () => {
+    expect(getDayHref(TODAY, TODAY)).toBe("/");
+    expect(getDayHref("2026-12-25", TODAY)).toBe("/?day=2026-12-25");
+  });
+});
+
+describe("getWeekTitle", () => {
+  it.each([
+    [TODAY, "This week"],
+    ["2026-12-31", "Next week"],
+    ["2026-12-17", "Last week"],
+    ["2026-12-01", "Nov 30 – Dec 6"],
+    ["2027-01-06", "Jan 4 – 10, 2027"],
+  ])("names the week of %s", (date, title) => {
+    // The spaces around the dash are thin ones.
+    expect(getWeekTitle(getWeek(date), TODAY).replace(/\s/g, " ")).toBe(title);
+  });
+});
+
+describe("groupByDay", () => {
+  const task = (dueDate: string, completedOn: string | null = null) => ({
+    dueDate,
+    completedOn,
+  });
+  const old = task("2026-12-18");
+  const monday = task("2026-12-21");
+  const due = task(TODAY);
+  const later = task("2026-12-26");
+  const doneEarly = task("2026-12-26", TODAY);
+  const tasks = [old, monday, due, later, doneEarly];
+
+  it("moves what is left over from earlier weeks to today", () => {
+    const days = groupByDay(tasks, week, TODAY);
+    expect(days.map(({ date }) => date)).toEqual(week);
+    expect(days[0]).toMatchObject({ overdue: [], open: [monday], done: [] });
+    expect(days[3]).toMatchObject({
+      overdue: [old],
+      open: [due],
+      done: [doneEarly],
+    });
+    expect(days[5]).toMatchObject({ overdue: [], open: [later], done: [] });
+  });
+
+  it("keeps them on their day in an earlier week", () => {
+    const days = groupByDay([old], getWeek(old.dueDate), TODAY);
+    expect(days[4]).toMatchObject({ overdue: [], open: [old] });
+  });
+});

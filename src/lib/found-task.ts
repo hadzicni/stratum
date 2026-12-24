@@ -1,5 +1,7 @@
 import { useEffect, useSyncExternalStore, type RefObject } from "react";
 
+import { getDayHref } from "@/lib/week";
+
 const SHOWN_FOR_MS = 2_000;
 // The view may load slowly, or no longer show the task at all.
 const FORGOTTEN_AFTER_MS = 10_000;
@@ -47,7 +49,7 @@ export function useIsFoundTask(
   return found;
 }
 
-/** The view that shows a task: its page, or the one for its date. */
+/** The view that shows a task: its page, or the day it is due. */
 export function getTaskHref(
   task: {
     dueDate: string;
@@ -62,5 +64,5 @@ export function getTaskHref(
   if (task.completedAt) {
     return "/completed";
   }
-  return task.dueDate > today ? "/upcoming" : "/";
+  return getDayHref(task.dueDate, today);
 }

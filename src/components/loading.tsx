@@ -34,6 +34,29 @@ export function LoadingTasks({
   );
 }
 
+/** The outline of the week. */
+export function LoadingWeek() {
+  return (
+    <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
+      <span className="sr-only">Loading week…</span>
+      <div aria-hidden="true" className="mb-3 flex h-8 items-center md:mb-2.5">
+        <Bar className="w-28" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="flex flex-col gap-1 lg:flex-1 lg:flex-row lg:gap-1.5"
+      >
+        {Array.from({ length: 7 }, (_, index) => (
+          <div
+            key={index}
+            className="h-12 rounded-xl bg-muted lg:h-auto lg:flex-1"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The outline of a page with text. */
 export function LoadingPage() {
   return (

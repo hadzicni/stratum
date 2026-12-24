@@ -16,7 +16,7 @@ import {
   isTomorrow,
   toLocalDate,
 } from "@/lib/due-date";
-import { getFirstDayOfWeek } from "@/lib/first-day-of-week";
+import { FIRST_DAY_OF_WEEK } from "@/lib/week";
 
 // The dates that parseDueDate() accepts.
 const FIRST_DAY = new Date(2000, 0, 1);
@@ -75,7 +75,7 @@ export function DatePicker({
             selected={selected}
             defaultMonth={selected}
             today={toLocalDate(today)}
-            weekStartsOn={getFirstDayOfWeek(navigator.language)}
+            weekStartsOn={FIRST_DAY_OF_WEEK}
             startMonth={FIRST_DAY}
             endMonth={LAST_MONTH}
             disabled={{ before: FIRST_DAY }}

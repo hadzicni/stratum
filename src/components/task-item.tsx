@@ -124,7 +124,7 @@ export function TaskItem({
       ref={row}
       data-task-row=""
       className={cn(
-        "group/task flex items-start gap-0.5 rounded-lg px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
+        "group/task @container/task flex items-start gap-0.5 rounded-lg px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted",
         // The actions lie beside the column where there is room for them.
         "xl:pointer-fine:-mr-14",
         found && "bg-accent",
@@ -141,7 +141,7 @@ export function TaskItem({
             onCheckedChange={handleToggle}
             disabled={deleting || readOnly}
           />
-          <span className="flex min-w-0 flex-1 flex-col gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
+          <span className="flex min-w-0 flex-1 flex-col gap-x-4 @md/task:flex-row @md/task:items-baseline @md/task:justify-between">
             <span
               id={titleId}
               className={cn(
@@ -151,7 +151,7 @@ export function TaskItem({
             >
               {title}
             </span>
-            <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground sm:max-w-1/2 sm:shrink-0 sm:justify-end">
+            <span className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-muted-foreground @md/task:max-w-1/2 @md/task:shrink-0 @md/task:justify-end">
               {overdue ? (
                 <span className="text-overdue">
                   {!hideDueDate && "Overdue since "}

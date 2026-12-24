@@ -1,15 +1,18 @@
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   getTableColumns,
   gt,
+  gte,
   ilike,
   isNotNull,
   isNull,
   lt,
   lte,
+  min,
   or,
   sql,
 } from "drizzle-orm";
@@ -64,24 +67,31 @@ const completionDay = (timeZone: string) =>
   >`to_char(${tasks.completedAt} at time zone ${timeZone}, 'YYYY-MM-DD')`;
 
 /**
- * Lists the user's open tasks due today or earlier, followed by tasks completed today.
+ * Lists the open tasks due from `from` to `to`, followed by the tasks completed on
+ * these days. If `today` is one of them, open tasks from before are included.
  * `today` is the current calendar date in `timeZone`.
  */
-export async function listTodayTasks(
+export async function listTasksOfDays(
   userId: string,
+  { from, to }: { from: string; to: string },
   today: string,
   timeZone: string,
-): Promise<ListedTask[]> {
+): Promise<(ListedTask & { completedOn: string | null })[]> {
+  const includesToday = from <= today && today <= to;
   return getDb()
-    .select(listedTask)
+    .select({ ...listedTask, completedOn: completionDay(timeZone) })
     .from(tasks)
     .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
         or(
-          and(isNull(tasks.completedAt), lte(tasks.dueDate, today)),
-          completedOn(today, timeZone),
+          and(
+            isNull(tasks.completedAt),
+            includesToday ? undefined : gte(tasks.dueDate, from),
+            lte(tasks.dueDate, to),
+          ),
+          sql`(${tasks.completedAt} at time zone ${timeZone})::date between ${from}::date and ${to}::date`,
         ),
       ),
     )
@@ -93,23 +103,22 @@ export async function listTodayTasks(
     );
 }
 
-/** Lists the user's open tasks due after `today`, earliest first. */
-export async function listUpcomingTasks(
+/** Counts the open tasks due after a date, with the first of their dates. */
+export async function countTasksAfter(
   userId: string,
-  today: string,
-): Promise<ListedTask[]> {
-  return getDb()
-    .select(listedTask)
+  date: string,
+): Promise<{ count: number; next: string | null }> {
+  const [result] = await getDb()
+    .select({ count: count(), next: min(tasks.dueDate) })
     .from(tasks)
-    .leftJoin(pages, eq(pages.id, tasks.pageId))
     .where(
       and(
         visibleTo(userId),
         isNull(tasks.completedAt),
-        gt(tasks.dueDate, today),
+        gt(tasks.dueDate, date),
       ),
-    )
-    .orderBy(asc(tasks.dueDate), asc(tasks.createdAt), asc(tasks.id));
+    );
+  return result;
 }
 
 /** Lists the tasks completed last, latest first, with their completion day. */
