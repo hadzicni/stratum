@@ -7,6 +7,7 @@ import { SidebarContent } from "@/components/sidebar-content";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
+import { UserLinks } from "@/components/user-nav";
 import { UserPages } from "@/components/user-pages";
 import { ViewLink } from "@/components/view-link";
 import { ViewLinks, ViewNav } from "@/components/view-nav";
@@ -35,7 +36,7 @@ export function AppSidebar() {
         </Suspense>
       </SidebarContent>
       <footer className="flex shrink-0 items-center gap-1 px-2 pt-2 pb-1">
-        <Suspense fallback={<div className="flex-1" />}>
+        <Suspense fallback={<UserLinks />}>
           <UserMenu />
         </Suspense>
         <ThemeToggle />

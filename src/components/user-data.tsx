@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { Count } from "@/components/count";
 import { Drawing } from "@/components/drawing";
-import { SettingsSection } from "@/components/settings-section";
+import { ViewSection } from "@/components/view-section";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EXPORT_HREF } from "@/lib/download";
 import { getDropped } from "@/lib/read-files";
@@ -12,18 +12,12 @@ import { useImport } from "@/lib/use-import";
 import { cn } from "@/lib/utils";
 
 /** Everything the user has written, to take along, and a place for more of it. */
-export function DataSettings({
-  pages,
-  tasks,
-}: {
-  pages: number;
-  tasks: number;
-}) {
+export function UserData({ pages, tasks }: { pages: number; tasks: number }) {
   const { importFiles, chooseFiles, importing } = useImport();
   const holdsFiles = useFileDrop(importFiles);
 
   return (
-    <SettingsSection
+    <ViewSection
       title="Your data"
       description="In files that other apps can read and write."
     >
@@ -67,7 +61,7 @@ export function DataSettings({
           </div>
         </div>
       </div>
-    </SettingsSection>
+    </ViewSection>
   );
 }
 

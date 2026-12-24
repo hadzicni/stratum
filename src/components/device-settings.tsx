@@ -16,7 +16,7 @@ import {
   ThemePicture,
   WeekPicture,
 } from "@/components/settings-pictures";
-import { SettingsSection } from "@/components/settings-section";
+import { ViewSection } from "@/components/view-section";
 import type { Settings } from "@/lib/settings";
 import { useSetTheme } from "@/lib/use-set-theme";
 import { useServerChange } from "@/lib/use-server-change";
@@ -67,7 +67,7 @@ export function ThemeSetting() {
     () => false,
   );
   return (
-    <SettingsSection
+    <ViewSection
       title="Theme"
       description="System follows the setting of your device."
     >
@@ -78,7 +78,7 @@ export function ThemeSetting() {
         value={known ? theme : undefined}
         onChange={setTheme}
       />
-    </SettingsSection>
+    </ViewSection>
   );
 }
 
@@ -103,10 +103,7 @@ export function DeviceSettings({ settings }: { settings: Settings }) {
 
   return (
     <>
-      <SettingsSection
-        title="Cards"
-        description="How much room each task takes."
-      >
+      <ViewSection title="Cards" description="How much room each task takes.">
         <Choice
           name="density"
           label="Cards"
@@ -114,8 +111,8 @@ export function DeviceSettings({ settings }: { settings: Settings }) {
           value={current.density}
           onChange={(density) => save({ density })}
         />
-      </SettingsSection>
-      <SettingsSection
+      </ViewSection>
+      <ViewSection
         title="Start with"
         description="The view that opens first on this device."
       >
@@ -126,7 +123,7 @@ export function DeviceSettings({ settings }: { settings: Settings }) {
           value={current.start}
           onChange={(start) => save({ start })}
         />
-      </SettingsSection>
+      </ViewSection>
     </>
   );
 }

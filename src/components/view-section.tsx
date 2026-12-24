@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-export function SettingsSection({
+export function ViewSection({
   title,
   description,
   children,

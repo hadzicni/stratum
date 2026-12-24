@@ -27,20 +27,14 @@ export function SignOutButton() {
   }
 
   return (
-    <>
+    <div className="flex items-center gap-3">
+      <Button variant="outline" onClick={handleSignOut} disabled={pending}>
+        <LogOutIcon />
+        Sign out
+      </Button>
       <span role="alert" className="text-sm text-destructive empty:hidden">
         {failed ? "Could not sign out." : null}
       </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Sign out"
-        title="Sign out"
-        onClick={handleSignOut}
-        disabled={pending}
-      >
-        <LogOutIcon />
-      </Button>
-    </>
+    </div>
   );
 }

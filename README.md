@@ -6,10 +6,10 @@ nest inside each other.
 The sidebar leads to every view. On a phone, a bar at the bottom leads to the board,
 the week, a new task, the search and the sidebar.
 
-The settings, behind the name in the sidebar, change the theme, how dense the cards
-are and which view opens first. These belong to the device. The name, the password and the
-devices that are signed in are there too, and the account can be deleted with everything
-in it.
+The profile, behind the name in the sidebar, is about the user: the name, the password, the
+devices that are signed in and all data to take along. The account can be deleted there with
+everything in it. The settings next to it belong to the device: the theme, how dense the
+cards are and which view opens first.
 
 Pages have a title and an emoji as icon and can contain any number of other
 pages. The sidebar shows them as a tree, where they can be dragged to another
@@ -21,9 +21,9 @@ Pages marked with the star also appear under "Favorites". Deleted pages stay in
 the trash until they are restored or deleted for good.
 
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
-the settings saves an archive with all pages in folders, the templates, and the tasks as
+the profile saves an archive with all pages in folders, the templates, and the tasks as
 Markdown and JSON. "Import" next to it makes pages of Markdown files, folders and archives,
-such as those of other apps, which can also be dropped into the settings.
+such as those of other apps, which can also be dropped into the profile.
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles,
 tables, quotes, callouts, code and dividers. Press `/` for the list of blocks, or type
@@ -129,10 +129,10 @@ last comes first. While text in a page is selected, `Cmd+K` adds a link instead.
 `p` to the last page. `?` shows all shortcuts, those of the current view first.
 
 Users create an account with email and password and only see their own tasks. A
-click on the name opens the settings, where they can change the password.
+click on the name opens the profile, where they can change the password.
 
 The app follows the light or dark mode of the system. The button at the bottom of
-the sidebar switches between the two.
+the sidebar switches between the two, and the settings go back to the system.
 
 ## Stack
 
