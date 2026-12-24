@@ -245,7 +245,7 @@ export const tasks = pgTable(
     // The place in its column. New tasks have 0 and come first, by due date.
     position: integer("position").notNull().default(0),
     completedAt: timestamp("completed_at", { withTimezone: true }),
-    // Deleted tasks are kept for a while so that deleting can be undone.
+    // In the trash since then.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

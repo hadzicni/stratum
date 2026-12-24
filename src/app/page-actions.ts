@@ -27,6 +27,7 @@ import {
   setTemplateDeleted,
   type SavedTemplate,
 } from "@/db/templates";
+import { emptyTrash } from "@/db/trash";
 import { parseDueDate } from "@/lib/due-date";
 import { parsePageContent } from "@/lib/editor/content";
 import { MAX_IMPORT_FILES } from "@/lib/markdown/import-limits";
@@ -257,6 +258,13 @@ export async function deletePageForeverAction(id: string): Promise<void> {
   const user = await requireUser();
   requireId(id);
   await deletePageForever(user.id, id);
+  refresh();
+}
+
+/** Deletes all pages and tasks in the trash for good. */
+export async function emptyTrashAction(): Promise<void> {
+  const user = await requireUser();
+  await emptyTrash(user.id);
   refresh();
 }
 

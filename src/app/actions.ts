@@ -25,6 +25,7 @@ import {
   setStepDone,
   updateTask,
 } from "@/db/tasks";
+import { deleteTaskForever } from "@/db/trash";
 import {
   isColumnId,
   MAX_STATUSES,
@@ -187,6 +188,15 @@ export async function restoreTaskAction(id: string): Promise<void> {
     throw new Error("Invalid task ID.");
   }
   await restoreTask(user.id, id);
+  refresh();
+}
+
+export async function deleteTaskForeverAction(id: string): Promise<void> {
+  const user = await requireUser();
+  if (!isId(id)) {
+    throw new Error("Invalid task ID.");
+  }
+  await deleteTaskForever(user.id, id);
   refresh();
 }
 

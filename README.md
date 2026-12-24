@@ -24,8 +24,9 @@ folders. A click on it in the sidebar folds it, and "Open" in its menu shows wha
 A page can be duplicated with the pages inside it. Its tasks become new, open tasks.
 An empty page can start from a template: one of three that are there, or any page that was
 saved with "Save as template" in its menu.
-Pages marked with the star also appear under "Favorites". Deleted pages stay in
-the trash until they are restored or deleted for good.
+Pages marked with the star also appear under "Favorites". Deleted pages and tasks stay in
+the trash until they are restored or deleted for good, one by one or all at once with
+"Empty trash".
 
 "Download as Markdown" in the menu of a page saves it as a file. "Download everything" in
 the profile saves an archive with all pages in folders, the templates, and the tasks as

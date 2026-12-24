@@ -11,7 +11,6 @@ import {
   inArray,
   isNotNull,
   isNull,
-  lt,
   lte,
   min,
   ne,
@@ -35,18 +34,20 @@ import { toLikePattern } from "@/lib/search";
 import type { TasksChange, TaskState } from "@/lib/task-changes";
 import type { TaskInput, TaskMove } from "@/lib/task-input";
 
+export const isInTrashedPage = sql`exists (
+  select 1 from ${pages} as trashed
+  where trashed.id = ${tasks.pageId} and trashed.deleted_at is not null
+)`;
+
 /**
- * The tasks a user can see. Every query except undoing a deletion uses it. Tasks
+ * The tasks a user can see. Every query uses it, except for those about the trash. Tasks
  * of a page in the trash are hidden together with the page.
  */
 const visibleTo = (userId: string) =>
   and(
     eq(tasks.userId, userId),
     isNull(tasks.deletedAt),
-    sql`not exists (
-      select 1 from ${pages} as trashed
-      where trashed.id = ${tasks.pageId} and trashed.deleted_at is not null
-    )`,
+    sql`not ${isInTrashedPage}`,
   );
 
 /** A task with the page it was written in. */
@@ -646,31 +647,40 @@ export async function reopenTask(
   });
 }
 
-/** Hides tasks and removes those deleted more than a day ago for good. */
+/** Moves tasks to the trash. */
 export async function deleteTasks(
   userId: string,
   ids: string[],
-  db: Pick<ReturnType<typeof getDb>, "delete" | "update"> = getDb(),
+  db: Pick<ReturnType<typeof getDb>, "update"> = getDb(),
 ): Promise<void> {
-  await db
-    .delete(tasks)
-    .where(
-      and(
-        eq(tasks.userId, userId),
-        lt(tasks.deletedAt, sql`now() - interval '1 day'`),
-      ),
-    );
   await db
     .update(tasks)
     .set({ deletedAt: new Date() })
     .where(and(inArray(tasks.id, ids), visibleTo(userId)));
 }
 
+/**
+ * Takes a task out of the trash. If its page does not show it anymore, it leaves the page,
+ * which would otherwise take it along when it is deleted. A block that comes back finds it.
+ */
 export async function restoreTask(userId: string, id: string): Promise<void> {
   await getDb()
     .update(tasks)
-    .set({ deletedAt: null })
-    .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
+    .set({
+      deletedAt: null,
+      pageId: sql`(
+        select page.id from ${pages} as page
+        where page.id = ${tasks.pageId}
+          and strpos(page.content::text, ${tasks.blockId}::text) > 0
+      )`,
+    })
+    .where(
+      and(
+        eq(tasks.id, id),
+        eq(tasks.userId, userId),
+        isNotNull(tasks.deletedAt),
+      ),
+    );
 }
 
 /**

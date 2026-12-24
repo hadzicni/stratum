@@ -636,21 +636,6 @@ describe("changing tasks", () => {
     expect(await listCompletedTasks(userId, ZURICH)).toEqual([]);
   });
 
-  it("removes tasks for good a day after they were deleted", async () => {
-    await getDb()
-      .insert(tasks)
-      .values([
-        { ...input({ title: "old" }), userId, deletedAt: new Date(0) },
-        { ...input({ title: "recent" }), userId, deletedAt: new Date() },
-      ]);
-    await addTask("new", TODAY);
-    const [task] = await listTodayTasks(userId, TODAY, ZURICH);
-    await deleteTasks(userId, [task.id]);
-
-    const left = await getDb().select().from(tasks);
-    expect(left.map(({ title }) => title).sort()).toEqual(["new", "recent"]);
-  });
-
   it("rejects empty titles in the database", async () => {
     await expect(addTask("", TODAY)).rejects.toThrow();
   });
