@@ -1,0 +1,215 @@
+"use client";
+
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Extension, type JSONContent } from "@tiptap/core";
+import type { Node } from "@tiptap/pm/model";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
+
+import { savePageContentAction } from "@/app/page-actions";
+import { BlockHandle } from "@/components/editor/block-handle";
+import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
+import { FormatToolbar } from "@/components/editor/format-toolbar";
+import { SaveStatus } from "@/components/editor/save-status";
+import { SlashMenu } from "@/components/editor/slash-menu";
+import { Button } from "@/components/ui/button";
+import { contentExtensions } from "@/lib/editor/extensions";
+import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
+import { replaceContent } from "@/lib/editor/replace-content";
+import { SlashMenuExtension } from "@/lib/editor/slash-menu";
+import { announcePageChange } from "@/lib/page-changes";
+import { useAutosave } from "@/lib/use-autosave";
+
+type Version = { revision: number; content: JSONContent | null };
+
+// What this tab last saved. Next.js may show an older page again when the user
+// goes back, because saving does not load it anew.
+const savedVersions = new Map<string, Version>();
+
+const moveWithKeyboard =
+  (step: "up" | "down") =>
+  ({ editor }: { editor: Editor }) => {
+    const { state, view } = editor;
+    const block = getBlockAt(state.doc, state.selection.from);
+    const tr = block && moveBlockByStep(state, block, step);
+    if (tr) {
+      view.dispatch(tr);
+    }
+    return true;
+  };
+
+const extensions = [
+  ...contentExtensions,
+  SlashMenuExtension,
+  Selection,
+  Dropcursor.configure({ color: "var(--primary)", width: 2 }),
+  Placeholder.configure({
+    placeholder: ({ node }) =>
+      node.type.name === "heading"
+        ? "Heading"
+        : node.type.name === "paragraph"
+          ? "Write, or press / for blocks"
+          : "",
+  }),
+  Extension.create({
+    name: "moveBlock",
+    addKeyboardShortcuts: () => ({
+      "Alt-Shift-ArrowUp": moveWithKeyboard("up"),
+      "Alt-Shift-ArrowDown": moveWithKeyboard("down"),
+    }),
+  }),
+];
+
+export function PageEditor({
+  id,
+  revision,
+  content,
+  children,
+}: Version & {
+  id: string;
+  /** Shown until the editor has loaded. */
+  children: ReactNode;
+}) {
+  const [initial] = useState<Version>(() => {
+    const saved = savedVersions.get(id);
+    return saved && saved.revision > revision ? saved : { revision, content };
+  });
+  /** The revision that the text in the editor is based on. */
+  const base = useRef(initial.revision);
+  /** The latest text, for when Next.js hides the page and shows it again. */
+  const latest = useRef<JSONContent | Node | null>(initial.content);
+  const [conflict, setConflict] = useState<Version>();
+  const [problem, setProblem] = useState<string>();
+
+  const { autosave, status } = useAutosave<Node>(async (doc) => {
+    const json = JSON.stringify(doc.toJSON());
+    const result = await savePageContentAction(id, base.current, json);
+    setProblem(undefined);
+    switch (result.status) {
+      case "saved":
+        base.current = result.revision;
+        savedVersions.set(id, {
+          revision: result.revision,
+          content: JSON.parse(json),
+        });
+        announcePageChange(id);
+        return "saved";
+      case "conflict":
+        setConflict(result);
+        return "conflict";
+      case "missing":
+        return "missing";
+      case "signed-out":
+        setProblem(
+          "Not saved, because you are signed out. Sign in in another tab, then this page saves itself.",
+        );
+        break;
+      case "invalid":
+        setProblem(`Not saved. ${result.error}`);
+    }
+    throw new Error("The page was not saved.");
+  });
+
+  const editor = useEditor({
+    extensions,
+    immediatelyRender: false,
+    editorProps: {
+      attributes: {
+        class: "page-content",
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-label": "Page content",
+      },
+    },
+    onBeforeCreate: ({ editor }) => {
+      const current = latest.current;
+      editor.options.content =
+        current && "toJSON" in current ? current.toJSON() : current;
+    },
+    onUpdate: ({ editor }) => {
+      latest.current = editor.state.doc;
+      autosave.push(editor.state.doc);
+    },
+    onBlur: () => autosave.flush(),
+  });
+
+  function show(version: Version) {
+    base.current = version.revision;
+    latest.current = version.content;
+    const tr = editor && replaceContent(editor.state, version.content);
+    if (tr) {
+      editor.view.dispatch(tr);
+    }
+  }
+
+  // The page was changed in another tab or on another device.
+  const showNewer = useEffectEvent((version: Version) => {
+    if (autosave.clean && version.revision > base.current) {
+      show(version);
+    }
+  });
+  useEffect(() => {
+    if (editor) {
+      showNewer({ revision, content });
+    }
+  }, [editor, revision, content]);
+
+  function resolveConflict(keepMine: boolean) {
+    if (!conflict) {
+      return;
+    }
+    if (keepMine) {
+      base.current = conflict.revision;
+    } else {
+      show(conflict);
+    }
+    setConflict(undefined);
+    autosave.resolve(keepMine);
+  }
+
+  return (
+    <div data-editor-frame="" className="relative min-h-48">
+      {status === "conflict" && conflict && (
+        <div
+          role="alert"
+          className="sticky top-15 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground md:top-3"
+        >
+          <p className="mr-auto min-w-48 flex-1">
+            This page was changed somewhere else while you were writing. Only
+            one of the two versions can stay.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => resolveConflict(false)}
+            >
+              Use the other
+            </Button>
+            <Button size="sm" onClick={() => resolveConflict(true)}>
+              Keep mine
+            </Button>
+          </div>
+        </div>
+      )}
+      {editor ? (
+        <>
+          <EditorContent editor={editor} />
+          <SlashMenu editor={editor} />
+          <FormatToolbar editor={editor} />
+          <BlockHandle editor={editor} />
+          <CalloutIconPicker editor={editor} />
+        </>
+      ) : (
+        children
+      )}
+      <SaveStatus status={status} problem={problem} />
+    </div>
+  );
+}

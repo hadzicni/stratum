@@ -1,29 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { renamePageAction } from "@/app/page-actions";
 import { Button } from "@/components/ui/button";
 import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/page-input";
 import { UNTITLED } from "@/lib/page-tree";
-import { useAutosave, usePageChanges } from "@/lib/use-autosave";
+import { announcePageChange, useRefreshOnPageChange } from "@/lib/page-changes";
+import { useAutosave } from "@/lib/use-autosave";
 
 /** The title of a page, which saves itself while the user types. */
 export function PageTitle({ id, title }: { id: string; title: string }) {
-  const router = useRouter();
   const field = useRef<HTMLTextAreaElement>(null);
   // The title as the server last had it, which a save may replace.
   const known = useRef(title);
   const [conflict, setConflict] = useState<string>();
-  const announceChange = usePageChanges(id, () => router.refresh());
+  useRefreshOnPageChange(id);
 
   const { autosave, status } = useAutosave<string>(async (value) => {
     const result = await renamePageAction(id, value, known.current);
     if (result.status === "saved") {
       known.current = normalizeTitle(value);
       setConflict(undefined);
-      announceChange();
+      announcePageChange(id);
       return "saved";
     }
     if (result.status === "conflict") {
@@ -81,6 +80,11 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
           if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
             autosave.flush();
+            // Goes on with the content below the title.
+            event.currentTarget
+              .closest("article")
+              ?.querySelector<HTMLElement>("[contenteditable=true]")
+              ?.focus();
           }
         }}
       />

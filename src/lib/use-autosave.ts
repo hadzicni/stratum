@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Autosave, type SaveOutcome } from "@/lib/autosave";
 
@@ -43,42 +37,4 @@ export function useAutosave<T>(save: (value: T) => Promise<SaveOutcome>) {
   }, [autosave]);
 
   return { autosave, status };
-}
-
-const CHANNEL = "stratum-pages";
-
-/**
- * Tells other tabs that a page has changed, and calls `onChange` when another
- * tab changed it or when this one comes back into view.
- */
-export function usePageChanges(id: string, onChange: () => void) {
-  const handleChange = useEffectEvent(onChange);
-  const channel = useRef<BroadcastChannel>(undefined);
-
-  useEffect(() => {
-    const current = new BroadcastChannel(CHANNEL);
-    channel.current = current;
-    current.onmessage = ({ data }) => {
-      if (data === id) {
-        handleChange();
-      }
-    };
-    return () => {
-      channel.current = undefined;
-      current.close();
-    };
-  }, [id]);
-
-  useEffect(() => {
-    function handleVisibilityChange() {
-      if (document.visibilityState === "visible") {
-        handleChange();
-      }
-    }
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () =>
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
-
-  return () => channel.current?.postMessage(id);
 }

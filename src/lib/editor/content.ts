@@ -1,0 +1,102 @@
+import { getSchema, type JSONContent } from "@tiptap/core";
+import { Node, type Attrs } from "@tiptap/pm/model";
+
+import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
+import { isSafeLink } from "@/lib/editor/links";
+import { parseEmoji } from "@/lib/page-input";
+
+/** The size of a page as JSON, about 100 printed pages of text. */
+export const MAX_CONTENT_LENGTH = 500_000;
+const MAX_DEPTH = 60;
+
+const schema = getSchema(contentExtensions);
+
+type AttributeCheck = (attrs: Attrs) => boolean;
+
+const isIntegerBetween = (value: unknown, min: number, max: number) =>
+  Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
+
+const CHECKS: Record<string, AttributeCheck> = {
+  heading: ({ level }) => HEADING_LEVELS.includes(level),
+  orderedList: ({ start, type }) =>
+    isIntegerBetween(start, 0, 1_000_000) &&
+    (type === null || /^[1aAiI]$/.test(type)),
+  codeBlock: ({ language }) =>
+    language === null ||
+    (typeof language === "string" && /^[\w#+.-]{1,40}$/.test(language)),
+  taskItem: ({ checked }) => typeof checked === "boolean",
+  callout: ({ icon }) => typeof icon === "string" && parseEmoji(icon) === icon,
+  link: ({ href }) => isSafeLink(href),
+};
+
+/** Whether the value is nested so deeply that handling it could fail. */
+function isTooDeep(value: unknown): boolean {
+  let level: unknown[] = [value];
+  for (let depth = 0; level.length > 0; depth += 1) {
+    if (depth > MAX_DEPTH) {
+      return true;
+    }
+    level = level.flatMap((item) =>
+      typeof item === "object" && item !== null ? Object.values(item) : [],
+    );
+  }
+  return false;
+}
+
+/** Removes characters that PostgreSQL cannot store. */
+function cleanText(node: JSONContent): JSONContent {
+  return {
+    ...node,
+    ...(node.text !== undefined && {
+      text: node.text.toWellFormed().replaceAll("\0", "\uFFFD"),
+    }),
+    ...(node.content && { content: node.content.map(cleanText) }),
+  };
+}
+
+export type PageContent = {
+  /** The document, reduced to what the editor knows. */
+  content: JSONContent;
+  /** Its words, for the search. */
+  text: string;
+};
+
+/** Checks the content of a page as sent by a browser. */
+export function parsePageContent(
+  json: unknown,
+): PageContent | { error: string } {
+  if (typeof json !== "string") {
+    return { error: "Invalid page content." };
+  }
+  if (json.length > MAX_CONTENT_LENGTH) {
+    return { error: "This page is too long. Move a part of it to a new page." };
+  }
+  try {
+    const value: unknown = JSON.parse(json);
+    if (isTooDeep(value)) {
+      return { error: "This page is nested too deeply." };
+    }
+    const doc = Node.fromJSON(schema, value);
+    if (doc.type !== schema.topNodeType) {
+      return { error: "Invalid page content." };
+    }
+    doc.check();
+    doc.descendants((node) => {
+      for (const { type, attrs } of [node, ...node.marks]) {
+        if (CHECKS[type.name]?.(attrs) === false) {
+          throw new RangeError(`Invalid attributes for ${type.name}.`);
+        }
+      }
+    });
+    return {
+      content: cleanText(doc.toJSON()),
+      text: cleanText({
+        text: doc.textBetween(0, doc.content.size, "\n", ({ type }) =>
+          type.name === "hardBreak" ? "\n" : "",
+        ),
+      }).text!,
+    };
+  } catch {
+    return { error: "Invalid page content." };
+  }
+}

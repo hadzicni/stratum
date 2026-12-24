@@ -8,13 +8,16 @@ import {
   movePage,
   renamePage,
   restorePage,
+  savePageContent,
   setPageFavorite,
   setPageIcon,
   trashPage,
   type RenameResult,
+  type SaveResult,
 } from "@/db/pages";
+import { parsePageContent } from "@/lib/editor/content";
 import { parseEmoji, parsePageTitle } from "@/lib/page-input";
-import { requireUser } from "@/lib/session";
+import { getUser, requireUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
 
 function requireId(id: unknown): asserts id is string {
@@ -58,6 +61,32 @@ export async function renamePageAction(
   const renamed = await renamePage(user.id, id, result.text, expected);
   refresh();
   return renamed;
+}
+
+/**
+ * Saves the content of a page, given as JSON. It does not redirect to the login,
+ * so that a user who was signed out keeps what is not saved yet.
+ */
+export async function savePageContentAction(
+  id: string,
+  baseRevision: number,
+  json: string,
+): Promise<
+  SaveResult | { status: "signed-out" } | { status: "invalid"; error: string }
+> {
+  const user = await getUser();
+  if (!user) {
+    return { status: "signed-out" };
+  }
+  requireId(id);
+  if (!Number.isInteger(baseRevision)) {
+    throw new Error("Invalid page revision.");
+  }
+  const result = parsePageContent(json);
+  if ("error" in result) {
+    return { status: "invalid", error: result.error };
+  }
+  return savePageContent(user.id, id, { baseRevision, ...result });
 }
 
 /** Sets the emoji of a page, or removes it. */

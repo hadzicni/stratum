@@ -18,6 +18,7 @@ editing together.
   until the user switches
 - PostgreSQL 18 (`compose.yaml` for local development) with Drizzle ORM and `pg`
 - Better Auth with email and password
+- Tiptap (only its MIT packages) for the block editor
 - Vitest
 - pnpm, pinned in `package.json`; Node.js, pinned in `mise.toml` and `Dockerfile`
 - Docker image deployed with Dokploy, see `docs/deployment.md`
@@ -43,7 +44,9 @@ finishing a change. CI runs the same checks.
 - `src/components/ui`: shadcn/ui components, added with
   `pnpm dlx shadcn@latest add <component>`
 - `src/components`: app components
+- `src/components/editor`: the block editor
 - `src/lib`: shared utilities
+- `src/lib/editor`: the blocks of a page, their rules and the server-side check
 - `src/db`: schema, database client and queries
 - `drizzle`: generated migrations; never edit one that has been applied
 
@@ -84,6 +87,9 @@ the default shadcn/ui style.
 - Changes to the page tree lock the user's row first, so two moves at once cannot
   create a loop. Save text with `useAutosave()`, and pass what the user started
   from so that another tab is never overwritten unnoticed.
+- Page text is Tiptap JSON. The server only stores what `parsePageContent()`
+  returns. A new block needs an entry in `contentExtensions`, its attributes
+  checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited.
 - Add tests for new logic. Database tests only use `TEST_DATABASE_URL`.
