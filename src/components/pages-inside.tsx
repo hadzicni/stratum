@@ -10,7 +10,10 @@ import { WithPagePreview } from "@/components/page-preview";
 import { Button } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
+import { formatShortDate } from "@/lib/due-date";
+import { getLastEdit } from "@/lib/page-changes";
 import { getPageTitle } from "@/lib/page-tree";
+import { toDateString } from "@/lib/today";
 
 /** The pages that are inside another one, below its text. */
 export function PagesInside({
@@ -46,9 +49,11 @@ export function PagesInside({
 export function FolderContents({
   id,
   pages,
+  edits,
 }: {
   id: string;
   pages: PageSummary[];
+  edits: Edits;
 }) {
   const { createPage, creating } = useCreatePage();
   const newFolder = useNewFolder();
@@ -71,7 +76,7 @@ export function FolderContents({
         </Button>
       </div>
       {pages.length > 0 ? (
-        <PageLinks pages={pages} />
+        <PageLinks pages={pages} edits={edits} />
       ) : (
         <div className="pt-4">
           <EmptyState drawing="nothing" title="Nothing in here yet">
@@ -91,7 +96,16 @@ export const LinkedFrom = ({ pages }: { pages: PageSummary[] }) => (
   </nav>
 );
 
-const PageLinks = ({ pages }: { pages: PageSummary[] }) => (
+/** When pages were last edited, by their IDs. */
+type Edits = { byId: Map<string, Date>; today: string; timeZone: string };
+
+const PageLinks = ({
+  pages,
+  edits,
+}: {
+  pages: PageSummary[];
+  edits?: Edits;
+}) => (
   <ul className="-mx-2">
     {pages.map((page) => (
       <li key={page.id}>
@@ -102,9 +116,28 @@ const PageLinks = ({ pages }: { pages: PageSummary[] }) => (
           >
             <PageIcon icon={page.icon} isFolder={page.isFolder} />
             <span className="truncate">{getPageTitle(page)}</span>
+            {edits?.byId.has(page.id) && (
+              <EditedOn id={page.id} edits={edits} />
+            )}
           </ViewLink>
         </WithPagePreview>
       </li>
     ))}
   </ul>
 );
+
+function EditedOn({
+  id,
+  edits: { byId, today, timeZone },
+}: {
+  id: string;
+  edits: Edits;
+}) {
+  const date = toDateString(getLastEdit(id, byId.get(id)!), timeZone);
+  return (
+    <span className="ml-auto shrink-0 text-sm text-muted-foreground">
+      <span className="sr-only">edited </span>
+      {date === today ? "Today" : formatShortDate(date, today)}
+    </span>
+  );
+}

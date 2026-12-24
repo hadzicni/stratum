@@ -15,7 +15,7 @@ import {
   updateTaskAction,
   type SaveResult,
 } from "@/app/actions";
-import { LastEdit } from "@/components/last-edit";
+import { HistoryLines } from "@/components/history-lines";
 import { PageIcon } from "@/components/page-icon";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,6 @@ import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type Column, type ColumnId } from "@/lib/board";
-import { formatDueDate } from "@/lib/due-date";
 import { describeFailure } from "@/lib/failure";
 import { growFrom, shrinkInto } from "@/lib/grow";
 import { getPageTitle } from "@/lib/page-tree";
@@ -38,7 +37,7 @@ import { isTouch } from "@/lib/utils";
 import { useServerChange } from "@/lib/use-server-change";
 
 type TaskDialogProps = {
-  task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
+  task: Task & { page?: ListedTask["page"] };
   lists: List[];
   columns: Column[];
   today: string;
@@ -162,7 +161,7 @@ function TaskForm({
   });
   const [{ column, ...values }, setValues] = useState(saved);
   const [, startCheck] = useServerChange();
-  const { page, completedOn } = task;
+  const { page } = task;
 
   function change(next: Partial<typeof saved>) {
     const all = { ...values, column, ...next };
@@ -247,17 +246,12 @@ function TaskForm({
             </span>
           </ViewLink>
         )}
-        {completedOn && (
-          <span>
-            Completed{" "}
-            {completedOn === today
-              ? "today"
-              : formatDueDate(completedOn, today)}
-          </span>
-        )}
-        <span>
-          <LastEdit at={task.editedAt} today={today} />
-        </span>
+        <HistoryLines
+          createdAt={task.createdAt}
+          editedAt={task.editedAt}
+          completedAt={task.completedAt}
+          today={today}
+        />
       </p>
       <p
         id={messageId}

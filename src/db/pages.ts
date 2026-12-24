@@ -108,6 +108,24 @@ export async function listInside(
     .limit(limit);
 }
 
+/** When the pages directly inside a folder were last edited, by their IDs. */
+export async function listEditsInside(
+  userId: string,
+  id: string,
+): Promise<Map<string, Date>> {
+  const edits = await getDb()
+    .select({ id: pages.id, editedAt: pages.editedAt })
+    .from(pages)
+    .where(
+      and(
+        visiblePages(userId),
+        eq(pages.parentId, id),
+        eq(pages.isFolder, false),
+      ),
+    );
+  return new Map(edits.map(({ id, editedAt }) => [id, editedAt]));
+}
+
 /** A page as shown in a link to it. */
 export type LinkedPage = Pick<Page, "id" | "isFolder" | "title" | "icon"> & {
   trashed: boolean;

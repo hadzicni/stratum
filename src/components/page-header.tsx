@@ -108,7 +108,11 @@ export function PageHeader({
             <PageMenu
               page={page}
               pages={pages}
-              edited={{ at: page.editedAt, today }}
+              history={{
+                createdAt: page.createdAt,
+                editedAt: page.editedAt,
+                today,
+              }}
               onMove={(id, { parentId, beforeId }) =>
                 startChange(async () => {
                   await movePageAction(id, parentId, beforeId);

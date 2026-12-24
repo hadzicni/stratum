@@ -78,14 +78,14 @@ test("keeps a deleted task in the trash until it is restored or gone", async ({
   await expect(todo.getByText("Buy milk", { exact: true })).toBeHidden();
 });
 
-test("says when a task was last edited", async ({ page }) => {
+test("says when a task was created", async ({ page }) => {
   await page.goto("/board");
   await addTask(page, "Buy milk");
   await getColumn(page, "To do").getByText("Buy milk").click();
   await expect(
     page
       .getByRole("dialog", { name: "Task" })
-      .getByText(/^Edited today at \d\d:\d\d$/),
+      .getByText(/^Created today at \d\d:\d\d$/),
   ).toBeVisible();
 });
 
