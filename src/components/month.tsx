@@ -13,8 +13,6 @@ import {
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import {
-  CalendarIcon,
-  CalendarRangeIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -22,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { moveOnBoardAction } from "@/app/actions";
+import { CalendarSwitch } from "@/components/calendar-switch";
 import { DayNoteMark } from "@/components/day-note";
 import { Glide } from "@/components/glide";
 import { useNewTask } from "@/components/new-task";
@@ -50,7 +49,6 @@ import {
   type Day,
 } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
-import { getYearHref } from "@/lib/year";
 
 const EARLIER_MONTH = "earlier-month";
 const LATER_MONTH = "later-month";
@@ -214,6 +212,8 @@ export function Month({
     event.preventDefault();
   }
 
+  const calendar = { current: "month", date: activeDate, today } as const;
+
   return (
     <>
       <header className={viewHeadClass}>
@@ -260,26 +260,10 @@ export function Month({
               <ChevronRightIcon />
             </Link>
           </div>
-          <ViewLink
-            href={getDayHref(isCurrentMonth ? today : `${month}-01`, today)}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              // The bar at the bottom has it too.
-              "max-sm:hidden",
-            )}
-          >
-            <CalendarRangeIcon />
-            Week
-          </ViewLink>
-          <ViewLink
-            href={getYearHref(month.slice(0, 4), today)}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            <CalendarIcon />
-            <span className="max-sm:sr-only">Year</span>
-          </ViewLink>
+          <CalendarSwitch {...calendar} place="head" />
         </ViewTools>
       </header>
+      <CalendarSwitch {...calendar} place="row" />
       <div
         ref={root}
         className="grid grid-cols-7 gap-0.75 lg:min-h-0 lg:flex-1 lg:gap-1.5"

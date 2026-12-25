@@ -21,7 +21,7 @@ The sidebar leads to every view. The button at its top or `Cmd+B` collapses it t
 leaves more room for the view, and brings it back. A click on "Favorites", "Pages" or "Lists" folds
 only that part. Both stay that way on this device.
 
-On a phone, a bar at the bottom leads to the board, the week, a new task, the search and the sidebar,
+On a phone, a bar at the bottom leads to the board, the calendar, a new task, the search and the sidebar,
 which slides in from the left and leaves with a swipe.
 
 The app opens with the board, unless the settings say otherwise. It follows the light or dark mode
@@ -201,6 +201,10 @@ Deleting a project keeps its tasks. Its notes become a page in the sidebar, unle
 
 ## Week, month and year
 
+"Calendar" in the sidebar leads to the week. The switch at the top goes from there to the month and
+the year, and stays at the date that is shown. `g` `w`, `g` `m` and `g` `y` and the search lead
+there from everywhere.
+
 The **week** shows the tasks with a date: seven days, each weekday in its own color, with today in the
 strongest one and the days before it in grey. One day is open and lists its tasks. The others are
 strips with their tasks in short, or only a circle for each open one where there is less room, and a
@@ -224,8 +228,7 @@ tasks below the month.
 The **year** shows every day as a thin layer in the color of its weekday, with only today in the
 strongest one. A layer is filled by its tasks: a full bar for what is done and an outline for what is
 open. It has no titles; resting on a day says how many there are, and a click opens it in the week.
-With the keyboard, `↑/↓` go from day to day and `←/→` to the same day of another month. "Year" in the
-sidebar and in the month leads to it, as do `g` `y` and the search.
+With the keyboard, `↑/↓` go from day to day and `←/→` to the same day of another month.
 
 ## Completed
 

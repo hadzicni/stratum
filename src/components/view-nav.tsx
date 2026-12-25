@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   CalendarDaysIcon,
-  CalendarIcon,
-  CalendarRangeIcon,
   CheckCheckIcon,
   SearchIcon,
   SquareKanbanIcon,
@@ -20,13 +18,12 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { isCalendar } from "@/lib/calendar";
 
 const views = [
   { href: "/search", label: "Search", icon: SearchIcon },
   { href: "/board", label: "Board", icon: SquareKanbanIcon },
-  { href: "/week", label: "Week", icon: CalendarRangeIcon },
-  { href: "/month", label: "Month", icon: CalendarDaysIcon },
-  { href: "/year", label: "Year", icon: CalendarIcon },
+  { href: "/week", label: "Calendar", icon: CalendarDaysIcon },
   { href: "/completed", label: "Completed", icon: CheckCheckIcon },
   { href: "/projects", label: "Projects", icon: TargetIcon },
 ] as const;
@@ -59,12 +56,13 @@ export function ViewLinks({
           <SidebarMenuItem key={href}>
             <SidebarLink
               href={href}
-              // The review belongs to the week. A project has its own link, unless
-              // only the icons are there.
+              // A project has its own link, unless only the icons are there.
               current={
-                href === "/projects" && (open || isMobile)
-                  ? pathname === href
-                  : `${pathname}/`.startsWith(`${href}/`)
+                href === "/week"
+                  ? isCalendar(pathname)
+                  : href === "/projects" && (open || isMobile)
+                    ? pathname === href
+                    : `${pathname}/`.startsWith(`${href}/`)
               }
               icon={<Icon />}
               tooltip={label}

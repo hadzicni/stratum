@@ -41,6 +41,11 @@ const WideHead = () => (
   </div>
 );
 
+/** Where the switch between the week, the month and the year has its own row. */
+const SwitchRow = () => (
+  <Bar className="-mt-1 mb-3 h-8 rounded-lg md:-mt-3 md:mb-4 md:w-52 xl:hidden pointer-coarse:h-10" />
+);
+
 /** The outline of the board. */
 export function LoadingBoard() {
   return (
@@ -75,6 +80,7 @@ export function LoadingWeek() {
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading week…</span>
       <WideHead />
+      <SwitchRow />
       <div
         aria-hidden="true"
         className="flex flex-col gap-1 lg:flex-1 lg:flex-row lg:gap-1.5"
@@ -96,6 +102,7 @@ export function LoadingMonth() {
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading month…</span>
       <WideHead />
+      <SwitchRow />
       <div
         aria-hidden="true"
         className="grid grid-cols-7 gap-0.75 lg:flex-1 lg:gap-1.5"
@@ -117,6 +124,7 @@ export function LoadingYear() {
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading year…</span>
       <WideHead />
+      <SwitchRow />
       <div
         aria-hidden="true"
         className="grid grid-cols-6 gap-x-0.75 gap-y-5 pt-7 sm:grid-cols-12 lg:flex-1 lg:gap-x-1.5"
