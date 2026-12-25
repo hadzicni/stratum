@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AdminLog } from "@/components/admin-log";
 import { DateSync } from "@/components/date-sync";
 import { DayTag } from "@/components/day-tag";
 import { SignUpSetting } from "@/components/sign-up-setting";
@@ -8,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import { ViewTitle } from "@/components/view-title";
 import { countAccounts } from "@/db/accounts";
+import { listAdminLog } from "@/db/admin-log";
 import { isSignUpOpen } from "@/db/server-settings";
 import { getAccountsHref } from "@/lib/account-query";
 import { formatDueDate } from "@/lib/due-date";
@@ -22,13 +24,19 @@ import { cn } from "@/lib/utils";
 /** What concerns everyone on this server. Never shows what someone wrote. */
 export async function AdminView(): Promise<ReactNode> {
   await requireAdmin();
-  const [counts, signUpOpen, database, { today, timeZone, storedTimeZone }] =
-    await Promise.all([
-      countAccounts(),
-      isSignUpOpen(),
-      getDatabaseInfo(),
-      getToday(),
-    ]);
+  const [
+    counts,
+    log,
+    signUpOpen,
+    database,
+    { today, timeZone, storedTimeZone },
+  ] = await Promise.all([
+    countAccounts(),
+    listAdminLog(1, 5),
+    isSignUpOpen(),
+    getDatabaseInfo(),
+    getToday(),
+  ]);
   const runtime = getRuntimeInfo();
   const started = toDateString(runtime.startedAt, timeZone);
 
@@ -84,6 +92,27 @@ export async function AdminView(): Promise<ReactNode> {
           description="Who can create an account."
         >
           <SignUpSetting open={signUpOpen} />
+        </ViewSection>
+        <ViewSection title="Log" description="What admins did last.">
+          {log.total === 0 ? (
+            <p className="text-muted-foreground">Nothing yet.</p>
+          ) : (
+            <div>
+              <AdminLog
+                entries={log.entries}
+                today={today}
+                timeZone={timeZone}
+              />
+              {log.total > log.entries.length && (
+                <ViewLink
+                  href="/admin/log"
+                  className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
+                >
+                  Show all
+                </ViewLink>
+              )}
+            </div>
+          )}
         </ViewSection>
         <ViewSection title="Server" description="What Stratum runs on.">
           <dl className={factsClass}>

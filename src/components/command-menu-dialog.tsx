@@ -23,6 +23,7 @@ import {
   SquareKanbanIcon,
   SunIcon,
   SunMoonIcon,
+  ScrollTextIcon,
   Trash2Icon,
   UsersIcon,
 } from "lucide-react";
@@ -89,6 +90,7 @@ const VIEWS = [
 const ADMIN_VIEWS = [
   { href: "/admin", name: "Admin", icon: ShieldIcon },
   { href: "/admin/accounts", name: "Accounts", icon: UsersIcon },
+  { href: "/admin/log", name: "Admin log", icon: ScrollTextIcon },
 ] as const;
 
 type View = (typeof VIEWS)[number] | (typeof ADMIN_VIEWS)[number];

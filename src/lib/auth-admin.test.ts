@@ -57,11 +57,11 @@ const refusal = async (response: Response) => {
 
 beforeEach(async () => {
   await getDb().delete(user);
-  await setSignUpOpen(true);
+  await setSignUpOpen(null, true);
   adminCookie = await register(ADMIN);
   memberCookie = await register(MEMBER);
   memberId = (await find(MEMBER))!.id;
-  await setSignUpOpen(false);
+  await setSignUpOpen(null, false);
 });
 
 afterAll(async () => {

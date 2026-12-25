@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { logAdminAction } from "@/db/admin-log";
 import { serverSettings, user } from "@/db/schema";
 
 /**
@@ -15,9 +16,18 @@ export async function isSignUpOpen(): Promise<boolean> {
   return rows[0].open;
 }
 
-export async function setSignUpOpen(signUpOpen: boolean): Promise<void> {
-  await getDb()
-    .insert(serverSettings)
-    .values({ signUpOpen })
-    .onConflictDoUpdate({ target: serverSettings.id, set: { signUpOpen } });
+export async function setSignUpOpen(
+  adminId: string | null,
+  signUpOpen: boolean,
+): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await tx
+      .insert(serverSettings)
+      .values({ signUpOpen })
+      .onConflictDoUpdate({ target: serverSettings.id, set: { signUpOpen } });
+    await logAdminAction(tx, {
+      action: signUpOpen ? "sign-up-opened" : "sign-up-closed",
+      adminId,
+    });
+  });
 }

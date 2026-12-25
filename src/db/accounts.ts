@@ -17,9 +17,11 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { logAdminAction } from "@/db/admin-log";
 import { account, pages, session, tasks, user } from "@/db/schema";
 import { isInTrashedPage } from "@/db/tasks";
 import { ACCOUNTS_PER_PAGE, type AccountQuery } from "@/lib/account-query";
+import type { AdminAction } from "@/lib/admin-actions";
 import { getSearchWords, toLikePattern } from "@/lib/search";
 
 // The accounts of everyone, for admins. Nothing else reads across users, and nothing here
@@ -203,12 +205,14 @@ type Transaction = Parameters<
 >[0];
 
 /**
- * Changes the account of someone else. Returns false if it is gone, or if who asks is not
- * an admin anymore. Since nobody changes their own, there is always an admin left.
+ * Changes the account of someone else, and writes it down. Returns false if it is gone, or
+ * if who asks is not an admin anymore. Since nobody changes their own, there is always an
+ * admin left.
  */
 async function changeAccount(
   adminId: string,
   id: string,
+  action: AdminAction,
   change: (tx: Transaction) => Promise<unknown>,
 ): Promise<boolean> {
   if (adminId === id) {
@@ -227,7 +231,7 @@ async function changeAccount(
     }
     // Also makes a sign-in wait, which then finds the user blocked.
     const [found] = await tx
-      .select({ id: user.id })
+      .select({ email: user.email })
       .from(user)
       .where(eq(user.id, id))
       .for("update");
@@ -235,6 +239,11 @@ async function changeAccount(
       return false;
     }
     await change(tx);
+    await logAdminAction(tx, {
+      action,
+      adminId,
+      ...(action === "account-deleted" ? found : { userId: id }),
+    });
     return true;
   });
 }
@@ -244,7 +253,7 @@ const endSessions = (tx: Transaction, userId: string) =>
 
 /** Blocking also signs the user out everywhere. */
 export const setBlocked = (adminId: string, id: string, blocked: boolean) =>
-  changeAccount(adminId, id, async (tx) => {
+  changeAccount(adminId, id, blocked ? "blocked" : "unblocked", async (tx) => {
     await tx
       .update(user)
       .set({ blockedAt: blocked ? new Date() : null })
@@ -255,21 +264,21 @@ export const setBlocked = (adminId: string, id: string, blocked: boolean) =>
   });
 
 export const signOutAccount = (adminId: string, id: string) =>
-  changeAccount(adminId, id, (tx) => endSessions(tx, id));
+  changeAccount(adminId, id, "signed-out", (tx) => endSessions(tx, id));
 
 export const makeAdmin = (adminId: string, id: string) =>
-  changeAccount(adminId, id, (tx) =>
+  changeAccount(adminId, id, "admin-made", (tx) =>
     tx.update(user).set({ isAdmin: true }).where(eq(user.id, id)),
   );
 
 export const removeAdmin = (adminId: string, id: string) =>
-  changeAccount(adminId, id, (tx) =>
+  changeAccount(adminId, id, "admin-removed", (tx) =>
     tx.update(user).set({ isAdmin: false }).where(eq(user.id, id)),
   );
 
 /** Replaces the password and signs the user out everywhere. */
 export const setPasswordHash = (adminId: string, id: string, hash: string) =>
-  changeAccount(adminId, id, async (tx) => {
+  changeAccount(adminId, id, "password-set", async (tx) => {
     await tx
       .update(account)
       .set({ password: hash })
@@ -279,4 +288,6 @@ export const setPasswordHash = (adminId: string, id: string, hash: string) =>
 
 /** Deletes an account with everything in it. */
 export const deleteAccount = (adminId: string, id: string) =>
-  changeAccount(adminId, id, (tx) => tx.delete(user).where(eq(user.id, id)));
+  changeAccount(adminId, id, "account-deleted", (tx) =>
+    tx.delete(user).where(eq(user.id, id)),
+  );

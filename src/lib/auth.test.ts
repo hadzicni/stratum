@@ -51,7 +51,7 @@ const getSession = (cookie: string) =>
 
 beforeEach(async () => {
   await getDb().delete(user);
-  await setSignUpOpen(true);
+  await setSignUpOpen(null, true);
 });
 
 afterAll(async () => {
@@ -132,7 +132,7 @@ describe("sign-up", () => {
 describe("closed registration", () => {
   const another = { ...account, email: "new@example.com" };
 
-  beforeEach(() => setSignUpOpen(false));
+  beforeEach(() => setSignUpOpen(null, false));
 
   it("takes the first account and no other, but keeps sign-in working", async () => {
     expect((await post("/sign-up/email", account)).status).toBe(200);
@@ -148,7 +148,7 @@ describe("closed registration", () => {
 
   it("can be opened without a restart", async () => {
     await post("/sign-up/email", account);
-    await setSignUpOpen(true);
+    await setSignUpOpen(null, true);
     expect((await post("/sign-up/email", another)).status).toBe(200);
   });
 });

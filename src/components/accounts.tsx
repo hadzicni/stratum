@@ -8,7 +8,6 @@ import {
   useTransition,
   type RefObject,
 } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownUpIcon,
@@ -35,8 +34,9 @@ import {
 import { Avatar } from "@/components/avatar";
 import { DayTag } from "@/components/day-tag";
 import { EmptyState } from "@/components/empty-state";
+import { Pager } from "@/components/pager";
 import { SearchField } from "@/components/search-field";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Menu,
   MenuContent,
@@ -207,7 +207,13 @@ export function Accounts({
           </ul>
         </>
       )}
-      {total > ACCOUNTS_PER_PAGE && <Pager query={query} total={total} />}
+      <Pager
+        label="More accounts"
+        page={query.page}
+        perPage={ACCOUNTS_PER_PAGE}
+        total={total}
+        getHref={(page) => getAccountsHref({ ...query, page })}
+      />
       <AccountDialog
         dialog={dialog}
         open={open}
@@ -215,39 +221,6 @@ export function Accounts({
         fallbackFocus={newButton}
       />
     </div>
-  );
-}
-
-/** Leads to the accounts before and after those that are shown. */
-function Pager({ query, total }: { query: AccountQuery; total: number }) {
-  const { page } = query;
-  const first = (page - 1) * ACCOUNTS_PER_PAGE + 1;
-  const last = Math.min(page * ACCOUNTS_PER_PAGE, total);
-  const link = (label: string, to: number, possible: boolean) =>
-    possible ? (
-      <Link
-        href={getAccountsHref({ ...query, page: to })}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
-      >
-        {label}
-      </Link>
-    ) : (
-      <Button variant="outline" size="sm" disabled>
-        {label}
-      </Button>
-    );
-  return (
-    <nav
-      aria-label="More accounts"
-      className="flex flex-wrap items-center gap-2 border-t pt-5"
-    >
-      <p className="mr-auto text-sm text-muted-foreground">
-        {first.toLocaleString("en-US")}–{last.toLocaleString("en-US")} of{" "}
-        {total.toLocaleString("en-US")}
-      </p>
-      {link("Previous", page - 1, page > 1)}
-      {link("Next", page + 1, last < total)}
-    </nav>
   );
 }
 

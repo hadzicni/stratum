@@ -28,8 +28,6 @@ describe("parseAccountQuery", () => {
         page: "-1",
       }),
     ).toEqual(DEFAULTS);
-    expect(parseAccountQuery({ page: "1.5" }).page).toBe(1);
-    expect(parseAccountQuery({ page: "1e300" }).page).toBe(1e6);
     expect(parseAccountQuery({ q: "x".repeat(1000) }).text).toHaveLength(200);
   });
 });

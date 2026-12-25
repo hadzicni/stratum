@@ -163,7 +163,7 @@ export function LoadingAdmin() {
       <div aria-hidden="true">
         <Bar className="mb-8 h-8 w-28 rounded-md md:mb-10" />
         <div className="divide-y *:py-8 *:first:pt-0">
-          {[4, 2, 5].map((count) => (
+          {[4, 2, 3, 5].map((count) => (
             <div
               key={count}
               className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"

@@ -211,7 +211,7 @@ in, and starts with the newest account, the last used or by name. An admin can
 - delete an account with everything in it.
 
 A new password, a new admin and deleting need the admin's own password. Nobody can change their own
-account there, so there is always an admin left. The view also opens or closes the registration for
+account there, so there is always an admin left. A log says for a year which admin did what. The view also opens or closes the registration for
 everyone, and shows how the server and its database are doing.
 
 After an update, a small card says so once, on whichever device comes first, and opens the list of

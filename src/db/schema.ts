@@ -61,6 +61,33 @@ export const serverSettings = pgTable(
   (table) => [check("server_settings_one_row", sql`${table.id}`)],
 );
 
+/**
+ * What admins did, for a year. It refers to accounts instead of repeating who they belong
+ * to, so that nothing about someone is left here once their account is gone.
+ */
+export const adminLog = pgTable(
+  "admin_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    /** One of `ADMIN_ACTIONS`. */
+    action: text("action").notNull(),
+    adminId: uuid("admin_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** Whose account it was about, if it was about one and is still there. */
+    userId: uuid("user_id").references(() => user.id, { onDelete: "set null" }),
+    /** Only of a deleted account, since nothing else says which one it was. */
+    email: text("email"),
+  },
+  (table) => [
+    index("admin_log_at_idx").on(table.at),
+    // For deleting a user.
+    index("admin_log_admin_id_idx").on(table.adminId),
+    index("admin_log_user_id_idx").on(table.userId),
+  ],
+);
+
 /** What a user opened or chose, for the order in the menus. */
 export const recentItems = pgTable(
   "recent_items",
