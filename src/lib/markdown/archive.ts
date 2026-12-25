@@ -1,8 +1,7 @@
-import type { ProjectSummary } from "@/db/projects";
 import type { Dependencies } from "@/db/dependencies";
+import type { ProjectSummary } from "@/db/projects";
 import type { Page, Task } from "@/db/schema";
-import { getColumn, type Column } from "@/lib/board";
-import type { StoredFile } from "@/lib/files";
+import type { StoredFile } from "@/lib/files/files";
 import {
   createFilePaths,
   createNames,
@@ -16,9 +15,10 @@ import {
   tasksToMarkdown,
   type MarkdownContext,
 } from "@/lib/markdown/to-markdown";
-import { getPageTitle } from "@/lib/page-tree";
-import { getPriorityId } from "@/lib/priority";
-import type { Template } from "@/lib/templates";
+import { getPageTitle } from "@/lib/pages/page-tree";
+import type { Template } from "@/lib/pages/templates";
+import { getColumn, type Column } from "@/lib/tasks/board";
+import { getPriorityId } from "@/lib/tasks/priority";
 
 export type ExportedPage = Pick<
   Page,

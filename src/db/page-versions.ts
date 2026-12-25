@@ -11,8 +11,8 @@ import {
   KEEP_ALL_DAYS,
   KEEP_DAYS,
   KEEP_EVERY_MINUTES,
-} from "@/lib/page-versions";
-import { isEmptyContent } from "@/lib/templates";
+} from "@/lib/pages/page-versions";
+import { isEmptyContent } from "@/lib/pages/templates";
 
 type Db = Pick<ReturnType<typeof getDb>, "$count" | "insert" | "select">;
 

@@ -3,12 +3,12 @@ import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { LayoutTemplateIcon } from "lucide-react";
 
-import { listTemplatesAction } from "@/app/page-actions";
+import { listTemplatesAction } from "@/actions/pages";
 import { focusEditor } from "@/components/editor/position";
 import { TemplateDialog } from "@/components/editor/template-dialog";
 import { Button } from "@/components/ui/button";
 import { BLOCK_TYPES } from "@/lib/editor/block-types";
-import type { Template } from "@/lib/templates";
+import type { Template } from "@/lib/pages/templates";
 
 const STARTERS = ["task", "checklist", "heading1"].map((id) =>
   BLOCK_TYPES.find((type) => type.id === id)!,

@@ -1,5 +1,5 @@
-import type { StoredFile } from "@/lib/files";
-import { UNTITLED } from "@/lib/page-tree";
+import type { StoredFile } from "@/lib/files/files";
+import { UNTITLED } from "@/lib/pages/page-tree";
 
 const MAX_LENGTH = 80;
 

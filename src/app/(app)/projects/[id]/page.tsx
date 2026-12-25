@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingBoard } from "@/components/loading";
-import { ProjectView } from "@/components/project-view";
-import { getUserProjects } from "@/lib/projects";
-import { requireUser } from "@/lib/session";
+import { ProjectView } from "@/components/projects/project-view";
+import { LoadingBoard } from "@/components/shared/loading";
+import { requireUser } from "@/lib/auth/session";
+import { getUserProjects } from "@/lib/projects/projects";
 
 export async function generateMetadata({
   params,

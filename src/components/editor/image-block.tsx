@@ -28,8 +28,8 @@ import {
   MAX_ALT_LENGTH,
   toAlt,
 } from "@/lib/editor/file-blocks";
-import { getFileHref } from "@/lib/files";
-import { getAddedImage } from "@/lib/upload-file";
+import { getFileHref } from "@/lib/files/files";
+import { getAddedImage } from "@/lib/files/upload-file";
 
 type ImageAttributes = {
   id?: string;

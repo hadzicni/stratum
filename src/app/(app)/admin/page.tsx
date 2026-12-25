@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { AdminView } from "@/components/admin-view";
-import { LoadingAdmin } from "@/components/loading";
+import { AdminView } from "@/components/admin/admin-view";
+import { LoadingAdmin } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Admin · Stratum" };
 

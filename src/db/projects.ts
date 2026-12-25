@@ -4,8 +4,8 @@ import { getDb } from "@/db";
 import { changeTree, getNextPosition } from "@/db/pages";
 import { pages, projects, tasks, type Project } from "@/db/schema";
 import { visibleProject, visibleProjects } from "@/db/visible-projects";
-import type { ProjectInput } from "@/lib/project-input";
-import { isEmptyContent } from "@/lib/templates";
+import { isEmptyContent } from "@/lib/pages/templates";
+import type { ProjectInput } from "@/lib/projects/project-input";
 
 /** What the views show of a project. */
 export type ProjectSummary = Pick<

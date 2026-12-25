@@ -14,7 +14,10 @@ import {
 } from "./accounts";
 import { getDb } from "./index";
 import { account, pages, session, tasks, user } from "./schema";
-import { ACCOUNTS_PER_PAGE, type AccountQuery } from "@/lib/account-query";
+import {
+  ACCOUNTS_PER_PAGE,
+  type AccountQuery,
+} from "@/lib/admin/account-query";
 
 let admin: string;
 let second: string;

@@ -1,5 +1,5 @@
 import { CALLOUT_ICON } from "@/lib/editor/extensions";
-import { findPageIcon } from "@/lib/page-icons";
+import { findPageIcon } from "@/lib/pages/page-icons";
 
 // In Markdown, a callout is a quote that starts with a word such as "[!NOTE]". Many apps
 // know these five. For any other icon, the word is its ID.

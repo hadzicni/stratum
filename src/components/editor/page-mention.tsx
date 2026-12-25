@@ -8,11 +8,11 @@ import {
 } from "@tiptap/react";
 
 import { useLinkedPage } from "@/components/editor/links-context";
-import { PageIcon } from "@/components/page-icon";
-import { WithPagePreview } from "@/components/page-preview";
-import { ViewLink } from "@/components/view-link";
+import { PageIcon } from "@/components/pages/page-icon";
+import { WithPagePreview } from "@/components/pages/page-preview";
+import { ViewLink } from "@/components/shared/view-link";
 import { PageMention } from "@/lib/editor/extensions";
-import { getPageTitle } from "@/lib/page-tree";
+import { getPageTitle } from "@/lib/pages/page-tree";
 
 /** The icon lies in the space before the title, so that no line ends between them. */
 const MentionTitle = ({

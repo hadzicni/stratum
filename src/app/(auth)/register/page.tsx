@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { RegisterForm } from "@/components/auth-form";
-import { LegalLinks } from "@/components/legal-links";
+import { RegisterForm } from "@/components/auth/auth-form";
+import { LegalLinks } from "@/components/legal/legal-links";
 
 export const metadata: Metadata = {
   title: "Create account · Stratum",

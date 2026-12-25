@@ -1,6 +1,6 @@
+import { describeRepeat, type Repeat } from "@/lib/dates/repeat";
 import type { TaskText } from "@/lib/markdown/to-markdown";
-import { getPriorityLabel, type Priority } from "@/lib/priority";
-import { describeRepeat, type Repeat } from "@/lib/repeat";
+import { getPriorityLabel, type Priority } from "@/lib/tasks/priority";
 
 /** What the text of a task is made of. */
 type DescribedTask = Pick<TaskText, "title" | "notes" | "steps"> & {

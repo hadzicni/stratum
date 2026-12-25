@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { BoardView } from "@/components/board-view";
-import { LoadingBoard } from "@/components/loading";
+import { BoardView } from "@/components/board/board-view";
+import { LoadingBoard } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Board · Stratum" };
 

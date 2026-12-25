@@ -39,13 +39,13 @@ import {
 import { findStatusId, lockOrder } from "@/db/statuses";
 import { projectOfPage, visibleProject } from "@/db/visible-projects";
 import { visibleTo } from "@/db/visible-tasks";
-import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
-import { NONE } from "@/lib/board-filter";
-import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
+import { getStartAfterMove, nextDueDate } from "@/lib/dates/repeat";
+import type { DayCounts } from "@/lib/dates/year";
 import { toLikePattern } from "@/lib/search";
-import type { TasksChange, TaskState } from "@/lib/task-changes";
-import type { TaskInput, TaskMove } from "@/lib/task-input";
-import type { DayCounts } from "@/lib/year";
+import { getColumn, insertBefore, type BoardMove } from "@/lib/tasks/board";
+import { NONE } from "@/lib/tasks/board-filter";
+import type { TasksChange, TaskState } from "@/lib/tasks/task-changes";
+import type { TaskInput, TaskMove } from "@/lib/tasks/task-input";
 
 /** A task with the page it was written in, and the tasks it depends on. */
 export type ListedTask = Task &

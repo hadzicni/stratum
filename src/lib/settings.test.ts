@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { FOLDING_GROUPS } from "@/hooks/use-folded-group";
 import {
   SETTINGS_SCRIPT,
   getStartHref,
   parseSettings,
   parseSidebar,
 } from "@/lib/settings";
-import { FOLDING_GROUPS } from "@/lib/folded-groups";
 
 describe("parseSettings", () => {
   it("keeps what is known", () => {

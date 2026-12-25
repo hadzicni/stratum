@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getTaskIds } from "@/lib/editor/block-ids";
-import { BUILT_IN_TEMPLATES } from "@/lib/templates";
+import { BUILT_IN_TEMPLATES } from "@/lib/pages/templates";
 
 import { getDb } from "./index";
 import { createPageTask, listPageTasks } from "./page-tasks";

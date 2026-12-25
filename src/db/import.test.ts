@@ -1,12 +1,12 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
-import { addPlannedFiles } from "@/lib/import-files";
+import { addPlannedFiles } from "@/lib/files/import-files";
 import { createArchive } from "@/lib/markdown/archive";
 import { planImport } from "@/lib/markdown/import";
 import { parseNewImport, type NewImport } from "@/lib/markdown/new-import";
-import { buildPageTree } from "@/lib/page-tree";
-import type { TaskInput } from "@/lib/task-input";
+import { buildPageTree } from "@/lib/pages/page-tree";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 import { listDayNotes, openDayNote } from "./day-notes";
 import { getExportedData } from "./export";

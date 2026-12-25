@@ -8,7 +8,7 @@ import {
 import { PaperclipIcon } from "lucide-react";
 
 import { FileBlock } from "@/lib/editor/file-blocks";
-import { formatSize, getFileHref } from "@/lib/files";
+import { formatSize, getFileHref } from "@/lib/files/files";
 
 /** A file in a page, whose name saves it. */
 export const FileCard = ({

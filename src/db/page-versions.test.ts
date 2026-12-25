@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { parsePageContent } from "@/lib/editor/content";
-import { KEEP_ALL_DAYS, KEEP_DAYS } from "@/lib/page-versions";
+import { KEEP_ALL_DAYS, KEEP_DAYS } from "@/lib/pages/page-versions";
 
 import { getDb } from "./index";
 import { createPageTask, listPageTasks } from "./page-tasks";

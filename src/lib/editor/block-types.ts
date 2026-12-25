@@ -24,7 +24,7 @@ import {
 import { chooseFiles } from "@/lib/editor/file-blocks";
 import { LINK_OPENING } from "@/lib/editor/link-menu";
 import { TOGGLE_SHORTCUT } from "@/lib/editor/toggle";
-import { MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
 
 export type BlockType = {
   id: string;

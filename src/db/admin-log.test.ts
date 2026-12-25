@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
-import { describeAction } from "@/lib/admin-actions";
+import { describeAction } from "@/lib/admin/admin-actions";
 
 import { deleteAccount, makeAdmin, removeAdmin, setBlocked } from "./accounts";
 import { listAdminLog, logAdminAction } from "./admin-log";

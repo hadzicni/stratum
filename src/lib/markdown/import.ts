@@ -1,9 +1,9 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { parseDueDate } from "@/lib/due-date";
+import { parseDueDate } from "@/lib/dates/due-date";
 import { MAX_CONTENT_LENGTH, parsePageContent } from "@/lib/editor/content";
 import { toAlt } from "@/lib/editor/file-blocks";
-import { MAX_FILE_BYTES, toStoredName } from "@/lib/files";
+import { MAX_FILE_BYTES, toStoredName } from "@/lib/files/files";
 import { pageFromMarkdown } from "@/lib/markdown/from-markdown";
 import { planData, type PlannedData } from "@/lib/markdown/import-data";
 import {

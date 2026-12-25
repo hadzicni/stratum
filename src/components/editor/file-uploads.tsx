@@ -11,16 +11,16 @@ import {
 import { DropLine } from "@/components/editor/drop-line";
 import { getFrame } from "@/components/editor/position";
 import { endUpload, startUploads } from "@/components/editor/upload-places";
-import { useOfferUndo } from "@/components/undo";
+import { useOfferUndo } from "@/components/shared/undo";
+import { useFileDrop } from "@/hooks/use-file-drop";
 import {
   CHOOSE_FILES,
   findBlockPlace,
   type FileKind,
 } from "@/lib/editor/file-blocks";
-import { IMAGE_TYPES } from "@/lib/files";
-import { getFiles } from "@/lib/transferred-files";
-import { toFileBlock, uploadFile, UploadError } from "@/lib/upload-file";
-import { useFileDrop } from "@/lib/use-file-drop";
+import { IMAGE_TYPES } from "@/lib/files/files";
+import { getFiles } from "@/lib/files/transferred-files";
+import { toFileBlock, uploadFile, UploadError } from "@/lib/files/upload-file";
 
 /** Brings files into the text that are chosen, dropped or pasted. */
 export function FileUploads({

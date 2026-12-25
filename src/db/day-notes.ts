@@ -3,7 +3,7 @@ import { and, between, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { changeTree, getNextPosition } from "@/db/pages";
 import { pages } from "@/db/schema";
-import { getDayNoteTitle, type DayNote } from "@/lib/day-note";
+import { getDayNoteTitle, type DayNote } from "@/lib/pages/day-note";
 
 const EXCERPT_LENGTH = 200;
 

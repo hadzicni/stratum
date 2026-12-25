@@ -1,6 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
 
-import type { FoundTask } from "@/app/api/search/route";
 import { listPageTasks } from "@/db/page-tasks";
 import {
   getPage,
@@ -10,16 +9,16 @@ import {
 } from "@/db/pages";
 import type { Page, Task } from "@/db/schema";
 import { listTasks } from "@/db/tasks";
+import { getUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
 import { getBeginning } from "@/lib/editor/beginning";
 import {
   getLinkedPageIds,
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
-import { getToday } from "@/lib/request-date";
-import { getUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
-import { toFoundTask } from "@/lib/to-found-task";
+import { isId } from "@/lib/id";
+import { toFoundTask, type FoundTask } from "@/lib/tasks/to-found-task";
 
 /** A task in the text of a preview, found by its block. */
 export type PreviewTask = Pick<

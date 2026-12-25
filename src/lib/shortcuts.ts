@@ -1,4 +1,4 @@
-import { MAX_STATUSES } from "@/lib/board";
+import { MAX_STATUSES } from "@/lib/tasks/board";
 
 /** The letters after "g", and the views they open. "p" opens the last page. */
 export const VIEW_KEYS = [

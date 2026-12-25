@@ -20,8 +20,8 @@ import { HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isImageWidth } from "@/lib/editor/file-blocks";
 import { isSafeLink } from "@/lib/editor/links";
 import { fromAlert } from "@/lib/markdown/alerts";
-import { findPageIcon } from "@/lib/page-icons";
-import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/page-input";
+import { findPageIcon } from "@/lib/pages/page-icons";
+import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/pages/page-input";
 
 export type ImportedPage = {
   title: string;

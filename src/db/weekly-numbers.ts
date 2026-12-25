@@ -2,7 +2,7 @@ import { gt, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { user, weeklyNumbers } from "@/db/schema";
-import { addDays, getWeek } from "@/lib/week";
+import { addDays, getWeek } from "@/lib/dates/week";
 
 const thisWeek = sql`date_trunc('week', now() at time zone 'utc')::date`;
 

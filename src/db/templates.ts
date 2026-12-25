@@ -21,7 +21,7 @@ import {
   isEmptyContent,
   toTemplateContent,
   type Template,
-} from "@/lib/templates";
+} from "@/lib/pages/templates";
 
 const visibleTo = (userId: string) =>
   and(eq(templates.userId, userId), isNull(templates.deletedAt));

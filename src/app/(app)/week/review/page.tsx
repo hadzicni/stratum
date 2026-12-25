@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingTasks } from "@/components/loading";
-import { ReviewView } from "@/components/review-view";
+import { ReviewView } from "@/components/calendar/review-view";
+import { LoadingTasks } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Review · Stratum" };
 

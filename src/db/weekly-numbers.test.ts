@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
-import { addDays } from "@/lib/week";
+import { addDays } from "@/lib/dates/week";
 
 import { getDb } from "./index";
 import { user, weeklyNumbers } from "./schema";

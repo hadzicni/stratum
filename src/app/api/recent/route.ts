@@ -1,6 +1,6 @@
 import { listRecent, saveRecent } from "@/db/recent";
+import { getUser } from "@/lib/auth/session";
 import { parseRecentItem } from "@/lib/recent-item";
-import { getUser } from "@/lib/session";
 
 export type RecentResponse = { recent: string[] };
 

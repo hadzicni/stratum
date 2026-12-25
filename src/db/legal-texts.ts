@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { logAdminAction } from "@/db/admin-log";
 import { legalTexts } from "@/db/schema";
-import { isLegalKind, type LegalKind } from "@/lib/legal";
+import { isLegalKind, type LegalKind } from "@/lib/legal/legal";
 
 export async function getLegalText(
   kind: LegalKind,

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { TaskInput } from "@/lib/task-input";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 import { findPossibleBlockers } from "./dependencies";
 import { getDb } from "./index";

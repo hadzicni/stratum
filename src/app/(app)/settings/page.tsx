@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingSettings } from "@/components/loading";
-import { SettingsView } from "@/components/settings-view";
-import { ViewTitle } from "@/components/view-title";
+import { SettingsView } from "@/components/settings/settings-view";
+import { LoadingSettings } from "@/components/shared/loading";
+import { ViewTitle } from "@/components/shared/view-title";
 
 export const metadata: Metadata = { title: "Settings · Stratum" };
 

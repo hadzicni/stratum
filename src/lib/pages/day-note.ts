@@ -1,0 +1,15 @@
+import { formatFullDate, formatLongDate } from "@/lib/dates/due-date";
+
+/** The page of a day, as the week and the month show it. */
+export type DayNote = {
+  id: string;
+  day: string;
+  /** The start of its text, which is empty if it only has tasks. */
+  excerpt: string;
+};
+
+/** Names the page of a day, such as "24 December 2026". */
+export const getDayNoteTitle = formatFullDate;
+
+export const getDayNoteLabel = (day: string): string =>
+  `Note of ${formatLongDate(day)}`;

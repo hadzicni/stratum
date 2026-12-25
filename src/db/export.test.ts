@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from "fflate";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
-import { toArchiveResponse } from "@/lib/archive-response";
+import { toArchiveResponse } from "@/lib/files/archive-response";
 import { createArchive } from "@/lib/markdown/archive";
 
 import { saveBirthDate } from "./account";

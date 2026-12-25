@@ -7,15 +7,15 @@ import {
   applyTemplateAction,
   deleteTemplateAction,
   restoreTemplateAction,
-} from "@/app/page-actions";
+} from "@/actions/pages";
 import { PageContent } from "@/components/editor/page-content";
-import { PageIcon } from "@/components/page-icon";
+import { PageIcon } from "@/components/pages/page-icon";
+import { useOfferUndo } from "@/components/shared/undo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useOfferUndo } from "@/components/undo";
-import { getPageTitle } from "@/lib/page-tree";
-import { BUILT_IN_TEMPLATES, type Template } from "@/lib/templates";
-import { useServerChange } from "@/lib/use-server-change";
+import { useServerChange } from "@/hooks/use-server-change";
+import { getPageTitle } from "@/lib/pages/page-tree";
+import { BUILT_IN_TEMPLATES, type Template } from "@/lib/pages/templates";
 
 /** Lets the user choose what an empty page starts with. */
 export function TemplateDialog({

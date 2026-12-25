@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 import { getDb } from "@/db";
-import { describeDatabase } from "@/lib/start-info";
+import { describeDatabase } from "@/lib/server/start-info";
 
 /** How many migrations the database has, which is none before the first one. */
 async function countMigrations(): Promise<number> {

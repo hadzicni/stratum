@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { CheckIcon } from "lucide-react";
 
+import { getBrowserTimeZone } from "@/hooks/use-browser-today";
 import type { AutosaveStatus } from "@/lib/autosave";
-import { useLastSave } from "@/lib/page-changes";
-import { formatTime } from "@/lib/today";
-import { getBrowserTimeZone } from "@/lib/use-browser-today";
+import { formatTime } from "@/lib/dates/today";
+import { useLastSave } from "@/lib/pages/page-changes";
 import { cn } from "@/lib/utils";
 
 const SHOWN_FOR_MS = 4_000;

@@ -9,7 +9,7 @@ import {
   MAX_STATUSES,
   type Column,
   type ColumnId,
-} from "@/lib/board";
+} from "@/lib/tasks/board";
 
 type Db = ReturnType<typeof getDb>;
 

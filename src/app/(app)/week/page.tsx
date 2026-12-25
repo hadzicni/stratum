@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingWeek } from "@/components/loading";
-import { WeekView } from "@/components/week-view";
+import { WeekView } from "@/components/calendar/week-view";
+import { LoadingWeek } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Week · Stratum" };
 

@@ -25,12 +25,12 @@ import { getVersion, isWorthKeeping, keepVersion } from "@/db/page-versions";
 import { pages, user, type Page } from "@/db/schema";
 import { freePage, visiblePage, visiblePages } from "@/db/visible-pages";
 import { projectOfPage } from "@/db/visible-projects";
-import { parsePageContent, type PageContent } from "@/lib/editor/content";
 import {
   getLinkedPageIds,
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
+import { parsePageContent, type PageContent } from "@/lib/editor/content";
 import { toLikePattern } from "@/lib/search";
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];

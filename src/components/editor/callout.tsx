@@ -3,7 +3,7 @@
 import { ReactRenderer } from "@tiptap/react";
 
 import { Callout } from "@/lib/editor/extensions";
-import { findPageIcon } from "@/lib/page-icons";
+import { findPageIcon } from "@/lib/pages/page-icons";
 
 export function CalloutIcon({ icon }: { icon: string }) {
   const option = findPageIcon(icon);

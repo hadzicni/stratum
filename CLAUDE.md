@@ -41,13 +41,19 @@ build, before finishing a change. CI runs the same checks.
 
 ## Structure
 
-- `src/app`: routes, layouts and global styles
+- `src/app`: only routes, layouts and global styles
+- `src/actions`: the Server Actions, one file for each part of the app
 - `src/components/ui`: shadcn/ui components, added with
   `pnpm dlx shadcn@latest add <component>`
-- `src/components`: app components
+- `src/components`: app components, in a folder for the part of the app they belong to, such as
+  `board` or `calendar`. What several parts use is in `shared`, and the frame around every view
+  in `layout`
 - `src/components/editor`: the block editor
-- `src/lib`: shared utilities
+- `src/hooks`: hooks that several components use, one in each `use-*.ts`
+- `src/lib`: everything without an interface of its own, in the same kind of folders. What belongs
+  to no part is directly in it
 - `src/lib/editor`: the blocks of a page, their rules and the server-side check
+- `src/lib/server`: what runs next to the requests, such as the log
 - `src/db`: schema, database client and queries
 - `docs/guide.md`: what the user can do, in detail; keep it up to date. `README.md` only
   introduces the app, with the pictures in `docs/images`
@@ -154,7 +160,7 @@ month shows the same strips with all of their days, and the year each day as a t
 ## Conventions
 
 - Everything is in English: UI text, code, comments, docs and commit messages.
-- Import from `src/` with the `@/*` alias.
+- Import from `src/` with the `@/*` alias. A test is next to its file and may use `./`.
 - Use Server Components by default; add `"use client"` only where needed.
 - Style with theme tokens such as `bg-background` and `text-muted-foreground`,
   not hard-coded colors, so both themes keep working.
@@ -173,7 +179,7 @@ month shows the same strips with all of their days, and the year each day as a t
   in the queries (`dueOrder`) as in `applyMoves()`. A task is overdue by its day, never by
   its time, and without a date it has no time.
 - `tasks.priority` is a number from 0 for none to 3 for high, with its names in
-  `src/lib/priority.ts`. It sorts a day after the time, but never the board (`boardOrder`).
+  `src/lib/tasks/priority.ts`. It sorts a day after the time, but never the board (`boardOrder`).
 - `/` only leads to the view the user starts with, in `src/proxy.ts`. Link to the board
   with `/board`.
 - What belongs to the user is in `/profile`, and what belongs to the device in `/settings`.
@@ -185,7 +191,7 @@ month shows the same strips with all of their days, and the year each day as a t
 - A date is picked from the calendar (`DatePopoverContent`), never typed. In the text of
   a new task it is only text, while `#` finds a list and `!` a priority (`parseTaskTags()`).
 - Write dates and times for everyone, such as "24 Dec 2026" and "19:16", with the functions in
-  `src/lib/due-date.ts` and `formatTime()`. Never put a date together from numbers only.
+  `src/lib/dates/due-date.ts` and `formatTime()`. Never put a date together from numbers only.
 - Due dates are calendar dates without a time zone. Derive "today" from the
   user's time zone with `getToday()`, never from the server's.
 - Call `await io()` before reading the current time in a Server Component. The
@@ -236,7 +242,7 @@ month shows the same strips with all of their days, and the year each day as a t
   `CalloutWithView` draws it. In Markdown, it is `icon` above the title, and the word at the
   start of a callout (`toAlert()`).
 - A list has an icon of the same `PAGE_ICONS`; show it with `ListIcon` from
-  `@/components/list-icon`. `listLists()` returns the lists in the user's own order, which
+  `@/components/lists/list-icon`. `listLists()` returns the lists in the user's own order, which
   every menu keeps.
 - Changes to the page tree lock the user's row first, so two moves at once cannot
   create a loop. Save text with `useAutosave()`, and pass what the user started
@@ -296,7 +302,7 @@ month shows the same strips with all of their days, and the year each day as a t
   The text of a page only has its tasks as to-dos, which `placeTasks()` finds by their line
   (`toTaskLine()`).
 - `mapContent()` changes the blocks of a page one by one, for copies and templates. A
-  template (`src/lib/templates.ts`) has tasks without an ID, which are only text.
+  template (`src/lib/pages/templates.ts`) has tasks without an ID, which are only text.
 - A table is changed only by the pure functions in `src/lib/editor/table.ts`, which say
   where each cell came from, so that `applyTableChange()` can let it slide. A cell only
   has text: an input rule that adds a block must check `isInTable()`.
@@ -339,7 +345,7 @@ month shows the same strips with all of their days, and the year each day as a t
   `restoreTasksAction()` puts back. `SelectionBar` offers it for the selected cards.
 - Move tasks to another date with `useMoveTasks()`, which offers to undo it and keeps
   the series of a repeating task. `updateTask()` starts a new one.
-- How a task repeats is one text such as `weekly:2:1,4`, described in `src/lib/repeat.ts`.
+- How a task repeats is one text such as `weekly:2:1,4`, described in `src/lib/dates/repeat.ts`.
   Read it with `readRepeat()` and write it with `toRepeat()`, which has one text for each
   rule. A date that the rule allows comes from `getFirstDate()`.
 - A row that has the focus gives it to the next one when it leaves (`useKeptFocus()`, and
