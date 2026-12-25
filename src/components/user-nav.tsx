@@ -83,7 +83,7 @@ export function UserLinks({
           aria-current={pathname === "/settings" ? "page" : undefined}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon-sm" }),
-            "aria-[current=page]:bg-card aria-[current=page]:text-foreground",
+            "transition-none aria-[current=page]:bg-card aria-[current=page]:text-foreground",
           )}
         >
           <SettingsIcon />

@@ -133,6 +133,8 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
             )}
           />
         );
+        // Its favorite has the mark already.
+        const marked = page.id === currentId && !page.favoritedAt;
         const drop = drag.drop?.id === page.id ? drag.drop.place : undefined;
         return (
           <Collapsible.Root
@@ -184,6 +186,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
               {page.isFolder ? (
                 <SidebarFolder
                   current={page.id === currentId}
+                  marked={marked}
                   icon={
                     <PageIcon
                       icon={page.icon}
@@ -200,6 +203,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 <SidebarLink
                   href={`/pages/${page.id}`}
                   current={page.id === currentId}
+                  marked={marked}
                   icon={<PageIcon icon={page.icon} className="-ml-0.5" />}
                   draggable={false}
                   className={itemClass}
@@ -274,7 +278,6 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 <SidebarLink
                   href={`/pages/${page.id}`}
                   current={page.id === currentId}
-                  mark="current-favorite"
                   icon={
                     <PageIcon
                       icon={page.icon}

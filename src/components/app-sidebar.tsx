@@ -2,9 +2,9 @@ import { Suspense } from "react";
 
 import { LoadingNav } from "@/components/loading";
 import { Wordmark } from "@/components/logo";
-import { SidebarBody } from "@/components/sidebar-body";
 import {
   Sidebar,
+  SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarTrigger,
@@ -31,7 +31,7 @@ export function AppSidebar() {
         </div>
         <SidebarTrigger />
       </SidebarHeader>
-      <SidebarBody>
+      <SidebarContent>
         <Suspense fallback={<ViewLinks />}>
           <ViewNav>
             <Suspense>
@@ -45,7 +45,7 @@ export function AppSidebar() {
         <Suspense fallback={<LoadingNav title="Lists" />}>
           <UserLists />
         </Suspense>
-      </SidebarBody>
+      </SidebarContent>
       <SidebarFooter>
         <Suspense fallback={<UserLinks />}>
           <UserMenu />

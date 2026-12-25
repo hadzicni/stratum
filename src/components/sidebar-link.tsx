@@ -5,22 +5,19 @@ import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { ViewLink } from "@/components/view-link";
 import { cn } from "@/lib/utils";
 
-const CurrentMark = ({ name }: { name: string }) => (
-  <span
-    aria-hidden="true"
-    data-glide={name}
-    className="absolute inset-0 -z-10 rounded-lg bg-card"
-  />
-);
+/** Only its name stands out. */
+const unmarkedClass = "aria-[current=page]:not-hover:bg-transparent";
 
 /** Looks like a link next to it, but folds what is below it. */
 export const SidebarFolder = ({
   current,
+  marked = current,
   icon,
   className,
   children,
 }: {
   current: boolean;
+  marked?: boolean;
   icon: ReactNode;
   className?: string;
   children: ReactNode;
@@ -29,9 +26,12 @@ export const SidebarFolder = ({
     // Firefox does not let a button start dragging what is around it.
     render={<Collapsible.Trigger nativeButton={false} render={<div />} />}
     isActive={current}
-    className={cn("select-none", className)}
+    className={cn(
+      "select-none",
+      current && !marked && unmarkedClass,
+      className,
+    )}
   >
-    {current && <CurrentMark name="current" />}
     {icon}
     <span className="truncate">{children}</span>
   </SidebarMenuButton>
@@ -40,19 +40,19 @@ export const SidebarFolder = ({
 /** A link in the sidebar that is marked while its page is open. */
 export function SidebarLink({
   current,
+  marked = current,
   icon,
   hint,
-  mark = "current",
   tooltip,
   className,
   children,
   ...props
 }: Omit<ComponentProps<typeof ViewLink>, "children" | "className"> & {
   current: boolean;
+  /** Unset where another link to the same page is marked already. */
+  marked?: boolean;
   icon?: ReactNode;
   hint?: ReactNode;
-  /** The name of the mark that glides here. Two at once need different ones. */
-  mark?: string;
   /** For what stays in the sidebar while it is collapsed. */
   tooltip?: string;
   className?: string;
@@ -63,9 +63,8 @@ export function SidebarLink({
       render={<ViewLink {...props} />}
       isActive={current}
       tooltip={tooltip}
-      className={className}
+      className={cn(current && !marked && unmarkedClass, className)}
     >
-      {current && <CurrentMark name={mark} />}
       {icon}
       <span className="truncate">{children}</span>
       {hint}
