@@ -1,5 +1,10 @@
 export type ReleaseSection = { title: string; changes: string[] };
-export type Release = { version: string; sections: ReleaseSection[] };
+export type Release = {
+  version: string;
+  /** The day it was released, such as "2026-12-24". */
+  date?: string;
+  sections: ReleaseSection[];
+};
 
 /** What the sections of the changelog are called in the app. */
 const TITLES: Record<string, string> = {
@@ -30,6 +35,16 @@ export function parseChangelog(
   }
   return sections.filter(({ changes }) => changes.length > 0);
 }
+
+/** Finds the day on which a version was released. */
+export const findReleaseDate = (
+  changelog: string,
+  version: string,
+): string | undefined =>
+  changelog
+    .split("\n")
+    .find((line) => /^## \[?([^\]\s]+)/.exec(line)?.[1] === version)
+    ?.match(/\((\d{4}-\d{2}-\d{2})\)\s*$/)?.[1];
 
 /** Leaves out the scope and the links to the pull request and the commit. */
 function toSentence(change: string): string {
