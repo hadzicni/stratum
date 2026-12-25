@@ -13,11 +13,11 @@ import { XIcon } from "lucide-react";
 
 import { saveSeenReleaseAction } from "@/actions/account";
 import type { SeenReleaseResponse } from "@/app/api/release/seen/route";
+import { ReleaseNotes } from "@/components/layout/release-notes";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { getNotice, summarize, type Notice, type Release } from "@/lib/release";
-import { getReleaseHref } from "@/lib/repository";
 
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 
@@ -197,46 +197,12 @@ export function WhatsNew({ version }: { version: string }) {
       >
         <DialogContent
           title={`What’s new in ${release?.version ?? version}`}
-          className="sm:max-w-lg"
+          titleHidden
+          className="sm:max-w-xl"
         >
           <ReleaseNotes release={release ?? { version, sections: [] }} />
         </DialogContent>
       </Dialog>
     </>
-  );
-}
-
-function ReleaseNotes({ release }: { release: Release }) {
-  return (
-    <div
-      // Can be scrolled by keyboard.
-      tabIndex={0}
-      role="group"
-      aria-label="Changes"
-      className="-mx-5 -mb-5 min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 outline-none"
-    >
-      {release.sections.map(({ title, changes }) => (
-        <section key={title} className="mb-6">
-          <h3 className="mb-1.5 text-sm font-medium text-muted-foreground">
-            {title}
-          </h3>
-          <ul>
-            {changes.map((change) => (
-              <li key={change} className="py-1.5">
-                {change}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <a
-        href={getReleaseHref(release.version)}
-        target="_blank"
-        rel="noreferrer"
-        className="rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-      >
-        Release notes on GitHub
-      </a>
-    </div>
   );
 }

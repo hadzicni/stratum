@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { getNotice, isNewer, parseChangelog, summarize } from "@/lib/release";
+import {
+  findReleaseDate,
+  getNotice,
+  isNewer,
+  parseChangelog,
+  summarize,
+} from "@/lib/release";
 import { version } from "@/lib/repository";
 
 const CHANGELOG = `# Changelog
@@ -55,6 +61,17 @@ describe("parseChangelog", () => {
     );
     expect(sections).not.toEqual([]);
     expect(JSON.stringify(sections)).not.toContain("](");
+  });
+});
+
+describe("findReleaseDate", () => {
+  it("reads the day after the version, with or without a link", () => {
+    expect(findReleaseDate(CHANGELOG, "0.8.0")).toBe("2026-12-28");
+    expect(findReleaseDate(CHANGELOG, "0.1.0")).toBe("2026-12-23");
+  });
+
+  it("returns nothing for an unknown version", () => {
+    expect(findReleaseDate(CHANGELOG, "0.8")).toBeUndefined();
   });
 });
 
