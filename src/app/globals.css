@@ -21,7 +21,7 @@
  */
 @theme inline {
   --font-sans: var(--font-sans);
-  --font-date: var(--font-date);
+  --font-title: var(--font-title);
   --color-day: var(--day, var(--primary));
   --color-day-tint: var(--day-tint);
   --color-day-line: var(--day-line);
@@ -74,9 +74,12 @@
   --text-base--line-height: 1.5;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.35;
-  --text-title: clamp(1.75rem, 1.6rem + 0.75vw, 2.125rem);
+  --text-title: clamp(2rem, 1.75rem + 1.1vw, 2.625rem);
   --text-title--line-height: 1.1;
-  --text-title--letter-spacing: -0.03em;
+  --text-title--letter-spacing: -0.022em;
+  /* Finer than usual, which is enough next to the size and the color. */
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
 }
 
 /*
@@ -487,20 +490,19 @@
   }
   /* The number of a day in the week. It grows when the day opens. */
   .date-number {
-    font: 600 1.625rem / 1 var(--font-date);
-    font-stretch: 80%;
+    font: 500 1.75rem / 1 var(--font-title);
     color: var(--day);
     [data-open] > h2 & {
+      margin-top: 0.12em;
       margin-left: -0.04em;
       font-size: clamp(5.5rem, 3.5rem + 5vw, 8rem);
-      font-stretch: 112%;
+      font-weight: 400;
       line-height: 0.85;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.045em;
     }
     @media (width >= 64rem) {
       transition:
         font-size var(--transition-duration-travel) var(--ease-settle),
-        font-stretch var(--transition-duration-travel) var(--ease-settle),
         font-weight var(--transition-duration-travel) var(--ease-settle);
     }
   }
@@ -757,8 +759,9 @@
     }
 
     & [data-heading] {
-      font-weight: 650;
-      letter-spacing: -0.018em;
+      font-family: var(--font-title);
+      font-weight: 450;
+      letter-spacing: -0.015em;
       line-height: 1.25;
       scroll-margin-top: 3rem;
       /* What it introduces lies closer to it than what came before. */
@@ -767,19 +770,19 @@
       }
     }
     & [data-heading="1"] {
-      font-size: 1.625rem;
+      font-size: 1.875rem;
       &:not(:first-child) {
         margin-top: 2.75rem;
       }
     }
     & [data-heading="2"] {
-      font-size: 1.3125rem;
+      font-size: 1.5rem;
       &:not(:first-child) {
         margin-top: 2.25rem;
       }
     }
     & [data-heading="3"] {
-      font-size: 1.125rem;
+      font-size: 1.25rem;
       &:not(:first-child) {
         margin-top: 1.625rem;
       }
@@ -907,8 +910,8 @@
         position: absolute;
         top: -0.02em;
         left: -0.04em;
+        font-family: var(--font-title);
         font-size: 2.875rem;
-        font-weight: 600;
         line-height: 1;
         color: color-mix(in oklab, var(--foreground) 28%, transparent);
       }
@@ -935,13 +938,13 @@
           center / contain no-repeat;
       }
       &:has(+ * > [data-heading="1"]:first-child) {
-        --line: 2.03125rem;
+        --line: 2.34375rem;
       }
       &:has(+ * > [data-heading="2"]:first-child) {
-        --line: 1.640625rem;
+        --line: 1.875rem;
       }
       &:has(+ * > [data-heading="3"]:first-child) {
-        --line: 1.40625rem;
+        --line: 1.5625rem;
       }
     }
     & [data-toggle][data-open] {
@@ -966,7 +969,7 @@
         }
       }
       & > [data-heading]:first-child {
-        font-weight: 650;
+        font-weight: 450;
       }
     }
 

@@ -90,7 +90,7 @@ export function Review({
   return (
     <div ref={root}>
       <header className="mb-8 flex items-center gap-1">
-        <h1 className="mr-auto min-w-0 text-title font-bold wrap-anywhere">
+        <h1 className="mr-auto min-w-0 font-title text-title wrap-anywhere">
           {getWeekTitle(week, today)}
         </h1>
         <ViewLink

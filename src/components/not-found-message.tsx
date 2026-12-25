@@ -15,7 +15,7 @@ export function NotFoundMessage({
   return (
     <div className="flex flex-col items-start gap-4">
       <Drawing name="missing" className="-ml-3.5" />
-      <h1 className="text-title font-bold">{title}</h1>
+      <h1 className="font-title text-title">{title}</h1>
       <p className="max-w-md text-muted-foreground">{children}</p>
       <ViewLink href="/board" className={buttonVariants()}>
         Go to your board

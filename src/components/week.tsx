@@ -174,7 +174,7 @@ export function Week({
         >
           <ChevronRightIcon />
         </WeekLink>
-        <h1 className="mr-2 ml-1 truncate text-lg font-semibold tracking-tight">
+        <h1 className="mr-2 ml-1 truncate font-title text-2xl tracking-tight">
           {getWeekTitle(dates, today)}
         </h1>
         {openDate !== today && (

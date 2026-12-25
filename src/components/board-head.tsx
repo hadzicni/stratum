@@ -90,7 +90,7 @@ export function TodayHead({
         {day}
       </span>
       <div className="mr-auto min-w-0">
-        <h1 className="truncate text-lg font-semibold tracking-tight">
+        <h1 className="truncate font-title text-2xl tracking-tight">
           <span className="sr-only">Board, {formatLongDate(today)}</span>
           <span aria-hidden="true">
             {weekday}

@@ -70,7 +70,7 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
         placeholder={UNTITLED}
         rows={1}
         maxLength={MAX_PAGE_TITLE_LENGTH}
-        className="block field-sizing-content w-full resize-none [scrollbar-width:none] bg-transparent text-title font-bold wrap-anywhere outline-none placeholder:text-muted-foreground/60"
+        className="block field-sizing-content w-full resize-none [scrollbar-width:none] bg-transparent font-title text-title wrap-anywhere outline-none placeholder:text-muted-foreground/60"
         defaultValue={title}
         onChange={(event) => {
           autosave.push(event.currentTarget.value);

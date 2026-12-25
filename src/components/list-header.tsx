@@ -89,7 +89,7 @@ export function ListHeader({
               />
             </PopoverContent>
           </Popover>
-          <h1 className="truncate text-lg font-semibold tracking-tight">
+          <h1 className="truncate font-title text-2xl tracking-tight">
             {name}
           </h1>
           <Menu>

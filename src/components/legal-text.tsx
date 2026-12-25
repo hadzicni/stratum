@@ -20,7 +20,7 @@ export async function LegalText({ kind }: { kind: LegalKind }) {
   }
   return (
     <>
-      <h1 className="text-title font-bold">{LEGAL_TEXTS[kind].title}</h1>
+      <h1 className="font-title text-title">{LEGAL_TEXTS[kind].title}</h1>
       <p className="mt-2 mb-8 text-sm text-muted-foreground">
         Last changed on{" "}
         {formatShortDate(toDateString(found.publishedAt, timeZone), today)}

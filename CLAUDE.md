@@ -100,8 +100,11 @@ with all of their days.
   be closed when the user comes back closes in the cleanup of an effect, as `Dialog` does.
 - Tasks have round checkboxes, plain to-dos in a page square ones. `DayGroup`
   puts tasks next to their date as in an agenda.
-- Schibsted Grotesk is the typeface. Anybody is only for the large numbers of
-  days (`date-number`). Use the text sizes of the theme.
+- It should feel elegant: fine weights, room around things, and only the day of today is
+  loud. `font-semibold` and `font-bold` are finer than usual, set once in `globals.css`.
+- Newsreader is for titles (`font-title`), headings in a page and the numbers of days
+  (`date-number`), always in a light weight. Everything else, also tasks and what is to
+  click, is Hanken Grotesk. Use the text sizes of the theme.
 - Everything works at a width of 320 px, by keyboard, and in both themes.
 - Text never fades with `opacity`, which makes it too faint to read. What steps back, such as
   a day that is over, is `font-normal` or `text-muted-foreground`.

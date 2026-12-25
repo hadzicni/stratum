@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-title font-bold">Sign in</h1>
+      <h1 className="font-title text-title">Sign in</h1>
       <LoginForm />
       <Suspense>
         <RegisterLink />
