@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type Ref } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronRightIcon } from "lucide-react";
 
@@ -9,10 +9,12 @@ import { useFoldedGroup, type FoldingGroup } from "@/hooks/use-folded-group";
 
 /** A group of the sidebar that folds, and leaves while only the icons are there. */
 export function SidebarSection({
+  ref,
   title,
   action,
   children,
 }: {
+  ref?: Ref<HTMLElement>;
   title: FoldingGroup;
   action?: ReactNode;
   children: ReactNode;
@@ -24,6 +26,7 @@ export function SidebarSection({
 
   return (
     <Collapsible.Root
+      ref={ref as Ref<HTMLDivElement>}
       open={!folded}
       onOpenChange={(open) => {
         setUnfolds(true);
@@ -33,6 +36,7 @@ export function SidebarSection({
         <SidebarGroup
           aria-labelledby={id}
           data-group={sentGroup}
+          data-glide={`group-${title}`}
           className="collapsed:hidden"
         />
       }

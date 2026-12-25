@@ -28,6 +28,7 @@ import {
   getNextMonday,
   getWeekday,
 } from "@/lib/dates/week";
+import { getTiming } from "@/lib/motion/motion";
 import { cn } from "@/lib/utils";
 
 // The dates that parseDueDate() accepts.
@@ -47,12 +48,29 @@ function loadCalendar(): Promise<Calendar> {
   return loading;
 }
 
+/** Lets the days of another month come in from its side, once they are there. */
+function slideDays(calendar: HTMLElement, side: 1 | -1) {
+  const timing = getTiming("calm");
+  if (timing) {
+    requestAnimationFrame(() =>
+      calendar
+        .querySelector("tbody")
+        ?.animate(
+          { opacity: [0, 1], translate: [`${side}rem 0`, "0 0"] },
+          timing,
+        ),
+    );
+  }
+}
+
 /** The calendar, which leaves its room empty in the rare case that it still loads. */
 function LazyCalendar(props: ComponentProps<Calendar>) {
   const [Calendar, setCalendar] = useState<Calendar | undefined>(
     () => loadedCalendar,
   );
   const [late] = useState(!Calendar);
+  const calendar = useRef<HTMLDivElement>(null);
+  const month = useRef(props.defaultMonth ?? props.today ?? new Date());
 
   useEffect(() => {
     if (!Calendar) {
@@ -64,7 +82,16 @@ function LazyCalendar(props: ComponentProps<Calendar>) {
   }, [Calendar]);
 
   return Calendar ? (
-    <Calendar {...props} autoFocus={late} />
+    <div ref={calendar}>
+      <Calendar
+        {...props}
+        autoFocus={late}
+        onMonthChange={(next) => {
+          slideDays(calendar.current!, next > month.current ? 1 : -1);
+          month.current = next;
+        }}
+      />
+    </div>
   ) : (
     <div className="h-72 w-63" />
   );

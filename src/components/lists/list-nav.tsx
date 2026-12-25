@@ -115,7 +115,11 @@ export function ListNav({ lists: savedLists }: { lists: List[] }) {
         <p role="status" className="sr-only">
           {moved}
         </p>
-        <Glide within={root} selector="[data-glide^=list-]">
+        <Glide
+          within={root}
+          // With the group, since what is in something new only comes along with it.
+          selector="[data-glide=group-Lists], [data-glide^=list-]"
+        >
           <SidebarMenu ref={root}>
             {shown.map(({ id, name, icon }) => (
               <SidebarMenuItem
