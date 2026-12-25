@@ -90,7 +90,8 @@ month shows the same strips with all of their days, and the year each day as a t
   date and never wraps. In "Done", each is only a line. A status has no color.
 - A priority shows as a pile of one to three layers (`PriorityMark`), never as a color.
 - In the week, the strips of days that are over are grey, and those to come have a pale tint
-  (`bg-day-pale`). Where they are wide enough, they show the titles of the tasks.
+  (`bg-day-pale`). Where they are wide enough, they show the titles of the tasks. Below `lg`, they
+  lie on each other, and those that are over share a row, so that today is close to the top.
 - Every wide view starts with the same head (`viewHeadClass`, `ViewTools`), so that its title
   is always at the same place.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
