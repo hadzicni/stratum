@@ -43,7 +43,7 @@ certificate provider. The host must match `BETTER_AUTH_URL`.
    until then, that could be anyone who knows the address.
 
 Registration closes by itself after the first account. The shield at the bottom of the sidebar
-leads to the admin view, which can open it for others.
+leads to the admin view, which can add accounts or open it for others.
 
 ## 5. Set up backups
 

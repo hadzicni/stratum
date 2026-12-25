@@ -171,6 +171,11 @@ with all of their days.
 - Call `requireAdmin()` instead for whatever belongs to the admin view (`/admin`), also in its
   Server Actions. The first user becomes an admin (`makeFirstAdmin()`), and the only one can never
   leave others behind. An admin never sees what someone wrote.
+- `src/db/accounts.ts` is the only place that reads and changes the accounts of others. Every change
+  goes through `changeAccount()`, which refuses the admin's own account, so that an admin is always
+  left. What could take an account over also asks for the admin's password and is a route in
+  `adminRoutes()`, which is rate limited. The rest is in Server Actions.
+- A blocked user (`user.blockedAt`) has no sessions, and gets no new one in the hook of `getAuth()`.
 - What an admin decides for everyone is in `server_settings`, not in environment variables, such as
   whether registration is open (`isSignUpOpen()`).
 - `editedAt` says when a page or task was last edited (`HistoryLines`). Set it with whatever
