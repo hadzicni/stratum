@@ -105,7 +105,10 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             className="pointer-events-auto flex max-w-full animate-in items-center gap-3 rounded-xl bg-foreground py-1.5 pr-1.5 pl-4 text-sm text-background shadow-raised duration-calm ease-settle zoom-in-95 fade-in slide-in-from-bottom-4 data-leaving:pointer-events-none data-leaving:animate-out data-leaving:duration-quick data-leaving:fill-mode-forwards data-leaving:zoom-out-95 data-leaving:fade-out data-leaving:slide-out-to-bottom-2"
             onAnimationEnd={(event) => {
               if (leaving && event.target === event.currentTarget) {
-                setState(({ count }) => ({ count }));
+                // The next message may have come in just now.
+                setState((state) =>
+                  state.count === count ? { count } : state,
+                );
               }
             }}
             onPointerEnter={() => setPaused(true)}
