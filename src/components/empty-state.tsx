@@ -15,7 +15,7 @@ export function EmptyState({
   return (
     <section>
       <Drawing name={drawing} className="-ml-3.5" />
-      <h2 className="mt-4 text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="mt-4 font-title text-2xl tracking-tight">{title}</h2>
       <p className="mt-1 max-w-sm text-muted-foreground">{children}</p>
     </section>
   );

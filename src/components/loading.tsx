@@ -36,7 +36,7 @@ export function LoadingBoard() {
       <span className="sr-only">Loading board…</span>
       <div
         aria-hidden="true"
-        className="mb-3 ml-1 flex h-12 flex-col justify-center gap-2 md:mb-2.5"
+        className="mb-3 ml-1 flex h-13 flex-col justify-center gap-2 md:mb-2.5"
       >
         <Bar className="w-40" />
         <Bar className="h-3 w-28" />

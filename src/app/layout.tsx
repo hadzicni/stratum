@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Schibsted_Grotesk } from "next/font/google";
+import { Hanken_Grotesk, Newsreader } from "next/font/google";
 
 import { ThemeColor } from "@/components/theme-color";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -8,16 +8,16 @@ import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
-const schibstedGrotesk = Schibsted_Grotesk({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
 });
 
-// Only for the numbers of days, which become wider when a day opens.
-const anybody = Anybody({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-date",
+// For titles and the numbers of days. It is drawn finer the larger it is (`opsz`).
+const newsreader = Newsreader({
+  subsets: ["latin", "latin-ext"],
+  axes: ["opsz"],
+  variable: "--font-title",
 });
 
 export const metadata: Metadata = {
@@ -41,8 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn(
         "font-sans antialiased",
-        schibstedGrotesk.variable,
-        anybody.variable,
+        hankenGrotesk.variable,
+        newsreader.variable,
       )}
       suppressHydrationWarning
     >

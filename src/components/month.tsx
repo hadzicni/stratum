@@ -220,7 +220,7 @@ export function Month({
         >
           <ChevronRightIcon />
         </Link>
-        <h1 className="mr-2 ml-1 truncate text-lg font-semibold tracking-tight">
+        <h1 className="mr-2 ml-1 truncate font-title text-2xl tracking-tight">
           {getMonthTitle(month)}
         </h1>
         {!isCurrentMonth && (

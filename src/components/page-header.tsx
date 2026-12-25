@@ -190,7 +190,7 @@ export function PageHeader({
         )}
         <div className="w-full min-w-0 grow">
           {readOnly ? (
-            <h1 className="text-title font-bold wrap-anywhere">
+            <h1 className="font-title text-title wrap-anywhere">
               {getPageTitle(page)}
             </h1>
           ) : (

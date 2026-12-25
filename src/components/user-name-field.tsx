@@ -100,7 +100,7 @@ const NamePart = (props: ComponentProps<"textarea">) => (
   <textarea
     rows={1}
     maxLength={MAX_USER_NAME_LENGTH}
-    className="block field-sizing-content max-w-full resize-none [scrollbar-width:none] rounded-lg bg-transparent px-1.5 text-title font-bold wrap-anywhere transition-colors outline-none placeholder:text-muted-foreground hover:bg-muted focus:bg-muted"
+    className="block field-sizing-content max-w-full resize-none [scrollbar-width:none] rounded-lg bg-transparent px-1.5 font-title text-title wrap-anywhere transition-colors outline-none placeholder:text-muted-foreground hover:bg-muted focus:bg-muted"
     onKeyDown={(event) => {
       if (event.key === "Enter" && !event.nativeEvent.isComposing) {
         // A name has one line.

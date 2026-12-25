@@ -13,7 +13,7 @@ export default function RegisterPage() {
   return (
     <>
       <div className="space-y-2">
-        <h1 className="text-title font-bold">Create account</h1>
+        <h1 className="font-title text-title">Create account</h1>
         <p className="text-muted-foreground">
           A calm place for your pages and tasks, only for you.
         </p>
