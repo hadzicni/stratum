@@ -1,4 +1,4 @@
-import { and, eq, inArray, max } from "drizzle-orm";
+import { and, eq, inArray, max, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { deleteList } from "@/db/lists";
@@ -35,7 +35,7 @@ export async function importData(
   data: NewImport,
 ): Promise<Pick<ImportedIds, "listIds" | "statusIds">> {
   // It also locks the order of the lists and statuses.
-  return changeTree(userId, async (tx) => {
+  const added = await changeTree(userId, async (tx) => {
     const next = await getNextPosition(tx, userId, null);
     for (const part of inParts(data.pages)) {
       await tx.insert(pages).values(
@@ -99,6 +99,11 @@ export async function importData(
     }
     return { listIds: allLists.added, statusIds: allStatuses.added };
   });
+  // Until it knows how much there is now, PostgreSQL can take minutes to list the tasks.
+  await getDb().execute(
+    sql`analyze ${pages}, ${projects}, ${tasks}, ${taskDependencies}`,
+  );
+  return added;
 }
 
 const toDate = (value: string | null) =>

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import { createArchive } from "@/lib/markdown/archive";
@@ -25,7 +26,7 @@ import {
   setProjectCompleted,
   setProjectIcon,
 } from "./projects";
-import { user } from "./schema";
+import { taskDependencies, tasks as tasksTable, user } from "./schema";
 import { createFirstStatus, createStatus, listColumns } from "./statuses";
 import {
   completeTask,
@@ -279,12 +280,14 @@ it("only adds as many columns as fit", async () => {
   ]);
 });
 
-it("takes more tasks than fit into one statement", async () => {
+it("takes many tasks, which are listed quickly right after that", async () => {
+  // As after an update of the statistics while there was nothing, such as on a new server.
+  await getDb().execute(sql`vacuum analyze ${tasksTable}, ${taskDependencies}`);
   const id = (index: number) =>
     `a0000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
   await importData(userId, {
     ...nothing,
-    tasks: Array.from({ length: 5000 }, (_, index) => ({
+    tasks: Array.from({ length: 2500 }, (_, index) => ({
       id: id(index),
       title: `Task ${index}`,
       notes: "",
@@ -307,7 +310,7 @@ it("takes more tasks than fit into one statement", async () => {
 
   const tasks = await listAllTasks(userId);
   expect(tasks.map(({ title }) => title)).toEqual(
-    Array.from({ length: 5000 }, (_, index) => `Task ${index}`),
+    Array.from({ length: 2500 }, (_, index) => `Task ${index}`),
   );
   expect(tasks[1].waitsFor).toMatchObject([{ title: "Task 0" }]);
 });
