@@ -21,11 +21,7 @@ export type NewPage = {
 
 /** Checks the pages of an import as sent by a browser. Each comes after its parent. */
 export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
-  if (
-    !Array.isArray(value) ||
-    value.length === 0 ||
-    value.length > MAX_IMPORT_PAGES
-  ) {
+  if (!Array.isArray(value) || value.length > MAX_IMPORT_PAGES) {
     return null;
   }
   const pages: NewPage[] = [];
@@ -34,15 +30,9 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
   for (const page of value) {
     // Others are answered in between.
     await new Promise((resolve) => setImmediate(resolve));
-    // A tab from before an update knows no folders.
-    const {
-      id,
-      parentId,
-      isFolder = false,
-      icon,
-      content,
-      ...rest
-    } = Object(page) as Partial<PlannedPage>;
+    const { id, parentId, isFolder, icon, content, ...rest } = Object(
+      page,
+    ) as Partial<PlannedPage>;
     const title = parsePageTitle(rest.title);
     const position = parentId === undefined ? undefined : counts.get(parentId);
     if (

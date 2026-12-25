@@ -62,7 +62,6 @@ const empty = {
   templates: [],
   files: [],
   birthDate: null,
-  timeZone: "Europe/Zurich",
 };
 
 describe("createArchive", () => {
@@ -141,7 +140,7 @@ describe("createArchive", () => {
         icon: "home",
         startDate: null,
         endDate: "2027-02-28",
-        completedOn: "2026-12-25",
+        completedAt: "2026-12-24T23:30:00.000Z",
         notes: "pages/Projects/Move house.md",
       },
     ]);
@@ -150,7 +149,7 @@ describe("createArchive", () => {
       '- [ ] Paint (Move house, in "Projects")\n',
     );
     expect(JSON.parse(files["tasks.json"])[0]).toMatchObject({
-      project: "Move house",
+      project: "pages/Projects/Move house.md",
       page: "pages/Projects/Move house.md",
     });
   });
@@ -172,10 +171,7 @@ describe("createArchive", () => {
       '- [ ] Pack (waits for "Order boxes")\n',
     );
     expect(files["tasks.md"]).toContain("- [x] Rest\n");
-    expect(JSON.parse(files["tasks.json"])[0].waitsFor).toEqual([
-      "Order boxes",
-      "Sign",
-    ]);
+    expect(JSON.parse(files["tasks.json"])[0].waitsFor).toEqual(["b", "c"]);
   });
 
   it("only has the title of a page that is not in it", () => {
@@ -274,6 +270,8 @@ describe("createArchive", () => {
           dueTime: "14:30",
           priority: 3,
           repeat: "weekly",
+          repeatStart: "2026-12-10",
+          blockId: "b",
           listId: "l",
           pageId: "a",
           steps: [{ id: "s", title: "Balcony", done: true }],
@@ -306,25 +304,33 @@ describe("createArchive", () => {
       ].join("\n"),
     );
     expect(JSON.parse(files["tasks.json"])[0]).toEqual({
+      id: "t",
       title: "Water the plants",
-      status: "To do",
+      status: null,
       dueDate: "2026-12-24",
       dueTime: "14:30",
       priority: "high",
       repeat: "weekly",
+      repeatStart: "2026-12-10",
       list: "Home",
       project: null,
       notes: "",
       steps: [{ title: "Balcony", done: true }],
       waitsFor: [],
       page: "pages/Trip.md",
-      createdOn: "2026-12-24",
-      completedOn: null,
+      block: "b",
+      createdAt: "2026-12-23T23:30:00.000Z",
+      completedAt: null,
     });
     expect(
       JSON.parse(files["tasks.json"]).map(
         ({ status }: { status: string }) => status,
       ),
-    ).toEqual(["To do", "Waiting", "Done"]);
+    ).toEqual([null, "Waiting", null]);
+    expect(JSON.parse(files["columns.json"])).toEqual([
+      { title: "To do" },
+      { title: "Waiting" },
+      { title: "Done" },
+    ]);
   });
 });

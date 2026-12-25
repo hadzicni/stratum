@@ -1,37 +1,103 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 
+import { createArchive } from "@/lib/markdown/archive";
 import { planImport } from "@/lib/markdown/import";
-import { parseNewPages } from "@/lib/markdown/new-pages";
+import { parseNewImport, type NewImport } from "@/lib/markdown/new-import";
 import { buildPageTree } from "@/lib/page-tree";
+import type { TaskInput } from "@/lib/task-input";
 
-import { importPages } from "./import";
+import { getExportedData } from "./export";
+import { importData, undoImport } from "./import";
 import { getDb } from "./index";
-import { createPage, listBacklinks, listPages, searchPages } from "./pages";
+import { createList, listLists, setListIcon } from "./lists";
+import { createPageTask } from "./page-tasks";
+import {
+  createPage,
+  listBacklinks,
+  listPages,
+  listTrash,
+  savePageContent,
+  searchPages,
+} from "./pages";
+import {
+  createProject,
+  listProjects,
+  setProjectCompleted,
+  setProjectIcon,
+} from "./projects";
 import { user } from "./schema";
+import { createFirstStatus, createStatus, listColumns } from "./statuses";
+import {
+  completeTask,
+  createTask,
+  listAllTasks,
+  placeTask,
+  updateTask,
+} from "./tasks";
 
 let userId: string;
+let otherUserId: string;
+
+const nothing: NewImport = {
+  pages: [],
+  projects: [],
+  lists: [],
+  statuses: [],
+  tasks: [],
+};
+
+const input = (title: string, values: Partial<TaskInput> = {}): TaskInput => ({
+  title,
+  notes: "",
+  dueDate: null,
+  repeat: null,
+  listId: null,
+  ...values,
+});
 
 beforeEach(async () => {
   await getDb().delete(user);
-  [{ id: userId }] = await getDb()
+  const users = await getDb()
     .insert(user)
-    .values({ firstName: "User", lastName: "Name", email: "user@example.com" })
+    .values([
+      { firstName: "User", lastName: "Name", email: "user@example.com" },
+      { firstName: "Other", lastName: "Name", email: "other@example.com" },
+    ])
     .returning({ id: user.id });
+  [userId, otherUserId] = users.map(({ id }) => id);
 });
 
 afterAll(async () => {
   await getDb().$client.end();
 });
 
+/** What a browser does with files, and what the server then does with that. */
+async function bring(to: string, texts: Record<string, string>) {
+  const attachments = new Map(
+    Object.entries(texts).map(([path, text]) => [
+      path,
+      { name: path, size: text.length, read: async () => new Blob([text]) },
+    ]),
+  );
+  const plan = await planImport(
+    Object.entries(texts)
+      .filter(([path]) => path.endsWith(".md"))
+      .map(([path, text]) => ({ path, text, attachments })),
+  );
+  expect(plan.problems).toEqual([]);
+  const sent = JSON.parse(JSON.stringify(plan));
+  const data = (await parseNewImport(sent))!;
+  return { data, added: await importData(to, data) };
+}
+
 it("adds pages after the others, which can be found and are linked", async () => {
   await createPage(userId, { parentId: null, title: "Before" });
-  const { pages } = await planImport([
-    { path: "Trip.md", text: "---\nicon: luggage\n---\n# Trip\n\nBy train" },
-    { path: "Trip/Budget.md", text: "# Budget\n\nFor the [trip](../Trip.md)" },
-    { path: "Books.md", text: "" },
-    { path: "Work/Plan.md", text: "" },
-  ]);
-  await importPages(userId, (await parseNewPages(pages))!);
+  await bring(userId, {
+    "Trip.md": "---\nicon: luggage\n---\n# Trip\n\nBy train",
+    "Trip/Budget.md": "# Budget\n\nFor the [trip](../Trip.md)",
+    "Books.md": "",
+    "Work/Plan.md": "",
+  });
 
   const tree = buildPageTree(await listPages(userId));
   expect(tree.map(({ title }) => title)).toEqual([
@@ -54,6 +120,194 @@ it("adds pages after the others, which can be found and are linked", async () =>
 });
 
 it("adds nothing if there is nothing", async () => {
-  await importPages(userId, []);
+  expect(await importData(userId, nothing)).toEqual({
+    listIds: [],
+    statusIds: [],
+  });
   expect(await listPages(userId)).toEqual([]);
+});
+
+/** Fills an account with everything that an import can bring back. */
+async function fill(id: string) {
+  await createFirstStatus(id);
+  const waiting = (await createStatus(id, "Waiting", null))!;
+  const home = await createList(id, "Home");
+  await setListIcon(id, home, "home");
+  await createList(id, "Unused");
+  const add = async (title: string, values?: Partial<TaskInput>) =>
+    (await createTask(id, input(title, values))).id;
+
+  const house = await createProject(id, {
+    name: "Move house",
+    startDate: "2026-11-01",
+    endDate: "2027-02-28",
+  });
+  await setProjectIcon(id, house, "home");
+  // Another one with the same name.
+  const old = await createProject(id, {
+    name: "Move house",
+    startDate: null,
+    endDate: null,
+  });
+  await setProjectCompleted(id, old, true);
+  const [{ pageId: notes }] = await listProjects(id);
+
+  const block = (digit: number) =>
+    `b0000000-0000-4000-8000-00000000000${digit}`;
+  const write = (pageId: string, blocks: object[]) =>
+    savePageContent(id, pageId, {
+      baseRevision: 0,
+      content: { type: "doc", content: blocks },
+      text: "",
+    });
+  const taskBlock = (digit: number, text: string) => ({
+    type: "task",
+    attrs: { id: block(digit), text },
+  });
+  const sign = (await createPageTask(
+    id,
+    { pageId: notes, blockId: block(1) },
+    input("Sign", { projectId: house, priority: 2 }),
+  ))!.id;
+  await write(notes, [taskBlock(1, "Sign")]);
+  const trip = (await createPage(id, { parentId: null, title: "Trip" }))!;
+  const water = (await createPageTask(
+    id,
+    { pageId: trip, blockId: block(2) },
+    input("Water", {
+      dueDate: "2026-01-31",
+      dueTime: "08:00",
+      repeat: "monthly",
+      listId: home,
+      notes: "Twice",
+      steps: [{ id: block(9), title: "Balcony", done: true }],
+    }),
+  ))!.id;
+  await write(trip, [taskBlock(2, "Water")]);
+  await completeTask(id, water, "2026-02-01");
+
+  const pack = await add("Pack", { projectId: old, listId: home });
+  const same = await add("Pack", { projectId: house });
+  const done = await add("Rest");
+  await placeTask(id, { id: done, column: waiting });
+  await completeTask(id, done, "2026-12-24");
+  await placeTask(id, { id: same, column: waiting });
+  await updateTask(id, pack, input("Pack", { waitsFor: [same, sign, done] }));
+}
+
+/** An export with IDs that only say which ones are the same. */
+async function exportAll(id: string) {
+  const { texts } = createArchive(await getExportedData(id));
+  const ids = new Map<string, string>();
+  return Object.fromEntries(
+    Object.entries(texts)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([path, text]) => [
+        path,
+        text.replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, (value) => {
+          ids.set(value, ids.get(value) ?? `id ${ids.size}`);
+          return ids.get(value)!;
+        }),
+      ]),
+  );
+}
+
+it("brings back everything that an export has", async () => {
+  await fill(userId);
+  const { texts } = createArchive(await getExportedData(userId));
+  await createFirstStatus(otherUserId);
+  await bring(otherUserId, texts);
+
+  expect(await exportAll(otherUserId)).toEqual(await exportAll(userId));
+  const tasks = await listAllTasks(otherUserId);
+  expect(tasks).toHaveLength(6);
+  // The next one is on the last day again, and not on the 28th from now on.
+  expect(tasks.find(({ dueDate }) => dueDate === "2026-02-28")).toMatchObject({
+    repeatStart: "2026-01-31",
+  });
+});
+
+it("uses the lists and columns that are there, and can be undone", async () => {
+  await fill(userId);
+  const before = await exportAll(userId);
+  const { texts } = createArchive(await getExportedData(userId));
+  const { data, added } = await bring(userId, {
+    ...texts,
+    "lists.json": '[{"name":"Home","icon":null},{"name":"New","icon":null}]',
+  });
+
+  expect(added).toMatchObject({ listIds: [expect.any(String)], statusIds: [] });
+  expect(
+    (await listLists(userId)).map(({ name, icon }) => [name, icon]),
+  ).toEqual([
+    ["Home", "home"],
+    ["Unused", null],
+    ["New", null],
+  ]);
+  expect(await listColumns(userId)).toHaveLength(4);
+  expect(await listAllTasks(userId)).toHaveLength(12);
+
+  const imported = {
+    ...added,
+    pageIds: data.pages.flatMap(({ id, parentId }) => (parentId ? [] : id)),
+    projectIds: data.projects.map(({ id }) => id),
+    taskIds: data.tasks.flatMap(({ id, pageId }) => (pageId ? [] : id)),
+  };
+  // Nobody can undo what someone else did.
+  await undoImport(otherUserId, imported);
+  expect(await listAllTasks(userId)).toHaveLength(12);
+
+  await undoImport(userId, imported);
+  expect(await exportAll(userId)).toEqual(before);
+  expect(await listTrash(userId, "UTC")).not.toEqual([]);
+});
+
+it("only adds as many columns as fit", async () => {
+  await createFirstStatus(userId);
+  const titles = Array.from({ length: 8 }, (_, index) => `Stage ${index}`);
+  const { statusIds } = await importData(userId, {
+    ...nothing,
+    statuses: ["Doing", ...titles, "Stage 0"],
+  });
+
+  expect(statusIds).toHaveLength(5);
+  expect((await listColumns(userId)).map(({ title }) => title)).toEqual([
+    "To do",
+    "Doing",
+    ...titles.slice(0, 5),
+    "Done",
+  ]);
+});
+
+it("takes more tasks than fit into one statement", async () => {
+  const id = (index: number) =>
+    `a0000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+  await importData(userId, {
+    ...nothing,
+    tasks: Array.from({ length: 5000 }, (_, index) => ({
+      id: id(index),
+      title: `Task ${index}`,
+      notes: "",
+      steps: [],
+      dueDate: null,
+      dueTime: null,
+      priority: 0,
+      repeat: null,
+      repeatStart: null,
+      list: null,
+      status: null,
+      projectId: null,
+      pageId: null,
+      blockId: null,
+      waitsFor: index > 0 ? [id(index - 1)] : [],
+      createdAt: "2026-12-01T10:00:00.000Z",
+      completedAt: null,
+    })),
+  });
+
+  const tasks = await listAllTasks(userId);
+  expect(tasks.map(({ title }) => title)).toEqual(
+    Array.from({ length: 5000 }, (_, index) => `Task ${index}`),
+  );
+  expect(tasks[1].waitsFor).toMatchObject([{ title: "Task 0" }]);
 });

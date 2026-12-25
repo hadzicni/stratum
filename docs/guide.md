@@ -284,10 +284,18 @@ what is new. A tab that was open during the update offers to reload.
 - **Download as Markdown** in the menu of a page saves it as a file, or as an archive if it has images
   or files.
 - **Download everything** in the profile saves an archive with all pages in folders, the notes of
-  projects in one of their own, the templates, the projects as JSON, and the tasks as Markdown and
-  JSON, with what they wait for, together with your picture and date of birth. The images and files
+  projects in one of their own, the templates, the projects, lists and columns as JSON, and the tasks
+  as Markdown and JSON, together with your picture and date of birth. The images and files
   of pages are in the folder `files`, and the pages link to them. In Markdown, the icon of
   a page is a value above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile. Images and files that the pages link to come
   along if they are in the same folder or archive. If one cannot be added, its name stays in the page.
+- An import of such an archive also brings back the projects with their dates and notes, the lists, the
+  columns of the board, and the tasks with everything that belongs to them. A task written in a page
+  is there again. Everything is added to what is there, so importing twice makes two of each. Only
+  a list or column with the same name is used again, and a column that does not fit anymore leaves its
+  tasks in the first one. Notes of a day become ordinary pages. The templates, favorites, your
+  picture and the date of birth are not read, and a link to a task in a text becomes only text.
+- **Undo** after an import moves its pages and tasks to the trash, and removes its projects, new lists
+  and new columns.

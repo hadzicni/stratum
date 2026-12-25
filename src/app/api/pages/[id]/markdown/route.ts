@@ -10,13 +10,13 @@ import {
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
-import { toTaskText } from "@/lib/markdown/archive";
 import {
   createFilePaths,
   getRelativeLink,
   toAttachment,
   toFileName,
 } from "@/lib/markdown/paths";
+import { toTaskText } from "@/lib/markdown/task-text";
 import { pageToMarkdown } from "@/lib/markdown/to-markdown";
 import { getPageTitle } from "@/lib/page-tree";
 import { getUser } from "@/lib/session";

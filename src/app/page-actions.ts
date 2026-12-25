@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import { openDayNote } from "@/db/day-notes";
+import { undoImport } from "@/db/import";
 import { duplicatePage } from "@/db/page-copies";
 import { createPageTask } from "@/db/page-tasks";
 import {
@@ -30,7 +31,7 @@ import {
 import { emptyTrash } from "@/db/trash";
 import { parseDueDate } from "@/lib/due-date";
 import { parsePageContent } from "@/lib/editor/content";
-import { MAX_IMPORT_FILES } from "@/lib/markdown/import-limits";
+import { parseImportedIds, type ImportedIds } from "@/lib/markdown/new-import";
 import { findPageIcon } from "@/lib/page-icons";
 import { parsePageTitle } from "@/lib/page-input";
 import { getToday } from "@/lib/request-date";
@@ -227,16 +228,14 @@ export async function movePageAction(
   return { moved };
 }
 
-/** Moves the pages of an import to the trash, to undo it. */
-export async function trashPagesAction(ids: string[]): Promise<void> {
+/** Moves the pages and tasks of an import to the trash, and removes what was around them. */
+export async function undoImportAction(imported: ImportedIds): Promise<void> {
   const user = await requireUser();
-  if (!Array.isArray(ids) || ids.length > MAX_IMPORT_FILES) {
-    throw new Error("Invalid page IDs.");
+  const ids = parseImportedIds(imported);
+  if (!ids) {
+    throw new Error("Invalid IDs.");
   }
-  for (const id of ids) {
-    requireId(id);
-    await trashPage(user.id, id);
-  }
+  await undoImport(user.id, ids);
   refresh();
 }
 

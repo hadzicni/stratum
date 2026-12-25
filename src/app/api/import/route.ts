@@ -1,9 +1,9 @@
-import { importPages } from "@/db/import";
+import { importData } from "@/db/import";
 import { MAX_IMPORT_SIZE } from "@/lib/markdown/import-limits";
-import { parseNewPages } from "@/lib/markdown/new-pages";
+import { parseNewImport } from "@/lib/markdown/new-import";
 import { getUser } from "@/lib/session";
 
-/** Adds pages that the browser made of files. A Server Action would only take a few. */
+/** Adds what the browser made of files. A Server Action would only take a few. */
 export async function POST(request: Request): Promise<Response> {
   const user = await getUser();
   if (!user) {
@@ -17,10 +17,9 @@ export async function POST(request: Request): Promise<Response> {
   if (!(size > 0 && size <= MAX_IMPORT_SIZE)) {
     return Response.json({ error: "Invalid size." }, { status: 413 });
   }
-  const pages = await parseNewPages(await request.json().catch(() => null));
-  if (!pages) {
-    return Response.json({ error: "Invalid pages." }, { status: 400 });
+  const data = await parseNewImport(await request.json().catch(() => null));
+  if (!data) {
+    return Response.json({ error: "Invalid import." }, { status: 400 });
   }
-  await importPages(user.id, pages);
-  return new Response(null, { status: 204 });
+  return Response.json(await importData(user.id, data));
 }

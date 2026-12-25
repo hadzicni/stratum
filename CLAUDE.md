@@ -270,7 +270,12 @@ month shows the same strips with all of their days, and the year each day as a t
   both directions and an entry in `markdown.test.ts`. `createArchive()` puts everything a
   user has into files; what is new in the schema belongs there too. `planImport()` makes a
   page tree of files in the browser, never on the server, which some Markdown would keep
-  busy for minutes. `parseNewPages()` checks it there.
+  busy for minutes. `parseNewImport()` checks it there.
+- An export can be imported again: `planData()` reads its JSON files, whose entries refer to each
+  other by ID or by the path of a page. Whatever is new in a task or project belongs into both, and
+  the test "brings back everything that an export has" (`src/db/import.test.ts`) must fill it in.
+  The text of a page only has its tasks as to-dos, which `placeTasks()` finds by their line
+  (`toTaskLine()`).
 - `mapContent()` changes the blocks of a page one by one, for copies and templates. A
   template (`src/lib/templates.ts`) has tasks without an ID, which are only text.
 - A table is changed only by the pure functions in `src/lib/editor/table.ts`, which say

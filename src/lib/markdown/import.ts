@@ -4,6 +4,7 @@ import { MAX_CONTENT_LENGTH, parsePageContent } from "@/lib/editor/content";
 import { toAlt } from "@/lib/editor/file-blocks";
 import { MAX_FILE_BYTES, toStoredName } from "@/lib/files";
 import { pageFromMarkdown } from "@/lib/markdown/from-markdown";
+import { planData, type PlannedData } from "@/lib/markdown/import-data";
 import {
   PAGE_FILE,
   type Attachment,
@@ -32,7 +33,7 @@ export type PlannedFile = {
   isImage: boolean;
 };
 
-export type PlannedImport = {
+export type PlannedImport = PlannedData & {
   /** Each page comes after the one it is in. */
   pages: PlannedPage[];
   files: PlannedFile[];
@@ -62,7 +63,8 @@ const BUSY_FOR_MS = 30;
  * with a page of the same name next to it is that page. This is done in the browser, because some Markdown takes very long to read.
  */
 export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
-  const entries = createEntries(withoutSharedFolder(texts));
+  const { files: placed, exports } = withoutSharedFolder(texts);
+  const entries = createEntries(placed);
   const inside = Map.groupBy(entries, ({ parent }) => parent);
   const idsByPath = new Map(entries.map(({ path, id }) => [path, id]));
   const pages: PlannedPage[] = [];
@@ -100,8 +102,40 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
   }
 
   await addInside(null);
-  return { pages, files, failed };
+  const data: PlannedData = {
+    projects: [],
+    lists: [],
+    statuses: [],
+    tasks: [],
+    problems: [],
+  };
+  for (const { root, attachments } of exports) {
+    const ids = new Map(
+      entries.flatMap(({ id, file }) =>
+        file?.attachments === attachments ? [[file.source, id]] : [],
+      ),
+    );
+    const pagesById = new Map(pages.map((page) => [page.id, page]));
+    const found = await planData(pages, {
+      read: (name) => attachments.get(root + name),
+      getPage: (path) =>
+        pagesById.get(ids.get(normalizePath(root + path)) ?? ""),
+    });
+    for (const name of keys(data)) {
+      (data[name] as unknown[]).push(...found[name]);
+    }
+  }
+  // The folder with the notes of the projects is empty now.
+  const parents = new Set(pages.map(({ parentId }) => parentId));
+  return {
+    ...data,
+    pages: pages.filter(({ id, isFolder }) => !isFolder || parents.has(id)),
+    files,
+    failed,
+  };
 }
+
+const keys = <T extends object>(value: T) => Object.keys(value) as (keyof T)[];
 
 // Some apps put an ID after the name of each page, but not of the folder next to it.
 const withoutIds = (path: string) => path.replace(/ [\da-f]{32}(?=\/|$)/g, "");
@@ -151,26 +185,62 @@ function createEntries(files: PlacedFile[]): Entry[] {
   return [...entries.values()];
 }
 
+/** An archive or folder that was exported, which is where its paths start. */
+type Export = {
+  root: string;
+  attachments: ReadonlyMap<string, Attachment>;
+};
+
+// The shortest path before it, since a page can be called "pages" too.
+const IN_EXPORT = /^((?:.*?\/)??)(?:pages\/|templates\/|tasks\.md$)/;
+
+function findExports(files: PlacedFile[]): Export[] {
+  const exports: Export[] = [];
+  for (const { source, attachments } of files) {
+    const root = IN_EXPORT.exec(source)?.[1];
+    if (
+      root !== undefined &&
+      attachments &&
+      !exports.some(
+        (known) => known.root === root && known.attachments === attachments,
+      )
+    ) {
+      exports.push({ root, attachments });
+    }
+  }
+  return exports;
+}
+
 /** Leaves out folders that everything is in, and what an export has besides pages. */
-function withoutSharedFolder(files: ImportFile[]): PlacedFile[] {
+function withoutSharedFolder(files: ImportFile[]): {
+  files: PlacedFile[];
+  exports: Export[];
+} {
   let current = files.map((file): PlacedFile => {
     const path = normalizePath(file.path);
     return { ...file, path, source: path };
   });
-  if (
-    current.every(({ path }) =>
-      /(^|\/)(pages\/|templates\/|tasks\.md$)/.test(path),
-    )
-  ) {
-    const pages = current.filter(({ path }) => /(^|\/)pages\//.test(path));
-    current = pages.length > 0 ? pages : current;
+  let exports: Export[] = [];
+  if (current.every(({ path }) => IN_EXPORT.test(path))) {
+    exports = findExports(current);
+    // Their data says more than that text.
+    const texts = current.filter(
+      ({ path, attachments }) =>
+        IN_EXPORT.exec(path)?.[0] !== path ||
+        !attachments?.has(path.replace(/md$/, "json")),
+    );
+    const pages = texts.filter(({ path }) => /(^|\/)pages\//.test(path));
+    current = pages.length > 0 ? pages : texts;
     // What is in "pages" keeps its folders, even if it is only one.
     const [root] = /^(.*?\/)?pages\//.exec(current[0]?.path) ?? [];
     if (root && current.every(({ path }) => path.startsWith(root))) {
-      return current.map((file) => ({
-        ...file,
-        path: file.path.slice(root.length),
-      }));
+      return {
+        files: current.map((file) => ({
+          ...file,
+          path: file.path.slice(root.length),
+        })),
+        exports,
+      };
     }
   }
   for (;;) {
@@ -178,7 +248,7 @@ function withoutSharedFolder(files: ImportFile[]): PlacedFile[] {
     const end = first?.path.indexOf("/") ?? -1;
     const folder = first?.path.slice(0, end + 1);
     if (!folder || !current.every(({ path }) => path.startsWith(folder))) {
-      return current;
+      return { files: current, exports };
     }
     current = current.map((file) => ({
       ...file,

@@ -15,9 +15,7 @@ import { projectOfPage } from "@/db/visible-projects";
 import type { ExportedData } from "@/lib/markdown/archive";
 
 /** Reads everything outside the trash that belongs to a user. */
-export async function getExportedData(
-  userId: string,
-): Promise<Omit<ExportedData, "timeZone">> {
+export async function getExportedData(userId: string): Promise<ExportedData> {
   const [
     userPages,
     userTasks,
