@@ -14,8 +14,8 @@ import {
   MAX_LIST_START,
 } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
-import { findPageIcon } from "@/lib/page-icons";
-import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { findPageIcon } from "@/lib/pages/page-icons";
+import { isId, MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
 
 /** The size of a page as JSON, about 100 printed pages of text. */
 export const MAX_CONTENT_LENGTH = 500_000;

@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "./index";
-import { MAX_STATUSES } from "@/lib/board";
+import { MAX_STATUSES } from "@/lib/tasks/board";
 
 import { statuses, tasks, user } from "./schema";
 import {

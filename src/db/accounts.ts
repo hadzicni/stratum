@@ -20,8 +20,11 @@ import { getDb } from "@/db";
 import { logAdminAction } from "@/db/admin-log";
 import { account, pages, session, tasks, user } from "@/db/schema";
 import { isInTrashedPage } from "@/db/visible-tasks";
-import { ACCOUNTS_PER_PAGE, type AccountQuery } from "@/lib/account-query";
-import type { AdminAction } from "@/lib/admin-actions";
+import {
+  ACCOUNTS_PER_PAGE,
+  type AccountQuery,
+} from "@/lib/admin/account-query";
+import type { AdminAction } from "@/lib/admin/admin-actions";
 import { getSearchWords, toLikePattern } from "@/lib/search";
 
 // The accounts of everyone, for admins. Nothing else reads across users, and nothing here

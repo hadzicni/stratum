@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { lists, type List } from "@/db/schema";
 import { lockOrder, saveOrder } from "@/db/statuses";
-import { insertBefore } from "@/lib/board";
+import { insertBefore } from "@/lib/tasks/board";
 
 const ownList = (userId: string, id: string) =>
   and(eq(lists.id, id), eq(lists.userId, userId));

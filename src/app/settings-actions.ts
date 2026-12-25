@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/lib/auth/session";
 import {
   DENSITY_COOKIE,
   parseSettings,

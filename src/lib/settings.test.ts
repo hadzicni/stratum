@@ -8,7 +8,7 @@ import {
   parseSettings,
   parseSidebar,
 } from "@/lib/settings";
-import { FOLDING_GROUPS } from "@/lib/folded-groups";
+import { FOLDING_GROUPS } from "@/hooks/use-folded-group";
 
 describe("parseSettings", () => {
   it("keeps what is known", () => {

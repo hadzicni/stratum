@@ -1,12 +1,12 @@
 import { addFile } from "@/db/files";
+import { getUser } from "@/lib/auth/session";
 import {
   FILE_NAME_HEADER,
   formatSize,
   MAX_ACCOUNT_BYTES,
   MAX_FILE_BYTES,
   parseFileName,
-} from "@/lib/files";
-import { getUser } from "@/lib/session";
+} from "@/lib/files/files";
 
 /** Stores one file for a page. Its body is the file, and its name is in a header. */
 export async function POST(request: Request): Promise<Response> {

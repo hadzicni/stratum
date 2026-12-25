@@ -14,9 +14,9 @@ import {
   tasks,
 } from "@/db/schema";
 import { deleteStatus, deleteTasks } from "@/db/tasks";
-import { MAX_STATUSES } from "@/lib/board";
 import { getLinkedPageIds } from "@/lib/editor/block-ids";
 import type { ImportedIds, NewImport } from "@/lib/markdown/new-import";
+import { MAX_STATUSES } from "@/lib/tasks/board";
 
 type Tx = Parameters<Parameters<typeof changeTree>[1]>[0];
 

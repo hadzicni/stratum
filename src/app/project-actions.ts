@@ -11,10 +11,10 @@ import {
   setProjectIcon,
   updateProject,
 } from "@/db/projects";
-import { findPageIcon } from "@/lib/page-icons";
-import { parseProject, type ProjectInput } from "@/lib/project-input";
-import { requireUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
+import { requireUser } from "@/lib/auth/session";
+import { findPageIcon } from "@/lib/pages/page-icons";
+import { parseProject, type ProjectInput } from "@/lib/projects/project-input";
+import { isId } from "@/lib/tasks/task-input";
 
 function requireId(id: unknown): asserts id is string {
   if (!isId(id)) {

@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditorState, type Editor } from "@tiptap/react";
 
-import { useOutlineSlot } from "@/components/page-layout";
+import { useOutlineSlot } from "@/components/pages/page-layout";
 import {
   getCurrentHeading,
   getOutline,
   MIN_HEADINGS,
 } from "@/lib/editor/outline";
-import { prefersLessMotion } from "@/lib/motion";
+import { prefersLessMotion } from "@/lib/motion/motion";
 import { cn } from "@/lib/utils";
 
 /** How far down the window a heading is when its part counts as being read. */

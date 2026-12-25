@@ -5,7 +5,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { Dependencies } from "@/db/dependencies";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
-import type { Column } from "@/lib/board";
+import type { Column } from "@/lib/tasks/board";
 
 export type PageTasks = {
   pageId: string;

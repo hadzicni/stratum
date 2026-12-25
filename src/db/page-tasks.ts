@@ -18,7 +18,7 @@ import { pages, tasks, type Task } from "@/db/schema";
 import { createTask } from "@/db/tasks";
 import { visiblePage } from "@/db/visible-pages";
 import { projectOfPage } from "@/db/visible-projects";
-import type { TaskInput } from "@/lib/task-input";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 type Db = Pick<ReturnType<typeof getDb>, "selectDistinctOn" | "update">;
 

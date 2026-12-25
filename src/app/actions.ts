@@ -26,30 +26,30 @@ import {
   updateTask,
 } from "@/db/tasks";
 import { deleteTaskForever } from "@/db/trash";
+import { requireUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
+import { findPageIcon } from "@/lib/pages/page-icons";
 import {
   isColumnId,
   MAX_STATUSES,
   parseBoardMove,
   type BoardMove,
   type ColumnId,
-} from "@/lib/board";
-import { findPageIcon } from "@/lib/page-icons";
-import { getToday } from "@/lib/request-date";
-import { requireUser } from "@/lib/session";
+} from "@/lib/tasks/board";
 import {
   parseTaskIds,
   parseTasksChange,
   parseTaskStates,
   type TasksChange,
   type TaskState,
-} from "@/lib/task-changes";
+} from "@/lib/tasks/task-changes";
 import {
   isId,
   parseListName,
   parseStatusTitle,
   parseTask,
   type TaskInput,
-} from "@/lib/task-input";
+} from "@/lib/tasks/task-input";
 
 export type SaveResult = { error?: string };
 

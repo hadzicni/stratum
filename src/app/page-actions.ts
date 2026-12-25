@@ -31,15 +31,15 @@ import {
   type SavedTemplate,
 } from "@/db/templates";
 import { emptyTrash } from "@/db/trash";
-import { parseDueDate } from "@/lib/due-date";
+import { getUser, requireUser } from "@/lib/auth/session";
+import { parseDueDate } from "@/lib/dates/due-date";
+import { getToday } from "@/lib/dates/request-date";
 import { parsePageContent } from "@/lib/editor/content";
 import { parseImportedIds, type ImportedIds } from "@/lib/markdown/new-import";
-import { findPageIcon } from "@/lib/page-icons";
-import { parsePageTitle } from "@/lib/page-input";
-import { getToday } from "@/lib/request-date";
-import { getUser, requireUser } from "@/lib/session";
-import { isId, parseTask, type TaskInput } from "@/lib/task-input";
-import { BUILT_IN_TEMPLATES, type Template } from "@/lib/templates";
+import { findPageIcon } from "@/lib/pages/page-icons";
+import { parsePageTitle } from "@/lib/pages/page-input";
+import { BUILT_IN_TEMPLATES, type Template } from "@/lib/pages/templates";
+import { isId, parseTask, type TaskInput } from "@/lib/tasks/task-input";
 
 function requireId(id: unknown): asserts id is string {
   if (!isId(id)) {

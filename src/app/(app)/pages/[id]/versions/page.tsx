@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingPage } from "@/components/loading";
-import { PageVersionsView } from "@/components/page-versions-view";
+import { PageVersionsView } from "@/components/pages/page-versions-view";
+import { LoadingPage } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Earlier versions · Stratum" };
 

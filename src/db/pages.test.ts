@@ -1,7 +1,11 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { buildPageTree, type PageNode, type PageTree } from "@/lib/page-tree";
+import {
+  buildPageTree,
+  type PageNode,
+  type PageTree,
+} from "@/lib/pages/page-tree";
 
 import { getDb } from "./index";
 import { duplicatePage } from "./page-copies";

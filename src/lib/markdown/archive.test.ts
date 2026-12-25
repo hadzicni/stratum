@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Dependencies } from "@/db/dependencies";
 import type { Task } from "@/db/schema";
-import { getColumns } from "@/lib/board";
+import { getColumns } from "@/lib/tasks/board";
 
 import { createArchive, type ExportedPage } from "./archive";
 

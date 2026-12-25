@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingProfile } from "@/components/loading";
-import { ProfileView } from "@/components/profile-view";
+import { ProfileView } from "@/components/account/profile-view";
+import { LoadingProfile } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Profile · Stratum" };
 

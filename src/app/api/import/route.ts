@@ -1,7 +1,7 @@
 import { importData } from "@/db/import";
+import { getUser } from "@/lib/auth/session";
 import { MAX_IMPORT_SIZE } from "@/lib/markdown/import-limits";
 import { parseNewImport } from "@/lib/markdown/new-import";
-import { getUser } from "@/lib/session";
 
 /** Adds what the browser made of files. A Server Action would only take a few. */
 export async function POST(request: Request): Promise<Response> {

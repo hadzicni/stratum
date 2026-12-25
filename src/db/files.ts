@@ -3,7 +3,11 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { files } from "@/db/schema";
 import { lockOrder } from "@/db/statuses";
-import { getImageType, MAX_ACCOUNT_BYTES, type StoredFile } from "@/lib/files";
+import {
+  getImageType,
+  MAX_ACCOUNT_BYTES,
+  type StoredFile,
+} from "@/lib/files/files";
 
 /** How long a file stays after the last page that had it, for "Undo" and other tabs. */
 export const KEPT_FOR_DAYS = 7;

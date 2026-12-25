@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingMonth } from "@/components/loading";
-import { MonthView } from "@/components/month-view";
+import { MonthView } from "@/components/calendar/month-view";
+import { LoadingMonth } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Month · Stratum" };
 

@@ -1,0 +1,41 @@
+import type { ReactNode } from "react";
+
+import { Count } from "@/components/shared/count";
+import { NewTaskButton } from "@/components/tasks/new-task";
+import type { Day } from "@/lib/dates/week";
+
+/** Around the title of a wide view. It starts at the edge of the sheet. */
+export const viewHeadClass =
+  "mb-3 flex h-21 items-end gap-3 md:mb-7 md:h-23 md:gap-4";
+
+export const viewSummaryClass =
+  "mt-1 truncate text-sm text-muted-foreground md:text-base";
+
+/** What one can do with a wide view, next to its title. */
+export const ViewTools = ({ children }: { children: ReactNode }) => (
+  <div className="flex items-center gap-1.5 self-center md:self-start md:pt-1">
+    {children}
+    <NewTaskButton />
+  </div>
+);
+
+/** What there is on the days of a view. */
+export const DaysSummary = ({
+  days,
+}: {
+  days: Pick<Day<unknown>, "overdue" | "open" | "done">[];
+}) => {
+  const open = days.flatMap(({ overdue, open }) => [...overdue, ...open]);
+  const done = days.flatMap(({ done }) => done);
+  return (
+    <p className={viewSummaryClass}>
+      {open.length + done.length === 0 ? (
+        "Nothing planned"
+      ) : (
+        <>
+          <Count value={open.length} /> open, <Count value={done.length} /> done
+        </>
+      )}
+    </p>
+  );
+};

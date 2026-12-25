@@ -7,7 +7,7 @@ import type { LinkedPage } from "@/db/pages";
 import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import type { Column } from "@/lib/board";
+import type { Column } from "@/lib/tasks/board";
 
 type Links = {
   /** All pages of the user, and those in the trash that the text links to. */

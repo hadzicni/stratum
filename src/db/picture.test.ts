@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
-import { MAX_PICTURE_BYTES } from "@/lib/picture";
+import { MAX_PICTURE_BYTES } from "@/lib/account/picture";
 
 import { getDb } from "./index";
 import {

@@ -1,5 +1,5 @@
-import { AuthStrips } from "@/components/auth-strips";
-import { Wordmark } from "@/components/logo";
+import { AuthStrips } from "@/components/auth/auth-strips";
+import { Wordmark } from "@/components/shared/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (

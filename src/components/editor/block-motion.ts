@@ -4,7 +4,7 @@ import type { Transaction } from "@tiptap/pm/state";
 
 import { getBlocks, type Block } from "@/lib/editor/move-block";
 import { pairBlocks } from "@/lib/editor/pair-blocks";
-import { getTiming } from "@/lib/motion";
+import { getTiming } from "@/lib/motion/motion";
 
 type Point = { x: number; y: number };
 

@@ -5,7 +5,7 @@ import { changeTree, listSiblings, saveOrder, subtree } from "@/db/pages";
 import { pages, tasks } from "@/db/schema";
 import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
 import { copyContent } from "@/lib/editor/copy-content";
-import { getCopyTitle } from "@/lib/page-tree";
+import { getCopyTitle } from "@/lib/pages/page-tree";
 
 /** Gives every ID the one of its copy. */
 const newIds = (ids: string[]) =>

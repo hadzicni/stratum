@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import { parsePageContent } from "@/lib/editor/content";
-import { MAX_ACCOUNT_BYTES, MAX_FILE_BYTES } from "@/lib/files";
+import { MAX_ACCOUNT_BYTES, MAX_FILE_BYTES } from "@/lib/files/files";
 
 import {
   addFile,

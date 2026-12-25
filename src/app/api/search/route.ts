@@ -2,10 +2,10 @@ import type { NextRequest } from "next/server";
 
 import { searchPages, type FoundPage } from "@/db/pages";
 import { searchTasks, type ListedTask } from "@/db/tasks";
-import { getToday } from "@/lib/request-date";
+import { getUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
 import { containsWords, getSearchWords } from "@/lib/search";
-import { getUser } from "@/lib/session";
-import { toFoundTask } from "@/lib/to-found-task";
+import { toFoundTask } from "@/lib/tasks/to-found-task";
 
 const MAX_PAGES = 10;
 const MAX_TASKS = 7;

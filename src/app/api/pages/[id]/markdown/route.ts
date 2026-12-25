@@ -3,13 +3,14 @@ import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
 import { getPage, listLinkedPages } from "@/db/pages";
 import { listTasks } from "@/db/tasks";
-import { toArchiveResponse } from "@/lib/archive-response";
+import { getUser } from "@/lib/auth/session";
 import {
   getFileIds,
   getLinkedPageIds,
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
+import { toArchiveResponse } from "@/lib/files/archive-response";
 import {
   createFilePaths,
   getRelativeLink,
@@ -18,9 +19,8 @@ import {
 } from "@/lib/markdown/paths";
 import { toTaskText } from "@/lib/markdown/task-text";
 import { pageToMarkdown } from "@/lib/markdown/to-markdown";
-import { getPageTitle } from "@/lib/page-tree";
-import { getUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
+import { getPageTitle } from "@/lib/pages/page-tree";
+import { isId } from "@/lib/tasks/task-input";
 
 /** One page as a file of Markdown, or as an archive if it has images or files. */
 export async function GET(

@@ -10,13 +10,13 @@ import {
   signOutOtherDevices,
 } from "@/db/account";
 import { deletePicture, savePicture } from "@/db/picture";
-import { parseBirthDate } from "@/lib/birth-date";
-import { isPicture, MAX_PICTURE_BYTES } from "@/lib/picture";
+import { parseBirthDate } from "@/lib/account/birth-date";
+import { isPicture, MAX_PICTURE_BYTES } from "@/lib/account/picture";
+import { parseUserName } from "@/lib/account/user-name";
+import { requireUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
 import { version } from "@/lib/repository";
-import { getToday } from "@/lib/request-date";
-import { requireUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
-import { parseUserName } from "@/lib/user-name";
+import { isId } from "@/lib/tasks/task-input";
 
 export async function renameUserAction(
   first: string,

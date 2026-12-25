@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LegalEditorView } from "@/components/legal-editor-view";
-import { LoadingAdmin } from "@/components/loading";
+import { LegalEditorView } from "@/components/admin/legal-editor-view";
+import { LoadingAdmin } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Legal · Stratum" };
 

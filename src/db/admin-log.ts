@@ -3,7 +3,7 @@ import { alias } from "drizzle-orm/pg-core";
 
 import { getDb } from "@/db";
 import { adminLog, user } from "@/db/schema";
-import type { AdminAction, LoggedAction } from "@/lib/admin-actions";
+import type { AdminAction, LoggedAction } from "@/lib/admin/admin-actions";
 
 export const LOG_PER_PAGE = 50;
 

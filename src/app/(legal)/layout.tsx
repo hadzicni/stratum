@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Wordmark } from "@/components/logo";
+import { Wordmark } from "@/components/shared/logo";
 
 /** What everyone may read, also without an account. */
 export default function LegalLayout({ children }: LayoutProps<"/">) {

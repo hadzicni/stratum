@@ -1,5 +1,5 @@
-import { NotFoundMessage } from "@/components/not-found-message";
-import { ViewLink } from "@/components/view-link";
+import { NotFoundMessage } from "@/components/shared/not-found-message";
+import { ViewLink } from "@/components/shared/view-link";
 
 export default function PageNotFound() {
   return (

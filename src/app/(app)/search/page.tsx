@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingTasks } from "@/components/loading";
-import { SearchField } from "@/components/search-field";
-import { SearchResults } from "@/components/search-results";
-import { ViewTitle } from "@/components/view-title";
+import { SearchField } from "@/components/search/search-field";
+import { SearchResults } from "@/components/search/search-results";
+import { LoadingTasks } from "@/components/shared/loading";
+import { ViewTitle } from "@/components/shared/view-title";
 
 export const metadata: Metadata = { title: "Search · Stratum" };
 

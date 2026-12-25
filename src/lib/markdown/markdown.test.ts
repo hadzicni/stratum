@@ -2,7 +2,7 @@ import type { JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 
 import { parsePageContent } from "@/lib/editor/content";
-import { BUILT_IN_TEMPLATES } from "@/lib/templates";
+import { BUILT_IN_TEMPLATES } from "@/lib/pages/templates";
 
 import { pageFromMarkdown, type FileUse } from "./from-markdown";
 import {

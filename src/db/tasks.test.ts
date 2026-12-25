@@ -10,10 +10,10 @@ import {
 } from "vitest";
 
 import { getDb } from "./index";
-import { NONE } from "@/lib/board-filter";
-import type { Priority } from "@/lib/priority";
-import type { TaskInput } from "@/lib/task-input";
-import { addDays, applyMoves } from "@/lib/week";
+import { addDays, applyMoves } from "@/lib/dates/week";
+import { NONE } from "@/lib/tasks/board-filter";
+import type { Priority } from "@/lib/tasks/priority";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 import { createList, deleteList, listLists, renameList } from "./lists";
 import { statuses, tasks, user } from "./schema";

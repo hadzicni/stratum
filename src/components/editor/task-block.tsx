@@ -14,17 +14,17 @@ import { restoreTaskAction } from "@/app/actions";
 import { addPageTaskAction } from "@/app/page-actions";
 import { usePageTasks } from "@/components/editor/page-tasks";
 import { focusEditor } from "@/components/editor/position";
-import { PriorityTag } from "@/components/priority-mark";
-import { TaskItem } from "@/components/task-item";
-import { useOfferUndo } from "@/components/undo";
+import { PriorityTag } from "@/components/tasks/priority-mark";
+import { TaskItem } from "@/components/tasks/task-item";
+import { useOfferUndo } from "@/components/shared/undo";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
 import { TaskBlock } from "@/lib/editor/extensions";
 import { getTaskIds } from "@/lib/editor/block-ids";
-import { MAX_TITLE_LENGTH } from "@/lib/task-input";
-import { parseTaskTags } from "@/lib/task-tags";
+import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
+import { parseTaskTags } from "@/lib/tasks/task-tags";
 import { isTouch } from "@/lib/utils";
-import { useServerChange } from "@/lib/use-server-change";
+import { useServerChange } from "@/hooks/use-server-change";
 
 /**
  * The tasks seen in this tab, by block. A block that was just added or pasted

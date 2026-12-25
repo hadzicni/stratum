@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingTasks } from "@/components/loading";
-import { NewProjectButton } from "@/components/new-project";
-import { ProjectsView } from "@/components/projects-view";
-import { ViewTitle } from "@/components/view-title";
+import { NewProjectButton } from "@/components/projects/new-project";
+import { ProjectsView } from "@/components/projects/projects-view";
+import { LoadingTasks } from "@/components/shared/loading";
+import { ViewTitle } from "@/components/shared/view-title";
 
 export const metadata: Metadata = { title: "Projects · Stratum" };
 

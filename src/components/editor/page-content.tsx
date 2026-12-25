@@ -9,7 +9,7 @@ import type { PageTasks } from "@/components/editor/page-tasks";
 import { StaticCode } from "@/components/editor/static-code";
 import { StaticToggle } from "@/components/editor/static-toggle";
 import { TaskMentionLink } from "@/components/editor/task-mention";
-import { TaskItem } from "@/components/task-item";
+import { TaskItem } from "@/components/tasks/task-item";
 import { CalloutIcon } from "@/components/editor/callout";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { cn } from "@/lib/utils";

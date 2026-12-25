@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 
-import { ErrorMessage } from "@/components/error-message";
+import { ErrorMessage } from "@/components/shared/error-message";
 
 export default function ErrorPage(props: ComponentProps<typeof ErrorMessage>) {
   return (

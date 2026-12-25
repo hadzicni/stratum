@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Editor } from "@tiptap/core";
 
-import { IconPicker } from "@/components/icon-picker";
+import { IconPicker } from "@/components/shared/icon-picker";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { CALLOUT_ICON } from "@/lib/editor/extensions";
 

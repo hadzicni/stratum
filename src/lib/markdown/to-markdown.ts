@@ -13,7 +13,7 @@ import { toMarkdown as writeMarkdown } from "mdast-util-to-markdown";
 import { getDefaultWidth } from "@/lib/editor/file-blocks";
 import { toAlert } from "@/lib/markdown/alerts";
 import { toTaskLine } from "@/lib/markdown/task-text";
-import type { Step } from "@/lib/task-input";
+import type { Step } from "@/lib/tasks/task-input";
 
 /** A task as it is written into a text. */
 export type TaskText = {

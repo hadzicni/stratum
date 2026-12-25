@@ -1,7 +1,7 @@
 import { findFile, readFile } from "@/db/files";
+import { getUser } from "@/lib/auth/session";
 import { toAttachment } from "@/lib/markdown/paths";
-import { getUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
+import { isId } from "@/lib/tasks/task-input";
 
 /** A file of the user. Only images that were checked can be shown, the rest is saved. */
 export async function GET(

@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 
-import { AppShell } from "@/components/app-shell";
-import { AppSidebar } from "@/components/app-sidebar";
-import { AppSidebarProvider } from "@/components/app-sidebar-provider";
-import { CommandMenuProvider } from "@/components/command-menu";
-import { NewFolderProvider } from "@/components/new-folder";
-import { NewProjectProvider } from "@/components/new-project";
-import { NewTaskProvider } from "@/components/new-task";
-import { ShortcutsProvider } from "@/components/shortcuts";
-import { UndoProvider } from "@/components/undo";
-import { UserDialogs } from "@/components/user-dialogs";
-import { WhatsNewProvider } from "@/components/whats-new";
+import { CommandMenuProvider } from "@/components/commands/command-menu";
+import { ShortcutsProvider } from "@/components/commands/shortcuts";
+import { AppShell } from "@/components/layout/app-shell";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppSidebarProvider } from "@/components/layout/app-sidebar-provider";
+import { UserDialogs } from "@/components/layout/user-dialogs";
+import { WhatsNewProvider } from "@/components/layout/whats-new";
+import { NewFolderProvider } from "@/components/pages/new-folder";
+import { NewProjectProvider } from "@/components/projects/new-project";
+import { UndoProvider } from "@/components/shared/undo";
+import { NewTaskProvider } from "@/components/tasks/new-task";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (

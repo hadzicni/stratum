@@ -21,11 +21,11 @@ import {
 
 import type { JSONContent } from "@tiptap/core";
 
-import { TIME_PATTERN } from "@/lib/due-date";
-import { IMAGE_TYPES } from "@/lib/files";
-import type { Priority } from "@/lib/priority";
-import { REPEAT_PATTERN, type Repeat } from "@/lib/repeat";
-import type { Step } from "@/lib/task-input";
+import { TIME_PATTERN } from "@/lib/dates/due-date";
+import { REPEAT_PATTERN, type Repeat } from "@/lib/dates/repeat";
+import { IMAGE_TYPES } from "@/lib/files/files";
+import type { Priority } from "@/lib/tasks/priority";
+import type { Step } from "@/lib/tasks/task-input";
 
 import { user } from "./auth-schema";
 

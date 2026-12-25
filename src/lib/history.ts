@@ -1,4 +1,4 @@
-import { formatMoment } from "@/lib/due-date";
+import { formatMoment } from "@/lib/dates/due-date";
 
 export type History = {
   createdAt: Date;

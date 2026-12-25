@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingPage } from "@/components/loading";
-import { PageView } from "@/components/page-view";
-import { getPageTitle } from "@/lib/page-tree";
-import { getUserPage } from "@/lib/pages";
-import { requireUser } from "@/lib/session";
-import { isId } from "@/lib/task-input";
+import { PageView } from "@/components/pages/page-view";
+import { LoadingPage } from "@/components/shared/loading";
+import { requireUser } from "@/lib/auth/session";
+import { getPageTitle } from "@/lib/pages/page-tree";
+import { getUserPage } from "@/lib/pages/pages";
+import { isId } from "@/lib/tasks/task-input";
 
 export async function generateMetadata({
   params,

@@ -15,15 +15,15 @@ import {
 
 import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
 import { useLinkedTask, useLinks } from "@/components/editor/links-context";
-import { TaskDialog } from "@/components/task-dialog";
+import { TaskDialog } from "@/components/tasks/task-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ListedTask } from "@/db/tasks";
-import { getColumn, isInProgress, type ColumnId } from "@/lib/board";
+import { getColumn, isInProgress, type ColumnId } from "@/lib/tasks/board";
 import { TaskMention } from "@/lib/editor/extensions";
-import { useDeleteTask } from "@/lib/use-delete-task";
-import { useWaitingNotice } from "@/lib/use-waiting-notice";
-import { getWeekday } from "@/lib/week";
-import { useServerChange } from "@/lib/use-server-change";
+import { useDeleteTask } from "@/hooks/use-delete-task";
+import { useWaitingNotice } from "@/hooks/use-waiting-notice";
+import { getWeekday } from "@/lib/dates/week";
+import { useServerChange } from "@/hooks/use-server-change";
 
 const circleClass =
   "absolute top-[0.12em] left-0 size-[1.05em] disabled:opacity-100 [&_svg]:size-[0.75em]";

@@ -1,9 +1,9 @@
 import { getExportedData } from "@/db/export";
 import { getPicture } from "@/db/picture";
-import { toArchiveResponse } from "@/lib/archive-response";
+import { getUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
+import { toArchiveResponse } from "@/lib/files/archive-response";
 import { createArchive } from "@/lib/markdown/archive";
-import { getToday } from "@/lib/request-date";
-import { getUser } from "@/lib/session";
 
 /** Everything the user has written, as an archive of files. */
 export async function GET(): Promise<Response> {

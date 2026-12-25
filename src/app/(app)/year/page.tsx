@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingYear } from "@/components/loading";
-import { YearView } from "@/components/year-view";
+import { YearView } from "@/components/calendar/year-view";
+import { LoadingYear } from "@/components/shared/loading";
 
 export const metadata: Metadata = { title: "Year · Stratum" };
 

@@ -8,7 +8,7 @@ import {
   type Axis,
   type TableChange,
 } from "@/lib/editor/table";
-import { getTiming } from "@/lib/motion";
+import { getTiming } from "@/lib/motion/motion";
 
 type Cells = HTMLElement[][];
 

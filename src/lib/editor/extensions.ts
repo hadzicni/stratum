@@ -17,8 +17,8 @@ import { getLanguageName } from "@/lib/editor/languages";
 import { isSafeLink, parseLink } from "@/lib/editor/links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
-import { findPageIcon } from "@/lib/page-icons";
-import { isId, MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { findPageIcon } from "@/lib/pages/page-icons";
+import { isId, MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 export const CALLOUT_ICON = "idea";

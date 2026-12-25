@@ -48,7 +48,7 @@ import {
   getUploadPlace,
   UploadPlaces,
 } from "@/components/editor/upload-places";
-import { takeCreatedPage } from "@/components/new-page";
+import { takeCreatedPage } from "@/components/pages/new-page";
 import { Button } from "@/components/ui/button";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { findBlockPlace } from "@/lib/editor/file-blocks";
@@ -58,8 +58,8 @@ import { replaceContent } from "@/lib/editor/replace-content";
 import { slashQuery } from "@/lib/editor/slash-menu";
 import { CodeKeys } from "@/lib/editor/code-keys";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
-import { announcePageChange } from "@/lib/page-changes";
-import { useAutosave } from "@/lib/use-autosave";
+import { announcePageChange } from "@/lib/pages/page-changes";
+import { useAutosave } from "@/hooks/use-autosave";
 
 type Version = { revision: number; content: JSONContent | null };
 

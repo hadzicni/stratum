@@ -1,21 +1,21 @@
-import { parseDueDate } from "@/lib/due-date";
+import { parseDueDate } from "@/lib/dates/due-date";
+import type { Repeat } from "@/lib/dates/repeat";
 import { getTaskIds } from "@/lib/editor/block-ids";
 import {
   MAX_IMPORT_PAGES,
   MAX_IMPORT_TASKS,
 } from "@/lib/markdown/import-limits";
 import { parseNewPages, type NewPage } from "@/lib/markdown/new-pages";
-import { findPageIcon } from "@/lib/page-icons";
-import type { Priority } from "@/lib/priority";
-import { parseProject } from "@/lib/project-input";
-import type { Repeat } from "@/lib/repeat";
+import { findPageIcon } from "@/lib/pages/page-icons";
+import { parseProject } from "@/lib/projects/project-input";
+import type { Priority } from "@/lib/tasks/priority";
 import {
   isId,
   parseListName,
   parseStatusTitle,
   parseTask,
   type Step,
-} from "@/lib/task-input";
+} from "@/lib/tasks/task-input";
 
 /** A project whose name and icon are those of its page. */
 export type NewProject = {

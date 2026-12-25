@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Newsreader } from "next/font/google";
 
-import { ThemeColor } from "@/components/theme-color";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeColor } from "@/components/layout/theme-color";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import { SETTINGS_SCRIPT } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
