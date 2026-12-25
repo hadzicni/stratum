@@ -25,7 +25,7 @@ export function ProjectProgress({
         )}
       >
         <span
-          className="block h-full rounded-full bg-foreground/70 transition-[width] duration-calm ease-settle"
+          className="fill block h-full rounded-full bg-foreground/70 transition-[width] duration-calm ease-settle [--from:-100%_0]"
           style={{ width: `${(done / total) * 100}%` }}
         />
       </span>

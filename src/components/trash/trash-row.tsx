@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 
 /** Something in the trash, which can be restored or deleted for good. */
 export function TrashRow({
+  id,
   icon,
   title,
   name,
@@ -16,6 +17,7 @@ export function TrashRow({
   disabled,
   children,
 }: {
+  id: string;
   icon: ReactNode;
   /** The name, maybe as a link. */
   title: ReactNode;
@@ -31,7 +33,10 @@ export function TrashRow({
   children?: ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-x-2 gap-y-2.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted max-sm:flex-col max-sm:items-stretch">
+    <li
+      data-glide={`trashed-${id}`}
+      className="flex items-center gap-x-2 gap-y-2.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted max-sm:flex-col max-sm:items-stretch"
+    >
       <div className="flex min-w-0 flex-1 items-start gap-3 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground">
         {icon}
         <div className="min-w-0">

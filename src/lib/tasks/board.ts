@@ -97,6 +97,13 @@ export function countDue(
   };
 }
 
+/** Whether something got done today and nothing is left for it. */
+export const isDayFinished = ({
+  due,
+  overdue,
+  done,
+}: ReturnType<typeof countDue>): boolean => done > 0 && due + overdue === 0;
+
 /** Puts an ID in its place, or at the end if the other one is not there. */
 export function insertBefore(
   ids: string[],

@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/shared/empty-state";
+import { GlideArea } from "@/components/shared/glide";
 import { EmptyTrash } from "@/components/trash/empty-trash";
 import { TrashItem } from "@/components/trash/trash-item";
 import { TrashedTasks } from "@/components/trash/trashed-tasks";
@@ -20,10 +21,12 @@ export async function TrashView() {
 
   if (pages.length + tasks.length === 0) {
     return (
-      <EmptyState drawing="trash" title="The trash is empty">
-        A page you delete waits here, together with its tasks and the pages
-        inside it. So does a task.
-      </EmptyState>
+      <GlideArea>
+        <EmptyState drawing="trash" title="The trash is empty">
+          A page you delete waits here, together with its tasks and the pages
+          inside it. So does a task.
+        </EmptyState>
+      </GlideArea>
     );
   }
   const folders = pages.filter(({ isFolder }) => isFolder).length;
@@ -34,13 +37,13 @@ export async function TrashView() {
   ].filter(Boolean);
 
   return (
-    <>
+    <GlideArea>
       <EmptyTrash
         summary={summary.join(", ").replace(/, (?=[^,]*$)/, " and ")}
       />
       <div className="space-y-8">
         {pages.length > 0 && (
-          <section aria-labelledby="trashed-pages">
+          <section aria-labelledby="trashed-pages" data-glide="trashed-pages">
             <h2
               id="trashed-pages"
               className="mb-2 text-lg font-semibold tracking-tight"
@@ -59,7 +62,7 @@ export async function TrashView() {
           </section>
         )}
         {tasks.length > 0 && (
-          <section aria-labelledby="trashed-tasks">
+          <section aria-labelledby="trashed-tasks" data-glide="trashed-tasks">
             <h2
               id="trashed-tasks"
               className="mb-2 text-lg font-semibold tracking-tight"
@@ -75,7 +78,7 @@ export async function TrashView() {
           </section>
         )}
       </div>
-    </>
+    </GlideArea>
   );
 }
 

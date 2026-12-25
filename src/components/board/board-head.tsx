@@ -19,7 +19,7 @@ import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { getWeekday } from "@/lib/dates/week";
 import type { DayCounts } from "@/lib/dates/year";
 import { toggleNotes } from "@/lib/projects/project-notes";
-import { countDue } from "@/lib/tasks/board";
+import { countDue, isDayFinished } from "@/lib/tasks/board";
 import {
   matchesFilter,
   toggle,
@@ -72,7 +72,7 @@ function DueSummary({ tasks, today, filter, onFilter }: DueSummaryProps) {
               <Count value={due} /> due today
             </>,
           )
-        : done > 0 && overdue === 0
+        : isDayFinished({ due, overdue, done })
           ? "All done for today"
           : "Nothing due today"}
       {overdue > 0 && (
@@ -91,15 +91,23 @@ function DueSummary({ tasks, today, filter, onFilter }: DueSummaryProps) {
   );
 }
 
-/** Hangs from the edge of the sheet in the full color of the day, as above the sign-in. */
-const DayBand = ({ date }: { date: string }) => (
+/**
+ * Hangs from the edge of the sheet in the full color of the day, as above the sign-in. Once
+ * all that was due is done, two more layers come out from under it.
+ */
+const DayBand = ({ date, finished }: { date: string; finished: boolean }) => (
   <span
     aria-hidden="true"
     data-weekday={getWeekday(date)}
-    className="-mt-[max(1rem,env(safe-area-inset-top))] flex w-15.5 shrink-0 items-end justify-center self-stretch rounded-b-2xl bg-day-solid pb-2.5 md:-mt-5 md:w-19 md:pb-3"
+    data-cleared={finished ? "" : undefined}
+    className="group/band relative isolate -mt-[max(1rem,env(safe-area-inset-top))] w-15.5 shrink-0 self-stretch md:-mt-5 md:w-19"
   >
-    <span className="date-number text-[2.5rem] tracking-[-0.03em] text-white md:text-[3.125rem]">
-      {Number(date.slice(8))}
+    <span className="absolute inset-x-px inset-y-0 rounded-b-2xl bg-day-solid/25 transition-transform delay-100 duration-travel ease-travel group-data-cleared/band:translate-y-2 md:group-data-cleared/band:translate-y-3" />
+    <span className="absolute inset-x-px inset-y-0 rounded-b-2xl bg-day-solid/55 transition-transform duration-travel ease-travel group-data-cleared/band:translate-y-1 md:group-data-cleared/band:translate-y-1.5" />
+    <span className="absolute inset-0 flex items-end justify-center rounded-b-2xl bg-day-solid pb-2.5 md:pb-3">
+      <span className="date-number text-[2.5rem] tracking-[-0.03em] text-white md:text-[3.125rem]">
+        {Number(date.slice(8))}
+      </span>
     </span>
   </span>
 );
@@ -107,16 +115,19 @@ const DayBand = ({ date }: { date: string }) => (
 /** The board of all tasks starts with the day. */
 function TodayHead({
   children,
+  finished,
   ...props
 }: DueSummaryProps & {
   /** Next to "New task". */
   children: ReactNode;
+  /** Whether all that was due is done, also what the filter hides. */
+  finished: boolean;
 }) {
   const { today } = props;
   const { weekday } = getDayParts(today, today);
   return (
     <header className={viewHeadClass}>
-      <DayBand date={today} />
+      <DayBand date={today} finished={finished} />
       <div className="mr-auto min-w-0">
         <h1 className="truncate font-title text-title">
           <span className="sr-only">Board, {formatLongDate(today)}</span>
@@ -209,5 +220,9 @@ export function BoardHead({
       </ProjectHeader>
     );
   }
-  return <TodayHead {...summary}>{filterButton}</TodayHead>;
+  return (
+    <TodayHead {...summary} finished={isDayFinished(countDue(tasks, today))}>
+      {filterButton}
+    </TodayHead>
+  );
 }

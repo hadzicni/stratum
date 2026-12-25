@@ -1,6 +1,12 @@
 "use client";
 
-import { Component, type ReactNode, type RefObject } from "react";
+import {
+  Component,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { glideFrom, takeSpots, type Spots } from "@/lib/motion/glide";
 
@@ -40,4 +46,14 @@ export class Glide extends Component<{
   render() {
     return this.props.children;
   }
+}
+
+/** The same for what the server renders. */
+export function GlideArea(props: ComponentProps<"div">) {
+  const area = useRef<HTMLDivElement>(null);
+  return (
+    <Glide within={area}>
+      <div ref={area} {...props} />
+    </Glide>
+  );
 }

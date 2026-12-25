@@ -11,6 +11,7 @@ import {
   getRange,
   getStep,
   insertBefore,
+  isDayFinished,
   isInProgress,
   moveBefore,
   moveColumn,
@@ -210,6 +211,15 @@ describe("getRange", () => {
     expect(getRange(["a", "b", "c", "d"], "c", "a")).toEqual(["a", "b", "c"]);
     // The first one is in another column.
     expect(getRange(["a", "b"], "x", "b")).toEqual(["b"]);
+  });
+});
+
+describe("isDayFinished", () => {
+  it("needs something done and nothing left", () => {
+    expect(isDayFinished({ due: 0, overdue: 0, done: 2 })).toBe(true);
+    expect(isDayFinished({ due: 0, overdue: 0, done: 0 })).toBe(false);
+    expect(isDayFinished({ due: 1, overdue: 0, done: 2 })).toBe(false);
+    expect(isDayFinished({ due: 0, overdue: 1, done: 2 })).toBe(false);
   });
 });
 

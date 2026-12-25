@@ -504,6 +504,16 @@
       translate: 0 -2.5rem;
     }
   }
+  /* What says how much is done fills up when its view opens, one after the other. */
+  .fill {
+    animation: fill-in var(--transition-duration-travel) var(--ease-settle)
+      calc(100ms + var(--at, 0) * 12ms) backwards;
+  }
+  @keyframes fill-in {
+    from {
+      translate: var(--from, 0 100%);
+    }
+  }
   /* The number of a day in the week. It grows when the day opens. */
   .date-number {
     font: 500 1.75rem / 1 var(--font-title);

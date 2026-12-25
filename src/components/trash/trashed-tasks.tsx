@@ -25,6 +25,7 @@ export function TrashedTasks({
         {tasks.map((task) => (
           <TrashRow
             key={task.id}
+            id={task.id}
             icon={
               <span className="mt-1 flex w-5 shrink-0 justify-center">
                 <TaskIcon task={task} />

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { addDays, getWeekday } from "@/lib/dates/week";
 import { cn } from "@/lib/utils";
@@ -39,8 +41,13 @@ export function DoneStrips({
               className="flex h-18 flex-col justify-end overflow-hidden rounded-md bg-muted"
             >
               <span
-                className="rounded-md bg-day/70 transition-[height,background-color] duration-calm ease-settle group-hover/strip:bg-day"
-                style={{ height: `${(count / full) * 100}%` }}
+                className="fill rounded-md bg-day/70 transition-[height,background-color] duration-calm ease-settle group-hover/strip:bg-day"
+                style={
+                  {
+                    height: `${(count / full) * 100}%`,
+                    "--at": index,
+                  } as CSSProperties
+                }
               />
             </span>
             <span

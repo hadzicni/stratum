@@ -4,6 +4,7 @@ import { DoneStrips, STRIP_DAYS } from "@/components/completed/done-strips";
 import { DayGroup } from "@/components/completed/task-group";
 import { DateSync } from "@/components/shared/date-sync";
 import { EmptyState } from "@/components/shared/empty-state";
+import { GlideArea } from "@/components/shared/glide";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button } from "@/components/ui/button";
 import { listProjects } from "@/db/projects/projects";
@@ -63,7 +64,7 @@ export async function CompletedView({
   );
 
   return (
-    <div>
+    <GlideArea>
       <DateSync today={today} timeZone={storedTimeZone} />
       {days.size === 0 && (
         <EmptyState
@@ -119,6 +120,6 @@ export async function CompletedView({
           </Button>
         </div>
       )}
-    </div>
+    </GlideArea>
   );
 }
