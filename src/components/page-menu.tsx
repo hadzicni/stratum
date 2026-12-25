@@ -25,6 +25,7 @@ import { PageHistoryLines } from "@/components/history-lines";
 import { MovePageDialog } from "@/components/move-page-dialog";
 import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
+import { PageCoverItems } from "@/components/page-cover";
 import { RenamePageDialog } from "@/components/rename-page-dialog";
 import {
   Menu,
@@ -52,6 +53,7 @@ export function PageMenu({
   onMove,
   onAddInside,
   onOpen,
+  cover,
   history,
 }: {
   page: PageSummary;
@@ -62,6 +64,8 @@ export function PageMenu({
   onAddInside?: () => void;
   /** Opens a folder, where a click on it only unfolds it. */
   onOpen?: () => void;
+  /** Where the cover is shown, what can be done with it. */
+  cover?: ComponentProps<typeof PageCoverItems>["cover"];
   /** Says when the page was created and last edited. */
   history?: Omit<ComponentProps<typeof PageHistoryLines>, "id">;
 }) {
@@ -107,6 +111,7 @@ export function PageMenu({
             <PencilIcon />
             Rename
           </MenuItem>
+          {cover && <PageCoverItems cover={cover} />}
           <MenuItem
             onClick={() =>
               startChange(() => setPageFavoriteAction(page.id, !favorite))

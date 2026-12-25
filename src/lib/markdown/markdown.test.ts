@@ -200,13 +200,34 @@ describe("a page as Markdown and back", () => {
   });
 
   it("keeps the title and the icon", () => {
-    const page = { title: "Trip to *Norway*", icon: "luggage", content: null };
+    const page = {
+      title: "Trip to *Norway*",
+      icon: "luggage",
+      coverId: null,
+      content: null,
+    };
     const markdown = pageToMarkdown(page, nothing);
 
     expect(markdown).toBe(
       "---\nicon: luggage\n---\n\n# Trip to \\*Norway\\*\n",
     );
     expect(pageFromMarkdown(markdown, "file")).toEqual(page);
+  });
+
+  it("keeps the cover, unless it is not there", () => {
+    const page = { title: "Trip", icon: null, coverId: "a", content: null };
+    const url = "../files/A%20fjord.jpg";
+    const markdown = pageToMarkdown(page, { ...nothing, getFile: () => url });
+
+    expect(markdown).toBe(`---\ncover: ${url}\n---\n\n# Trip\n`);
+    expect(
+      pageFromMarkdown(markdown, "file", {
+        getFile: (found) =>
+          found === url ? { type: "file", attrs: { id: "a" } } : undefined,
+      }),
+    ).toEqual(page);
+    expect(pageFromMarkdown(markdown, "file").coverId).toBeNull();
+    expect(pageToMarkdown(page, nothing)).toBe("# Trip\n");
   });
 
   it("writes a callout as an alert, which other apps know", () => {
@@ -464,6 +485,7 @@ describe("pageFromMarkdown", () => {
     expect(pageFromMarkdown("## Packing\n\nBoots", "Trip")).toEqual({
       title: "Trip",
       icon: null,
+      coverId: null,
       content: doc(node("heading", [t("Packing")], { level: 2 }), p("Boots")),
     });
     expect(pageFromMarkdown("", "Empty").content).toBeNull();
@@ -481,7 +503,7 @@ describe("pageFromMarkdown", () => {
   it("leaves out the values of other apps at the start", () => {
     expect(
       pageFromMarkdown("---\ntags: [a]\ntitle: x\n---\n# Real\n", "file"),
-    ).toEqual({ title: "Real", icon: null, content: null });
+    ).toEqual({ title: "Real", icon: null, coverId: null, content: null });
     expect(pageFromMarkdown("---\n\nText", "file").content?.content).toEqual([
       node("horizontalRule"),
       p("Text"),

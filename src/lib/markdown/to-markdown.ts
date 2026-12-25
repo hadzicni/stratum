@@ -36,16 +36,32 @@ export type MarkdownContext = {
   getFile: (id: string) => string | undefined;
 };
 
-/** Writes a page as Markdown, with its icon above it and its title as the first heading. */
+/** Writes a page as Markdown, with its icon and cover above it and its title as the first heading. */
 export const pageToMarkdown = (
-  page: { title: string; icon: string | null; content: JSONContent | null },
+  page: {
+    title: string;
+    icon: string | null;
+    coverId?: string | null;
+    content: JSONContent | null;
+  },
   context: MarkdownContext,
 ): string =>
-  (page.icon ? `---\nicon: ${page.icon}\n---\n\n` : "") +
+  toFrontMatter({
+    icon: page.icon,
+    cover: page.coverId && context.getFile(page.coverId),
+  }) +
   write([
     { type: "heading", depth: 1, children: [text(page.title)] },
     ...toBlocks(page.content?.content ?? [], context),
   ]);
+
+/** Writes values that need no quotes above a text, if there are any. */
+function toFrontMatter(values: Record<string, string | null | undefined>) {
+  const lines = Object.entries(values).flatMap(([name, value]) =>
+    value ? `${name}: ${value}\n` : [],
+  );
+  return lines.length > 0 ? `---\n${lines.join("")}---\n\n` : "";
+}
 
 /** Writes groups of tasks as lists below headings. */
 export const tasksToMarkdown = (

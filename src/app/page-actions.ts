@@ -14,6 +14,7 @@ import {
   restorePage,
   restoreVersion,
   savePageContent,
+  setPageCover,
   setPageFavorite,
   setPageIcon,
   trashPage,
@@ -204,6 +205,19 @@ export async function addPageTaskAction(
 }
 
 /** Sets the icon of a page, or removes it. */
+export async function setPageCoverAction(
+  id: string,
+  coverId: string | null,
+): Promise<void> {
+  const user = await requireUser();
+  requireId(id);
+  if (coverId !== null && !isId(coverId)) {
+    throw new Error("Invalid cover.");
+  }
+  await setPageCover(user.id, id, coverId);
+  refresh();
+}
+
 export async function setPageIconAction(
   id: string,
   icon: string | null,

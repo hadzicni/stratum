@@ -20,15 +20,15 @@ describe("parseNewPages", () => {
   it("gives each page its place and its words", async () => {
     expect(
       await parseNewPages([
-        { ...page, id: id(1), icon: "luggage" },
+        { ...page, id: id(1), icon: "luggage", coverId: id(9) },
         { ...page, id: id(2), parentId: id(1), content: text("By train") },
         { ...page, id: id(3), title: " Books " },
         { ...page, id: id(4), parentId: id(1) },
       ]),
     ).toMatchObject([
-      { id: id(1), position: 0, icon: "luggage", text: "" },
+      { id: id(1), position: 0, icon: "luggage", coverId: id(9), text: "" },
       { id: id(2), position: 0, parentId: id(1), text: "By train" },
-      { id: id(3), position: 1, title: "Books" },
+      { id: id(3), position: 1, title: "Books", coverId: null },
       { id: id(4), position: 1, parentId: id(1) },
     ]);
   });
@@ -84,6 +84,7 @@ describe("parseNewPages", () => {
     ["a long title", [{ ...page, id: id(1), title: "x".repeat(201) }]],
     ["a word as icon", [{ ...page, id: id(1), icon: "x" }]],
     ["no icon", [{ ...page, id: id(1), icon: undefined }]],
+    ["a word as cover", [{ ...page, id: id(1), coverId: "x" }]],
     ["an unknown block", [{ ...page, id: id(1), content: { type: "x" } }]],
     ["no content", [{ ...page, id: id(1), content: undefined }]],
     ["too many", Array(2001).fill({ ...page, id: id(1) })],

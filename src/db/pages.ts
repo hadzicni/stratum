@@ -19,6 +19,7 @@ import {
 import type { JSONContent } from "@tiptap/core";
 
 import { getDb } from "@/db";
+import { findFile } from "@/db/files";
 import { syncPageTasks } from "@/db/page-tasks";
 import { getVersion, isWorthKeeping, keepVersion } from "@/db/page-versions";
 import { pages, user, type Page } from "@/db/schema";
@@ -459,6 +460,22 @@ export async function setPageIcon(
   await getDb()
     .update(pages)
     .set({ icon, editedAt: editedUnless(same) })
+    .where(freePage(userId, id));
+}
+
+/** Gives a page one of the images of its owner as its cover, or none. */
+export async function setPageCover(
+  userId: string,
+  id: string,
+  coverId: string | null,
+): Promise<void> {
+  if (coverId && !(await findFile(userId, coverId))?.type) {
+    throw new Error("Invalid cover.");
+  }
+  const same = sql`${pages.coverId} is not distinct from ${coverId}::uuid`;
+  await getDb()
+    .update(pages)
+    .set({ coverId, editedAt: editedUnless(same) })
     .where(freePage(userId, id));
 }
 

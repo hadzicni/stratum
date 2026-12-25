@@ -34,6 +34,7 @@ export async function getExportedData(userId: string): Promise<ExportedData> {
         isFolder: pages.isFolder,
         title: pages.title,
         icon: pages.icon,
+        coverId: pages.coverId,
         content: pages.content,
         day: pages.day,
         projectId: projectOfPage(sql`pages.id`),

@@ -19,6 +19,7 @@ const page = (...ids: string[]): PlannedPage => ({
   isFolder: false,
   title: "Page",
   icon: null,
+  coverId: null,
   content: {
     type: "doc",
     content: ids.map((id) => ({ type: "file", attrs: { id } })),
@@ -62,4 +63,26 @@ it("puts what was sent into the pages, and names what was not", async () => {
     [{ type: "paragraph", content: [{ type: "text", text: "b.zip" }] }],
     undefined,
   ]);
+});
+
+it("only takes an image as a cover", async () => {
+  const { pages } = await addPlannedFiles(
+    [
+      { ...page(), coverId: "1" },
+      { ...page(), coverId: "2" },
+    ],
+    [
+      file("1", "a.jpg", { isImage: true }),
+      file("2", "b.txt", { isImage: true }),
+    ],
+    () => {},
+    {
+      upload: async (name) => ({ id: name, name, size: 1, type: null }),
+      toBlock: async ({ id }) => ({
+        type: id.endsWith(".jpg") ? "image" : "file",
+        attrs: { id },
+      }),
+    },
+  );
+  expect(pages.map(({ coverId }) => coverId)).toEqual(["a.jpg", null]);
 });

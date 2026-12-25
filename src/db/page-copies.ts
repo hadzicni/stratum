@@ -57,6 +57,7 @@ export async function duplicatePage(
           isFolder: page.isFolder,
           title: page === root ? getCopyTitle(page.title) : page.title,
           icon: page.icon,
+          coverId: page.coverId,
           position: page.position,
           content,
           contentText: page.contentText,

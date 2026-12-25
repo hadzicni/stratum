@@ -22,7 +22,14 @@ import type { Template } from "@/lib/templates";
 
 export type ExportedPage = Pick<
   Page,
-  "id" | "parentId" | "isFolder" | "title" | "icon" | "content" | "day"
+  | "id"
+  | "parentId"
+  | "isFolder"
+  | "title"
+  | "icon"
+  | "coverId"
+  | "content"
+  | "day"
 > & {
   /** The project whose notes are in it. */
   projectId: string | null;

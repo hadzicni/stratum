@@ -97,6 +97,8 @@ export async function deleteUnusedFiles(): Promise<number> {
     const isUsed = sql`(${files.userId}, ${files.id}::text) in (
       select user_id, jsonb_array_elements_text(file_ids) from pages
       union all
+      select user_id, cover_id::text from pages where cover_id is not null
+      union all
       select user_id, jsonb_array_elements_text(file_ids) from page_versions
       union all
       select user_id, jsonb_array_elements_text(file_ids) from templates

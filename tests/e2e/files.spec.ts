@@ -269,3 +269,32 @@ base("gives files only to their owner", async ({ browser, baseURL }) => {
     ).status(),
   ).toBe(413);
 });
+
+test("gives a page a cover", async ({ page }) => {
+  await page.goto("/board");
+  await createPage(page, "Trip to Norway");
+  const cover = page.locator("header img").filter({ visible: true });
+  const actions = page.getByRole("button", { name: "Page actions" });
+  await actions.click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("menuitem", { name: "Add cover" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "fjord.png",
+    mimeType: "image/png",
+    buffer: await drawImage(page, 800, 300),
+  });
+  await expect(page.getByText("Added the cover")).toBeVisible();
+  await page.reload();
+  await expect(cover).toBeVisible();
+  await expect
+    .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBe(800);
+
+  await actions.click();
+  await page.getByRole("menuitem", { name: "Remove cover" }).click();
+  await expect(cover).toBeHidden();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(cover).toBeVisible();
+});

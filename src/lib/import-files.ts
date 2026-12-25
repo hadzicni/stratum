@@ -5,6 +5,10 @@ import type { Attachment } from "@/lib/markdown/import-limits";
 import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
 import { toFileBlock, uploadFile, UploadError } from "@/lib/upload-file";
 
+/** Null for what the browser cannot show. */
+const getImageId = (block: JSONContent | undefined): string | null =>
+  block?.type === "image" ? block.attrs!.id : null;
+
 /** How many are sent at once. */
 const AT_ONCE = 3;
 
@@ -80,6 +84,7 @@ export async function addPlannedFiles(
         ? pages
         : pages.map((page) => ({
             ...page,
+            coverId: getImageId(blocks.get(page.coverId ?? "")),
             content:
               page.content &&
               mapContent(
