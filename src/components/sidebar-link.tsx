@@ -5,14 +5,6 @@ import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { ViewLink } from "@/components/view-link";
 import { cn } from "@/lib/utils";
 
-const CurrentMark = ({ name }: { name: string }) => (
-  <span
-    aria-hidden="true"
-    data-glide={name}
-    className="absolute inset-0 -z-10 rounded-lg bg-card"
-  />
-);
-
 /** Looks like a link next to it, but folds what is below it. */
 export const SidebarFolder = ({
   current,
@@ -31,7 +23,6 @@ export const SidebarFolder = ({
     isActive={current}
     className={cn("select-none", className)}
   >
-    {current && <CurrentMark name="current" />}
     {icon}
     <span className="truncate">{children}</span>
   </SidebarMenuButton>
@@ -42,7 +33,6 @@ export function SidebarLink({
   current,
   icon,
   hint,
-  mark = "current",
   tooltip,
   className,
   children,
@@ -51,8 +41,6 @@ export function SidebarLink({
   current: boolean;
   icon?: ReactNode;
   hint?: ReactNode;
-  /** The name of the mark that glides here. Two at once need different ones. */
-  mark?: string;
   /** For what stays in the sidebar while it is collapsed. */
   tooltip?: string;
   className?: string;
@@ -65,7 +53,6 @@ export function SidebarLink({
       tooltip={tooltip}
       className={className}
     >
-      {current && <CurrentMark name={mark} />}
       {icon}
       <span className="truncate">{children}</span>
       {hint}
