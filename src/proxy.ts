@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-import { isSignUpOpen } from "@/db/server-settings";
+import { isSignUpOpen } from "@/db/admin/server-settings";
 import { getStartHref, START_COOKIE } from "@/lib/settings";
 
 /**

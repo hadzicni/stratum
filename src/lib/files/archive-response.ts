@@ -1,6 +1,6 @@
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from "fflate";
 
-import { readFile } from "@/db/files";
+import { readFile } from "@/db/files/files";
 import type { Archive } from "@/lib/markdown/archive";
 import { toAttachment } from "@/lib/markdown/paths";
 

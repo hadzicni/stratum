@@ -6,7 +6,7 @@ import { ViewLink } from "@/components/shared/view-link";
 import { useNewTask } from "@/components/tasks/new-task";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import { formatLongDate } from "@/lib/dates/due-date";
 import { getDayHref, getWeekday, type Day } from "@/lib/dates/week";

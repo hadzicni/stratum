@@ -2,17 +2,17 @@ import { getSchema, type JSONContent } from "@tiptap/core";
 import { Node, type Attrs } from "@tiptap/pm/model";
 
 import {
-  contentExtensions,
-  HEADING_LEVELS,
-  MAX_LIST_START,
-} from "@/lib/editor/extensions";
-import {
   isAlt,
   isFileName,
   isFileSize,
   isImageSide,
   isImageWidth,
-} from "@/lib/editor/file-blocks";
+} from "@/lib/editor/blocks/file-blocks";
+import {
+  contentExtensions,
+  HEADING_LEVELS,
+  MAX_LIST_START,
+} from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
 import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";

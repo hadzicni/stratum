@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { Keys } from "@/components/commands/shortcuts";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
-import type { PageSummary } from "@/db/page-queries";
+import type { PageSummary } from "@/db/pages/page-queries";
 import { useShortcut } from "@/hooks/use-shortcut";
 import { getPageTitle } from "@/lib/pages/page-tree";
 import { useRecent } from "@/lib/recent";

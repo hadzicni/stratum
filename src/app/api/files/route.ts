@@ -1,4 +1,4 @@
-import { addFile } from "@/db/files";
+import { addFile } from "@/db/files/files";
 import { getUser } from "@/lib/auth/session";
 import {
   FILE_NAME_HEADER,

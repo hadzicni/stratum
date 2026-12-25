@@ -9,7 +9,7 @@ import {
   setProjectCompleted,
   setProjectIcon,
   updateProject,
-} from "@/db/projects";
+} from "@/db/projects/projects";
 import { requireUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";

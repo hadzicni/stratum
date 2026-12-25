@@ -39,7 +39,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import { useServerChange } from "@/hooks/use-server-change";
 import type { DayCounts } from "@/lib/dates/year";
 import { useRefreshOnPageChange } from "@/lib/pages/page-changes";

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { PageContent } from "@/components/editor/page-content";
-import { getLegalText } from "@/db/legal-texts";
+import { getLegalText } from "@/db/admin/legal-texts";
 import { formatShortDate } from "@/lib/dates/due-date";
 import { getToday } from "@/lib/dates/request-date";
 import { toDateString } from "@/lib/dates/today";

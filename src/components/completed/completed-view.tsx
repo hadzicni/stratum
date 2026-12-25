@@ -6,10 +6,13 @@ import { DateSync } from "@/components/shared/date-sync";
 import { EmptyState } from "@/components/shared/empty-state";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button } from "@/components/ui/button";
-import { listLists } from "@/db/lists";
-import { listProjects } from "@/db/projects";
-import { listColumns } from "@/db/statuses";
-import { countCompletedByDay, listCompletedTasks } from "@/db/task-queries";
+import { listProjects } from "@/db/projects/projects";
+import { listLists } from "@/db/tasks/lists";
+import { listColumns } from "@/db/tasks/statuses";
+import {
+  countCompletedByDay,
+  listCompletedTasks,
+} from "@/db/tasks/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { addDays } from "@/lib/dates/week";

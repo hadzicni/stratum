@@ -2,7 +2,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { EmptyTrash } from "@/components/trash/empty-trash";
 import { TrashItem } from "@/components/trash/trash-item";
 import { TrashedTasks } from "@/components/trash/trashed-tasks";
-import { listTrash } from "@/db/page-trash";
+import { listTrash } from "@/db/pages/page-trash";
 import { listTrashedTasks } from "@/db/trash";
 import { requireUser } from "@/lib/auth/session";
 import { formatDueDate } from "@/lib/dates/due-date";

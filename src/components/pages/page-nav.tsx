@@ -31,7 +31,7 @@ import {
   SidebarMenuAction,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import type { PageSummary } from "@/db/page-queries";
+import type { PageSummary } from "@/db/pages/page-queries";
 import { useExpandedPages } from "@/hooks/use-expanded-pages";
 import { useServerChange } from "@/hooks/use-server-change";
 import {

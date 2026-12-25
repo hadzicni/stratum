@@ -8,9 +8,9 @@ import {
 import { ShortTasks } from "@/components/calendar/short-tasks";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button } from "@/components/ui/button";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
-import type { ListedTask } from "@/db/task-queries";
+import type { ListedTask } from "@/db/tasks/task-queries";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { getWeekday, type Day } from "@/lib/dates/week";
 import type { DayNote } from "@/lib/pages/day-note";

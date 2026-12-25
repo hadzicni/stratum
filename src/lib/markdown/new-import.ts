@@ -1,6 +1,6 @@
 import { parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";
-import { getTaskIds } from "@/lib/editor/block-ids";
+import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { isId } from "@/lib/id";
 import {
   MAX_IMPORT_PAGES,

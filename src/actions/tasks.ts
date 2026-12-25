@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { changeTasks, restoreTasks } from "@/db/task-changes";
+import { changeTasks, restoreTasks } from "@/db/tasks/task-changes";
 import {
   completeTask,
   createTask,
@@ -13,7 +13,7 @@ import {
   restoreTask,
   setStepDone,
   updateTask,
-} from "@/db/tasks";
+} from "@/db/tasks/tasks";
 import { deleteTaskForever } from "@/db/trash";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";

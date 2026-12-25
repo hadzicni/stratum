@@ -5,10 +5,10 @@ import {
   listInside,
   listLinkedPages,
   type LinkedPage,
-} from "@/db/page-queries";
-import { listPageTasks } from "@/db/page-tasks";
+} from "@/db/pages/page-queries";
+import { listPageTasks } from "@/db/pages/page-tasks";
 import type { Page, Task } from "@/db/schema";
-import { listTasks } from "@/db/task-queries";
+import { listTasks } from "@/db/tasks/task-queries";
 import { getUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getBeginning } from "@/lib/editor/beginning";
@@ -16,7 +16,7 @@ import {
   getLinkedPageIds,
   getLinkedTaskIds,
   getTaskIds,
-} from "@/lib/editor/block-ids";
+} from "@/lib/editor/blocks/block-ids";
 import { isId } from "@/lib/id";
 import { toFoundTask, type FoundTask } from "@/lib/tasks/to-found-task";
 

@@ -15,7 +15,7 @@ import {
   DialogContent,
   isCasualClose,
 } from "@/components/ui/dialog";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import { getAddedMessage, parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";

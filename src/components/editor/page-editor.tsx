@@ -15,49 +15,49 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 
 import { savePageContentAction } from "@/actions/pages";
-import { BlockHandle } from "@/components/editor/block-handle";
-import { BlockMotion } from "@/components/editor/block-motion";
+import { BlockHandle } from "@/components/editor/blocks/block-handle";
+import { BlockMotion } from "@/components/editor/blocks/block-motion";
 import { CalloutWithView } from "@/components/editor/callout";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
-import { CodeColors } from "@/components/editor/code-colors";
-import { CodeControls } from "@/components/editor/code-controls";
+import { CodeColors } from "@/components/editor/code/code-colors";
+import { CodeControls } from "@/components/editor/code/code-controls";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
-import { FileBlockWithView } from "@/components/editor/file-block";
-import { FileUploads } from "@/components/editor/file-uploads";
-import { FormatToolbar } from "@/components/editor/format-toolbar";
-import { ImageBlockWithView } from "@/components/editor/image-block";
-import { LinkMenu } from "@/components/editor/link-menu";
-import { PageMentionWithView } from "@/components/editor/page-mention";
+import { FileBlockWithView } from "@/components/editor/files/file-block";
+import { FileUploads } from "@/components/editor/files/file-uploads";
+import { ImageBlockWithView } from "@/components/editor/files/image-block";
+import {
+  endUpload,
+  getUploadPlace,
+  UploadPlaces,
+} from "@/components/editor/files/upload-places";
+import { PageMentionWithView } from "@/components/editor/mentions/page-mention";
+import { TaskMentionWithView } from "@/components/editor/mentions/task-mention";
+import { FormatToolbar } from "@/components/editor/menus/format-toolbar";
+import { LinkMenu } from "@/components/editor/menus/link-menu";
+import { SlashMenu } from "@/components/editor/menus/slash-menu";
 import { PageOutline } from "@/components/editor/page-outline";
 import {
   PageTasksProvider,
   type PageTasks,
 } from "@/components/editor/page-tasks";
 import { SaveStatus } from "@/components/editor/save-status";
-import { SlashMenu } from "@/components/editor/slash-menu";
-import { TableControls } from "@/components/editor/table-controls";
+import { TableControls } from "@/components/editor/table/table-controls";
 import {
   applyTableChange,
   CurrentCell,
-} from "@/components/editor/table-motion";
+} from "@/components/editor/table/table-motion";
 import { TaskBlockWithView } from "@/components/editor/task-block";
-import { TaskMentionWithView } from "@/components/editor/task-mention";
-import {
-  endUpload,
-  getUploadPlace,
-  UploadPlaces,
-} from "@/components/editor/upload-places";
 import { takeCreatedPage } from "@/components/pages/new-page";
 import { Button } from "@/components/ui/button";
 import { useAutosave } from "@/hooks/use-autosave";
-import { CodeKeys } from "@/lib/editor/code-keys";
+import { findBlockPlace } from "@/lib/editor/blocks/file-blocks";
+import { getBlockAt, moveBlockByStep } from "@/lib/editor/blocks/move-block";
+import { CodeKeys } from "@/lib/editor/code/code-keys";
 import { contentExtensions } from "@/lib/editor/extensions";
-import { findBlockPlace } from "@/lib/editor/file-blocks";
-import { linkQuery } from "@/lib/editor/link-menu";
-import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
+import { linkQuery } from "@/lib/editor/menus/link-menu";
+import { slashQuery } from "@/lib/editor/menus/slash-menu";
 import { replaceContent } from "@/lib/editor/replace-content";
-import { slashQuery } from "@/lib/editor/slash-menu";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
 import { announcePageChange } from "@/lib/pages/page-changes";
 

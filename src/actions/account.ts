@@ -8,8 +8,8 @@ import {
   saveSeenRelease,
   signOutDevice,
   signOutOtherDevices,
-} from "@/db/account";
-import { deletePicture, savePicture } from "@/db/picture";
+} from "@/db/account/account";
+import { deletePicture, savePicture } from "@/db/account/picture";
 import { parseBirthDate } from "@/lib/account/birth-date";
 import { isPicture, MAX_PICTURE_BYTES } from "@/lib/account/picture";
 import { parseUserName } from "@/lib/account/user-name";

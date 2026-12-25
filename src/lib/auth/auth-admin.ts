@@ -6,8 +6,8 @@ import {
 } from "better-auth/api";
 
 import { getDb } from "@/db";
-import { deleteAccount, makeAdmin, setPasswordHash } from "@/db/accounts";
-import { logAdminAction } from "@/db/admin-log";
+import { deleteAccount, makeAdmin, setPasswordHash } from "@/db/admin/accounts";
+import { logAdminAction } from "@/db/admin/admin-log";
 import { parseUserName } from "@/lib/account/user-name";
 import {
   checkPassword,

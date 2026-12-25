@@ -9,7 +9,7 @@ import {
   moveList,
   renameList,
   setListIcon,
-} from "@/db/lists";
+} from "@/db/tasks/lists";
 import { requireUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";

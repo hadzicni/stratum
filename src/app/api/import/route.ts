@@ -1,4 +1,4 @@
-import { importData } from "@/db/import";
+import { importData } from "@/db/files/import";
 import { getUser } from "@/lib/auth/session";
 import { MAX_IMPORT_SIZE } from "@/lib/markdown/import-limits";
 import { parseNewImport } from "@/lib/markdown/new-import";

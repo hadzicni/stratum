@@ -130,12 +130,12 @@ describe("getFrames", () => {
       ...packageFrames,
       "    at async Promise.all (index 0)",
       "    at async <anonymous> (../../../src/app/api/search/route.ts:37:26)",
-      "    at async listTasks (file:///app/src/db/tasks.ts:26:4)",
+      "    at async listTasks (file:///app/src/db/tasks/tasks.ts:26:4)",
       "    at /app/.next/server/chunks/a.js:8:15",
     ].join("\n");
     expect(getFrames({ message, stack })).toEqual([
       "at src/app/api/search/route.ts:37:26",
-      "at listTasks (src/db/tasks.ts:26:4)",
+      "at listTasks (src/db/tasks/tasks.ts:26:4)",
       "at .next/server/chunks/a.js:8:15",
     ]);
     vi.restoreAllMocks();
@@ -198,7 +198,7 @@ describe("alignRequest", () => {
   it("leaves everything else as it is", () => {
     for (const text of [
       "INFO  Stratum is ready\n",
-      "        at src/db/tasks.ts:26:4\n",
+      "        at src/db/tasks/tasks.ts:26:4\n",
       " Something else\n",
     ]) {
       expect(alignRequest(text)).toBe(text);

@@ -12,7 +12,7 @@ import {
   SidebarMenuAction,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import { useFoldedGroup } from "@/hooks/use-folded-group";
 import { cn } from "@/lib/utils";
 

@@ -1,4 +1,4 @@
-import { getPicture } from "@/db/picture";
+import { getPicture } from "@/db/account/picture";
 import { getUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 

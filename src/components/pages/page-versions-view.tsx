@@ -10,16 +10,20 @@ import { DayTag } from "@/components/shared/day-tag";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ViewLink } from "@/components/shared/view-link";
 import { buttonVariants } from "@/components/ui/button";
-import { listLists } from "@/db/lists";
-import { listPageTasks } from "@/db/page-tasks";
-import { getVersion, listVersions, type PageVersion } from "@/db/page-versions";
-import { listProjects } from "@/db/projects";
-import { listColumns } from "@/db/statuses";
+import { listPageTasks } from "@/db/pages/page-tasks";
+import {
+  getVersion,
+  listVersions,
+  type PageVersion,
+} from "@/db/pages/page-versions";
+import { listProjects } from "@/db/projects/projects";
+import { listLists } from "@/db/tasks/lists";
+import { listColumns } from "@/db/tasks/statuses";
 import { requireUser } from "@/lib/auth/session";
 import { formatDueDate, formatMoment } from "@/lib/dates/due-date";
 import { getToday } from "@/lib/dates/request-date";
 import { formatTime } from "@/lib/dates/today";
-import { getTaskIds } from "@/lib/editor/block-ids";
+import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { isId } from "@/lib/id";
 import {
   describeWords,

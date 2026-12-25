@@ -7,7 +7,7 @@ import {
   moveStatus,
   renameColumn,
   deleteStatus,
-} from "@/db/statuses";
+} from "@/db/tasks/statuses";
 import { requireUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import type { SaveResult } from "@/lib/save-result";

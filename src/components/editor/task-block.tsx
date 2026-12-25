@@ -20,7 +20,7 @@ import { TaskItem } from "@/components/tasks/task-item";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
 import { useServerChange } from "@/hooks/use-server-change";
-import { getTaskIds } from "@/lib/editor/block-ids";
+import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { TaskBlock } from "@/lib/editor/extensions";
 import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
 import { parseTaskTags } from "@/lib/tasks/task-tags";

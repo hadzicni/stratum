@@ -1,5 +1,5 @@
-import { deleteUnusedFiles } from "@/db/files";
-import { deleteOldVersions } from "@/db/page-versions";
+import { deleteUnusedFiles } from "@/db/files/files";
+import { deleteOldVersions } from "@/db/pages/page-versions";
 
 const HOUR_MS = 60 * 60 * 1000;
 

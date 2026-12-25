@@ -2,9 +2,9 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import type { Dependencies } from "@/db/dependencies";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
+import type { Dependencies } from "@/db/tasks/dependencies";
 import type { Column } from "@/lib/tasks/board";
 
 export type PageTasks = {

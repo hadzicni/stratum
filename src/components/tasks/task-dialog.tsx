@@ -29,10 +29,10 @@ import {
   DialogContent,
   isCasualClose,
 } from "@/components/ui/dialog";
-import type { RelatedTask } from "@/db/dependencies";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
-import type { ListedTask } from "@/db/task-queries";
+import type { RelatedTask } from "@/db/tasks/dependencies";
+import type { ListedTask } from "@/db/tasks/task-queries";
 import { useServerChange } from "@/hooks/use-server-change";
 import { describeFailure } from "@/lib/failure";
 import { growFrom, shrinkInto } from "@/lib/motion/grow";

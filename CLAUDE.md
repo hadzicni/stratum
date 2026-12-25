@@ -48,14 +48,15 @@ build, before finishing a change. CI runs the same checks.
 - `src/components`: app components, in a folder for the part of the app they belong to, such as
   `board` or `calendar`. What several parts use is in `shared`, and the frame around every view
   in `layout`
-- `src/components/editor`: the block editor
+- `src/components/editor`: the block editor, with a folder for what moves blocks (`blocks`), and
+  for its code, files, menus, mentions and tables
 - `src/hooks`: hooks that several components use, one in each `use-*.ts`. One that belongs to a
   single component is next to it
 - `src/lib`: everything without an interface of its own, in the same kind of folders. What belongs
   to no part is directly in it
 - `src/lib/editor`: the blocks of a page, their rules and the server-side check
 - `src/lib/server`: what runs next to the requests, such as the log
-- `src/db`: schema, database client and queries
+- `src/db`: schema, database client and, in the same kind of folders, the queries
 - `docs/guide.md`: what the user can do, in detail; keep it up to date. `README.md` only
   introduces the app, with the pictures in `docs/images`
 - `drizzle`: generated migrations; never edit one that has been applied
@@ -212,10 +213,10 @@ month shows the same strips with all of their days, and the year each day as a t
   leave others behind. An admin never sees what someone wrote.
 - There may be very many accounts: `listAccounts()` reads one page of them, and counts only what is
   in those. What it shows is in the address, read by `parseAccountQuery()`.
-- `src/db/accounts.ts` is the only place that reads and changes the accounts of others. Every change
-  goes through `changeAccount()`, which refuses the admin's own account, so that an admin is always
-  left. What could take an account over also asks for the admin's password and is a route in
-  `adminRoutes()`, which is rate limited. The rest is in Server Actions.
+- `src/db/admin/accounts.ts` is the only place that reads and changes the accounts of others.
+  Every change goes through `changeAccount()`, which refuses the admin's own account, so that an
+  admin is always left. What could take an account over also asks for the admin's password and is
+  a route in `adminRoutes()`, which is rate limited. The rest is in Server Actions.
 - What is stored about someone is described in the draft of the privacy policy (`LEGAL_DRAFTS`). Change
   it together with that. An admin publishes the texts, which are at `/privacy` and `/terms` then.
 - `weekly_numbers` only has sums, which the hooks of `getAuth()` count. When someone was here is never
@@ -299,7 +300,7 @@ month shows the same strips with all of their days, and the year each day as a t
   busy for minutes. `parseNewImport()` checks it there.
 - An export can be imported again: `planData()` reads its JSON files, whose entries refer to each
   other by ID or by the path of a page. Whatever is new in a task or project belongs into both, and
-  the test "brings back everything that an export has" (`src/db/import.test.ts`) must fill it in.
+  the test "brings back everything that an export has" (`src/db/files/import.test.ts`) must fill it in.
   The text of a page only has its tasks as to-dos, which `placeTasks()` finds by their line
   (`toTaskLine()`).
 - `mapContent()` changes the blocks of a page one by one, for copies and templates. A

@@ -1,4 +1,4 @@
-import { getSeenRelease } from "@/db/account";
+import { getSeenRelease } from "@/db/account/account";
 import { getUser } from "@/lib/auth/session";
 
 export type SeenReleaseResponse = { seen: string | null };

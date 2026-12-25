@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { MAX_CONTENT_LENGTH, parsePageContent } from "./content";
-import { getLinkedPageIds, getLinkedTaskIds, getTaskIds } from "./block-ids";
+import {
+  getLinkedPageIds,
+  getLinkedTaskIds,
+  getTaskIds,
+} from "@/lib/editor/blocks/block-ids";
+import { MAX_CONTENT_LENGTH, parsePageContent } from "@/lib/editor/content";
 
 const text = (value: string, marks?: object[]) => ({
   type: "text",

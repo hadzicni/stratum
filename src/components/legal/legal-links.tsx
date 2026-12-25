@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { listLegalTexts } from "@/db/legal-texts";
+import { listLegalTexts } from "@/db/admin/legal-texts";
 import { LEGAL_KINDS, LEGAL_TEXTS } from "@/lib/legal/legal";
 import { cn } from "@/lib/utils";
 

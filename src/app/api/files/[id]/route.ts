@@ -1,4 +1,4 @@
-import { findFile, readFile } from "@/db/files";
+import { findFile, readFile } from "@/db/files/files";
 import { getUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import { toAttachment } from "@/lib/markdown/paths";

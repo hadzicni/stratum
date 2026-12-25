@@ -9,7 +9,7 @@ import { WaitingTag } from "@/components/tasks/dependencies";
 import { PriorityTag } from "@/components/tasks/priority-mark";
 import { StepCount } from "@/components/tasks/step-count";
 import type { TaskItemProps } from "@/components/tasks/task-item";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import { formatDueDate, formatShortDate } from "@/lib/dates/due-date";
 import { getRepeatLabel } from "@/lib/dates/repeat";

@@ -1,13 +1,16 @@
 import type { ComponentProps } from "react";
 
-import { LinksProvider } from "@/components/editor/links-context";
+import { LinksProvider } from "@/components/editor/mentions/links-context";
 import { PageContent } from "@/components/editor/page-content";
 import { PageEditor } from "@/components/editor/page-editor";
 import type { PageTasks } from "@/components/editor/page-tasks";
-import { listLinkedPages, type PageSummary } from "@/db/page-queries";
+import { listLinkedPages, type PageSummary } from "@/db/pages/page-queries";
 import type { Page } from "@/db/schema";
-import { listTasks } from "@/db/task-queries";
-import { getLinkedPageIds, getLinkedTaskIds } from "@/lib/editor/block-ids";
+import { listTasks } from "@/db/tasks/task-queries";
+import {
+  getLinkedPageIds,
+  getLinkedTaskIds,
+} from "@/lib/editor/blocks/block-ids";
 
 /** The text of a page, to read and to write. In the trash, or as a version, only to read. */
 export async function PageText({

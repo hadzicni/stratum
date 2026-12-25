@@ -2,17 +2,21 @@
 
 import { refresh } from "next/cache";
 
-import { openDayNote } from "@/db/day-notes";
-import { undoImport } from "@/db/import";
-import { duplicatePage } from "@/db/page-copies";
-import { createPageTask } from "@/db/page-tasks";
+import { undoImport } from "@/db/files/import";
+import { openDayNote } from "@/db/pages/day-notes";
+import { duplicatePage } from "@/db/pages/page-copies";
+import { createPageTask } from "@/db/pages/page-tasks";
 import {
   restoreVersion,
   savePageContent,
   type SaveResult,
-} from "@/db/page-text";
-import { deletePageForever, restorePage, trashPage } from "@/db/page-trash";
-import { movePage } from "@/db/page-tree";
+} from "@/db/pages/page-text";
+import {
+  deletePageForever,
+  restorePage,
+  trashPage,
+} from "@/db/pages/page-trash";
+import { movePage } from "@/db/pages/page-tree";
 import {
   createPage,
   renamePage,
@@ -20,8 +24,7 @@ import {
   setPageFavorite,
   setPageIcon,
   type RenameResult,
-} from "@/db/pages";
-import type { Task } from "@/db/schema";
+} from "@/db/pages/pages";
 import {
   applyTemplate,
   getTemplate,
@@ -29,7 +32,8 @@ import {
   saveTemplate,
   setTemplateDeleted,
   type SavedTemplate,
-} from "@/db/templates";
+} from "@/db/pages/templates";
+import type { Task } from "@/db/schema";
 import { emptyTrash } from "@/db/trash";
 import { getUser, requireUser } from "@/lib/auth/session";
 import { parseDueDate } from "@/lib/dates/due-date";

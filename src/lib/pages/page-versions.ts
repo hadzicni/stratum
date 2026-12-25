@@ -1,4 +1,4 @@
-import type { PageVersion } from "@/db/page-versions";
+import type { PageVersion } from "@/db/pages/page-versions";
 import { toDateString } from "@/lib/dates/today";
 
 /** How long someone writes until the text is kept again. */

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { Count } from "@/components/shared/count";
-import type { BoardTask } from "@/db/task-queries";
+import type { BoardTask } from "@/db/tasks/task-queries";
 import { prefersLessMotion } from "@/lib/motion/motion";
 import type { Column, ColumnId } from "@/lib/tasks/board";
 

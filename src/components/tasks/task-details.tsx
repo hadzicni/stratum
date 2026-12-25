@@ -15,7 +15,7 @@ import {
   SelectItem,
   SelectRow,
 } from "@/components/ui/select";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import {
   EVERY_WORKDAY,

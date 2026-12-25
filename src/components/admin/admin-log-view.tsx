@@ -3,7 +3,7 @@ import { DateSync } from "@/components/shared/date-sync";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pager } from "@/components/shared/pager";
 import { ViewTitle } from "@/components/shared/view-title";
-import { listAdminLog, LOG_PER_PAGE } from "@/db/admin-log";
+import { listAdminLog, LOG_PER_PAGE } from "@/db/admin/admin-log";
 import { requireAdmin } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 

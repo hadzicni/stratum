@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
-import { listAccounts, setBlocked } from "@/db/accounts";
+import { listAccounts, setBlocked } from "@/db/admin/accounts";
+import { setSignUpOpen } from "@/db/admin/server-settings";
 import { session, statuses, user } from "@/db/schema";
-import { setSignUpOpen } from "@/db/server-settings";
 
 import { getAuth } from "./auth";
 

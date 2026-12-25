@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 
-import { searchPages, type FoundPage } from "@/db/page-queries";
-import { searchTasks } from "@/db/task-queries";
+import { searchPages, type FoundPage } from "@/db/pages/page-queries";
+import { searchTasks } from "@/db/tasks/task-queries";
 import { getUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { containsWords, getSearchWords } from "@/lib/search";

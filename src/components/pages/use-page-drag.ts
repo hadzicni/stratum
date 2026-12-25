@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type DragEvent } from "react";
 
-import type { PageSummary } from "@/db/page-queries";
+import type { PageSummary } from "@/db/pages/page-queries";
 import { getSubtreeIds, type MoveTarget } from "@/lib/pages/page-tree";
 
 const EXPAND_AFTER_MS = 600;

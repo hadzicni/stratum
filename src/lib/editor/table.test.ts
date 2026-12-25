@@ -2,9 +2,9 @@ import { Editor, type JSONContent } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 
-import { BLOCK_TYPES } from "./block-types";
-import { parsePageContent } from "./content";
-import { contentExtensions } from "./extensions";
+import { BLOCK_TYPES } from "@/lib/editor/blocks/block-types";
+import { parsePageContent } from "@/lib/editor/content";
+import { contentExtensions } from "@/lib/editor/extensions";
 import {
   deleteFromTable,
   getTablePlace,
@@ -14,7 +14,7 @@ import {
   toCellText,
   toggleTableHeader,
   type TableChange,
-} from "./table";
+} from "@/lib/editor/table";
 
 const p = (text = ""): JSONContent => ({
   type: "paragraph",

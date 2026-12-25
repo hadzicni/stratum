@@ -91,7 +91,7 @@ function toSource(frame: string): string {
     : frame;
 }
 
-/** Such as "at listTasks (src/db/tasks.ts:26:4)". */
+/** Such as "at listTasks (src/db/tasks/tasks.ts:26:4)". */
 function shortenFrame(frame: string): string {
   const [, name = "", place] =
     /^at (?:async )?(?:(.*) \()?(.+?)\)?$/.exec(frame) ?? [];
