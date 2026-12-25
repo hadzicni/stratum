@@ -1,4 +1,4 @@
-import { expect, insist, userTest as test } from "./fixtures";
+import { addTask, expect, insist, userTest as test } from "./fixtures";
 
 test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
 
@@ -56,3 +56,33 @@ for (const path of [
     expect(tooWide).toBeLessThanOrEqual(0);
   });
 }
+
+test("lists the tasks of a day below the month", async ({ page }) => {
+  await page.goto("/week");
+  await expect(page.getByText("Nothing planned.")).toBeVisible();
+  await addTask(page, "Water the plants");
+  await page.goto("/month");
+  const task = page.getByRole("button", {
+    name: "Water the plants",
+    exact: true,
+  });
+  await expect(task).toBeVisible();
+
+  // None of its days has passed.
+  await page.getByRole("link", { name: "Next month" }).tap();
+  const day = page
+    .getByRole("link", { name: /, 15 / })
+    .filter({ visible: true });
+  await expect(day).toHaveCount(1);
+  await day.tap();
+  const tasks = page.getByRole("region", { name: /, 15 / });
+  await expect(tasks.getByText("Nothing planned.")).toBeVisible();
+  await tasks.getByRole("button", { name: "Add a task on this day" }).tap();
+  const dialog = page.getByRole("dialog", { name: "New task" });
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Call Anna");
+  await dialog.getByRole("button", { name: "Add task" }).tap();
+  await expect(tasks.getByText("Call Anna", { exact: true })).toBeVisible();
+
+  await tasks.getByRole("link", { name: "Open in the week" }).tap();
+  await expect(page).toHaveURL(/\/week\?day=.+-15$/);
+});
