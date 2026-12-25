@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.12.0](https://github.com/hadzicni/stratum/compare/v0.11.0...v0.12.0) (2026-12-25)
+
+
+### Features
+
+* **admin:** add an admin view with registration and server status ([#147](https://github.com/hadzicni/stratum/issues/147)) ([6289d70](https://github.com/hadzicni/stratum/commit/6289d70c400f07636d334257d0264b93de2287bf))
+* **admin:** generate passwords for accounts ([#150](https://github.com/hadzicni/stratum/issues/150)) ([0e8535f](https://github.com/hadzicni/stratum/commit/0e8535fd9f1c2263707f550334c8ad6a9e59428b))
+* **admin:** keep a log of what admins do ([#153](https://github.com/hadzicni/stratum/issues/153)) ([81b6f95](https://github.com/hadzicni/stratum/commit/81b6f957226032c7ce03cea397fa287e680a71b6))
+* **admin:** manage accounts ([#149](https://github.com/hadzicni/stratum/issues/149)) ([a453212](https://github.com/hadzicni/stratum/commit/a453212789829f292599755591c3788a4de411a4))
+* **admin:** publish a privacy policy and terms of use ([#155](https://github.com/hadzicni/stratum/issues/155)) ([d7bd4aa](https://github.com/hadzicni/stratum/commit/d7bd4aa18a25390f67859f0d4a95878ee4c426b6))
+* **admin:** search, filter and page through accounts ([#151](https://github.com/hadzicni/stratum/issues/151)) ([8abfdc6](https://github.com/hadzicni/stratum/commit/8abfdc6a8a9dd7c633ac47ae649d9269e1b7cbc7))
+* **admin:** show new and active accounts per week ([#154](https://github.com/hadzicni/stratum/issues/154)) ([c2f5271](https://github.com/hadzicni/stratum/commit/c2f527182dbdabc71683f3149b91a6e04c552e7f))
+
+
+### Bug Fixes
+
+* keep a message that comes in while the last one leaves ([#152](https://github.com/hadzicni/stratum/issues/152)) ([d86e379](https://github.com/hadzicni/stratum/commit/d86e379ded3ff307057f5891aa565d1c338131b0))
+
 ## [0.11.0](https://github.com/hadzicni/stratum/compare/v0.10.0...v0.11.0) (2026-12-24)
 
 
