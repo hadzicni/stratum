@@ -39,6 +39,8 @@ export const user = pgTable("user", {
   birthDate: date("birth_date"),
   // Not from Better Auth: whether the user may see the admin view.
   isAdmin: boolean("is_admin").notNull().default(false),
+  // Not from Better Auth: since when an admin keeps the user from signing in.
+  blockedAt: timestamp("blocked_at", { withTimezone: true }),
   createdAt,
   updatedAt,
 });

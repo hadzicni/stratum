@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { session, user } from "@/db/schema";
@@ -23,18 +23,26 @@ export async function makeFirstAdmin(userId: string): Promise<void> {
   });
 }
 
-/** Whether a user is the only admin while there are other users, who need one. */
+/** Whether a user is the only admin who can sign in while there are others, who need one. */
 export async function isLastAdmin(userId: string): Promise<boolean> {
   const admins = await getDb()
     .select({ id: user.id })
     .from(user)
-    .where(eq(user.isAdmin, true))
+    .where(and(eq(user.isAdmin, true), isNull(user.blockedAt)))
     .limit(2);
   return (
     admins.length === 1 &&
     admins[0].id === userId &&
     (await getDb().$count(user)) > 1
   );
+}
+
+export async function isBlocked(userId: string): Promise<boolean> {
+  const [found] = await getDb()
+    .select({ blockedAt: user.blockedAt })
+    .from(user)
+    .where(eq(user.id, userId));
+  return Boolean(found?.blockedAt);
 }
 
 /** The date of birth of a user, or null if they have not said it. */

@@ -15,7 +15,7 @@ export function getAuthErrorMessage({ status, code }: AuthError): string {
     case "INVALID_EMAIL_OR_PASSWORD":
       return "Incorrect email or password.";
     case "INVALID_PASSWORD":
-      return "The current password is incorrect.";
+      return "Your password is incorrect.";
     case "PASSWORD_TOO_SHORT":
       return `Use at least ${MIN_PASSWORD_LENGTH} characters for the password.`;
     case "PASSWORD_TOO_LONG":
@@ -26,6 +26,12 @@ export function getAuthErrorMessage({ status, code }: AuthError): string {
       return "Registration is closed. Ask an admin for an account.";
     case "LAST_ADMIN":
       return "You are the only admin, and the other accounts need one.";
+    case "ACCOUNT_BLOCKED":
+      return "This account is blocked. Ask an admin.";
+    case "ACCOUNT_NOT_FOUND":
+      return "This account cannot be changed anymore. Reload the page.";
+    case "INVALID_NAME":
+      return "Enter a first and last name.";
     default:
       return status === 401
         ? "Your session has ended. Sign in again."
