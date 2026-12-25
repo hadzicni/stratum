@@ -18,7 +18,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/board-dark.webp">
-  <img src="docs/images/board-light.webp" alt="The board with tasks in the columns To do, Doing and Done, next to the sidebar with pages and lists">
+  <img src="docs/images/board-light.webp" alt="The board with the date of today in a band above its columns, next to the sidebar with pages and lists">
 </picture>
 
 ## What it does
@@ -40,13 +40,13 @@
     <td width="50%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/page-dark.webp">
-        <img src="docs/images/page-light.webp" alt="A page about a trip with tasks, a callout and lists, and a column with what there is to know about it">
+        <img src="docs/images/page-light.webp" alt="A page about a new kitchen with a callout, tasks and a table, and a column with what there is to know about it">
       </picture>
     </td>
     <td width="50%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/week-dark.webp">
-        <img src="docs/images/week-light.webp" alt="The week as seven colored strips, with the tasks of today open">
+        <img src="docs/images/week-light.webp" alt="The week as seven strips, with today open in its full color and the tasks of the other days in short">
       </picture>
     </td>
   </tr>

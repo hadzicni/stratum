@@ -59,26 +59,28 @@ build, before finishing a change. CI runs the same checks.
 ## Design
 
 The look is modern, calm and its own, neither a copy of Notion nor the default
-shadcn/ui style. Its heart is the board: quiet columns with cards. The week shows
-the tasks with a date, as seven strips, one of them open. The month shows the same strips
-with all of their days.
+shadcn/ui style. Its heart is the board: quiet columns of tasks below the
+date of today. The week shows the tasks with a date, as seven strips, one of them open. The
+month shows the same strips with all of their days.
 
 - Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
   element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
   `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
   decoration.
 - The full color (`bg-day-solid`) means today and nothing else: the band that hangs from the
-  top edge of the board, the strip of today in the week and its number in the month. On the board, only a task that is due today has a color at all. In
-  the other views, show a date with `DayTag`, and a task's circle in the color of its date.
+  top edge of the board, the strip of today in the week and its number in the month. On the
+  board, only a task that is due today has a color at all. In the other views, show a date
+  with `DayTag`, and a task's circle in the color of its date.
 - Above the sign-in, the week hangs in as seven strips (`AuthStrips`). The one of today has
   its date, and comes down once the browser knows which day it is.
 - How strong these colors are is set once per theme in `globals.css`
-  (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`, `--day-pale-shade`). Keep all but the first quiet.
+  (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`, `--day-pale-shade`). Keep the tints
+  quiet.
 - Code is the only other thing with color: `data-token` has one of four hues in
   `--code-shade`, which stays about half as strong as the days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
-  tasks on the board that are not due today. A task that is in progress has a dot in its circle, and its status next to it
-  outside of the board.
+  tasks on the board that are not due today. A task that is in progress has a dot in its
+  circle, and its status next to it outside of the board.
 - Where all tasks are done anyway (`data-finished`, and "Done" on the board), their titles have
   no line through them and their circles are pale.
 - The name of the app is in Newsreader next to its icon (`Wordmark`).
