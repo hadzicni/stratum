@@ -56,3 +56,18 @@ for (const path of [
     expect(tooWide).toBeLessThanOrEqual(0);
   });
 }
+
+test("shows the days that are over next to each other", async ({ page }) => {
+  // The Monday of the week before.
+  const monday = new Date();
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
+  await page.goto(`/week?day=${monday.toISOString().slice(0, 10)}`);
+  const days = page.locator("[data-past]");
+  await expect(days).toHaveCount(7);
+  const tops = await days.evaluateAll((all) =>
+    all.map((day) => Math.round(day.getBoundingClientRect().top)),
+  );
+  const [open, first, ...others] = tops;
+  expect(first).toBeGreaterThan(open);
+  expect(new Set(others)).toEqual(new Set([first]));
+});
