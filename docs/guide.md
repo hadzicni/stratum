@@ -17,8 +17,12 @@ What you can do in Stratum, view by view. On Windows and Linux, `Cmd` is `Ctrl`.
 
 ## Getting around
 
-The sidebar leads to every view. On a phone, a bar at the bottom leads to the board, the week, a
-new task, the search and the sidebar.
+The sidebar leads to every view. The button at its top or `Cmd+B` collapses it to its icons, which
+leaves more room for the view, and brings it back. A click on "Favorites", "Pages" or "Lists" folds
+only that part. Both stay that way on this device.
+
+On a phone, a bar at the bottom leads to the board, the week, a new task, the search and the sidebar,
+which slides in from the left and leaves with a swipe.
 
 The app opens with the board, unless the settings say otherwise. It follows the light or dark mode
 of the system. The settings and `Cmd K` switch between the two, or go back to the system.
@@ -246,6 +250,7 @@ instead.
 | --------------------------------------- | ---------- | ----------------------------------------------- |
 | `Cmd+K` or `/`                          | Everywhere | Search and commands                             |
 | `n`                                     | Everywhere | New task                                        |
+| `Cmd+B`                                 | Everywhere | Collapse or expand the sidebar                  |
 | `g` then `b`, `w`, `m`, `y`, `j` or `p` | Everywhere | Board, week, month, year, projects or last page |
 | `↑` `↓` `←` `→`                         | Board      | Go from card to card                            |
 | `1` to `8`                              | Board      | Move the card to that column                    |

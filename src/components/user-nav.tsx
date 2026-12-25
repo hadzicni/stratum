@@ -6,6 +6,7 @@ import { SettingsIcon, ShieldIcon, Trash2Icon } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { SidebarLink } from "@/components/sidebar-link";
 import { buttonVariants } from "@/components/ui/button";
+import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
 import { ViewLink } from "@/components/view-link";
 import { getInitial } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
@@ -32,25 +33,31 @@ export function UserLinks({
   pathname?: string;
 }) {
   return (
-    <>
-      <SidebarLink
-        href="/trash"
-        current={pathname === "/trash"}
-        icon={<Trash2Icon />}
-      >
-        Trash
-      </SidebarLink>
-      {isAdmin && (
+    <SidebarMenu>
+      <SidebarMenuItem>
         <SidebarLink
-          href="/admin"
-          // The accounts and the log belong to it.
-          current={`${pathname}/`.startsWith("/admin/")}
-          icon={<ShieldIcon />}
+          href="/trash"
+          current={pathname === "/trash"}
+          icon={<Trash2Icon />}
+          tooltip="Trash"
         >
-          Admin
+          Trash
         </SidebarLink>
+      </SidebarMenuItem>
+      {isAdmin && (
+        <SidebarMenuItem>
+          <SidebarLink
+            href="/admin"
+            // The accounts and the log belong to it.
+            current={`${pathname}/`.startsWith("/admin/")}
+            icon={<ShieldIcon />}
+            tooltip="Admin"
+          >
+            Admin
+          </SidebarLink>
+        </SidebarMenuItem>
       )}
-      <div className="flex items-center gap-1">
+      <SidebarMenuItem className="flex items-center gap-1 collapsed:flex-col collapsed:gap-px">
         {name === undefined ? (
           <div className="flex-1" />
         ) : (
@@ -62,7 +69,8 @@ export function UserLinks({
                 {getInitial(name)}
               </Avatar>
             }
-            className="w-auto flex-1"
+            tooltip={name}
+            className="w-auto flex-1 collapsed:w-full collapsed:flex-none"
           >
             {name}
             <span className="sr-only">, profile</span>
@@ -80,7 +88,7 @@ export function UserLinks({
         >
           <SettingsIcon />
         </ViewLink>
-      </div>
-    </>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
 }

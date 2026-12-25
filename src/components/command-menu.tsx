@@ -68,7 +68,7 @@ export function CommandMenuHint() {
   return (
     <kbd
       aria-hidden="true"
-      className="ml-auto font-sans text-xs text-muted-foreground pointer-coarse:hidden"
+      className="ml-auto font-sans text-xs text-muted-foreground pointer-coarse:hidden collapsed:hidden"
     >
       {apple === undefined ? "" : apple ? "⌘K" : "Ctrl K"}
     </kbd>

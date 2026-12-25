@@ -2,7 +2,13 @@ import { Suspense } from "react";
 
 import { LoadingNav } from "@/components/loading";
 import { Wordmark } from "@/components/logo";
-import { SidebarContent } from "@/components/sidebar-content";
+import { SidebarBody } from "@/components/sidebar-body";
+import {
+  Sidebar,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
 import { UserLinks } from "@/components/user-nav";
@@ -13,13 +19,19 @@ import { ViewLinks, ViewNav } from "@/components/view-nav";
 
 export function AppSidebar() {
   return (
-    <>
-      <div className="flex h-13 shrink-0 items-center px-4 md:h-16">
-        <ViewLink href="/board" className="rounded-sm text-foreground">
-          <Wordmark />
-        </ViewLink>
-      </div>
-      <SidebarContent>
+    <Sidebar>
+      <SidebarHeader>
+        <div className="min-w-0 flex-1 transition-[opacity,visibility] duration-calm md:overflow-hidden collapsed:invisible collapsed:opacity-0">
+          <ViewLink
+            href="/board"
+            className="block w-fit rounded-sm text-foreground focus-visible:-outline-offset-2"
+          >
+            <Wordmark />
+          </ViewLink>
+        </div>
+        <SidebarTrigger />
+      </SidebarHeader>
+      <SidebarBody>
         <Suspense fallback={<ViewLinks />}>
           <ViewNav>
             <Suspense>
@@ -33,12 +45,12 @@ export function AppSidebar() {
         <Suspense fallback={<LoadingNav title="Lists" />}>
           <UserLists />
         </Suspense>
-      </SidebarContent>
-      <footer className="isolate mx-2 shrink-0 space-y-px border-t border-sidebar-border pt-2 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      </SidebarBody>
+      <SidebarFooter>
         <Suspense fallback={<UserLinks />}>
           <UserMenu />
         </Suspense>
-      </footer>
-    </>
+      </SidebarFooter>
+    </Sidebar>
   );
 }

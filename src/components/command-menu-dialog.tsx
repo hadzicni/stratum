@@ -18,6 +18,7 @@ import {
   MoonIcon,
   NewspaperIcon,
   NotebookPenIcon,
+  PanelLeftIcon,
   SearchIcon,
   SettingsIcon,
   ShieldIcon,
@@ -59,6 +60,7 @@ import { TaskIcon } from "@/components/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
+import { useSidebar } from "@/components/ui/sidebar";
 import { useWhatsNew } from "@/components/whats-new";
 import type { PageSummary } from "@/db/pages";
 import type { ProjectSummary } from "@/db/projects";
@@ -78,6 +80,7 @@ import { useImport } from "@/lib/use-import";
 import { useSearch } from "@/lib/use-search";
 import { useServerChange } from "@/lib/use-server-change";
 import { useSetTheme } from "@/lib/use-set-theme";
+import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
 
 const MAX_RECENT = 5;
@@ -123,12 +126,18 @@ const getParent = (subject: Subject): Subject | undefined =>
 /** Finds pages and tasks and changes them, goes to views, and adds something new. */
 export function CommandMenu(props: MenuProps) {
   const { open, setOpen } = useCommandMenu();
-  const currentId = /^\/(?:pages|lists|projects)\/([^/]+)/.exec(
-    usePathname(),
-  )?.[1];
+  const pathname = usePathname();
+  const currentId = /^\/(?:pages|lists|projects)\/([^/]+)/.exec(pathname)?.[1];
   const recentIds = useRecent(currentId).filter((id) => id !== currentId);
   const [text, setText] = useState("");
   const [subject, setSubject] = useState<Subject>();
+
+  useShortcut("/", () => {
+    // These move the focus to their own field instead.
+    if (pathname !== "/search" && pathname !== "/admin/accounts") {
+      setOpen(true);
+    }
+  });
 
   return (
     <Dialog
@@ -211,6 +220,7 @@ function Menu({
   const whatsNew = useWhatsNew();
   const { chooseFiles } = useImport();
   const { openDayNote } = useOpenDayNote();
+  const sidebar = useSidebar();
   const { resolvedTheme, systemTheme, theme } = useTheme();
   const setTheme = useSetTheme();
   const words = getSearchWords(text);
@@ -503,6 +513,19 @@ function Menu({
         setTheme(getToggledTheme(resolvedTheme, systemTheme));
       },
     },
+    // On a phone, the bar at the bottom opens it.
+    ...(sidebar.isMobile
+      ? []
+      : [
+          {
+            name: sidebar.open ? "Collapse the sidebar" : "Expand the sidebar",
+            icon: PanelLeftIcon,
+            run() {
+              close();
+              sidebar.toggleSidebar();
+            },
+          },
+        ]),
     {
       name: "Import files",
       icon: FolderUpIcon,

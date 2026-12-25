@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { ProjectIcon } from "@/components/project-icon";
 import { SidebarLink } from "@/components/sidebar-link";
+import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
 import type { ProjectSummary } from "@/db/projects";
 
 /** The projects below the link to all of them. That has the completed ones too. */
@@ -14,9 +15,12 @@ export function ProjectNav({ projects }: { projects: ProjectSummary[] }) {
   );
   return (
     shown.length > 0 && (
-      <ul aria-label="Projects" className="space-y-px pl-4">
+      <SidebarMenu
+        aria-label="Projects"
+        className="mt-px pl-4 collapsed:hidden"
+      >
         {shown.map(({ id, name, icon }) => (
-          <li key={id}>
+          <SidebarMenuItem key={id}>
             <SidebarLink
               href={`/projects/${id}`}
               current={pathname === `/projects/${id}`}
@@ -24,9 +28,9 @@ export function ProjectNav({ projects }: { projects: ProjectSummary[] }) {
             >
               {name}
             </SidebarLink>
-          </li>
+          </SidebarMenuItem>
         ))}
-      </ul>
+      </SidebarMenu>
     )
   );
 }

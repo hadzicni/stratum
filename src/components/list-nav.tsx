@@ -17,7 +17,11 @@ import { ListIcon } from "@/components/list-icon";
 import { NameDialog } from "@/components/name-dialog";
 import { SidebarLink } from "@/components/sidebar-link";
 import { SidebarSection } from "@/components/sidebar-section";
-import { Button } from "@/components/ui/button";
+import {
+  SidebarGroupAction,
+  SidebarMenu,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { List } from "@/db/schema";
 import { moveBefore } from "@/lib/board";
@@ -95,58 +99,57 @@ export function ListNav({ lists: savedLists }: { lists: List[] }) {
   }
 
   return (
-    <SidebarSection
-      title="Lists"
-      action={
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="New list"
-          title="New list"
-          aria-haspopup="dialog"
-          onClick={() => setAdding(true)}
-        >
-          <PlusIcon />
-        </Button>
-      }
-    >
-      <p role="status" className="sr-only">
-        {moved}
-      </p>
-      <Glide within={root} selector="[data-glide^=list-]">
-        <ul ref={root} className="space-y-px">
-          {shown.map(({ id, name, icon }) => (
-            <li
-              key={id}
-              data-list-id={id}
-              data-glide={`list-${id}`}
-              // The copy that is dragged is outside of the list.
-              className="list-none rounded-lg"
-              onPointerDown={(event) => handlePointerDown(event, id)}
-              onKeyDown={(event) => handleKeyDown(event, id)}
-            >
-              <SidebarLink
-                href={`/lists/${id}`}
-                current={pathname === `/lists/${id}`}
-                icon={<ListIcon icon={icon} />}
-                draggable={false}
-                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                className={cn(
-                  "select-none [-webkit-touch-callout:none]",
-                  drag?.id === id && "invisible",
-                )}
-              >
-                {name}
-              </SidebarLink>
-            </li>
-          ))}
-        </ul>
-      </Glide>
-      {lists.length === 0 && (
-        <p className="px-2 text-sm text-muted-foreground">
-          Lists keep related tasks together.
+    <>
+      <SidebarSection
+        title="Lists"
+        action={
+          <SidebarGroupAction
+            aria-label="New list"
+            aria-haspopup="dialog"
+            onClick={() => setAdding(true)}
+          >
+            <PlusIcon />
+          </SidebarGroupAction>
+        }
+      >
+        <p role="status" className="sr-only">
+          {moved}
         </p>
-      )}
+        <Glide within={root} selector="[data-glide^=list-]">
+          <SidebarMenu ref={root}>
+            {shown.map(({ id, name, icon }) => (
+              <SidebarMenuItem
+                key={id}
+                data-list-id={id}
+                data-glide={`list-${id}`}
+                // The copy that is dragged is outside of the list.
+                className="list-none rounded-lg"
+                onPointerDown={(event) => handlePointerDown(event, id)}
+                onKeyDown={(event) => handleKeyDown(event, id)}
+              >
+                <SidebarLink
+                  href={`/lists/${id}`}
+                  current={pathname === `/lists/${id}`}
+                  icon={<ListIcon icon={icon} />}
+                  draggable={false}
+                  aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                  className={cn(
+                    "select-none [-webkit-touch-callout:none]",
+                    drag?.id === id && "invisible",
+                  )}
+                >
+                  {name}
+                </SidebarLink>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </Glide>
+        {lists.length === 0 && (
+          <p className="px-2 text-sm text-muted-foreground">
+            Lists keep related tasks together.
+          </p>
+        )}
+      </SidebarSection>
       <NameDialog
         open={adding}
         onOpenChange={setAdding}
@@ -161,6 +164,6 @@ export function ListNav({ lists: savedLists }: { lists: List[] }) {
           return { error };
         }}
       />
-    </SidebarSection>
+    </>
   );
 }
