@@ -12,7 +12,6 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { IconPicker } from "@/components/icon-picker";
 import { ListIcon } from "@/components/list-icon";
 import { ListNameForm } from "@/components/list-name-form";
-import { NewTaskButton } from "@/components/new-task";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import {
@@ -20,6 +19,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { viewHeadClass, ViewTools } from "@/components/view-head";
 import type { List } from "@/db/schema";
 import { useServerChange } from "@/lib/use-server-change";
 
@@ -45,7 +45,7 @@ export function ListHeader({
 
   if (renaming) {
     return (
-      <div className="mb-3 md:mb-2.5">
+      <div className={viewHeadClass}>
         <ListNameForm
           name={name}
           save={async (newName) => {
@@ -62,16 +62,16 @@ export function ListHeader({
   }
 
   return (
-    <header className="mb-3 flex items-center gap-3 md:mb-2.5">
-      <div className="mr-auto ml-1 min-w-0">
-        <div className="flex h-7 items-center gap-1">
+    <header className={viewHeadClass}>
+      <div className="mr-auto min-w-0">
+        <div className="flex items-center gap-1.5">
           <Popover open={pickingIcon} onOpenChange={setPickingIcon}>
             <PopoverTrigger
               render={
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="-ml-1.5 shrink-0 text-muted-foreground [&_svg]:size-4.5"
+                  className="-ml-1 shrink-0 text-muted-foreground md:size-9 [&_svg]:size-5 md:[&_svg]:size-6"
                   aria-label="Change icon"
                   title="Change icon"
                 >
@@ -89,9 +89,7 @@ export function ListHeader({
               />
             </PopoverContent>
           </Popover>
-          <h1 className="truncate font-title text-2xl tracking-tight">
-            {name}
-          </h1>
+          <h1 className="truncate font-title text-title">{name}</h1>
           <Menu>
             <MenuTrigger
               render={
@@ -119,8 +117,7 @@ export function ListHeader({
         </div>
         {children}
       </div>
-      {action}
-      <NewTaskButton />
+      <ViewTools>{action}</ViewTools>
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
