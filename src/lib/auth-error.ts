@@ -22,6 +22,10 @@ export function getAuthErrorMessage({ status, code }: AuthError): string {
       return "The password is too long.";
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return "An account with this email already exists.";
+    case "EMAIL_PASSWORD_SIGN_UP_DISABLED":
+      return "Registration is closed. Ask an admin for an account.";
+    case "LAST_ADMIN":
+      return "You are the only admin, and the other accounts need one.";
     default:
       return status === 401
         ? "Your session has ended. Sign in again."

@@ -10,6 +10,33 @@ export async function renameUser(
   await getDb().update(user).set(name).where(eq(user.id, userId));
 }
 
+/** Makes a new user an admin if there is none yet. */
+export async function makeFirstAdmin(userId: string): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    // Of two who register at once, only one becomes it.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext('stratum_first_admin'))`,
+    );
+    if ((await tx.$count(user, eq(user.isAdmin, true))) === 0) {
+      await tx.update(user).set({ isAdmin: true }).where(eq(user.id, userId));
+    }
+  });
+}
+
+/** Whether a user is the only admin while there are other users, who need one. */
+export async function isLastAdmin(userId: string): Promise<boolean> {
+  const admins = await getDb()
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.isAdmin, true))
+    .limit(2);
+  return (
+    admins.length === 1 &&
+    admins[0].id === userId &&
+    (await getDb().$count(user)) > 1
+  );
+}
+
 /** The date of birth of a user, or null if they have not said it. */
 export async function getBirthDate(userId: string): Promise<string | null> {
   const [found] = await getDb()

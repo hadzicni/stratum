@@ -1,4 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
 import {
@@ -11,6 +12,7 @@ import {
   templates,
   user,
 } from "@/db/schema";
+import { setSignUpOpen } from "@/db/server-settings";
 
 import { getAuth } from "./auth";
 import { version } from "./repository";
@@ -49,6 +51,7 @@ const getSession = (cookie: string) =>
 
 beforeEach(async () => {
   await getDb().delete(user);
+  await setSignUpOpen(true);
 });
 
 afterAll(async () => {
@@ -126,29 +129,68 @@ describe("sign-up", () => {
   });
 });
 
-describe("disabled sign-up", () => {
-  it("rejects new accounts but keeps sign-in working", async () => {
-    await post("/sign-up/email", account);
-    vi.stubEnv("DISABLE_SIGN_UP", "true");
-    vi.resetModules();
-    const { getAuth: getClosedAuth } = await import("./auth");
-    const send = (path: string, body: object) =>
-      getClosedAuth().handler(
-        new Request(`${ORIGIN}/api/auth${path}`, {
-          method: "POST",
-          headers: { "content-type": "application/json", origin: ORIGIN },
-          body: JSON.stringify(body),
-        }),
-      );
+describe("closed registration", () => {
+  const another = { ...account, email: "new@example.com" };
 
-    const signUp = await send("/sign-up/email", {
-      ...account,
-      email: "new@example.com",
+  beforeEach(() => setSignUpOpen(false));
+
+  it("takes the first account and no other, but keeps sign-in working", async () => {
+    expect((await post("/sign-up/email", account)).status).toBe(200);
+
+    const response = await post("/sign-up/email", another);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "EMAIL_PASSWORD_SIGN_UP_DISABLED",
     });
-    expect(signUp.status).toBe(400);
     expect(await getDb().select().from(user)).toHaveLength(1);
-    expect((await send("/sign-in/email", account)).status).toBe(200);
-    vi.unstubAllEnvs();
+    expect((await post("/sign-in/email", account)).status).toBe(200);
+  });
+
+  it("can be opened without a restart", async () => {
+    await post("/sign-up/email", account);
+    await setSignUpOpen(true);
+    expect((await post("/sign-up/email", another)).status).toBe(200);
+  });
+});
+
+describe("admins", () => {
+  const another = { ...account, email: "new@example.com" };
+
+  const listAdmins = async () =>
+    (await getDb().select().from(user).where(eq(user.isAdmin, true))).map(
+      ({ email }) => email,
+    );
+
+  it("makes only the first user an admin", async () => {
+    const first = await post("/sign-up/email", account);
+    const second = await post("/sign-up/email", another);
+    expect(await listAdmins()).toEqual([account.email]);
+    const sessions = await Promise.all(
+      [first, second].map((response) => getSession(toCookieHeader(response))),
+    );
+    expect(sessions.map((session) => session?.user.isAdmin)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("makes only one of two who register at once an admin", async () => {
+    await Promise.all(
+      [account, another].map((input) => post("/sign-up/email", input)),
+    );
+    expect(await getDb().select().from(user)).toHaveLength(2);
+    expect(await listAdmins()).toHaveLength(1);
+  });
+
+  it("lets nobody make themselves an admin", async () => {
+    await post("/sign-up/email", account);
+    const response = await post("/sign-up/email", {
+      ...another,
+      isAdmin: true,
+    });
+    const cookie = toCookieHeader(response);
+    await post("/update-user", { isAdmin: true }, { cookie });
+    expect(await listAdmins()).toEqual([account.email]);
   });
 });
 
@@ -374,6 +416,9 @@ describe("delete account", () => {
         .values({ userId: owner, title: "", content: { type: "doc" } });
     }
 
+    // Otherwise, the other one would be left without an admin.
+    await getDb().update(user).set({ isAdmin: true });
+
     const response = await remove({ password: account.password });
 
     expect(response.status).toBe(200);
@@ -395,6 +440,25 @@ describe("delete account", () => {
     expect((await getDb().select().from(user)).map(({ id }) => id)).toEqual([
       otherId,
     ]);
+  });
+
+  it("keeps the only admin while there are others", async () => {
+    const other = await post("/sign-up/email", {
+      ...account,
+      email: "other@example.com",
+    });
+
+    const response = await remove({ password: account.password });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "LAST_ADMIN" });
+    expect(await getSession(cookie)).not.toBeNull();
+
+    const headers = { cookie: toCookieHeader(other) };
+    for (const each of [headers, { cookie }]) {
+      const { status } = await remove({ password: account.password }, each);
+      expect(status).toBe(200);
+    }
+    expect(await getDb().select().from(user)).toEqual([]);
   });
 
   it.each([{}, { password: "" }, { password: "a-wrong-test-password" }])(

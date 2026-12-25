@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { test as base, expect, type Page } from "@playwright/test";
+import { Client } from "pg";
 
 export { expect };
 
@@ -30,6 +31,19 @@ export async function signUp(
     headers: { origin },
   });
   expect(response.ok(), await response.text()).toBe(true);
+}
+
+/** Makes a user an admin, which only the first one of all is by default. */
+export async function makeAdmin(email: string): Promise<void> {
+  // The database that `start.mts` creates.
+  const url = new URL(process.env.TEST_DATABASE_URL!);
+  url.pathname += "_e2e";
+  const client = new Client({ connectionString: url.href });
+  await client.connect();
+  await client.query(`update "user" set is_admin = true where email = $1`, [
+    email,
+  ]);
+  await client.end();
 }
 
 /** A test with a new user who is signed in and has nothing yet. */

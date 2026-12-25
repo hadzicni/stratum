@@ -37,6 +37,8 @@ export const user = pgTable("user", {
   doneTitle: text("done_title"),
   // Not from Better Auth, and only there if the user wants to say it.
   birthDate: date("birth_date"),
+  // Not from Better Auth: whether the user may see the admin view.
+  isAdmin: boolean("is_admin").notNull().default(false),
   createdAt,
   updatedAt,
 });

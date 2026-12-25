@@ -1,18 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
+import { isSignUpOpen } from "@/db/server-settings";
 import { getStartHref, START_COOKIE } from "@/lib/settings";
-import { isSignUpEnabled } from "@/lib/sign-up";
 
 /**
  * Redirects visitors without a session cookie before anything renders. This is
  * not an access check: requireUser() validates the session. It also leads "/" to
  * the view the user starts with.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const allowed =
     request.nextUrl.pathname === "/register"
-      ? isSignUpEnabled()
+      ? await isSignUpOpen()
       : getSessionCookie(request) !== null;
   if (!allowed) {
     return NextResponse.redirect(new URL("/login", request.url));

@@ -197,6 +197,10 @@ The **settings** next to it belong to the device: the theme, how dense the cards
 opens first. "About" at their end has the version with what is new in it, the source code and the
 shortcuts.
 
+The **admin view**, behind the shield next to it, is only there for admins. It opens or closes the
+registration for everyone, and shows how the server and its database are doing. Whoever creates the
+first account is an admin.
+
 After an update, a small card says so once, on whichever device comes first, and opens the list of
 what is new. A tab that was open during the update offers to reload.
 

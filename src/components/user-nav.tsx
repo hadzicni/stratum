@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { usePathname } from "next/navigation";
-import { SettingsIcon } from "lucide-react";
+import { SettingsIcon, ShieldIcon } from "lucide-react";
 
 import { Avatar } from "@/components/avatar";
 import { sidebarItemClass } from "@/components/sidebar-link";
@@ -15,7 +15,11 @@ const currentClass =
   "aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-[0_1px_2px_rgb(26_45_66/0.1)]";
 
 /** Leads to what belongs to the user, and next to it to what belongs to the device. */
-export function UserNav(props: { name: string; pictureId: string | null }) {
+export function UserNav(props: {
+  name: string;
+  pictureId: string | null;
+  isAdmin: boolean;
+}) {
   return <UserLinks {...props} pathname={usePathname()} />;
 }
 
@@ -23,10 +27,12 @@ export function UserNav(props: { name: string; pictureId: string | null }) {
 export function UserLinks({
   name,
   pictureId = null,
+  isAdmin = false,
   pathname,
 }: {
   name?: string;
   pictureId?: string | null;
+  isAdmin?: boolean;
   pathname?: string;
 }) {
   const getCurrent = (href: string): ComponentProps<"a">["aria-current"] =>
@@ -48,6 +54,20 @@ export function UserLinks({
             {name}
             <span className="sr-only">, profile</span>
           </span>
+        </ViewLink>
+      )}
+      {isAdmin && (
+        <ViewLink
+          href="/admin"
+          aria-label="Admin"
+          title="Admin"
+          aria-current={getCurrent("/admin")}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon-sm" }),
+            currentClass,
+          )}
+        >
+          <ShieldIcon />
         </ViewLink>
       )}
       <ViewLink

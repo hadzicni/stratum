@@ -13,14 +13,13 @@ export async function register() {
       const { runMigrations } = await import("@/db/migrate");
       await runMigrations();
     }
-    const { isSignUpEnabled } = await import("@/lib/sign-up");
     // In production, the server does not know the address that leads to it.
     const address =
       process.env.NODE_ENV === "development"
         ? ` at http://localhost:${process.env.PORT}`
         : "";
     console.info(
-      `Stratum is ready${address} after ${process.uptime().toFixed(1)} s, registration is ${isSignUpEnabled() ? "open" : "closed"}`,
+      `Stratum is ready${address} after ${process.uptime().toFixed(1)} s`,
     );
   }
 }
