@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.0](https://github.com/hadzicni/stratum/compare/v0.13.0...v0.14.0) (2026-12-25)
+
+
+### Features
+
+* **projects:** match the project and name dialogs to the task dialog ([#178](https://github.com/hadzicni/stratum/issues/178)) ([8188ad4](https://github.com/hadzicni/stratum/commit/8188ad4750caaf3b0ac25b9e5650d99428523335))
+* **tasks:** give the details of a task a place of their own ([#176](https://github.com/hadzicni/stratum/issues/176)) ([cf5a2dc](https://github.com/hadzicni/stratum/commit/cf5a2dc82539acc23fe7a009d26ab887163715ce))
+
 ## [0.13.0](https://github.com/hadzicni/stratum/compare/v0.12.0...v0.13.0) (2026-12-25)
 
 
