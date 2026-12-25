@@ -8,12 +8,13 @@ import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
 
 import { getDb } from "@/db";
+import { isLastAdmin, makeFirstAdmin } from "@/db/account";
 import * as authSchema from "@/db/auth-schema";
+import { isSignUpOpen } from "@/db/server-settings";
 import { createFirstStatus } from "@/db/statuses";
 import { birthDateSchema } from "@/lib/birth-date";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { SESSION_DAYS } from "@/lib/session-days";
-import { isSignUpEnabled } from "@/lib/sign-up";
 
 const refusePassword = () =>
   APIError.from("BAD_REQUEST", {
@@ -59,7 +60,6 @@ function createAuth() {
     database: drizzleAdapter(getDb(), { provider: "pg", schema: authSchema }),
     emailAndPassword: {
       enabled: true,
-      disableSignUp: !isSignUpEnabled(),
       minPasswordLength: MIN_PASSWORD_LENGTH,
     },
     user: {
@@ -74,13 +74,37 @@ function createAuth() {
           returned: false,
           validator: { input: birthDateSchema },
         },
+        // Nobody can send it along, neither when registering nor later.
+        isAdmin: {
+          type: "boolean",
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
       },
-      deleteUser: { enabled: true },
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async ({ id }) => {
+          if (await isLastAdmin(id)) {
+            throw APIError.from("BAD_REQUEST", {
+              code: "LAST_ADMIN",
+              message: "The only admin cannot leave others behind",
+            });
+          }
+        },
+      },
       // Nothing sends emails, so the new one cannot be verified.
       changeEmail: { enabled: true, updateEmailWithoutVerification: true },
     },
     databaseHooks: {
-      user: { create: { after: ({ id }) => createFirstStatus(id) } },
+      user: {
+        create: {
+          after: async ({ id }) => {
+            await createFirstStatus(id);
+            await makeFirstAdmin(id);
+          },
+        },
+      },
     },
     session: {
       // For who stays signed in. Otherwise, a session ends after a day at the latest.
@@ -96,9 +120,16 @@ function createAuth() {
       customRules: { "/delete-user": { window: 10, max: 3 } },
     },
     hooks: {
-      // Without a password, someone at an open browser could delete everything
-      // or take the account over.
       before: createAuthMiddleware(async (ctx) => {
+        // Not a setting of Better Auth, which would only read it when the server starts.
+        if (ctx.path === "/sign-up/email" && !(await isSignUpOpen())) {
+          throw APIError.from("BAD_REQUEST", {
+            code: "EMAIL_PASSWORD_SIGN_UP_DISABLED",
+            message: "Registration is closed",
+          });
+        }
+        // Without a password, someone at an open browser could delete everything
+        // or take the account over.
         if (ctx.path === "/delete-user" && !ctx.body?.password) {
           throw refusePassword();
         }

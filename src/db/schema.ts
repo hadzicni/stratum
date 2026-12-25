@@ -50,6 +50,17 @@ export const userPictures = pgTable(
   ],
 );
 
+/** What an admin decides for everyone. Has one row at most, and none before the first change. */
+export const serverSettings = pgTable(
+  "server_settings",
+  {
+    id: boolean("id").primaryKey().default(true),
+    /** Whether anyone who can reach the app may create an account. */
+    signUpOpen: boolean("sign_up_open").notNull().default(false),
+  },
+  (table) => [check("server_settings_one_row", sql`${table.id}`)],
+);
+
 /** What a user opened or chose, for the order in the menus. */
 export const recentItems = pgTable(
   "recent_items",

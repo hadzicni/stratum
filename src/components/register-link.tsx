@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { isSignUpEnabled } from "@/lib/sign-up";
+import { isSignUpOpen } from "@/db/server-settings";
 
 export async function RegisterLink() {
   // Reads the setting when the page is requested, not when it is built.
   await connection();
-  if (!isSignUpEnabled()) {
+  if (!(await isSignUpOpen())) {
     return null;
   }
 

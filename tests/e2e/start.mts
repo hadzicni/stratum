@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client } from "pg";
 
 // Serves the production build with an empty database of its own, so that these tests
@@ -20,14 +22,18 @@ await client.query(
 await client.query(`create database ${client.escapeIdentifier(name)}`);
 await client.end();
 
+const db = drizzle(own.href);
+await migrate(db, { migrationsFolder: "drizzle" });
+// Nearly every test registers its own user.
+await db.execute("insert into server_settings (sign_up_open) values (true)");
+await db.$client.end();
+
 const server = spawn("node", ["node_modules/next/dist/bin/next", "start"], {
   stdio: "inherit",
   env: {
     ...process.env,
     DATABASE_URL: own.href,
-    MIGRATE_ON_START: "true",
     BETTER_AUTH_SECRET: "not-a-secret-only-used-by-the-test-suite",
-    DISABLE_SIGN_UP: "false",
   },
 });
 server.on("exit", (code) => process.exit(code ?? 1));
