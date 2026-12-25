@@ -159,7 +159,7 @@ export function AccountDialog({
       <DialogContent
         title={title}
         description={description}
-        role={kind === "delete" ? "alertdialog" : undefined}
+        role={kind === "delete" ? "alertdialog" : "dialog"}
         finalFocus={() => {
           const gone = deleted.current;
           deleted.current = false;
