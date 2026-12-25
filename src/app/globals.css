@@ -513,6 +513,16 @@
     --muted: var(--day-tint);
     --secondary: var(--day-line);
     --accent: var(--day-line);
+    &[data-today] {
+      --muted: var(--day-line);
+    }
+  }
+  [data-past]:not([data-open]) > h2 .date-number {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  [data-today] > h2 .date-number {
+    color: #ffffff;
   }
 
   /*

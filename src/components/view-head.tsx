@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Count } from "@/components/count";
 import { NewTaskButton } from "@/components/new-task";
+import type { Day } from "@/lib/week";
 
 /** Around the title of a wide view. It starts at the edge of the sheet. */
 export const viewHeadClass =
@@ -16,3 +18,24 @@ export const ViewTools = ({ children }: { children: ReactNode }) => (
     <NewTaskButton />
   </div>
 );
+
+/** What there is on the days of a view. */
+export const DaysSummary = ({
+  days,
+}: {
+  days: Pick<Day<unknown>, "overdue" | "open" | "done">[];
+}) => {
+  const open = days.flatMap(({ overdue, open }) => [...overdue, ...open]);
+  const done = days.flatMap(({ done }) => done);
+  return (
+    <p className={viewSummaryClass}>
+      {open.length + done.length === 0 ? (
+        "Nothing planned"
+      ) : (
+        <>
+          <Count value={open.length} /> open, <Count value={done.length} /> done
+        </>
+      )}
+    </p>
+  );
+};

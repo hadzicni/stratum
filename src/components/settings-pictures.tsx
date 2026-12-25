@@ -65,6 +65,15 @@ function Layers({
   });
 }
 
+const Title = ({ x = 10 }: { x?: number }) => (
+  <path
+    d={`M${x} 13H${x + 20}`}
+    strokeWidth={4}
+    strokeLinecap="round"
+    className="stroke-foreground/70"
+  />
+);
+
 /** The band with the date of today and the title next to it. */
 const Head = () => (
   <>
@@ -72,12 +81,7 @@ const Head = () => (
       d="M8 0H20V17A3 3 0 0 1 17 20H11A3 3 0 0 1 8 17Z"
       className="fill-foreground/70"
     />
-    <path
-      d="M26 15H46"
-      strokeWidth={4}
-      strokeLinecap="round"
-      className="stroke-foreground/70"
-    />
+    <Title x={26} />
   </>
 );
 
@@ -135,15 +139,25 @@ export function WeekPicture() {
           <rect
             key={day}
             x={left}
-            y={10}
+            y={22}
             width={width}
-            height={62}
+            height={50}
             rx={3}
-            className={day === 3 ? "fill-card stroke-border" : "fill-secondary"}
+            className="fill-secondary"
           />
         );
       })}
-      {[34, 44, 54].map((y, index) => (
+      <path
+        d="M41 38V25A3 3 0 0 1 44 22H76A3 3 0 0 1 79 25V38Z"
+        className="fill-foreground/70"
+      />
+      <path
+        d="M47 30H56"
+        strokeWidth={5}
+        strokeLinecap="round"
+        className="stroke-background"
+      />
+      {[45, 54, 63].map((y, index) => (
         <g key={y}>
           <circle
             cx={48}
@@ -159,12 +173,7 @@ export function WeekPicture() {
           />
         </g>
       ))}
-      <path
-        d="M47 21H58"
-        strokeWidth={6}
-        strokeLinecap="round"
-        className="stroke-foreground/70"
-      />
+      <Title />
     </Picture>
   );
 }
@@ -174,23 +183,23 @@ const BUSY_DAYS = [
   [0, 1],
   [1, 3],
   [2, 0],
-  [3, 2],
   [4, 1],
   [5, 3],
 ];
 
 export function MonthPicture() {
   const getX = (strip: number) => 8 + strip * 15;
-  const getY = (week: number) => 10 + week * 12.4;
+  const getY = (week: number) => 22 + week * 10;
   return (
     <Picture>
+      <Title />
       {[0, 1, 2, 3, 4, 5, 6].map((strip) => (
         <rect
           key={strip}
           x={getX(strip)}
-          y={10}
+          y={22}
           width={14}
-          height={62}
+          height={50}
           rx={3}
           className="fill-secondary"
         />
@@ -199,8 +208,8 @@ export function MonthPicture() {
         x={getX(3)}
         y={getY(2)}
         width={14}
-        height={12.4}
-        className="fill-card"
+        height={10}
+        className="fill-foreground/70"
       />
       {[1, 2, 3, 4].map((week) => (
         <path
@@ -213,7 +222,7 @@ export function MonthPicture() {
       {BUSY_DAYS.map(([strip, week]) => (
         <path
           key={strip}
-          d={`M${getX(strip) + 4} ${getY(week) + 6.2}H${getX(strip) + 10}`}
+          d={`M${getX(strip) + 4} ${getY(week) + 5}H${getX(strip) + 10}`}
           strokeWidth={2}
           strokeLinecap="round"
           className="stroke-foreground/25"

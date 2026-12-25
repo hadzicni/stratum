@@ -68,12 +68,12 @@ with all of their days.
   `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
   decoration.
 - The full color (`bg-day-solid`) means today and nothing else: the band that hangs from the
-  top edge of the board. On the board, only a task that is due today has a color at all. In
+  top edge of the board, the strip of today in the week and its number in the month. On the board, only a task that is due today has a color at all. In
   the other views, show a date with `DayTag`, and a task's circle in the color of its date.
 - Above the sign-in, the week hangs in as seven strips (`AuthStrips`). The one of today has
   its date, and comes down once the browser knows which day it is.
 - How strong these colors are is set once per theme in `globals.css`
-  (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`). Keep all but the first quiet.
+  (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`, `--day-pale-shade`). Keep all but the first quiet.
 - Code is the only other thing with color: `data-token` has one of four hues in
   `--code-shade`, which stays about half as strong as the days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
@@ -84,6 +84,8 @@ with all of their days.
 - On the board, the tasks of a column lie on each other like layers, without a shadow or a
   surface of the column. A card has its title and below it one line, which starts with the
   date and never wraps. In "Done", each is only a line. A status has no color.
+- In the week, the strips of days that are over are grey, and those to come have a pale tint
+  (`bg-day-pale`). Where they are wide enough, they show the titles of the tasks.
 - Every wide view starts with the same head (`viewHeadClass`, `ViewTools`), so that its title
   is always at the same place.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips

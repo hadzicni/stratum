@@ -27,9 +27,9 @@ import {
   NewDayNoteButton,
 } from "@/components/day-note";
 import { Glide } from "@/components/glide";
-import { NewTaskButton } from "@/components/new-task";
 import { TaskList } from "@/components/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DaysSummary, viewHeadClass, ViewTools } from "@/components/view-head";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -53,7 +53,7 @@ import {
 } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
 
-const MAX_DOTS = 6;
+const MAX_SHOWN = 6;
 
 const EARLIER_WEEK = "earlier-week";
 const LATER_WEEK = "later-week";
@@ -159,42 +159,47 @@ export function Week({
 
   return (
     <>
-      <header className="mb-3 flex items-center gap-1 md:mb-2.5">
-        <WeekLink
-          label="Previous week"
-          href={getHrefInWeek(-7)}
-          transitionTypes={[EARLIER_WEEK]}
-        >
-          <ChevronLeftIcon />
-        </WeekLink>
-        <WeekLink
-          label="Next week"
-          href={getHrefInWeek(7)}
-          transitionTypes={[LATER_WEEK]}
-        >
-          <ChevronRightIcon />
-        </WeekLink>
-        <h1 className="mr-2 ml-1 truncate font-title text-2xl tracking-tight">
-          {getWeekTitle(dates, today)}
-        </h1>
-        {openDate !== today && (
-          <Link
-            href="/week"
-            // Another week comes from the side where it lies.
-            transitionTypes={
-              dates.includes(today)
-                ? undefined
-                : [today < dates[0] ? EARLIER_WEEK : LATER_WEEK]
-            }
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "max-sm:hidden",
-            )}
-          >
-            Today
-          </Link>
-        )}
-        <div className="ml-auto flex items-center gap-1.5">
+      <header className={viewHeadClass}>
+        <div className="mr-auto min-w-0">
+          <h1 className="truncate font-title text-title max-sm:text-2xl">
+            {getWeekTitle(dates, today)}
+          </h1>
+          <DaysSummary days={days} />
+        </div>
+        <ViewTools>
+          {openDate !== today && (
+            <Link
+              href="/week"
+              // Another week comes from the side where it lies.
+              transitionTypes={
+                dates.includes(today)
+                  ? undefined
+                  : [today < dates[0] ? EARLIER_WEEK : LATER_WEEK]
+              }
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "max-sm:hidden",
+              )}
+            >
+              Today
+            </Link>
+          )}
+          <div className="flex">
+            <WeekLink
+              label="Previous week"
+              href={getHrefInWeek(-7)}
+              transitionTypes={[EARLIER_WEEK]}
+            >
+              <ChevronLeftIcon />
+            </WeekLink>
+            <WeekLink
+              label="Next week"
+              href={getHrefInWeek(7)}
+              transitionTypes={[LATER_WEEK]}
+            >
+              <ChevronRightIcon />
+            </WeekLink>
+          </div>
           {dates[0] <= today && (
             <ViewLink
               href={getReviewHref(dates[0], today)}
@@ -211,8 +216,7 @@ export function Week({
             <CalendarDaysIcon />
             <span className="max-sm:sr-only">Month</span>
           </ViewLink>
-          <NewTaskButton />
-        </div>
+        </ViewTools>
       </header>
       <div
         ref={week}
@@ -290,7 +294,7 @@ function WeekLink({
   );
 }
 
-/** A strip with the date and a dot for each open task, or all of the day. */
+/** A strip with the date and its tasks in short, or all of the day. */
 function WeekDay({
   day: { date, overdue, open: openTasks, done },
   earlier,
@@ -350,32 +354,37 @@ function WeekDay({
       data-weekday={getWeekday(date)}
       data-open={open ? "" : undefined}
       data-drop={isDropTarget ? "" : undefined}
-      className="group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl bg-day-tint px-4 transition-[flex-grow,background-color] duration-travel ease-settle not-data-open:hover:bg-day-line data-drop:bg-day-line data-drop:inset-ring-2 data-drop:inset-ring-day lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:bg-day-open data-open:px-0 data-open:inset-ring data-open:inset-ring-day-line lg:data-open:grow-8"
+      data-past={date < today ? "" : undefined}
+      data-today={isToday ? "" : undefined}
+      className={cn(
+        "group/day relative flex min-h-12 items-center gap-3 overflow-hidden rounded-xl px-4 transition-[flex-grow,background-color] duration-travel ease-settle data-drop:inset-ring-2 data-drop:inset-ring-day lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:flex-col lg:items-start lg:gap-0 lg:px-0 data-open:min-h-72 data-open:flex-col data-open:items-stretch data-open:gap-0 data-open:px-0 lg:data-open:grow-8 @[60rem]/week:data-open:grow-4",
+        isToday
+          ? // The only one in its full color.
+            "bg-day-solid text-white data-drop:inset-ring-white data-open:bg-day-tint data-open:text-foreground"
+          : "bg-day-pale not-data-open:hover:bg-day-tint data-drop:bg-day-tint not-data-open:data-past:bg-layer not-data-open:data-past:hover:bg-accent data-open:bg-day-open data-open:inset-ring data-open:inset-ring-day-line",
+      )}
     >
-      <h2 className="group-data-open/day:px-5 group-data-open/day:pt-5 lg:px-2.5 lg:pt-4 lg:group-data-open/day:px-7 lg:group-data-open/day:pt-6 xl:px-3.5 xl:group-data-open/day:px-9">
+      <h2 className="group-data-open/day:px-5 group-data-open/day:pt-5 group-data-today/day:group-data-open/day:bg-day-solid group-data-today/day:group-data-open/day:pb-5 lg:px-2.5 lg:pt-3.5 lg:group-data-open/day:px-7 lg:group-data-open/day:pt-5 xl:not-group-data-open/day:px-3">
         <button
           type="button"
           aria-label={name}
           aria-expanded={open}
           aria-controls={open ? contentId : undefined}
-          className="flex items-center gap-3 rounded-sm text-left whitespace-nowrap group-data-open/day:cursor-default group-data-open/day:flex-col group-data-open/day:items-start group-data-open/day:gap-2 not-group-data-open/day:after:absolute not-group-data-open/day:after:inset-0 not-group-data-open/day:after:rounded-xl focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-0.5 focus-visible:after:rounded-[calc(var(--radius-xl)-2px)] focus-visible:after:border-2 focus-visible:after:border-ring group-data-open/day:focus-visible:after:pointer-events-none lg:flex-col lg:items-start lg:gap-0.5"
+          className="flex items-center gap-3 rounded-sm text-left whitespace-nowrap group-data-open/day:cursor-default group-data-open/day:flex-col group-data-open/day:items-start group-data-open/day:gap-2 not-group-data-open/day:after:absolute not-group-data-open/day:after:inset-0 not-group-data-open/day:after:rounded-xl focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-0.5 focus-visible:after:rounded-[calc(var(--radius-xl)-2px)] focus-visible:after:border-2 focus-visible:after:border-ring group-data-today/day:focus-visible:after:border-white group-data-open/day:focus-visible:after:pointer-events-none lg:flex-col lg:items-start lg:gap-0.5"
           onClick={() => {
             if (!open) {
               onOpen();
             }
           }}
         >
-          <span className="text-sm font-semibold text-muted-foreground group-data-open/day:text-lg group-data-open/day:text-foreground">
+          <span className="text-sm font-semibold text-muted-foreground group-data-today/day:text-white group-data-open/day:text-lg group-data-open/day:text-foreground">
             {open
               ? `${weekday}, ${month}`
               : isToday
                 ? "Today"
                 : weekday.slice(0, 3)}
           </span>
-          <span
-            data-past={date < today ? "" : undefined}
-            className="date-number w-9 group-data-open/day:w-auto not-group-data-open/day:data-past:font-normal max-lg:not-group-data-open/day:order-first"
-          >
+          <span className="date-number w-9 group-data-open/day:w-auto max-lg:not-group-data-open/day:order-first">
             {day}
           </span>
         </button>
@@ -384,16 +393,19 @@ function WeekDay({
         ? !note && (
             <NewDayNoteButton
               day={date}
-              className="absolute top-4 right-3 lg:top-5 lg:right-5"
+              className={cn(
+                "absolute top-4 right-3 lg:right-5",
+                isToday && "text-white hover:bg-white/15 hover:text-white",
+              )}
             />
           )
-        : note && <DayNoteMark className="lg:mx-2.5 lg:mt-1 xl:mx-3.5" />}
+        : note && <DayNoteMark className="lg:mx-2.5 lg:mt-1 xl:mx-3" />}
       {open ? (
         <div
           id={contentId}
           data-glide-clip=""
           className={cn(
-            "px-5 pt-4 pb-6 lg:min-h-0 lg:w-[calc((100cqw-2.25rem)*8/14)] lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pt-6 xl:pr-18 xl:pl-9",
+            "px-5 pt-4 pb-6 lg:min-h-0 lg:w-[calc((100cqw-2.25rem)*8/14)] lg:flex-1 lg:overflow-y-auto lg:pt-6 lg:pr-10 lg:pl-7 @[60rem]/week:w-[calc((100cqw-2.25rem)*4/10)]",
             fadeIn && "animate-in duration-calm fade-in",
           )}
         >
@@ -453,13 +465,12 @@ function WeekDay({
           </div>
         </div>
       ) : (
-        count > 0 && (
-          <Dots
-            tasks={[...overdue, ...openTasks]}
-            filled={date < today ? count : overdue.length}
-            weekday={getWeekday(date)}
-          />
-        )
+        <ShortTasks
+          open={[...overdue, ...openTasks]}
+          done={done}
+          late={date < today ? count : overdue.length}
+          weekday={getWeekday(date)}
+        />
       )}
     </section>
   );
@@ -491,36 +502,67 @@ function DayTasks({
   );
 }
 
-/** A circle for each open task, like its checkbox. Overdue ones are filled. */
-function Dots({
-  tasks,
-  filled,
+const shortTitleClass =
+  "line-clamp-2 min-w-0 text-xs wrap-anywhere hyphens-auto @max-[60rem]/week:hidden";
+
+/**
+ * A circle for each open task, like its checkbox, and filled if it is overdue. Where the
+ * strips are wide enough, the titles are next to them.
+ */
+function ShortTasks({
+  open,
+  done,
+  late,
   weekday,
 }: {
-  tasks: Task[];
-  filled: number;
+  open: Task[];
+  done: Task[];
+  /** How many of the open ones are overdue. They come first. */
+  late: number;
   weekday: number;
 }) {
-  const more = tasks.length - MAX_DOTS;
+  const more = open.length - MAX_SHOWN;
   return (
     <span
       aria-hidden="true"
-      className="ml-auto flex items-center gap-1.5 text-day lg:mt-auto lg:ml-0 lg:flex-col lg:items-start lg:px-2.5 lg:pb-4 xl:px-3.5"
+      className="ml-auto flex items-center gap-1.5 lg:mt-auto lg:ml-0 lg:flex-col lg:items-start lg:px-2.5 lg:pb-4 xl:px-3 @[60rem]/week:mt-5 @[60rem]/week:gap-2"
     >
       {more > 0 && (
-        <span className="text-xs font-semibold tabular-nums">+{more}</span>
+        <span className="text-xs font-semibold text-day tabular-nums group-data-today/day:text-white @[60rem]/week:order-1">
+          +{more}
+        </span>
       )}
-      {tasks.slice(0, MAX_DOTS).map(({ id }, index) => (
+      {open.slice(0, MAX_SHOWN).map(({ id, title }, index) => (
+        <span key={id} className="flex gap-1.5">
+          <span
+            data-glide={`circle-${id}`}
+            // It keeps its color while it goes somewhere else.
+            data-weekday={weekday}
+            className={cn(
+              "size-2.5 shrink-0 rounded-full border-2 border-current text-day group-data-today/day:text-white @[60rem]/week:mt-[0.2rem] @[60rem]/week:size-2 @[60rem]/week:border-[1.5px]",
+              index < late && "bg-current",
+            )}
+          />
+          <span
+            className={cn(
+              shortTitleClass,
+              index < late && "text-overdue group-data-today/day:text-white",
+            )}
+          >
+            {title}
+          </span>
+        </span>
+      ))}
+      {done.slice(0, Math.max(MAX_SHOWN - open.length, 0)).map((task) => (
         <span
-          key={id}
-          data-glide={`circle-${id}`}
-          // It keeps its color while it goes somewhere else.
-          data-weekday={weekday}
+          key={task.id}
           className={cn(
-            "size-2.5 rounded-full border-2 border-current text-day",
-            index < filled && "bg-current",
+            shortTitleClass,
+            "text-muted-foreground group-data-today/day:text-white/85",
           )}
-        />
+        >
+          {task.title}
+        </span>
       ))}
     </span>
   );
