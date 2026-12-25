@@ -12,7 +12,7 @@ import { getInitial } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
 const currentClass =
-  "aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-[0_1px_2px_rgb(26_45_66/0.1)]";
+  "aria-[current=page]:bg-card aria-[current=page]:text-foreground";
 
 /** Leads to what belongs to the user, and next to it to what belongs to the device. */
 export function UserNav(props: {

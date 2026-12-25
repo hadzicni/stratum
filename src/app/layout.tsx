@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 // The background of each theme.
-const themeColors = { light: "#ffffff", dark: "#151618" };
+const themeColors = { light: "#ffffff", dark: "#18191c" };
 
 export const viewport: Viewport = {
   // The bar at the bottom keeps its distance to the edge itself.

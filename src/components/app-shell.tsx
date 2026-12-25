@@ -111,7 +111,7 @@ export function AppShell({
         {sidebar}
       </aside>
       <div
-        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet md:shadow-sheet md:transition-[background-color,box-shadow] md:duration-calm md:wide:bg-transparent md:wide:shadow-none"
+        className="relative isolate flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-sheet"
         inert={open}
       >
         {/* The sidebar and the sheet stay, and only what lies on it changes. */}
