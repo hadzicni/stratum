@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { trashPagesAction } from "@/app/page-actions";
+import { undoImportAction } from "@/app/page-actions";
 import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
 import {
   MAX_IMPORT_PAGES,
   MAX_IMPORT_SIZE,
+  MAX_IMPORT_TASKS,
 } from "@/lib/markdown/import-limits";
+import type { ImportedIds, NewImport } from "@/lib/markdown/new-import";
 import type { PlannedPage } from "@/lib/markdown/import";
 import { getTiming, pause } from "@/lib/motion";
 import { readFiles, TOO_MUCH } from "@/lib/read-files";
 
-/** Returns functions that make pages of files, and offer to undo it. */
+/** Returns functions that import files, and offer to undo it. */
 export function useImport() {
   const router = useRouter();
   const offerUndo = useOfferUndo();
@@ -36,19 +38,22 @@ export function useImport() {
       offerUndo({ message: result.error });
       return;
     }
-    const { count, ids, failed, problems } = result;
-    if (count > 0) {
+    const { counts, imported } = result;
+    const isEmpty = !counts.pages && !counts.projects && !counts.tasks;
+    if (!isEmpty) {
       router.refresh();
     }
     // A single page, also one with others inside it, is what the user wants to see.
-    if (ids.length === 1) {
-      router.push(`/pages/${ids[0]}`, { transitionTypes: [VIEW_CHANGE] });
+    if (imported.pageIds.length === 1 && !counts.projects && !counts.tasks) {
+      router.push(`/pages/${imported.pageIds[0]}`, {
+        transitionTypes: [VIEW_CHANGE],
+      });
     }
     offerUndo({
-      message: getMessage(count, failed, problems),
-      ...(count > 0 && {
+      message: getMessage(result),
+      ...(!isEmpty && {
         async undo() {
-          await trashPagesAction(ids);
+          await undoImportAction(imported);
         },
       }),
     });
@@ -71,22 +76,20 @@ export function useImport() {
   return { importFiles, chooseFiles, importing, progress };
 }
 
+type Result = {
+  /** How much there is now, without folders and the notes of projects. */
+  counts: { pages: number; projects: number; tasks: number };
+  imported: ImportedIds;
+  /** The names of files that could not be read. */
+  failed: string[];
+  /** Why something is missing. */
+  problems: string[];
+};
+
 async function send(
   files: File[],
   onProgress: (progress: string) => void,
-): Promise<
-  | {
-      /** The number of new pages, without the folders. */
-      count: number;
-      /** The new pages at the top level. */
-      ids: string[];
-      /** The names of files that could not be read. */
-      failed: string[];
-      /** Why images and files are missing. */
-      problems: string[];
-    }
-  | { error: string }
-> {
+): Promise<Result | { error: string }> {
   const texts = await readFiles(files);
   if ("error" in texts) {
     return texts;
@@ -96,51 +99,89 @@ async function send(
     import("@/lib/markdown/import"),
     import("@/lib/import-files"),
   ]);
-  const { pages: planned, files: attached, failed } = await planImport(texts);
-  const toBody = (pages: PlannedPage[]) =>
-    new Blob([JSON.stringify(pages)], { type: "application/json" });
+  const { files: attached, failed, ...planned } = await planImport(texts);
+  const { projects, lists, statuses, tasks } = planned;
+  const toBody = (pages: PlannedPage[]) => {
+    const body: NewImport<PlannedPage> = {
+      pages,
+      projects,
+      lists,
+      statuses,
+      tasks,
+    };
+    return new Blob([JSON.stringify(body)], { type: "application/json" });
+  };
   const isTooMuch = (body: Blob) => body.size > MAX_IMPORT_SIZE;
   // Before anything is sent.
-  if (planned.length > MAX_IMPORT_PAGES || isTooMuch(toBody(planned))) {
+  if (
+    planned.pages.length > MAX_IMPORT_PAGES ||
+    tasks.length > MAX_IMPORT_TASKS ||
+    isTooMuch(toBody(planned.pages))
+  ) {
     return { error: TOO_MUCH };
   }
   const count = new Set(attached.map(({ attachment }) => attachment)).size;
-  const { pages, problems } = await addPlannedFiles(planned, attached, (done) =>
-    onProgress(`${done} of ${count}`),
+  const { pages, problems } = await addPlannedFiles(
+    planned.pages,
+    attached,
+    (done) => onProgress(`${done} of ${count}`),
   );
   const body = toBody(pages);
   if (isTooMuch(body)) {
     return { error: TOO_MUCH };
   }
-  if (pages.length > 0) {
+  let added: Pick<ImportedIds, "listIds" | "statusIds"> = {
+    listIds: [],
+    statusIds: [],
+  };
+  if (pages.length > 0 || tasks.length > 0) {
     const response = await fetch("/api/import", { method: "POST", body });
     if (!response.ok) {
       throw new Error("Not imported.");
     }
+    added = await response.json();
   }
   return {
-    count: pages.filter(({ isFolder }) => !isFolder).length,
-    ids: pages.filter(({ parentId }) => !parentId).map(({ id }) => id),
+    counts: {
+      pages: pages.filter(({ isFolder }) => !isFolder).length - projects.length,
+      projects: projects.length,
+      tasks: tasks.length,
+    },
+    imported: {
+      ...added,
+      pageIds: pages.flatMap(({ id, parentId }) => (parentId ? [] : id)),
+      projectIds: projects.map(({ id }) => id),
+      taskIds: tasks.flatMap(({ id, pageId }) => (pageId ? [] : id)),
+    },
     failed,
-    problems,
+    problems: [...planned.problems, ...problems],
   };
 }
 
-function getMessage(
-  count: number,
-  failed: string[],
-  problems: string[],
-): string {
+function getMessage({ counts, failed, problems }: Result): string {
+  const parts = [
+    toCount(counts.pages, "page"),
+    toCount(counts.projects, "project"),
+    toCount(counts.tasks, "task"),
+  ].filter((part) => part !== undefined);
   const left =
     failed.length === 1
       ? `"${failed[0]}" is too long`
       : `${failed.length} files are too long`;
-  if (count === 0) {
-    return `${left} for a page`;
-  }
-  const done = `Imported ${count} ${count === 1 ? "page" : "pages"}`;
-  const message = failed.length > 0 ? `${done}, but ${left}` : done;
+  const done =
+    parts.length > 0 &&
+    `Imported ${new Intl.ListFormat("en-GB").format(parts)}`;
+  const message = !done
+    ? failed.length > 0
+      ? `${left} for a page`
+      : "Nothing was imported"
+    : failed.length > 0
+      ? `${done}, but ${left}`
+      : done;
   return problems.length === 0
     ? message
-    : `${message}. ${problems.length > 1 ? `${problems.length} files were not added. ` : ""}${problems[0]}`;
+    : `${message}. ${problems.length > 1 ? `${problems.length} things are missing. ` : ""}${problems[0]}`;
 }
+
+const toCount = (count: number, name: string) =>
+  count > 0 ? `${count} ${name}${count === 1 ? "" : "s"}` : undefined;

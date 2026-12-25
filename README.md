@@ -32,8 +32,8 @@
 - **Tasks** have steps, notes, lists, times and repetitions. A task written in a page is the same
   task on the board and in the week.
 - **Search and commands** with `Cmd+K`, and shortcuts for nearly everything. `?` shows them.
-- **Your data** stays yours: download everything as Markdown and JSON, or import Markdown from
-  other apps.
+- **Your data** stays yours: download everything as Markdown and JSON, import it again, or import
+  Markdown from other apps.
 - Works on a phone, by keyboard, and in light and dark mode.
 
 <table>

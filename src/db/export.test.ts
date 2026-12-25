@@ -87,7 +87,7 @@ it("has the files of the pages, but none of someone else", async () => {
   const response = toArchiveResponse(
     userId,
     "a.zip",
-    createArchive({ ...(await getExportedData(userId)), timeZone: "UTC" }),
+    createArchive(await getExportedData(userId)),
   );
 
   const archive = unzipSync(new Uint8Array(await response.arrayBuffer()));

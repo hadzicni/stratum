@@ -11,7 +11,7 @@ export async function GET(): Promise<Response> {
   if (!user) {
     return Response.json({ error: "Not signed in." }, { status: 401 });
   }
-  const [data, picture, { today, timeZone }] = await Promise.all([
+  const [data, picture, { today }] = await Promise.all([
     getExportedData(user.id),
     getPicture(user.id),
     getToday(),
@@ -19,7 +19,7 @@ export async function GET(): Promise<Response> {
   return toArchiveResponse(
     user.id,
     `stratum-${today}.zip`,
-    createArchive({ ...data, timeZone }),
+    createArchive(data),
     picture ? [["picture.jpg", new Uint8Array(picture)]] : [],
   );
 }

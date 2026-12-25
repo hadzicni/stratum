@@ -146,7 +146,6 @@ describe("planImport", () => {
       columns: [],
       files: [],
       birthDate: null,
-      timeZone: "UTC",
     });
     const { pages } = await plan({ ...texts, "tasks.md": "# Tasks" });
 

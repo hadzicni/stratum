@@ -12,6 +12,7 @@ import { toMarkdown as writeMarkdown } from "mdast-util-to-markdown";
 
 import { getDefaultWidth } from "@/lib/editor/file-blocks";
 import { toAlert } from "@/lib/markdown/alerts";
+import { toTaskLine } from "@/lib/markdown/task-text";
 import type { Step } from "@/lib/task-input";
 
 /** A task as it is written into a text. */
@@ -86,13 +87,12 @@ const toList = (children: ListItem[], start?: number): BlockContent => ({
   children,
 });
 
-function toTaskItem({ title, notes, steps, done, details }: TaskText) {
+function toTaskItem(task: TaskText) {
+  const { notes, steps, done } = task;
   const children: BlockContent[] = [
     {
       type: "paragraph",
-      children: [
-        text(details.length > 0 ? `${title} (${details.join(", ")})` : title),
-      ],
+      children: [text(toTaskLine(task))],
     },
   ];
   if (notes.trim()) {

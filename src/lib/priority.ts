@@ -22,3 +22,7 @@ const find = (value: Priority) =>
 
 export const getPriorityLabel = (value: Priority) => find(value).label;
 export const getPriorityId = (value: Priority): PriorityId => find(value).id;
+
+/** The priority with an ID, or none for anything else. */
+export const readPriorityId = (id: unknown): Priority =>
+  PRIORITIES.find((priority) => priority.id === id)?.priority ?? NO_PRIORITY;

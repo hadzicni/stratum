@@ -4,7 +4,13 @@ import { parseNewPages } from "./new-pages";
 
 const id = (digit: number) =>
   `a0000000-0000-4000-8000-00000000000${digit}` as const;
-const page = { parentId: null, title: "Trip", icon: null, content: null };
+const page = {
+  parentId: null,
+  isFolder: false,
+  title: "Trip",
+  icon: null,
+  content: null,
+};
 const text = (value: string) => ({
   type: "doc",
   content: [{ type: "paragraph", content: [{ type: "text", text: value }] }],
@@ -27,7 +33,7 @@ describe("parseNewPages", () => {
     ]);
   });
 
-  it("takes folders, and pages of a tab that knows none", async () => {
+  it("takes folders", async () => {
     expect(
       await parseNewPages([
         { ...page, id: id(1), isFolder: true },
@@ -37,7 +43,7 @@ describe("parseNewPages", () => {
   });
 
   it.each([
-    ["nothing", []],
+    ["nothing", undefined],
     [
       "a folder with text",
       [{ ...page, id: id(1), isFolder: true, content: text("x") }],

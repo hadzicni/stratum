@@ -9,17 +9,15 @@ import {
   getRelativeLink,
   toFileName,
 } from "@/lib/markdown/paths";
+import { toTaskText } from "@/lib/markdown/task-text";
 import {
   pageToMarkdown,
   tasksToMarkdown,
   type MarkdownContext,
-  type TaskText,
 } from "@/lib/markdown/to-markdown";
 import { getPageTitle } from "@/lib/page-tree";
-import { getPriorityId, getPriorityLabel } from "@/lib/priority";
-import { describeRepeat } from "@/lib/repeat";
+import { getPriorityId } from "@/lib/priority";
 import type { Template } from "@/lib/templates";
-import { toDateString } from "@/lib/today";
 
 export type ExportedPage = Pick<
   Page,
@@ -44,7 +42,6 @@ export type ExportedData = {
   /** All images and files, also those that nothing uses. */
   files: Pick<StoredFile, "id" | "name">[];
   birthDate: string | null;
-  timeZone: string;
 };
 
 export type Archive = {
@@ -56,32 +53,6 @@ export type Archive = {
 
 const DAYS = "Days";
 const PROJECTS = "Projects";
-
-const describeBlockers = ({ waitsFor }: ExportedTask) => {
-  const open = waitsFor.filter(({ done }) => !done);
-  return (
-    open.length > 0 &&
-    `waits for ${open.map(({ title }) => `"${title}"`).join(", ")}`
-  );
-};
-
-/** Puts a task into words. The names say where else it belongs. */
-export const toTaskText = (
-  task: ExportedTask,
-  ...names: (string | false | undefined)[]
-): TaskText => ({
-  title: task.title,
-  notes: task.notes,
-  steps: task.steps,
-  done: task.completedAt !== null,
-  details: [
-    [task.dueDate, task.dueTime].filter(Boolean).join(" "),
-    task.priority > 0 && getPriorityLabel(task.priority).toLowerCase(),
-    task.repeat && describeRepeat(task.repeat),
-    ...names,
-    task.completedAt === null && describeBlockers(task),
-  ].filter((detail) => !!detail) as string[],
-});
 
 /**
  * Finds a file for each page. The pages inside it are in a folder next to it. What the
@@ -122,7 +93,6 @@ export function createArchive({
   templates,
   files,
   birthDate,
-  timeZone,
 }: ExportedData): Archive {
   const texts: Record<string, string> = {};
   const filePaths = createFilePaths(files);
@@ -131,9 +101,11 @@ export function createArchive({
   const listNames = new Map(lists.map(({ id, name }) => [id, name]));
   const columnTitles = new Map(columns.map(({ id, title }) => [id, title]));
   const taskTitles = new Map(tasks.map(({ id, title }) => [id, title]));
-  const projectNames = new Map(projects.map(({ id, name }) => [id, name]));
-  const getProjectName = ({ projectId }: Task) =>
-    projectId ? projectNames.get(projectId) : undefined;
+  const projectsById = new Map(
+    projects.map((project) => [project.id, project]),
+  );
+  const getProject = ({ projectId }: Task) =>
+    projectId ? projectsById.get(projectId) : undefined;
   const getListName = ({ listId }: Task) =>
     listId ? listNames.get(listId) : undefined;
   const getPath = (id: string | null) => {
@@ -185,32 +157,26 @@ export function createArchive({
   }
 
   if (birthDate) {
-    texts["profile.json"] =
-      `${JSON.stringify({ dateOfBirth: birthDate }, null, 2)}\n`;
+    texts["profile.json"] = toJson({ dateOfBirth: birthDate });
   }
 
   if (lists.length > 0) {
-    texts["lists.json"] = `${JSON.stringify(
+    texts["lists.json"] = toJson(
       lists.map(({ name, icon }) => ({ name, icon })),
-      null,
-      2,
-    )}\n`;
+    );
   }
 
   if (projects.length > 0) {
-    texts["projects.json"] = `${JSON.stringify(
+    texts["projects.json"] = toJson(
       projects.map((project) => ({
         name: project.name,
         icon: project.icon,
         startDate: project.startDate,
         endDate: project.endDate,
-        completedOn:
-          project.completedAt && toDateString(project.completedAt, timeZone),
+        completedAt: project.completedAt,
         notes: getPath(project.pageId) ?? null,
       })),
-      null,
-      2,
-    )}\n`;
+    );
   }
 
   if (tasks.length > 0) {
@@ -225,33 +191,38 @@ export function createArchive({
             return toTaskText(
               task,
               getListName(task),
-              getProjectName(task),
+              getProject(task)?.name,
               page && !page.projectId && `in "${getPageTitle(page)}"`,
             );
           }),
       })),
     );
-    texts["tasks.json"] = `${JSON.stringify(
+    texts["columns.json"] = toJson(columns.map(({ title }) => ({ title })));
+    texts["tasks.json"] = toJson(
       tasks.map((task) => ({
+        id: task.id,
         title: task.title,
-        status: columnTitles.get(getColumn(task)),
+        // The stage it is in, or was in before it got done. None is the first column.
+        status: (task.statusId && columnTitles.get(task.statusId)) ?? null,
         dueDate: task.dueDate,
         dueTime: task.dueTime,
         priority: task.priority > 0 ? getPriorityId(task.priority) : null,
         repeat: task.repeat,
+        repeatStart: task.repeatStart,
         list: getListName(task) ?? null,
-        project: getProjectName(task) ?? null,
+        // Several projects can have the same name, but not the same notes.
+        project: getPath(getProject(task)?.pageId ?? null) ?? null,
         notes: task.notes,
         steps: task.steps.map(({ title, done }) => ({ title, done })),
-        waitsFor: task.waitsFor.map(({ title }) => title),
+        waitsFor: task.waitsFor.map(({ id }) => id),
         page: getPath(task.pageId) ?? null,
-        createdOn: toDateString(task.createdAt, timeZone),
-        completedOn:
-          task.completedAt && toDateString(task.completedAt, timeZone),
+        block: task.blockId,
+        createdAt: task.createdAt,
+        completedAt: task.completedAt,
       })),
-      null,
-      2,
-    )}\n`;
+    );
   }
   return { texts, files: filePaths.paths };
 }
+
+const toJson = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;

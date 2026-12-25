@@ -1,3 +1,7 @@
+import { readFile } from "node:fs/promises";
+
+import { strToU8, zipSync } from "fflate";
+
 import {
   addTask,
   createPage,
@@ -125,4 +129,124 @@ test("switches to the notes where only one of them fits", async ({ page }) => {
   await expect(getColumn(page, "To do")).toBeHidden();
   await page.goBack();
   await expect(page.getByRole("button", { name: "New project" })).toBeVisible();
+});
+
+test("comes back with its notes and tasks from an export", async ({ page }) => {
+  await createProject(page, "Move house");
+  await addTask(page, "Order boxes");
+  const todo = getColumn(page, "To do");
+  await expect(todo.getByText("Order boxes")).toBeVisible();
+  const notes = page.getByRole("textbox", { name: "Page content" });
+  await notes.focus();
+  await page.keyboard.type("/task");
+  await page.keyboard.press("Enter");
+  await notes.getByRole("textbox", { name: "New task" }).fill("Ask Anna");
+  const saved = waitForSave(page);
+  await page.keyboard.press("Enter");
+  await saved;
+  await expect(todo.getByText("Ask Anna")).toBeVisible();
+
+  await page.goto("/profile");
+  const [archive] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Download everything" }).click(),
+  ]);
+  const path = await archive.path();
+  await page.goto("/projects");
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: /Move house/ }).click();
+  await page
+    .getByRole("button", { name: 'Actions for the project "Move house"' })
+    .click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(main.getByRole("link", { name: /Move house/ })).toBeHidden();
+
+  await page.goto("/profile");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Import" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "stratum.zip",
+    mimeType: "application/zip",
+    buffer: await readFile(path),
+  });
+  await expect(page.getByText("Imported 1 project and 2 tasks")).toBeVisible();
+
+  await page.goto("/projects");
+  await main.getByRole("link", { name: /Move house/ }).click();
+  await expect(todo.getByText("Order boxes")).toBeVisible();
+  // The same task in both places, and not only a to-do in the notes.
+  await expect(notes.getByText("Ask Anna")).toBeVisible();
+  await todo.getByRole("checkbox", { name: "Ask Anna" }).click();
+  await expect(notes.getByRole("checkbox", { name: "Ask Anna" })).toBeChecked();
+  await expect(page.getByText("1 of 2 done")).toBeVisible();
+});
+
+test("is gone again when its import is undone", async ({ page }) => {
+  await page.goto("/profile");
+  const task = {
+    id: "a0000000-0000-4000-8000-000000000001",
+    title: "Order boxes",
+    status: "Ordered",
+    dueDate: null,
+    dueTime: null,
+    priority: null,
+    repeat: null,
+    repeatStart: null,
+    list: null,
+    project: "pages/Projects/Move house.md",
+    notes: "",
+    steps: [],
+    waitsFor: [],
+    page: null,
+    block: null,
+    createdAt: "2026-12-01T10:00:00.000Z",
+    completedAt: null,
+  };
+  const project = {
+    name: "Move house",
+    icon: null,
+    startDate: null,
+    endDate: "2027-02-28",
+    completedAt: null,
+    notes: "pages/Projects/Move house.md",
+  };
+  const archive = zipSync({
+    "pages/Projects/Move house.md": strToU8("# Move house"),
+    "projects.json": strToU8(JSON.stringify([project])),
+    "columns.json": strToU8(
+      JSON.stringify(["To do", "Ordered", "Done"].map((title) => ({ title }))),
+    ),
+    "tasks.json": strToU8(JSON.stringify([task])),
+    "tasks.md": strToU8("# Tasks"),
+  });
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Import" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "stratum.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from(archive),
+  });
+  await expect(page.getByText("Imported 1 project and 1 task")).toBeVisible();
+  const undo = page.getByRole("button", { name: "Undo" });
+  // The other views have it, without loading the page again.
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Projects" })
+    .first()
+    .click();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: /Move house/ })).toBeVisible();
+  await expect(main.getByText(/28 Feb/)).toBeVisible();
+
+  await undo.click();
+  await expect(main.getByRole("link", { name: /Move house/ })).toBeHidden();
+  await page.goto("/board");
+  await expect(getColumn(page, "To do")).toBeVisible();
+  await expect(getColumn(page, "Ordered")).toBeHidden();
+  await expect(page.getByText("Order boxes")).toBeHidden();
 });
