@@ -10,6 +10,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -21,6 +22,7 @@ import {
 import type { JSONContent } from "@tiptap/core";
 
 import { TIME_PATTERN } from "@/lib/due-date";
+import type { Priority } from "@/lib/priority";
 import { REPEAT_PATTERN, type Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
 
@@ -294,6 +296,8 @@ export const tasks = pgTable(
     dueDate: date("due_date", { mode: "string" }),
     // Such as "14:30", on the clock of wherever the user is. Only used with a date.
     dueTime: text("due_time"),
+    // From 0 for none to 3 for high, so that a day can be sorted by it.
+    priority: smallint("priority").$type<Priority>().notNull().default(0),
     repeat: text("repeat").$type<Repeat>(),
     // The first due date of a repeating task, which sets the day of the others.
     repeatStart: date("repeat_start", { mode: "string" }),
@@ -332,6 +336,7 @@ export const tasks = pgTable(
       "tasks_due_time",
       sql`${table.dueTime} ~ ${sql.raw(`'${TIME_PATTERN}'`)}`,
     ),
+    check("tasks_priority", sql`${table.priority} between 0 and 3`),
     check(
       "tasks_repeat_due_date",
       sql`${table.repeat} is null or ${table.dueDate} is not null`,

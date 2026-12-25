@@ -175,7 +175,7 @@ function changeMany<T extends Parameters<typeof applyBoardChange>[0][number]>(
   if ("deleted" in change) {
     return tasks.filter((task) => !isMeant(task));
   }
-  if ("listId" in change) {
+  if ("listId" in change || "priority" in change) {
     return tasks.map((task) => (isMeant(task) ? { ...task, ...change } : task));
   }
   if ("dueDate" in change) {

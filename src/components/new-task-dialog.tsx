@@ -23,9 +23,10 @@ import type { List } from "@/db/schema";
 import { parseFilter } from "@/lib/board-filter";
 import { getAddedMessage, parseDueDate } from "@/lib/due-date";
 import { describeFailure } from "@/lib/failure";
-import { completeList, parseListTag, suggestLists } from "@/lib/list-tag";
+import { getPriorityLabel, NO_PRIORITY, type Priority } from "@/lib/priority";
 import type { Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
+import { parseTaskTags, suggestTags } from "@/lib/task-tags";
 
 const MAX_SUGGESTIONS = 4;
 
@@ -108,21 +109,26 @@ function NewTaskForm({
   const [pickedListId, setPickedListId] = useState<string | null>();
   const [dueTime, setDueTime] = useState<string | null>(null);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
-  // Once a list was picked, "#" is only text.
-  const tag = parseListTag(title, pickedListId === undefined ? lists : []);
+  const [pickedPriority, setPickedPriority] = useState<Priority>();
+  // Once a list or a priority was picked, "#" or "!" is only text.
+  const tagOptions = {
+    lists: pickedListId === undefined ? lists : [],
+    priorities: pickedPriority === undefined,
+  };
+  const tag = parseTaskTags(title, tagOptions);
+  const priority = pickedPriority ?? tag?.priority ?? NO_PRIORITY;
   const dueDate = pickedDate !== undefined ? pickedDate : defaultDate;
   const wantedListId =
     pickedListId !== undefined ? pickedListId : (tag?.listId ?? currentListId);
   // It may have been deleted in the meantime.
   const list = lists.find(({ id }) => id === wantedListId);
   const listId = list?.id ?? null;
-  const suggestedLists =
-    pickedListId === undefined
-      ? suggestLists(title, lists).slice(0, MAX_SUGGESTIONS)
-      : [];
+  const suggestions = suggestTags(title, tagOptions).slice(0, MAX_SUGGESTIONS);
   const hint = tag
-    ? `Adds "${tag.title}"${list ? ` to ${list.name}` : ""}.`
-    : lists.length > 0 && `Try "Call Anna #${lists[0].name}".`;
+    ? `Adds "${tag.title}"${list ? ` to ${list.name}` : ""}${
+        priority ? ` with a ${getPriorityLabel(priority).toLowerCase()}` : ""
+      }.`
+    : `Try "Call Anna ${lists.length > 0 ? `#${lists[0].name} ` : ""}!high".`;
 
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
@@ -135,6 +141,7 @@ function NewTaskForm({
         dueTime,
         repeat,
         listId,
+        priority,
         steps,
       }).catch((error) => ({ id: undefined, error: describeFailure(error) }));
       if (id) {
@@ -158,25 +165,37 @@ function NewTaskForm({
         if (
           event.key === "Tab" &&
           !event.shiftKey &&
-          suggestedLists.length > 0 &&
+          suggestions.length > 0 &&
           event.target instanceof HTMLTextAreaElement &&
           event.target.required
         ) {
           event.preventDefault();
-          setTitle(completeList(title, suggestedLists[0]));
+          setTitle(suggestions[0].text);
         }
       }}
     >
       <TaskFields
         lists={lists}
         today={today}
-        values={{ title, notes, dueDate, dueTime, repeat, listId, steps }}
+        values={{
+          title,
+          notes,
+          dueDate,
+          dueTime,
+          repeat,
+          listId,
+          priority,
+          steps,
+        }}
         onChange={(values) => {
           setTitle(values.title);
           setNotes(values.notes);
           setSteps(values.steps ?? []);
           if (values.listId !== listId) {
             setPickedListId(values.listId);
+          }
+          if (values.priority !== priority) {
+            setPickedPriority(values.priority);
           }
           if (values.dueDate !== dueDate) {
             setPickedDate(values.dueDate);
@@ -196,20 +215,20 @@ function NewTaskForm({
           data-error={state.error ? "" : undefined}
         >
           {state.error ??
-            (suggestedLists.length > 0 ? (
+            (suggestions.length > 0 ? (
               <span className="-my-1 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto pointer-coarse:-my-2">
-                <span className="sr-only">Lists: </span>
-                {suggestedLists.map((list, index) => (
+                <span className="sr-only">Suggestions: </span>
+                {suggestions.map(({ id, label, text }, index) => (
                   <button
-                    key={list.id}
+                    key={id}
                     type="button"
                     tabIndex={-1}
                     className="flex h-7 max-w-40 shrink-0 items-center gap-1.5 rounded-md bg-foreground/6 px-2 transition-colors first-of-type:text-foreground hover:bg-foreground/10 hover:text-foreground pointer-coarse:h-9"
                     // Keeps the focus in the title.
                     onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => setTitle(completeList(title, list))}
+                    onClick={() => setTitle(text)}
                   >
-                    <span className="truncate">#{list.name}</span>
+                    <span className="truncate">{label}</span>
                     {index === 0 && (
                       <kbd className="font-sans text-xs text-muted-foreground pointer-coarse:hidden">
                         Tab

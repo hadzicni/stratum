@@ -71,6 +71,7 @@ const taskState = {
   dueTime: tasks.dueTime,
   repeatStart: tasks.repeatStart,
   listId: tasks.listId,
+  priority: tasks.priority,
 };
 
 const ownTask = (userId: string, id: string) =>
@@ -94,16 +95,16 @@ const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
 
 type Transactions = Pick<ReturnType<typeof getDb>, "transaction">;
 
-// What has no date or time comes after what has one. `applyMoves()` sorts the same.
-const dueOrder = [
-  asc(tasks.dueDate),
-  asc(tasks.dueTime),
-  asc(tasks.createdAt),
-  asc(tasks.id),
-];
+// What has no date or time comes after what has one.
+const byTime = [asc(tasks.dueDate), asc(tasks.dueTime)];
+const byAge = [asc(tasks.createdAt), asc(tasks.id)];
 
-// Tasks nobody has moved yet share a position, and are sorted by date.
-const boardOrder = [asc(tasks.position), ...dueOrder];
+// `applyMoves()` sorts the same.
+const dueOrder = [...byTime, desc(tasks.priority), ...byAge];
+
+// Tasks nobody has moved yet share a position, and are sorted by date. A priority moves
+// none of them, since the order of the board is the user's own.
+const boardOrder = [asc(tasks.position), ...byTime, ...byAge];
 
 const completionDay = (timeZone: string) =>
   sql<
@@ -541,7 +542,7 @@ export async function completeTask(
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
-    const { dueTime, statusId, position, steps } = task;
+    const { dueTime, priority, statusId, position, steps } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -565,6 +566,7 @@ export async function completeTask(
           dueDate > today ? dueDate : today,
         ),
         dueTime,
+        priority,
       })
       .onConflictDoNothing({ target: tasks.repeatOf });
   });
@@ -668,7 +670,7 @@ export async function duplicateTask(
     if (!task) {
       return undefined;
     }
-    const { title, notes, listId, dueDate, dueTime, steps } = task;
+    const { title, notes, listId, dueDate, dueTime, priority, steps } = task;
     const [copy] = await tx
       .insert(tasks)
       .values({
@@ -680,6 +682,7 @@ export async function duplicateTask(
         // It would be overdue from the start.
         dueDate: dueDate && dueDate < today ? today : dueDate,
         dueTime,
+        priority,
       })
       .returning({ id: tasks.id });
     if (getColumn(task) === "todo") {
@@ -801,6 +804,9 @@ export async function changeTasks(
           (change.dueDate !== null || !task.repeat)
         );
       }
+      if ("priority" in change) {
+        return task.priority !== change.priority;
+      }
       return !("listId" in change) || task.listId !== change.listId;
     });
     const changedIds = changed.map(({ id }) => id);
@@ -818,6 +824,11 @@ export async function changeTasks(
       await tx
         .update(tasks)
         .set({ ...edited, listId: toOwnList(userId, change.listId) })
+        .where(inArray(tasks.id, changedIds));
+    } else if ("priority" in change) {
+      await tx
+        .update(tasks)
+        .set({ ...edited, priority: change.priority })
         .where(inArray(tasks.id, changedIds));
     } else if (change.column === "done") {
       for (const id of changedIds) {
@@ -860,6 +871,7 @@ export async function changeTasks(
         dueTime: task.dueTime,
         repeatStart: task.repeatStart,
         listId: task.listId,
+        priority: task.priority,
       }));
   });
 }

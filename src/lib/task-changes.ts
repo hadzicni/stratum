@@ -6,6 +6,12 @@ import {
   isTomorrow,
   parseDueDate,
 } from "@/lib/due-date";
+import {
+  getPriorityLabel,
+  isPriority,
+  NO_PRIORITY,
+  type Priority,
+} from "@/lib/priority";
 import { isId } from "@/lib/task-input";
 
 /** What can be changed in several tasks at once. */
@@ -13,6 +19,7 @@ export type TasksChange =
   | { column: ColumnId }
   | { dueDate: string | null }
   | { listId: string | null }
+  | { priority: Priority }
   | { deleted: true };
 
 /** What such a change touches in a task, to put it back. */
@@ -26,6 +33,7 @@ export type TaskState = Pick<
   | "dueTime"
   | "repeatStart"
   | "listId"
+  | "priority"
 >;
 
 const MAX_TASKS = 1000;
@@ -43,7 +51,7 @@ const isIdOrNull = (value: unknown) => value === null || isId(value);
 
 /** Validates a change sent by a client. */
 export function parseTasksChange(input: unknown): TasksChange | null {
-  const { column, dueDate, listId, deleted } = Object(input);
+  const { column, dueDate, listId, priority, deleted } = Object(input);
   if (isColumnId(column)) {
     return { column };
   }
@@ -52,6 +60,9 @@ export function parseTasksChange(input: unknown): TasksChange | null {
   }
   if (isIdOrNull(listId)) {
     return { listId };
+  }
+  if (isPriority(priority)) {
+    return { priority };
   }
   return deleted === true ? { deleted } : null;
 }
@@ -72,6 +83,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       dueTime,
       repeatStart,
       listId,
+      priority,
     } = Object(state);
     if (
       !isId(id) ||
@@ -85,7 +97,8 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       !isDate(dueDate) ||
       !(dueTime === null || isDueTime(dueTime)) ||
       !isDate(repeatStart) ||
-      !isIdOrNull(listId)
+      !isIdOrNull(listId) ||
+      !isPriority(priority)
     ) {
       return null;
     }
@@ -98,6 +111,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       dueTime,
       repeatStart,
       listId,
+      priority,
     });
   }
   return states;
@@ -135,6 +149,11 @@ export function describeChange(
     return list
       ? `Moved ${tasks} to ${list.name}`
       : `Removed the list of ${tasks}`;
+  }
+  if ("priority" in change) {
+    return change.priority === NO_PRIORITY
+      ? `Removed the priority of ${tasks}`
+      : `Gave ${tasks} a ${getPriorityLabel(change.priority).toLowerCase()}`;
   }
   const { dueDate } = change;
   if (!dueDate) {

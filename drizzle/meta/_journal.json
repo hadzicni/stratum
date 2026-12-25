@@ -239,6 +239,13 @@
       "when": 1798201329016,
       "tag": "0033_add_legal_texts",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798208038603,
+      "tag": "0034_add_task_priority",
+      "breakpoints": true
     }
   ]
 }

@@ -99,10 +99,12 @@ describe("applyMoves", () => {
       dueDate: string,
       minute: number,
       dueTime: string | null = null,
+      priority = 0,
     ) => ({
       id,
       dueDate,
       dueTime,
+      priority,
       createdAt: new Date(2026, 11, 1, 0, minute),
     });
     const tasks = [
@@ -111,6 +113,8 @@ describe("applyMoves", () => {
       task("c", TODAY, 3),
       task("d", TODAY, 4, "14:30"),
       task("e", TODAY, 5, "09:00"),
+      task("f", TODAY, 6, null, 3),
+      task("g", TODAY, 7, "14:30", 1),
     ];
     expect(
       applyMoves(tasks, [{ id: "a", dueDate: TODAY }]).map(
@@ -118,7 +122,9 @@ describe("applyMoves", () => {
       ),
     ).toEqual([
       ["e", TODAY],
+      ["g", TODAY],
       ["d", TODAY],
+      ["f", TODAY],
       ["b", TODAY],
       ["a", TODAY],
       ["c", TODAY],

@@ -18,6 +18,7 @@ export type FoundTask = Pick<
   | "title"
   | "dueDate"
   | "dueTime"
+  | "priority"
   | "repeat"
   | "statusId"
   | "completedAt"

@@ -11,8 +11,9 @@ import {
 
 import { getDb } from "./index";
 import { NO_LIST } from "@/lib/board-filter";
+import type { Priority } from "@/lib/priority";
 import type { TaskInput } from "@/lib/task-input";
-import { addDays } from "@/lib/week";
+import { addDays, applyMoves } from "@/lib/week";
 
 import { createList, deleteList, listLists, renameList } from "./lists";
 import { statuses, tasks, user } from "./schema";
@@ -366,6 +367,91 @@ describe("tasks with a time", () => {
     expect(await find(id)).toMatchObject({ title: "b", dueTime: "14:30" });
     await updateTask(userId, id, input({ dueTime: null }));
     expect(await find(id)).toMatchObject({ dueTime: null });
+  });
+});
+
+describe("tasks with a priority", () => {
+  const add = (title: string, priority?: Priority, values = {}) =>
+    createTask(userId, input({ title, priority, ...values }));
+  const find = async (id: string) =>
+    (await listAllTasks(userId)).find((task) => task.id === id);
+
+  it("have none unless one is given", async () => {
+    expect(await add("a")).toMatchObject({ priority: 0 });
+  });
+
+  it("come first on their day, after those with a time", async () => {
+    await add("none");
+    await add("low", 1);
+    await add("high", 3);
+    await add("low at two", 1, { dueTime: "14:00" });
+    await add("high at two", 3, { dueTime: "14:00" });
+    await add("before", 0, { dueDate: "2026-12-23" });
+    const order = [
+      "before",
+      "high at two",
+      "low at two",
+      "high",
+      "low",
+      "none",
+    ];
+    expect(await listTitles()).toEqual(order);
+    // As the browser sorts them before the server has answered.
+    const shown = await listTodayTasks(userId, TODAY, ZURICH);
+    expect(
+      applyMoves(shown.toReversed(), []).map(({ title }) => title),
+    ).toEqual(order);
+  });
+
+  it("do not move on the board", async () => {
+    const listBoard = async () =>
+      (await listBoardTasks(userId, null, TODAY, ZURICH)).map(
+        ({ title }) => title,
+      );
+    const a = await add("a");
+    const b = await add("b");
+    await changeTasks(userId, [b.id], { priority: 3 }, TODAY);
+    expect(await listBoard()).toEqual(["a", "b"]);
+    await placeTask(userId, { id: a.id, column: "todo", beforeId: null });
+    await changeTasks(userId, [a.id], { priority: 3 }, TODAY);
+    expect(await listBoard()).toEqual(["b", "a"]);
+  });
+
+  it("have it again in a copy and in the next one of a series", async () => {
+    const { id } = await add("a", 2, { repeat: "weekly" });
+    await duplicateTask(userId, id, TODAY);
+    await completeTask(userId, id, TODAY);
+    const all = await listAllTasks(userId);
+    expect(all.map(({ priority }) => priority)).toEqual([2, 2, 2]);
+  });
+
+  it("keep it if a change does not say anything about it", async () => {
+    const { id } = await add("a", 2);
+    await updateTask(userId, id, input({ title: "b" }));
+    expect(await find(id)).toMatchObject({ title: "b", priority: 2 });
+    await updateTask(userId, id, input({ priority: 0 }));
+    expect(await find(id)).toMatchObject({ priority: 0 });
+  });
+
+  it("cannot be changed by others", async () => {
+    const { id } = await add("a", 2);
+    await updateTask(otherUserId, id, input({ priority: 0 }));
+    expect(
+      await changeTasks(otherUserId, [id], { priority: 0 }, TODAY),
+    ).toEqual([]);
+    const { statusId, position, completedAt, ...task } = (await find(id))!;
+    const { dueDate, dueTime, repeatStart, listId } = task;
+    const state = { id, statusId, position, completedAt, dueDate, dueTime };
+    await restoreTasks(
+      otherUserId,
+      [{ ...state, repeatStart, listId, priority: 0 }],
+      TODAY,
+    );
+    expect(await find(id)).toMatchObject({ priority: 2 });
+  });
+
+  it("refuses a priority that does not exist", async () => {
+    await expect(add("a", 4 as Priority)).rejects.toThrow();
   });
 });
 
@@ -1223,6 +1309,7 @@ describe("changing several tasks", () => {
     { dueDate: "2027-01-05" },
     { dueDate: null },
     { listId: null },
+    { priority: 3 },
     { deleted: true },
   ] as const)("can be undone after %j", async (change) => {
     const { ids } = await addSome();
@@ -1341,6 +1428,7 @@ describe("the last edit of a task", () => {
       done: () => completeTask(userId, id, TODAY),
       reopened: () => reopenTask(userId, id),
       listOfSeveral: () => change({ listId }),
+      priorityOfSeveral: () => change({ priority: 1 }),
       statusOfSeveral: () => change({ column: "todo" }),
     };
     const all = Object.keys(changes).map((name) => [name, true]);

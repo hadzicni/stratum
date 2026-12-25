@@ -89,6 +89,7 @@ month shows the same strips with all of their days, and the year each day as a t
 - On the board, the tasks of a column lie on each other like layers, without a shadow or a
   surface of the column. A card has its title and below it one line, which starts with the
   date and never wraps. In "Done", each is only a line. A status has no color.
+- A priority shows as a pile of one to three layers (`PriorityMark`), never as a color.
 - In the week, the strips of days that are over are grey, and those to come have a pale tint
   (`bg-day-pale`). Where they are wide enough, they show the titles of the tasks.
 - Every wide view starts with the same head (`viewHeadClass`, `ViewTools`), so that its title
@@ -160,6 +161,8 @@ month shows the same strips with all of their days, and the year each day as a t
   `TimePicker` and shown with `formatDue()`. It sorts the tasks of a day, those with one first,
   in the queries (`dueOrder`) as in `applyMoves()`. A task is overdue by its day, never by
   its time, and without a date it has no time.
+- `tasks.priority` is a number from 0 for none to 3 for high, with its names in
+  `src/lib/priority.ts`. It sorts a day after the time, but never the board (`boardOrder`).
 - `/` only leads to the view the user starts with, in `src/proxy.ts`. Link to the board
   with `/board`.
 - What belongs to the user is in `/profile`, and what belongs to the device in `/settings`.
@@ -169,7 +172,7 @@ month shows the same strips with all of their days, and the year each day as a t
   request. The browser cuts it out as a small JPEG (`cutOut()`), and the server only takes
   what `isPicture()` accepts. Show it with `Avatar`.
 - A date is picked from the calendar (`DatePopoverContent`), never typed. In the text of
-  a new task it is only text, while `#` finds a list (`parseListTag()`).
+  a new task it is only text, while `#` finds a list and `!` a priority (`parseTaskTags()`).
 - Write dates and times for everyone, such as "24 Dec 2026" and "19:16", with the functions in
   `src/lib/due-date.ts` and `formatTime()`. Never put a date together from numbers only.
 - Due dates are calendar dates without a time zone. Derive "today" from the

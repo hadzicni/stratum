@@ -5,6 +5,7 @@ import { ListChecksIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
 import { ListIcon } from "@/components/list-icon";
+import { PriorityMark } from "@/components/priority-mark";
 import { RepeatEditor } from "@/components/repeat-editor";
 import { createStep, StepsField } from "@/components/steps-field";
 import { TimePicker } from "@/components/time-picker";
@@ -18,6 +19,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { List } from "@/db/schema";
 import { isInProgress, type Column, type ColumnId } from "@/lib/board";
+import { NO_PRIORITY, PRIORITIES, type Priority } from "@/lib/priority";
 import {
   EVERY_WORKDAY,
   getFirstDate,
@@ -41,6 +43,11 @@ const COMMON_REPEATS: Repeat[] = [
   "monthly",
   "yearly",
 ];
+
+const PRIORITY_ITEMS = PRIORITIES.map(({ priority, label }) => ({
+  value: priority,
+  label,
+}));
 
 type TaskFieldsProps = {
   values: TaskInput;
@@ -83,7 +90,7 @@ export function TaskFields({
     label: title,
   }));
 
-  const { repeat } = values;
+  const { repeat, priority = NO_PRIORITY } = values;
   const repeatItems: { value: Repeat | "custom" | null; label: string }[] = [
     { value: null, label: "Does not repeat" },
     ...COMMON_REPEATS.map((value) => ({ value, label: getRepeatLabel(value) })),
@@ -244,6 +251,26 @@ export function TaskFields({
           />
           <SelectContent finalFocus={() => repeatEvery.current ?? true}>
             {repeatItems.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          items={PRIORITY_ITEMS}
+          value={priority}
+          onValueChange={(priority: Priority | null) =>
+            onChange({ ...values, priority: priority ?? NO_PRIORITY })
+          }
+        >
+          <SelectTrigger
+            icon={<PriorityMark priority={priority} />}
+            aria-label="Priority"
+            className={cn(!priority && "text-muted-foreground")}
+          />
+          <SelectContent>
+            {PRIORITY_ITEMS.map(({ value, label }) => (
               <SelectItem key={value} value={value}>
                 {label}
               </SelectItem>

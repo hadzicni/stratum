@@ -69,10 +69,11 @@ somewhere else in the meantime, Stratum asks which version to keep.
 ## Tasks
 
 Press `n` to start typing a new task. `#` and the name of a list puts the task there, as in
-"Call Anna #Work", and `Tab` completes the name. This works wherever a task can be typed.
+"Call Anna #Work", and `!high`, `!medium` or `!low` gives it a priority. `Tab` completes what was
+started. This works wherever a task can be typed.
 
-A click on a task opens it in a dialog with its notes, status, date, repetition and list. Notes can
-have links. Changes apply with "Save", and `Esc` discards them. Below, it says when the task was
+A click on a task opens it in a dialog with its notes, status, date, repetition, priority and list.
+Notes can have links. Changes apply with "Save", and `Esc` discards them. Below, it says when the task was
 created, last edited and completed.
 
 ### Dates and times
@@ -92,6 +93,13 @@ on several weekdays or on the last day of the month. Repeating tasks always have
 
 Completing one creates it again for its next date. Moving one keeps the dates of the others: a task
 for every Monday stays on Mondays. Changing its date in the dialog starts a new series instead.
+
+### Priority
+
+A task can have a low, medium or high priority, which shows as a pile of one, two or three layers. It
+starts with none. The dialog and the menu of a task change it, as do the bar for selected cards and
+`Cmd K`. On a day, tasks with a higher priority come first, after those with a time. The board keeps
+the order that you gave it, and can show only certain priorities.
 
 ### Steps
 
@@ -124,13 +132,14 @@ board shows one column at a time.
 - **In other views,** a task that is neither to do nor done has a dot in its circle, with the name of
   the status next to it. The menu next to a task changes its status everywhere, also by keyboard and
   on a phone. Checking a task off moves it to "Done".
-- **Filter** (`f`) shows only certain lists, only what is due today or only what is overdue. A click
+- **Filter** (`f`) shows only certain lists or priorities, only what is due today or only what is
+  overdue. A click
   on "2 due today" or "1 overdue" above the board does the same. The filter is in the address, so it
   can be a bookmark.
 - **Several tasks at once:** select their cards with `Cmd` and a click, with `x`, or with "Select" in
   the menu of a card. `Shift` selects everything in between, with a click or `↑/↓`. While something
-  is selected, a click on any other card adds it, and a bar at the bottom changes the status, date or
-  list of all of them or deletes them. One "Undo" takes it back.
+  is selected, a click on any other card adds it, and a bar at the bottom changes the status, date,
+  priority or list of all of them or deletes them. One "Undo" takes it back.
 
 ## Week, month and year
 
@@ -169,7 +178,7 @@ This view lists what got done, day by day: the last 100 tasks, and with "Show mo
 tasks by their title, notes and steps, and lists by their name, and jumps to them.
 
 Whatever you type can also become a new page or a task. `→` shows what can be done with a task or
-page that was found: change its status or its date, or move the page into another one. What you used
+page that was found: change its status, date or priority, or move the page into another one. What you used
 last comes first, on whichever device it was. While text in a page is selected, `Cmd+K` adds a link
 instead.
 

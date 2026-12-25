@@ -11,7 +11,8 @@ import {
 
 import { Count } from "@/components/count";
 import { DatePopoverContent } from "@/components/date-picker";
-import { DateMenuItems } from "@/components/task-menu";
+import { PriorityMark } from "@/components/priority-mark";
+import { DateMenuItems, PriorityMenuItems } from "@/components/task-menu";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Popover } from "@/components/ui/popover";
@@ -21,7 +22,7 @@ import type { TasksChange } from "@/lib/task-changes";
 import { cn } from "@/lib/utils";
 
 const actionClass =
-  "max-sm:h-12 max-sm:w-11 max-sm:px-0 max-sm:text-foreground max-sm:[&_svg]:size-5 pointer-coarse:h-11";
+  "max-sm:h-12 max-sm:w-11 max-sm:px-0 max-sm:text-foreground max-sm:[&_svg]:size-5 max-[22rem]:w-9 pointer-coarse:h-11";
 
 /**
  * Changes the selected tasks. It is always there, so that it can be seen coming and
@@ -95,6 +96,9 @@ export function SelectionBar({
           }}
         />
       </Popover>
+      <Action icon={<PriorityMark priority={2} />} label="Priority">
+        <PriorityMenuItems onPriority={(priority) => onChange({ priority })} />
+      </Action>
       {lists.length > 0 && (
         <Action icon={<ListIcon />} label="List">
           {lists.map(({ id, name }) => (
@@ -127,7 +131,7 @@ export function SelectionBar({
       <Button
         variant="ghost"
         size="icon-sm"
-        className="max-sm:h-12 max-sm:w-11 pointer-coarse:h-11"
+        className="max-sm:h-12 max-sm:w-11 max-[22rem]:w-9 pointer-coarse:h-11"
         aria-label="Clear the selection"
         aria-keyshortcuts="Escape"
         onClick={onClear}

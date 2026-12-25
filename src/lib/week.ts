@@ -72,6 +72,7 @@ export function applyMoves<
     id: string;
     dueDate: string | null;
     dueTime: string | null;
+    priority: number;
     createdAt: Date;
   },
 >(tasks: T[], moves: TaskMove[]): T[] {
@@ -86,6 +87,7 @@ export function applyMoves<
         (a.dueDate ?? "").localeCompare(b.dueDate ?? "") ||
         // After all others.
         (a.dueTime ?? "24:00").localeCompare(b.dueTime ?? "24:00") ||
+        b.priority - a.priority ||
         a.createdAt.getTime() - b.createdAt.getTime(),
     );
 }

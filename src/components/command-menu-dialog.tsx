@@ -64,9 +64,10 @@ import type { Column } from "@/lib/board";
 import { formatDue, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
-import { parseListTag } from "@/lib/list-tag";
+import { getPriorityLabel, NO_PRIORITY } from "@/lib/priority";
 import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
+import { parseTaskTags } from "@/lib/task-tags";
 import { getToggledTheme } from "@/lib/theme";
 import { useImport } from "@/lib/use-import";
 import { useSearch } from "@/lib/use-search";
@@ -247,15 +248,19 @@ function Menu({
   }
 
   function getTaskOption(): Option {
-    const { title, listId } = parseListTag(text, lists) ?? {
-      title: text.trim(),
-    };
+    const {
+      title,
+      listId,
+      priority = NO_PRIORITY,
+    } = parseTaskTags(text, { lists }) ?? { title: text.trim() };
     const list = lists.find(({ id }) => id === listId);
     return {
       id: "add-task",
       icon: <CirclePlusIcon />,
       label: <>Add task &ldquo;{title}&rdquo;</>,
-      detail: list?.name,
+      detail: [list?.name, priority > 0 && getPriorityLabel(priority)]
+        .filter(Boolean)
+        .join(", "),
       run() {
         close();
         startAdd(async () => {
@@ -266,6 +271,7 @@ function Menu({
             dueDate: null,
             repeat: null,
             listId: listId ?? null,
+            priority,
           });
           offerUndo(
             id

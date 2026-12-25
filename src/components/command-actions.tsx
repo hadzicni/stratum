@@ -22,6 +22,7 @@ import { CommandList, type Option } from "@/components/command-list";
 import { DayTag } from "@/components/day-tag";
 import { HighlightedText } from "@/components/highlighted-text";
 import { PageIcon } from "@/components/page-icon";
+import { PriorityMark } from "@/components/priority-mark";
 import { TaskIcon } from "@/components/task-icon";
 import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
@@ -34,6 +35,7 @@ import {
   getSubtreeIds,
   listInTreeOrder,
 } from "@/lib/page-tree";
+import { PRIORITIES } from "@/lib/priority";
 import { sortByRecent } from "@/lib/recent";
 import { findByName, getSearchWords } from "@/lib/search";
 import type { TasksChange } from "@/lib/task-changes";
@@ -66,7 +68,7 @@ function findActions(actions: Action[], text: string): Option[] {
   }));
 }
 
-/** Changes the status or the date of a task that was found. */
+/** Changes the status, date or priority of a task that was found. */
 export function TaskActions({
   task,
   lists,
@@ -108,7 +110,7 @@ export function TaskActions({
   return (
     <CommandList
       label={`Actions for "${task.title}"`}
-      placeholder="Status, date or action"
+      placeholder="Status, date, priority or action"
       subject={{ icon: <TaskIcon task={task} />, title: task.title, onBack }}
       text={text}
       onText={setText}
@@ -159,6 +161,20 @@ export function TaskActions({
                     )
                   : []),
               ],
+        },
+        {
+          title: "Priority",
+          options: findActions(
+            PRIORITIES.filter(({ priority }) => priority !== task.priority).map(
+              ({ priority, id, label }) => ({
+                id: `priority-${id}`,
+                name: label,
+                icon: <PriorityMark priority={priority} className="size-4" />,
+                run: () => change({ priority }),
+              }),
+            ),
+            text,
+          ),
         },
         {
           title: "Task",

@@ -226,6 +226,55 @@ test("goes through the year by keyboard and opens a day", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("gives tasks a priority and shows only those", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Read a book");
+  const dialog = await openWith(page, "n", "New task");
+  const title = dialog.getByRole("textbox", { name: "Task" });
+  await title.pressSequentially("Pay the rent !h");
+  await title.press("Tab");
+  await expect(title).toHaveValue("Pay the rent !high ");
+  await expect(dialog.getByRole("combobox", { name: "Priority" })).toHaveText(
+    "High priority",
+  );
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(dialog).toBeHidden();
+
+  const todo = getColumn(page, "To do");
+  const rent = todo.getByRole("listitem").filter({ hasText: "Pay the rent" });
+  const book = todo.getByRole("listitem").filter({ hasText: "Read a book" });
+  await expect(rent).toContainText("High priority");
+  await book.getByRole("button", { name: /^Actions/ }).click();
+  await page.getByRole("menuitem", { name: "Priority" }).click();
+  await page.getByRole("menuitem", { name: "Low priority" }).click();
+  await expect(book).toContainText("Low priority");
+  // It stays where it was.
+  await expect(todo.getByRole("listitem").first()).toContainText("Read a book");
+
+  await page.keyboard.press("f");
+  await page.getByRole("menuitemcheckbox", { name: "High priority" }).click();
+  await page.keyboard.press("Escape");
+  await expect(book).toBeHidden();
+  await expect(rent).toBeVisible();
+  await page.reload();
+  await expect(rent).toBeVisible();
+  await expect(book).toBeHidden();
+
+  // Selected with the keyboard, and changed together.
+  await page.goto("/board");
+  await rent.getByRole("button", { name: "Pay the rent", exact: true }).focus();
+  await page.keyboard.press("x");
+  await page.keyboard.press("Shift+ArrowUp");
+  const selection = page.getByRole("toolbar", { name: "Selected tasks" });
+  await selection.getByRole("button", { name: "Priority" }).click();
+  await page.getByRole("menuitem", { name: "Medium priority" }).click();
+  await expect(page.getByText("Gave 2 tasks a medium priority")).toBeVisible();
+  await expect(todo.getByText("Medium priority")).toHaveCount(2);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rent).toContainText("High priority");
+  await expect(book).toContainText("Low priority");
+});
+
 test("sorts the tasks of a day by their time", async ({ page }) => {
   await page.goto("/week");
   await addTask(page, "Any time");

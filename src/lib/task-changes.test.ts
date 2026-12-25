@@ -29,6 +29,8 @@ describe("parseTasksChange", () => {
     { dueDate: null },
     { listId: ID },
     { listId: null },
+    { priority: 3 },
+    { priority: 0 },
     { deleted: true },
   ])("accepts %j", (change) => {
     expect(parseTasksChange({ ...change, userId: "x" })).toEqual(change);
@@ -40,6 +42,9 @@ describe("parseTasksChange", () => {
     { column: "later" },
     { dueDate: "2026-02-30" },
     { listId: "1" },
+    { priority: 4 },
+    { priority: "high" },
+    { priority: null },
     { deleted: "yes" },
   ])("rejects %j", (change) => {
     expect(parseTasksChange(change)).toBeNull();
@@ -56,6 +61,7 @@ describe("parseTaskStates", () => {
     dueTime: "14:30",
     repeatStart: null,
     listId: null,
+    priority: 2,
   };
 
   it("returns only the known fields", () => {
@@ -72,6 +78,7 @@ describe("parseTaskStates", () => {
     { dueDate: "tomorrow" },
     { dueTime: "25:00" },
     { listId: undefined },
+    { priority: 1.5 },
   ])("rejects %j", (change) => {
     expect(parseTaskStates([{ ...state, ...change }])).toBeNull();
   });
@@ -89,6 +96,8 @@ describe("describeChange", () => {
     [["a", "b"], { dueDate: null }, "Removed the date of 2 tasks"],
     [["a", "b"], { listId: ID }, "Moved 2 tasks to Work"],
     [["a"], { listId: null }, 'Removed the list of "a"'],
+    [["a"], { priority: 3 }, 'Gave "a" a high priority'],
+    [["a", "b"], { priority: 0 }, "Removed the priority of 2 tasks"],
     [["a", "b"], { deleted: true }, "Deleted 2 tasks"],
     [[], { column: "done" }, "Nothing to change"],
   ] as const)("describes %j %j", (titles, change, expected) => {

@@ -67,7 +67,19 @@ describe("parseTask", () => {
     ).toMatchObject({ dueDate: null, dueTime: null });
   });
 
+  it("leaves out a priority that nothing was said about", () => {
+    const task = { title: "a", dueDate: null };
+    expect(parseTask({ ...task, priority: 3 })).toMatchObject({ priority: 3 });
+    expect(parseTask({ ...task, priority: 0 })).toMatchObject({ priority: 0 });
+    expect(parseTask(task)).not.toHaveProperty("priority");
+  });
+
   it.each([
+    [{ title: "a", dueDate: null, priority: 4 }, "Choose a valid priority."],
+    [
+      { title: "a", dueDate: null, priority: "high" },
+      "Choose a valid priority.",
+    ],
     [
       { title: "a", dueDate: "2026-12-24", dueTime: "2:30 PM" },
       "Choose a valid time.",
