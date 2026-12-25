@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
+import { addPlannedFiles } from "@/lib/import-files";
 import { createArchive } from "@/lib/markdown/archive";
 import { planImport } from "@/lib/markdown/import";
 import { parseNewImport, type NewImport } from "@/lib/markdown/new-import";
@@ -9,17 +10,20 @@ import type { TaskInput } from "@/lib/task-input";
 
 import { listDayNotes, openDayNote } from "./day-notes";
 import { getExportedData } from "./export";
+import { addFile } from "./files";
 import { importData, undoImport } from "./import";
 import { getDb } from "./index";
 import { createList, listLists, setListIcon } from "./lists";
 import { createPageTask } from "./page-tasks";
 import {
   createPage,
+  getPage,
   listBacklinks,
   listPages,
   listTrash,
   savePageContent,
   searchPages,
+  setPageCover,
   trashPage,
 } from "./pages";
 import { createProject, listProjects, setProjectCompleted } from "./projects";
@@ -37,6 +41,7 @@ let userId: string;
 let otherUserId: string;
 
 const DAY = "2026-12-24";
+const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0xd, 0xa, 0x1a, 0xa]);
 
 const nothing: NewImport = {
   pages: [],
@@ -72,11 +77,22 @@ afterAll(async () => {
 });
 
 /** What a browser does with files, and what the server then does with that. */
-async function bring(to: string, texts: Record<string, string>) {
+async function bring(
+  to: string,
+  texts: Record<string, string>,
+  images: Iterable<string> = [],
+) {
   const attachments = new Map(
-    Object.entries(texts).map(([path, text]) => [
+    [
+      ...Object.entries(texts),
+      ...[...images].map((path) => [path, PNG] as const),
+    ].map(([path, data]) => [
       path,
-      { name: path, size: text.length, read: async () => new Blob([text]) },
+      {
+        name: path.slice(path.lastIndexOf("/") + 1),
+        size: data.length,
+        read: async () => new Blob([data]),
+      },
     ]),
   );
   const plan = await planImport(
@@ -85,7 +101,15 @@ async function bring(to: string, texts: Record<string, string>) {
       .map(([path, text]) => ({ path, text, attachments })),
   );
   expect(plan.problems).toEqual([]);
-  const sent = JSON.parse(JSON.stringify(plan));
+  const { pages } = await addPlannedFiles(plan.pages, plan.files, () => {}, {
+    upload: async (name, file) =>
+      (await addFile(to, {
+        name,
+        data: new Uint8Array(await file.arrayBuffer()),
+      }))!,
+    toBlock: async ({ id }) => ({ type: "image", attrs: { id } }),
+  });
+  const sent = JSON.parse(JSON.stringify({ ...plan, pages }));
   const data = (await parseNewImport(sent))!;
   return { data, added: await importData(to, data) };
 }
@@ -185,6 +209,8 @@ async function fill(id: string) {
     }),
   ))!.id;
   await write(trip, [taskBlock(2, "Water")]);
+  const cover = (await addFile(id, { name: "A fjord.png", data: PNG }))!;
+  await setPageCover(id, trip, cover.id);
   await completeTask(id, water, "2026-02-01");
 
   const { id: note } = await openDayNote(id, DAY);
@@ -221,11 +247,13 @@ async function exportAll(id: string) {
 
 it("brings back everything that an export has", async () => {
   await fill(userId);
-  const { texts } = createArchive(await getExportedData(userId));
+  const { texts, files } = createArchive(await getExportedData(userId));
   await createFirstStatus(otherUserId);
-  await bring(otherUserId, texts);
+  await bring(otherUserId, texts, files.values());
 
-  expect(await exportAll(otherUserId)).toEqual(await exportAll(userId));
+  const exported = await exportAll(otherUserId);
+  expect(exported).toEqual(await exportAll(userId));
+  expect(exported["pages/Trip.md"]).toContain("cover: ../files/A%20fjord.png");
   const week = { from: "2026-12-21", to: "2026-12-27" };
   expect(await listDayNotes(otherUserId, week)).toHaveLength(1);
   const tasks = await listAllTasks(otherUserId);
@@ -269,6 +297,24 @@ it("uses the lists and columns that are there, and can be undone", async () => {
   await undoImport(userId, imported);
   expect(await exportAll(userId)).toEqual(before);
   expect(await listTrash(userId, "UTC")).not.toEqual([]);
+});
+
+it("leaves out a cover that is no image of the user", async () => {
+  const { id } = (await addFile(otherUserId, { name: "a.png", data: PNG }))!;
+  const page = {
+    id: "a0000000-0000-4000-8000-000000000001",
+    parentId: null,
+    isFolder: false,
+    position: 0,
+    title: "Trip",
+    icon: null,
+    coverId: id,
+    content: null,
+    text: "",
+    day: null,
+  };
+  await importData(userId, { ...nothing, pages: [page] });
+  expect((await getPage(userId, page.id))!.coverId).toBeNull();
 });
 
 it("leaves a day to the note that it has, unless that is in the trash", async () => {

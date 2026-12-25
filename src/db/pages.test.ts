@@ -22,6 +22,7 @@ import {
   savePageContent,
   searchPages,
   setPageFavorite,
+  setPageCover,
   setPageIcon,
   trashPage,
 } from "./pages";
@@ -466,6 +467,7 @@ describe("access by another user", () => {
       status: "missing",
     });
     await setPageIcon(otherUserId, a, "stone");
+    await setPageCover(otherUserId, a, null);
     await setPageFavorite(otherUserId, a, true);
     expect(
       await movePage(otherUserId, a, { parentId: b, beforeId: null }),

@@ -263,6 +263,9 @@ month shows the same strips with all of their days, and the year each day as a t
   stores the ID and what it takes to show it. Several pages, versions and templates can have the same file, so
   never copy or delete one with a page. `file_ids`, which PostgreSQL derives from the content, says
   which ones are used, and `deleteUnusedFiles()` deletes the others after a week.
+- The cover of a page (`pages.coverId`) is one of its `files` too, always an image of the same user.
+  `usePageCover()` changes it, and `PageHeader` shows it. In Markdown, it is `cover` above the title.
+  The notes of a project have none.
 - How the text of a page was before is in `page_versions`. `savePageContent()` keeps it now and then
   (`isWorthKeeping()`), and `deleteOldVersions()` thins it out. Whatever else replaces the text of a
   page that has one calls `keepVersion()` first. A version is shown by `PageText` with `readOnly`.

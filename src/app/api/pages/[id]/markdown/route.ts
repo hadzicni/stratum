@@ -42,7 +42,10 @@ export async function GET(
     listPageTasks(user.id, id, getTaskIds(content)),
     listLinkedPages(user.id, getLinkedPageIds(content)),
     listTasks(user.id, getLinkedTaskIds(content)),
-    listFiles(user.id, getFileIds(content)),
+    listFiles(user.id, [
+      ...getFileIds(content),
+      ...(page.coverId ? [page.coverId] : []),
+    ]),
   ]);
   const title = getPageTitle(page);
   const name = toFileName(title);

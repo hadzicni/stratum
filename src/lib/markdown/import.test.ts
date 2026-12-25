@@ -128,6 +128,7 @@ describe("planImport", () => {
     const page = {
       isFolder: false,
       icon: null,
+      coverId: null,
       content: null,
       day: null,
       projectId: null,

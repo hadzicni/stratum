@@ -39,6 +39,9 @@ keyboard and on a phone.
 - **About a page:** the menu at the top says when it was created and last edited. In a wide window,
   that is in a column next to the text, together with the open tasks, the headings, the pages
   inside and the pages that link to it.
+- **Cover:** "Add cover" above the title, or in the menu at the top, puts an image above a page or
+  folder: a JPEG, PNG, WebP or GIF. It shows its middle. The menu also changes or removes it. A copy of
+  a page has it too, a template does not.
 - **Favorites:** pages marked with the star also appear under "Favorites".
 - **Templates:** an empty page can start from one of three that are there, or from any page that was
   saved with "Save as template" in its menu.
@@ -304,8 +307,8 @@ what is new. A tab that was open during the update offers to reload.
   projects in one of their own, the templates, the projects, lists and columns as JSON, and the tasks
   as Markdown and JSON, together with your picture and date of birth. Earlier versions
   and what is in the trash are not in it. The images and files
-  of pages are in the folder `files`, and the pages link to them. In Markdown, the icon of
-  a page is a value above its title, which an import reads again.
+  of pages are in the folder `files`, and the pages link to them. In Markdown, the icon and
+  the cover of a page are values above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile. Images and files that the pages link to come
   along if they are in the same folder or archive. If one cannot be added, its name stays in the page.

@@ -26,6 +26,8 @@ import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/page-input";
 export type ImportedPage = {
   title: string;
   icon: string | null;
+  /** The ID of the file that is its cover, if that is imported as well. */
+  coverId: string | null;
   /** Null if there is nothing below the title. */
   content: JSONContent | null;
 };
@@ -60,7 +62,7 @@ export function pageFromMarkdown(
   name: string,
   context: Context = {},
 ): ImportedPage {
-  const { icon, text } = splitFrontMatter(source);
+  const { icon, cover, text } = splitFrontMatter(source);
   const { children } = readMarkdown(text, {
     extensions: [gfm()],
     mdastExtensions: [gfmFromMarkdown()],
@@ -80,6 +82,10 @@ export function pageFromMarkdown(
   return {
     title: truncate(normalizeTitle(hasTitle ? getPlainText(first) : name)),
     icon,
+    coverId: cover
+      ? (context.getFile?.(cover, { text: "", isImage: true })?.attrs?.id ??
+        null)
+      : null,
     content: content.length > 0 ? { type: "doc", content } : null,
   };
 }
@@ -87,16 +93,19 @@ export function pageFromMarkdown(
 const truncate = (title: string) =>
   [...title].slice(0, MAX_PAGE_TITLE_LENGTH).join("");
 
-/** Takes off the values between two lines of dashes at the start, and finds the icon there. */
+/** Takes off the values between two lines of dashes at the start, and finds the icon and cover there. */
 function splitFrontMatter(source: string): {
   icon: string | null;
+  cover?: string;
   text: string;
 } {
   const text = source.replace(/^\uFEFF/, "");
   const [values = ""] =
     /^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/.exec(text) ?? [];
   const icon = /^icon:[ \t]*([a-z-]+)[ \t]*\r?$/m.exec(values)?.[1];
+  const cover = /^cover:[ \t]*(\S+)[ \t]*\r?$/m.exec(values)?.[1];
   return {
+    cover,
     // Other apps have icons of their own.
     icon: findPageIcon(icon)?.id ?? null,
     text: text.slice(values.length),
