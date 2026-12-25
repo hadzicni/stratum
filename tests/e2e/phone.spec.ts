@@ -70,6 +70,7 @@ test("lists the tasks of a day below the month", async ({ page }) => {
 
   // None of its days has passed.
   await page.getByRole("link", { name: "Next month" }).tap();
+  await expect(page).toHaveURL(/\?month=/);
   const day = page
     .getByRole("link", { name: /, 15 / })
     .filter({ visible: true });
