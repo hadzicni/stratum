@@ -447,7 +447,8 @@
 @layer components {
   /*
    * The color of a weekday, for everything inside. Sunday is 0. The hues stay
-   * away from the rust of overdue tasks, which is around 38.
+   * away from the rust of overdue tasks, which is around 38, and leave out violet.
+   * Days next to each other are far apart.
    */
   [data-weekday] {
     --day: oklch(var(--day-shade) var(--day-hue));
@@ -458,7 +459,7 @@
     --day-open: oklch(var(--day-open-shade) var(--day-hue));
   }
   [data-weekday="1"] {
-    --day-hue: 255;
+    --day-hue: 260;
   }
   [data-weekday="2"] {
     --day-hue: 2;
@@ -470,13 +471,13 @@
     --day-hue: 155;
   }
   [data-weekday="5"] {
-    --day-hue: 326;
+    --day-hue: 228;
   }
   [data-weekday="6"] {
-    --day-hue: 292;
+    --day-hue: 120;
   }
   [data-weekday="0"] {
-    --day-hue: 215;
+    --day-hue: 190;
   }
 
   /* What got done settles into its strip, one layer on the other. */
