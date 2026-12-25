@@ -6,6 +6,7 @@ import type { StoredFile } from "@/lib/files";
 import {
   createFilePaths,
   createNames,
+  DAYS,
   getRelativeLink,
   toFileName,
 } from "@/lib/markdown/paths";
@@ -51,7 +52,6 @@ export type Archive = {
   files: ReadonlyMap<string, string>;
 };
 
-const DAYS = "Days";
 const PROJECTS = "Projects";
 
 /**

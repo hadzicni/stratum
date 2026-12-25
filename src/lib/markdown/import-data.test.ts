@@ -45,6 +45,29 @@ function plan(files: Record<string, unknown>) {
 }
 
 describe("planData", () => {
+  it("knows the notes of days by where they are", async () => {
+    const { pages } = await plan({
+      "pages/Days/2026-12-24.md": "# 24 December 2026\n\nSnow",
+      "pages/Days/2026-12-24/Menu.md": "",
+      "pages/Days/2026-02-30.md": "",
+      "pages/Trip/2026-12-25.md": "",
+    });
+    const find = (name: string) => pages.find(({ title }) => title === name)!;
+
+    expect(find("24 December 2026")).toMatchObject({
+      day: "2026-12-24",
+      parentId: null,
+    });
+    expect(find("Menu").parentId).toBe(find("24 December 2026").id);
+    expect(find("2026-02-30")).toMatchObject({ parentId: find("Days").id });
+    expect(pages.filter(({ day }) => day)).toHaveLength(1);
+  });
+
+  it("leaves no folder when all of its pages are notes of days", async () => {
+    const { pages } = await plan({ "pages/Days/2026-12-24.md": "Snow" });
+    expect(pages).toMatchObject([{ day: "2026-12-24", parentId: null }]);
+  });
+
   it("reads tasks instead of the text about them", async () => {
     const { pages, tasks, statuses, lists, problems } = await plan({
       "tasks.md": "# Tasks\n\n- [ ] Pack",

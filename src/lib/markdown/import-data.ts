@@ -93,6 +93,7 @@ export async function planData(
         // Its notes may be missing or too long.
         ...(found ?? { id: crypto.randomUUID(), content: null }),
         parentId: null,
+        day: undefined,
         isFolder: false,
         title: typeof values.name === "string" ? values.name : "",
         icon: findPageIcon(values.icon) ? (values.icon as string) : null,

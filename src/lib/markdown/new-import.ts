@@ -200,7 +200,9 @@ export function hasCircle(tasks: Pick<NewTask, "id" | "waitsFor">[]): boolean {
 /** Returns a project, or null if it or its page is not valid. */
 export function parseNewProject(
   value: unknown,
-  page: Pick<NewPage, "title" | "parentId" | "isFolder">,
+  page: Pick<NewPage, "title" | "parentId" | "isFolder"> & {
+    day?: string | null;
+  },
 ): NewProject | null {
   const { id, pageId, startDate, endDate, completedAt } = Object(value);
   const project = parseProject({ name: page.title, startDate, endDate });
@@ -209,6 +211,7 @@ export function parseNewProject(
     isId(pageId) &&
     page.parentId === null &&
     !page.isFolder &&
+    !page.day &&
     !("error" in project) &&
     completed !== undefined
     ? {

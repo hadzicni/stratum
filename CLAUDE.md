@@ -266,6 +266,7 @@ month shows the same strips with all of their days, and the year each day as a t
   (`addPlannedFiles()`).
 - The note of a day is a page with `pages.day`. `openDayNote()` creates it only when it is
   opened, `buildPageTree()` leaves it out, and a small sheet (`DayNoteMark`) marks its day.
+  An import knows it by its place in an export (`pages/Days/2026-12-24.md`).
 - `src/lib/markdown` writes a page as Markdown and reads it again. A new block or mark needs
   both directions and an entry in `markdown.test.ts`. `createArchive()` puts everything a
   user has into files; what is new in the schema belongs there too. `planImport()` makes a

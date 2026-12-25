@@ -42,6 +42,15 @@ describe("parseNewPages", () => {
     ).toMatchObject([{ isFolder: true }, { isFolder: false }]);
   });
 
+  it("takes the notes of days", async () => {
+    expect(
+      await parseNewPages([
+        { ...page, id: id(1), day: "2026-12-24" },
+        { ...page, id: id(2), parentId: id(1) },
+      ]),
+    ).toMatchObject([{ day: "2026-12-24" }, { day: null }]);
+  });
+
   it.each([
     ["nothing", undefined],
     [
@@ -49,6 +58,22 @@ describe("parseNewPages", () => {
       [{ ...page, id: id(1), isFolder: true, content: text("x") }],
     ],
     ["an unknown kind", [{ ...page, id: id(1), isFolder: "yes" }]],
+    ["an invalid day", [{ ...page, id: id(1), day: "2026-02-30" }]],
+    [
+      "two notes of a day",
+      [1, 2].map((digit) => ({ ...page, id: id(digit), day: "2026-12-24" })),
+    ],
+    [
+      "a folder as the note of a day",
+      [{ ...page, id: id(1), isFolder: true, day: "2026-12-24" }],
+    ],
+    [
+      "the note of a day in a page",
+      [
+        { ...page, id: id(1) },
+        { ...page, id: id(2), parentId: id(1), day: "2026-12-24" },
+      ],
+    ],
     ["no list", { id: id(1) }],
     ["no page", [null]],
     ["an invalid ID", [{ ...page, id: "1" }]],
