@@ -200,7 +200,7 @@ Deleting a project keeps its tasks. Its notes become a page in the sidebar, unle
 The **week** shows the tasks with a date: seven days, each weekday in its own color, with today in the
 strongest one and the days before it in grey. One day is open and lists its tasks. The others are
 strips with their tasks in short, or only a circle for each open one where there is less room, and a
-click opens them.
+click opens them. On a phone, the days that are over share a row above the others.
 It starts with today, which also lists what is left over from earlier weeks. The arrows lead to
 other weeks. Completed tasks stay on the day they were completed.
 

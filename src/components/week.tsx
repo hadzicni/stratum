@@ -223,7 +223,7 @@ export function Week({
       </header>
       <div
         ref={week}
-        className="@container/week flex flex-col gap-1 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-1.5"
+        className="@container/week flex gap-1 max-lg:flex-wrap lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-1.5"
       >
         {days.map((day, index) => (
           <ViewTransition
@@ -333,6 +333,8 @@ function WeekDay({
 }) {
   const contentId = useId();
   const isToday = date === today;
+  // On a phone, the days that are over make room for the others.
+  const isTile = date < today && !open;
   const listProps = { lists, projects, columns, today, hideDueDate: true };
   const openProps = {
     ...listProps,
@@ -368,6 +370,9 @@ function WeekDay({
           ? // The only one in its full color.
             "bg-day-solid text-white data-drop:inset-ring-white data-open:bg-day-tint data-open:text-foreground"
           : "bg-day-pale not-data-open:hover:bg-day-tint data-drop:bg-day-tint not-data-open:data-past:bg-layer not-data-open:data-past:hover:bg-accent data-open:bg-day-open data-open:inset-ring data-open:inset-ring-day-line",
+        isTile
+          ? "max-lg:min-h-18 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-1.5 max-lg:px-1 max-lg:py-2.5"
+          : "max-lg:basis-full",
       )}
     >
       <h2 className="group-data-open/day:px-5 group-data-open/day:pt-5 group-data-today/day:group-data-open/day:bg-day-solid group-data-today/day:group-data-open/day:pb-5 lg:px-2.5 lg:pt-3.5 lg:group-data-open/day:px-7 lg:group-data-open/day:pt-5 xl:not-group-data-open/day:px-3">
@@ -376,21 +381,36 @@ function WeekDay({
           aria-label={name}
           aria-expanded={open}
           aria-controls={open ? contentId : undefined}
-          className="flex items-center gap-3 rounded-sm text-left whitespace-nowrap group-data-open/day:cursor-default group-data-open/day:flex-col group-data-open/day:items-start group-data-open/day:gap-2 not-group-data-open/day:after:absolute not-group-data-open/day:after:inset-0 not-group-data-open/day:after:rounded-xl focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-0.5 focus-visible:after:rounded-[calc(var(--radius-xl)-2px)] focus-visible:after:border-2 focus-visible:after:border-ring group-data-today/day:focus-visible:after:border-white group-data-open/day:focus-visible:after:pointer-events-none lg:flex-col lg:items-start lg:gap-0.5"
+          className={cn(
+            "flex items-center rounded-sm text-left whitespace-nowrap group-data-open/day:cursor-default group-data-open/day:flex-col group-data-open/day:items-start group-data-open/day:gap-2 not-group-data-open/day:after:absolute not-group-data-open/day:after:inset-0 not-group-data-open/day:after:rounded-xl focus-visible:outline-none focus-visible:after:absolute focus-visible:after:inset-0.5 focus-visible:after:rounded-[calc(var(--radius-xl)-2px)] focus-visible:after:border-2 focus-visible:after:border-ring group-data-today/day:focus-visible:after:border-white group-data-open/day:focus-visible:after:pointer-events-none lg:flex-col lg:items-start lg:gap-0.5",
+            isTile ? "max-lg:flex-col max-lg:gap-0.5" : "gap-3",
+          )}
           onClick={() => {
             if (!open) {
               onOpen();
             }
           }}
         >
-          <span className="text-sm font-semibold text-muted-foreground group-data-today/day:text-white group-data-open/day:text-lg group-data-open/day:text-foreground">
+          <span
+            className={cn(
+              "text-sm font-semibold text-muted-foreground group-data-today/day:text-white group-data-open/day:text-lg group-data-open/day:text-foreground",
+              isTile && "max-lg:text-xs",
+            )}
+          >
             {open
               ? `${weekday}, ${month}`
               : isToday
                 ? "Today"
                 : weekday.slice(0, 3)}
           </span>
-          <span className="date-number w-9 group-data-open/day:w-auto max-lg:not-group-data-open/day:order-first">
+          <span
+            className={cn(
+              "date-number group-data-open/day:w-auto",
+              isTile
+                ? "max-lg:text-2xl"
+                : "w-9 max-lg:not-group-data-open/day:order-first",
+            )}
+          >
             {day}
           </span>
         </button>
@@ -476,6 +496,11 @@ function WeekDay({
           done={done}
           late={date < today ? count : overdue.length}
           weekday={getWeekday(date)}
+          className={
+            isTile
+              ? "max-lg:min-h-2.5 max-lg:flex-wrap max-lg:justify-center max-lg:gap-1"
+              : "max-lg:ml-auto"
+          }
         />
       )}
     </section>
@@ -523,18 +548,23 @@ function ShortTasks({
   done,
   late,
   weekday,
+  className,
 }: {
   open: Task[];
   done: Task[];
   /** How many of the open ones are overdue. They come first. */
   late: number;
   weekday: number;
+  className?: string;
 }) {
   const more = open.length - MAX_SHOWN;
   return (
     <span
       aria-hidden="true"
-      className="ml-auto flex items-center gap-1.5 lg:mt-auto lg:ml-0 lg:flex-col lg:items-start lg:px-2.5 lg:pb-4 xl:px-3 @[60rem]/week:mt-5 @[60rem]/week:gap-2"
+      className={cn(
+        "flex items-center gap-1.5 lg:mt-auto lg:flex-col lg:items-start lg:px-2.5 lg:pb-4 xl:px-3 @[60rem]/week:mt-5 @[60rem]/week:gap-2",
+        className,
+      )}
     >
       {more > 0 && (
         <span className="text-xs font-semibold text-day tabular-nums group-data-today/day:text-white @[60rem]/week:order-1">
