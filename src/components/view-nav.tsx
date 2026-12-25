@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   CalendarDaysIcon,
+  CalendarIcon,
   CalendarRangeIcon,
   CheckCheckIcon,
   SearchIcon,
@@ -24,6 +25,7 @@ const views = [
   { href: "/board", label: "Board", icon: SquareKanbanIcon },
   { href: "/week", label: "Week", icon: CalendarRangeIcon },
   { href: "/month", label: "Month", icon: CalendarDaysIcon },
+  { href: "/year", label: "Year", icon: CalendarIcon },
   { href: "/completed", label: "Completed", icon: CheckCheckIcon },
   { href: "/projects", label: "Projects", icon: TargetIcon },
 ] as const;
