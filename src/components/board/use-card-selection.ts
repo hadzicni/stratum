@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { BoardTask } from "@/db/task-queries";
+import type { BoardTask } from "@/db/tasks/task-queries";
 import { getRange } from "@/lib/tasks/board";
 
 /** The cards that are selected, to change all of them at once. */

@@ -1,15 +1,15 @@
-import { listFiles } from "@/db/files";
-import { listLists } from "@/db/lists";
-import { getPage, listLinkedPages } from "@/db/page-queries";
-import { listPageTasks } from "@/db/page-tasks";
-import { listTasks } from "@/db/task-queries";
+import { listFiles } from "@/db/files/files";
+import { getPage, listLinkedPages } from "@/db/pages/page-queries";
+import { listPageTasks } from "@/db/pages/page-tasks";
+import { listLists } from "@/db/tasks/lists";
+import { listTasks } from "@/db/tasks/task-queries";
 import { getUser } from "@/lib/auth/session";
 import {
   getFileIds,
   getLinkedPageIds,
   getLinkedTaskIds,
   getTaskIds,
-} from "@/lib/editor/block-ids";
+} from "@/lib/editor/blocks/block-ids";
 import { toArchiveResponse } from "@/lib/files/archive-response";
 import { isId } from "@/lib/id";
 import {

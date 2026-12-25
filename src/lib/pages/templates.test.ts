@@ -1,7 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 
-import { getTaskIds } from "@/lib/editor/block-ids";
+import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { parsePageContent } from "@/lib/editor/content";
 import { findPageIcon } from "./page-icons";
 import {

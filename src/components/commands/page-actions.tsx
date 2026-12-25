@@ -21,7 +21,7 @@ import { CommandList } from "@/components/commands/command-list";
 import { PageIcon } from "@/components/pages/page-icon";
 import { HighlightedText } from "@/components/search/highlighted-text";
 import { useOfferUndo } from "@/components/shared/undo";
-import type { PageSummary } from "@/db/page-queries";
+import type { PageSummary } from "@/db/pages/page-queries";
 import { useCopyLink } from "@/hooks/use-copy-link";
 import { useDuplicatePage } from "@/hooks/use-duplicate-page";
 import { useServerChange } from "@/hooks/use-server-change";

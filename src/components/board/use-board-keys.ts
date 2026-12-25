@@ -5,7 +5,7 @@ import {
   type useCardFocus,
 } from "@/components/board/use-card-focus";
 import type { useCardSelection } from "@/components/board/use-card-selection";
-import type { BoardTask } from "@/db/task-queries";
+import type { BoardTask } from "@/db/tasks/task-queries";
 import { useShortcut } from "@/hooks/use-shortcut";
 import {
   getNextCard,

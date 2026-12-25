@@ -1,5 +1,5 @@
 import { DayTag } from "@/components/shared/day-tag";
-import type { LogEntry } from "@/db/admin-log";
+import type { LogEntry } from "@/db/admin/admin-log";
 import { describeAction } from "@/lib/admin/admin-actions";
 import { formatShortDate } from "@/lib/dates/due-date";
 import { formatTime, toDateString } from "@/lib/dates/today";

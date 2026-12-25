@@ -22,7 +22,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { RelatedTask } from "@/db/dependencies";
+import type { RelatedTask } from "@/db/tasks/dependencies";
 import { MAX_WAITS_FOR } from "@/lib/tasks/task-input";
 import { cn } from "@/lib/utils";
 

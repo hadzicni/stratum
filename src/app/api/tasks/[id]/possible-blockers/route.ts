@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-import { findPossibleBlockers } from "@/db/dependencies";
+import { findPossibleBlockers } from "@/db/tasks/dependencies";
 import { getUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import { getSearchWords } from "@/lib/search";

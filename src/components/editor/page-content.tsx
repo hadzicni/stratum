@@ -3,13 +3,13 @@ import type { JSONContent } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
 import { CalloutIcon } from "@/components/editor/callout";
-import { FileCard } from "@/components/editor/file-block";
-import { ImageFigure } from "@/components/editor/image-block";
-import { PageMentionLink } from "@/components/editor/page-mention";
+import { StaticCode } from "@/components/editor/code/static-code";
+import { FileCard } from "@/components/editor/files/file-block";
+import { ImageFigure } from "@/components/editor/files/image-block";
+import { PageMentionLink } from "@/components/editor/mentions/page-mention";
+import { TaskMentionLink } from "@/components/editor/mentions/task-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
-import { StaticCode } from "@/components/editor/static-code";
 import { StaticToggle } from "@/components/editor/static-toggle";
-import { TaskMentionLink } from "@/components/editor/task-mention";
 import { TaskItem } from "@/components/tasks/task-item";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { cn } from "@/lib/utils";

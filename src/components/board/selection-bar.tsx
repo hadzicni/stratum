@@ -24,7 +24,7 @@ import {
   MenuTrigger,
 } from "@/components/ui/menu";
 import { Popover } from "@/components/ui/popover";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import type { Column } from "@/lib/tasks/board";
 import type { TasksChange } from "@/lib/tasks/task-changes";

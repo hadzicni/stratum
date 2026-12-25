@@ -12,8 +12,8 @@ import { OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
-import { FileBlock, ImageBlock } from "@/lib/editor/file-blocks";
-import { getLanguageName } from "@/lib/editor/languages";
+import { FileBlock, ImageBlock } from "@/lib/editor/blocks/file-blocks";
+import { getLanguageName } from "@/lib/editor/code/languages";
 import { isSafeLink, parseLink } from "@/lib/editor/links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";

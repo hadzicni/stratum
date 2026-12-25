@@ -5,7 +5,7 @@ import { DayNoteMark } from "@/components/calendar/day-note";
 import { ViewLink } from "@/components/shared/view-link";
 import { useNewTask } from "@/components/tasks/new-task";
 import { Button } from "@/components/ui/button";
-import type { ListedTask } from "@/db/task-queries";
+import type { ListedTask } from "@/db/tasks/task-queries";
 import { formatLongDate } from "@/lib/dates/due-date";
 import { getDayHref, type Day } from "@/lib/dates/week";
 import { cn } from "@/lib/utils";

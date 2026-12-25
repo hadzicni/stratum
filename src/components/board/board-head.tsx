@@ -12,9 +12,9 @@ import {
   ViewTools,
 } from "@/components/shared/view-head";
 import { Button } from "@/components/ui/button";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
-import type { BoardTask } from "@/db/task-queries";
+import type { BoardTask } from "@/db/tasks/task-queries";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { getWeekday } from "@/lib/dates/week";
 import type { DayCounts } from "@/lib/dates/year";

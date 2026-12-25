@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
+import { setSignUpOpen } from "@/db/admin/server-settings";
+import { listWeeks } from "@/db/admin/weekly-numbers";
 import {
   account as accounts,
   lists,
@@ -13,8 +15,6 @@ import {
   user,
   weeklyNumbers,
 } from "@/db/schema";
-import { setSignUpOpen } from "@/db/server-settings";
-import { listWeeks } from "@/db/weekly-numbers";
 
 import { getAuth } from "./auth";
 import { version } from "@/lib/repository";

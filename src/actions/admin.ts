@@ -2,9 +2,9 @@
 
 import { refresh } from "next/cache";
 
-import { removeAdmin, setBlocked, signOutAccount } from "@/db/accounts";
-import { saveLegalText } from "@/db/legal-texts";
-import { setSignUpOpen } from "@/db/server-settings";
+import { removeAdmin, setBlocked, signOutAccount } from "@/db/admin/accounts";
+import { saveLegalText } from "@/db/admin/legal-texts";
+import { setSignUpOpen } from "@/db/admin/server-settings";
 import { requireAdmin } from "@/lib/auth/session";
 import { parsePageContent } from "@/lib/editor/content";
 import { isId } from "@/lib/id";

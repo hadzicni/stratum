@@ -7,7 +7,10 @@ import type {
   PagePreview,
   PreviewTask,
 } from "@/app/api/pages/[id]/preview/route";
-import { LinksProvider, rememberTask } from "@/components/editor/links-context";
+import {
+  LinksProvider,
+  rememberTask,
+} from "@/components/editor/mentions/links-context";
 import { PageContent } from "@/components/editor/page-content";
 import { PageIcon } from "@/components/pages/page-icon";
 import { DayTag } from "@/components/shared/day-tag";

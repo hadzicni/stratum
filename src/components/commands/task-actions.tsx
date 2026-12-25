@@ -15,7 +15,7 @@ import { CommandList } from "@/components/commands/command-list";
 import { DayTag } from "@/components/shared/day-tag";
 import { PriorityMark } from "@/components/tasks/priority-mark";
 import { TaskIcon } from "@/components/tasks/task-icon";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import { useChangeTasks } from "@/hooks/use-change-tasks";
 import { useServerChange } from "@/hooks/use-server-change";

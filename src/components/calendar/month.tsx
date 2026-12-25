@@ -25,7 +25,7 @@ import {
 } from "@/components/shared/view-head";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { buttonVariants } from "@/components/ui/button";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import { useDeleteTask } from "@/hooks/use-delete-task";
 import { useMoveTasks } from "@/hooks/use-move-tasks";

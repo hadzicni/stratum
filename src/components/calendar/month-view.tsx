@@ -1,10 +1,10 @@
 import { Month } from "@/components/calendar/month";
 import { DateSync } from "@/components/shared/date-sync";
-import { listDayNotes } from "@/db/day-notes";
-import { listLists } from "@/db/lists";
-import { listProjects } from "@/db/projects";
-import { listColumns } from "@/db/statuses";
-import { listTasksOfDays } from "@/db/task-queries";
+import { listDayNotes } from "@/db/pages/day-notes";
+import { listProjects } from "@/db/projects/projects";
+import { listLists } from "@/db/tasks/lists";
+import { listColumns } from "@/db/tasks/statuses";
+import { listTasksOfDays } from "@/db/tasks/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getMonthDays, getShownMonth } from "@/lib/dates/month";
 import { getToday } from "@/lib/dates/request-date";

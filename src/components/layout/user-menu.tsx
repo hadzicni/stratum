@@ -1,5 +1,5 @@
 import { UserNav } from "@/components/layout/user-nav";
-import { getPictureId } from "@/db/picture";
+import { getPictureId } from "@/db/account/picture";
 import { requireUser } from "@/lib/auth/session";
 
 export async function UserMenu() {

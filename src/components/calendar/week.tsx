@@ -24,7 +24,7 @@ import {
 } from "@/components/shared/view-head";
 import { ViewLink } from "@/components/shared/view-link";
 import { buttonVariants } from "@/components/ui/button";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import { useMoveTasks } from "@/hooks/use-move-tasks";
 import { useServerChange } from "@/hooks/use-server-change";

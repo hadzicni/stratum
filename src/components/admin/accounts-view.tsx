@@ -1,7 +1,7 @@
 import { Accounts } from "@/components/admin/accounts";
 import { DateSync } from "@/components/shared/date-sync";
 import { ViewTitle } from "@/components/shared/view-title";
-import { listAccounts } from "@/db/accounts";
+import { listAccounts } from "@/db/admin/accounts";
 import type { AccountQuery } from "@/lib/admin/account-query";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatShortDate } from "@/lib/dates/due-date";

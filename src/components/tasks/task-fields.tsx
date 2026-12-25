@@ -6,7 +6,7 @@ import { StepsField } from "@/components/tasks/steps-field";
 import { TaskDetails, type TaskValues } from "@/components/tasks/task-details";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import { getWeekday } from "@/lib/dates/week";
 import { isInProgress, type Column, type ColumnId } from "@/lib/tasks/board";

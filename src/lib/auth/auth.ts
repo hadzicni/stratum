@@ -13,11 +13,11 @@ import {
   isLastAdmin,
   makeFirstAdmin,
   signOutDevice,
-} from "@/db/account";
+} from "@/db/account/account";
+import { isSignUpOpen } from "@/db/admin/server-settings";
+import { countActive, countRegistered } from "@/db/admin/weekly-numbers";
 import * as authSchema from "@/db/auth-schema";
-import { isSignUpOpen } from "@/db/server-settings";
-import { createFirstStatus } from "@/db/statuses";
-import { countActive, countRegistered } from "@/db/weekly-numbers";
+import { createFirstStatus } from "@/db/tasks/statuses";
 import { birthDateSchema } from "@/lib/account/birth-date";
 import { adminRoutes } from "@/lib/auth/auth-admin";
 import {

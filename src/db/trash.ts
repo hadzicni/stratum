@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { changeTree } from "@/db/page-tree";
+import { changeTree } from "@/db/pages/page-tree";
+import { visiblePages } from "@/db/pages/visible-pages";
 import { pages, tasks, type Task } from "@/db/schema";
-import { visiblePages } from "@/db/visible-pages";
-import { isInTrashedPage } from "@/db/visible-tasks";
+import { isInTrashedPage } from "@/db/tasks/visible-tasks";
 
 export type TrashedTask = Pick<
   Task,

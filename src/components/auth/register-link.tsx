@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { isSignUpOpen } from "@/db/server-settings";
+import { isSignUpOpen } from "@/db/admin/server-settings";
 
 export async function RegisterLink() {
   // Reads the setting when the page is requested, not when it is built.

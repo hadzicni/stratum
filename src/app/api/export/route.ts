@@ -1,5 +1,5 @@
-import { getExportedData } from "@/db/export";
-import { getPicture } from "@/db/picture";
+import { getPicture } from "@/db/account/picture";
+import { getExportedData } from "@/db/files/export";
 import { getUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { toArchiveResponse } from "@/lib/files/archive-response";

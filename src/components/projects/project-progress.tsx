@@ -1,6 +1,6 @@
 import { Count } from "@/components/shared/count";
 import { DayTag } from "@/components/shared/day-tag";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import { formatShortDate } from "@/lib/dates/due-date";
 import type { DayCounts } from "@/lib/dates/year";
 import { cn } from "@/lib/utils";

@@ -12,7 +12,7 @@ import {
   type Transaction,
 } from "@tiptap/pm/state";
 
-import { moveBlock } from "@/lib/editor/move-block";
+import { moveBlock } from "@/lib/editor/blocks/move-block";
 import { isInTable } from "@/lib/editor/table";
 
 /** What to type at the start of a line for a toggle, before a space. */

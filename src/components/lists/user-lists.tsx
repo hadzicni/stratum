@@ -1,5 +1,5 @@
 import { ListNav } from "@/components/lists/list-nav";
-import { listLists } from "@/db/lists";
+import { listLists } from "@/db/tasks/lists";
 import { requireUser } from "@/lib/auth/session";
 
 export async function UserLists() {

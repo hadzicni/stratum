@@ -1,12 +1,12 @@
 import { Review } from "@/components/calendar/review";
 import { DateSync } from "@/components/shared/date-sync";
-import { listLists } from "@/db/lists";
-import { listProjects } from "@/db/projects";
-import { listColumns } from "@/db/statuses";
+import { listProjects } from "@/db/projects/projects";
+import { listLists } from "@/db/tasks/lists";
+import { listColumns } from "@/db/tasks/statuses";
 import {
   listCompletedTasksOfDays,
   listOpenTasksUntil,
-} from "@/db/task-queries";
+} from "@/db/tasks/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getReviewWeek } from "@/lib/dates/review";

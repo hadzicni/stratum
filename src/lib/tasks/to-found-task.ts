@@ -1,4 +1,4 @@
-import type { ListedTask } from "@/db/task-queries";
+import type { ListedTask } from "@/db/tasks/task-queries";
 
 export type FoundTask = Pick<
   ListedTask,

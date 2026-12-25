@@ -10,7 +10,7 @@ import type {
 import { gfmToMarkdown } from "mdast-util-gfm";
 import { toMarkdown as writeMarkdown } from "mdast-util-to-markdown";
 
-import { getDefaultWidth } from "@/lib/editor/file-blocks";
+import { getDefaultWidth } from "@/lib/editor/blocks/file-blocks";
 import { toAlert } from "@/lib/markdown/alerts";
 import {
   text,

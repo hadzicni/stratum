@@ -1,4 +1,4 @@
-import { listRecent, saveRecent } from "@/db/recent";
+import { listRecent, saveRecent } from "@/db/account/recent";
 import { getUser } from "@/lib/auth/session";
 import { parseRecentItem } from "@/lib/recent-item";
 

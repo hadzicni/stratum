@@ -1,6 +1,6 @@
-import type { Dependencies } from "@/db/dependencies";
-import type { ProjectSummary } from "@/db/projects";
+import type { ProjectSummary } from "@/db/projects/projects";
 import type { Page, Task } from "@/db/schema";
+import type { Dependencies } from "@/db/tasks/dependencies";
 import type { StoredFile } from "@/lib/files/files";
 import {
   createFilePaths,
