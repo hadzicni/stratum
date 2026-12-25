@@ -17,6 +17,10 @@ const MAX_IMAGE_SIDE = 100_000;
 export const isImageWidth = (value: unknown) =>
   IMAGE_WIDTHS.some((width) => width === value);
 
+/** One from a phone held upright would not fit on the screen otherwise. */
+export const getDefaultWidth = (naturalWidth: number, naturalHeight: number) =>
+  naturalHeight > naturalWidth ? 50 : 100;
+
 /** The width or height of an image in pixels. */
 export const isImageSide = (value: unknown) =>
   Number.isInteger(value) &&

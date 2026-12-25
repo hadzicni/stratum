@@ -8,6 +8,7 @@ import {
   MAX_IMPORT_PAGES,
   MAX_IMPORT_SIZE,
 } from "@/lib/markdown/import-limits";
+import type { PlannedPage } from "@/lib/markdown/import";
 import { getTiming, pause } from "@/lib/motion";
 import { readFiles, TOO_MUCH } from "@/lib/read-files";
 
@@ -16,23 +17,26 @@ export function useImport() {
   const router = useRouter();
   const offerUndo = useOfferUndo();
   const [importing, setImporting] = useState(false);
+  /** How many of its images and files are there by now, such as "3 of 20". */
+  const [progress, setProgress] = useState<string>();
 
   async function importFiles(getFiles: () => Promise<File[]>) {
     setImporting(true);
     offerUndo(null);
     const [result] = await Promise.all([
       getFiles()
-        .then(send)
+        .then((files) => send(files, setProgress))
         .catch(() => ({ error: "The import failed. Try again." })),
       // Long enough to see where the files went.
       pause(getTiming("travel")?.duration ?? 0),
     ]);
     setImporting(false);
+    setProgress(undefined);
     if ("error" in result) {
       offerUndo({ message: result.error });
       return;
     }
-    const { count, ids, failed } = result;
+    const { count, ids, failed, problems } = result;
     if (count > 0) {
       router.refresh();
     }
@@ -41,7 +45,7 @@ export function useImport() {
       router.push(`/pages/${ids[0]}`, { transitionTypes: [VIEW_CHANGE] });
     }
     offerUndo({
-      message: getMessage(count, failed),
+      message: getMessage(count, failed, problems),
       ...(count > 0 && {
         async undo() {
           await trashPagesAction(ids);
@@ -64,10 +68,13 @@ export function useImport() {
     input.click();
   }
 
-  return { importFiles, chooseFiles, importing };
+  return { importFiles, chooseFiles, importing, progress };
 }
 
-async function send(files: File[]): Promise<
+async function send(
+  files: File[],
+  onProgress: (progress: string) => void,
+): Promise<
   | {
       /** The number of new pages, without the folders. */
       count: number;
@@ -75,6 +82,8 @@ async function send(files: File[]): Promise<
       ids: string[];
       /** The names of files that could not be read. */
       failed: string[];
+      /** Why images and files are missing. */
+      problems: string[];
     }
   | { error: string }
 > {
@@ -83,10 +92,24 @@ async function send(files: File[]): Promise<
     return texts;
   }
   // Only loaded when it is needed.
-  const { planImport } = await import("@/lib/markdown/import");
-  const { pages, failed } = await planImport(texts);
-  const body = new Blob([JSON.stringify(pages)], { type: "application/json" });
-  if (pages.length > MAX_IMPORT_PAGES || body.size > MAX_IMPORT_SIZE) {
+  const [{ planImport }, { addPlannedFiles }] = await Promise.all([
+    import("@/lib/markdown/import"),
+    import("@/lib/import-files"),
+  ]);
+  const { pages: planned, files: attached, failed } = await planImport(texts);
+  const toBody = (pages: PlannedPage[]) =>
+    new Blob([JSON.stringify(pages)], { type: "application/json" });
+  const isTooMuch = (body: Blob) => body.size > MAX_IMPORT_SIZE;
+  // Before anything is sent.
+  if (planned.length > MAX_IMPORT_PAGES || isTooMuch(toBody(planned))) {
+    return { error: TOO_MUCH };
+  }
+  const count = new Set(attached.map(({ attachment }) => attachment)).size;
+  const { pages, problems } = await addPlannedFiles(planned, attached, (done) =>
+    onProgress(`${done} of ${count}`),
+  );
+  const body = toBody(pages);
+  if (isTooMuch(body)) {
     return { error: TOO_MUCH };
   }
   if (pages.length > 0) {
@@ -99,10 +122,15 @@ async function send(files: File[]): Promise<
     count: pages.filter(({ isFolder }) => !isFolder).length,
     ids: pages.filter(({ parentId }) => !parentId).map(({ id }) => id),
     failed,
+    problems,
   };
 }
 
-function getMessage(count: number, failed: string[]): string {
+function getMessage(
+  count: number,
+  failed: string[],
+  problems: string[],
+): string {
   const left =
     failed.length === 1
       ? `"${failed[0]}" is too long`
@@ -111,5 +139,8 @@ function getMessage(count: number, failed: string[]): string {
     return `${left} for a page`;
   }
   const done = `Imported ${count} ${count === 1 ? "page" : "pages"}`;
-  return failed.length > 0 ? `${done}, but ${left}` : done;
+  const message = failed.length > 0 ? `${done}, but ${left}` : done;
+  return problems.length === 0
+    ? message
+    : `${message}. ${problems.length > 1 ? `${problems.length} files were not added. ` : ""}${problems[0]}`;
 }

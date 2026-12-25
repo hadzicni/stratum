@@ -1,9 +1,15 @@
 import type { JSONContent } from "@tiptap/core";
 
 import { MAX_CONTENT_LENGTH, parsePageContent } from "@/lib/editor/content";
+import { toAlt } from "@/lib/editor/file-blocks";
+import { MAX_FILE_BYTES, toStoredName } from "@/lib/files";
 import { pageFromMarkdown } from "@/lib/markdown/from-markdown";
-import { PAGE_FILE, type ImportFile } from "@/lib/markdown/import-limits";
-import { resolveLink } from "@/lib/markdown/paths";
+import {
+  PAGE_FILE,
+  type Attachment,
+  type ImportFile,
+} from "@/lib/markdown/import-limits";
+import { normalizePath, resolveLink } from "@/lib/markdown/paths";
 
 /** A page as it is sent. The order among those with the same parent is theirs. */
 export type PlannedPage = {
@@ -15,9 +21,21 @@ export type PlannedPage = {
   content: JSONContent | null;
 };
 
+/** An image or file that a page has. Until it is sent, a block with this ID is there. */
+export type PlannedFile = {
+  id: string;
+  attachment: Attachment;
+  name: string;
+  alt: string;
+  width?: number;
+  /** Otherwise it stays a file, even if it is an image. */
+  isImage: boolean;
+};
+
 export type PlannedImport = {
   /** Each page comes after the one it is in. */
   pages: PlannedPage[];
+  files: PlannedFile[];
   /** The names of files that could not be read. */
   failed: string[];
 };
@@ -28,8 +46,11 @@ type Entry = {
   name: string;
   path: string;
   /** Missing for a folder that has no page. */
-  file?: ImportFile;
+  file?: PlacedFile;
 };
+
+/** The source is the path from which its links start. */
+type PlacedFile = ImportFile & { source: string };
 
 const { compare } = new Intl.Collator("en", { numeric: true });
 
@@ -40,11 +61,12 @@ const BUSY_FOR_MS = 30;
  * Makes a page of each file, inside the page or folder that its path has it in. A folder
  * with a page of the same name next to it is that page. This is done in the browser, because some Markdown takes very long to read.
  */
-export async function planImport(files: ImportFile[]): Promise<PlannedImport> {
-  const entries = createEntries(withoutSharedFolder(files));
+export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
+  const entries = createEntries(withoutSharedFolder(texts));
   const inside = Map.groupBy(entries, ({ parent }) => parent);
   const idsByPath = new Map(entries.map(({ path, id }) => [path, id]));
   const pages: PlannedPage[] = [];
+  const files: PlannedFile[] = [];
   const failed: string[] = [];
   let since = performance.now();
 
@@ -55,7 +77,8 @@ export async function planImport(files: ImportFile[]): Promise<PlannedImport> {
         await new Promise((resolve) => setTimeout(resolve));
         since = performance.now();
       }
-      const page = readPage(entry, idsByPath);
+      const { page, files: used } = readPage(entry, idsByPath);
+      files.push(...used);
       if (!page) {
         failed.push(entry.name);
       }
@@ -77,18 +100,18 @@ export async function planImport(files: ImportFile[]): Promise<PlannedImport> {
   }
 
   await addInside(null);
-  return { pages, failed };
+  return { pages, files, failed };
 }
 
 // Some apps put an ID after the name of each page, but not of the folder next to it.
 const withoutIds = (path: string) => path.replace(/ [\da-f]{32}(?=\/|$)/g, "");
 
 /** Finds the pages, and the folders that have none. */
-function createEntries(files: ImportFile[]): Entry[] {
+function createEntries(files: PlacedFile[]): Entry[] {
   const entries = new Map<string, Entry>();
   const byName = new Map<string, Entry>();
 
-  function add(path: string, file?: ImportFile): Entry {
+  function add(path: string, file?: PlacedFile): Entry {
     const entry: Entry = {
       id: crypto.randomUUID(),
       parent: null,
@@ -129,16 +152,11 @@ function createEntries(files: ImportFile[]): Entry[] {
 }
 
 /** Leaves out folders that everything is in, and what an export has besides pages. */
-function withoutSharedFolder(files: ImportFile[]): ImportFile[] {
-  let current = files.map(({ path, text }) => ({
-    path: path
-      .normalize("NFC")
-      .replaceAll("\0", "")
-      .split("/")
-      .filter((part) => part && part !== ".")
-      .join("/"),
-    text,
-  }));
+function withoutSharedFolder(files: ImportFile[]): PlacedFile[] {
+  let current = files.map((file): PlacedFile => {
+    const path = normalizePath(file.path);
+    return { ...file, path, source: path };
+  });
   if (
     current.every(({ path }) =>
       /(^|\/)(pages\/|templates\/|tasks\.md$)/.test(path),
@@ -149,9 +167,9 @@ function withoutSharedFolder(files: ImportFile[]): ImportFile[] {
     // What is in "pages" keeps its folders, even if it is only one.
     const [root] = /^(.*?\/)?pages\//.exec(current[0]?.path) ?? [];
     if (root && current.every(({ path }) => path.startsWith(root))) {
-      return current.map(({ path, text }) => ({
-        path: path.slice(root.length),
-        text,
+      return current.map((file) => ({
+        ...file,
+        path: file.path.slice(root.length),
       }));
     }
   }
@@ -162,36 +180,68 @@ function withoutSharedFolder(files: ImportFile[]): ImportFile[] {
     if (!folder || !current.every(({ path }) => path.startsWith(folder))) {
       return current;
     }
-    current = current.map(({ path, text }) => ({
-      path: path.slice(folder.length),
-      text,
+    current = current.map((file) => ({
+      ...file,
+      path: file.path.slice(folder.length),
     }));
   }
 }
 
+type ReadPage = Pick<PlannedPage, "title" | "icon" | "content">;
+
 function readPage(
   { name, file }: Entry,
   idsByPath: ReadonlyMap<string, string>,
-): Pick<PlannedPage, "title" | "icon" | "content"> | null {
+): { page: ReadPage | null; files: PlannedFile[] } {
+  const files: PlannedFile[] = [];
+  const failed = { page: null, files: [] };
   if (file && file.text.length > MAX_CONTENT_LENGTH) {
-    return null;
+    return failed;
   }
+  const resolve = (from: string, url: string) =>
+    resolveLink(from, url)?.normalize("NFC");
   try {
     const page = pageFromMarkdown(file?.text ?? "", name, {
       getPageId(url) {
-        const target = file && resolveLink(file.path, url)?.normalize("NFC");
+        const target = file && resolve(file.path, url);
         return target
           ? (idsByPath.get(target) ?? idsByPath.get(`${target}.md`))
           : undefined;
       },
+      getFile(url, { text, isImage, width }) {
+        const target = file && resolve(file.source, url);
+        const attachment = target && file.attachments?.get(target);
+        if (!attachment) {
+          return undefined;
+        }
+        const id = crypto.randomUUID();
+        const name = toStoredName(
+          !isImage && hasSameExtension(text, attachment.name)
+            ? text
+            : attachment.name,
+        );
+        const alt = isImage ? toAlt(text) : "";
+        files.push({ id, attachment, name, alt, width, isImage });
+        // Whether it can be stored at all is only known later.
+        const size = Math.min(Math.max(attachment.size, 1), MAX_FILE_BYTES);
+        return { type: "file", attrs: { id, name, size } };
+      },
     });
     if (!page.content) {
-      return page;
+      return { page, files };
     }
     const result = parsePageContent(JSON.stringify(page.content));
-    return "error" in result ? null : { ...page, content: result.content };
+    return "error" in result
+      ? failed
+      : { page: { ...page, content: result.content }, files };
   } catch {
     // Something nested deeper than can be read.
-    return null;
+    return failed;
   }
 }
+
+/** A link of an export says the name that the file had. */
+const hasSameExtension = (text: string, name: string) => {
+  const extension = /\.[^.]+$/.exec(name)?.[0];
+  return extension !== undefined && text.endsWith(extension);
+};

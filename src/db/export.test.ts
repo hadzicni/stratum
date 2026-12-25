@@ -1,10 +1,15 @@
+import { strFromU8, unzipSync } from "fflate";
 import { afterAll, beforeEach, expect, it } from "vitest";
+
+import { toArchiveResponse } from "@/lib/archive-response";
+import { createArchive } from "@/lib/markdown/archive";
 
 import { saveBirthDate } from "./account";
 import { countExported, getExportedData } from "./export";
+import { addFile } from "./files";
 import { getDb } from "./index";
 import { createPageTask } from "./page-tasks";
-import { createPage, trashPage } from "./pages";
+import { createPage, savePageContent, trashPage } from "./pages";
 import { user } from "./schema";
 import { createTask, deleteTasks } from "./tasks";
 
@@ -61,4 +66,35 @@ it("has what is visible, and nothing of others or from the trash", async () => {
   expect(data.shownTasks.get(blockId)?.title).toBe("In the page");
   expect(data.birthDate).toBe("1990-05-17");
   expect(await countExported(userId)).toEqual({ pages: 1, tasks: 1 });
+});
+
+it("has the files of the pages, but none of someone else", async () => {
+  const data = new TextEncoder().encode("Hello");
+  const own = (await addFile(userId, { name: "own.txt", data }))!;
+  await addFile(userId, { name: "unused.txt", data });
+  const foreign = (await addFile(otherUserId, { name: "foreign.txt", data }))!;
+  const pageId = (await createPage(userId, { parentId: null, title: "A" }))!;
+  const block = ({ id, name }: typeof own) => ({
+    type: "file",
+    attrs: { id, name, size: 5 },
+  });
+  await savePageContent(userId, pageId, {
+    baseRevision: 0,
+    content: { type: "doc", content: [block(own), block(foreign)] },
+    text: "",
+  });
+
+  const response = toArchiveResponse(
+    userId,
+    "a.zip",
+    createArchive({ ...(await getExportedData(userId)), timeZone: "UTC" }),
+  );
+
+  const archive = unzipSync(new Uint8Array(await response.arrayBuffer()));
+  expect(
+    Object.entries(archive).map(([path, bytes]) => [path, strFromU8(bytes)]),
+  ).toEqual([
+    ["pages/A.md", "# A\n\n[own.txt](../files/own.txt)\n\nforeign.txt\n"],
+    ["files/own.txt", "Hello"],
+  ]);
 });

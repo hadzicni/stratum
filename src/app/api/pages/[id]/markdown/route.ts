@@ -1,20 +1,28 @@
+import { listFiles } from "@/db/files";
 import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
 import { getPage, listLinkedPages } from "@/db/pages";
 import { listTasks } from "@/db/tasks";
+import { toArchiveResponse } from "@/lib/archive-response";
 import {
+  getFileIds,
   getLinkedPageIds,
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
 import { toTaskText } from "@/lib/markdown/archive";
-import { toAttachment, toFileName } from "@/lib/markdown/paths";
+import {
+  createFilePaths,
+  getRelativeLink,
+  toAttachment,
+  toFileName,
+} from "@/lib/markdown/paths";
 import { pageToMarkdown } from "@/lib/markdown/to-markdown";
 import { getPageTitle } from "@/lib/page-tree";
 import { getUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
 
-/** One page as a file of Markdown. */
+/** One page as a file of Markdown, or as an archive if it has images or files. */
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/pages/[id]/markdown">,
@@ -29,13 +37,16 @@ export async function GET(
     return Response.json({ error: "Not found." }, { status: 404 });
   }
   const { content } = page;
-  const [lists, tasks, linkedPages, linkedTasks] = await Promise.all([
+  const [lists, tasks, linkedPages, linkedTasks, files] = await Promise.all([
     listLists(user.id),
     listPageTasks(user.id, id, getTaskIds(content)),
     listLinkedPages(user.id, getLinkedPageIds(content)),
     listTasks(user.id, getLinkedTaskIds(content)),
+    listFiles(user.id, getFileIds(content)),
   ]);
   const title = getPageTitle(page);
+  const name = toFileName(title);
+  const { paths, getPath } = createFilePaths(files);
   const markdown = pageToMarkdown(
     { ...page, title },
     {
@@ -55,12 +66,22 @@ export async function GET(
       },
       getTaskTitle: (linkedId) =>
         linkedTasks.find(({ id }) => id === linkedId)?.title,
+      getFile(fileId) {
+        const path = getPath(fileId);
+        return path && getRelativeLink("", path);
+      },
     },
   );
+  if (paths.size > 0) {
+    return toArchiveResponse(user.id, `${name}.zip`, {
+      texts: { [`${name}.md`]: markdown },
+      files: paths,
+    });
+  }
   return new Response(markdown, {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": toAttachment(`${toFileName(title)}.md`),
+      "Content-Disposition": toAttachment(`${name}.md`),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

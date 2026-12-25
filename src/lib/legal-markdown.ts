@@ -21,6 +21,6 @@ export function legalToMarkdown(kind: LegalKind, content: JSONContent): string {
   const none = () => undefined;
   return pageToMarkdown(
     { title: LEGAL_TEXTS[kind].title, icon: null, content },
-    { getTask: none, getPage: none, getTaskTitle: none },
+    { getTask: none, getPage: none, getTaskTitle: none, getFile: none },
   ).replace(/^# .*\n+/, "");
 }

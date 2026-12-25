@@ -133,7 +133,7 @@ describe("planImport", () => {
       projectId: null,
       parentId: null,
     };
-    const archive = createArchive({
+    const { texts } = createArchive({
       pages: [
         { ...page, id: "a", title: "Trip", icon: "luggage" },
         { ...page, id: "b", title: "Budget: 1/2", parentId: "a" },
@@ -144,10 +144,11 @@ describe("planImport", () => {
       shownTasks: new Map(),
       lists: [],
       columns: [],
+      files: [],
       birthDate: null,
       timeZone: "UTC",
     });
-    const { pages } = await plan({ ...archive, "tasks.md": "# Tasks" });
+    const { pages } = await plan({ ...texts, "tasks.md": "# Tasks" });
 
     expect(print(pages)).toBe("Trip(Budget: 1/2)");
     expect(pages[0].icon).toBe("luggage");
@@ -165,6 +166,69 @@ describe("planImport", () => {
         .content,
     ).toEqual([
       { type: "pageMention", attrs: { id: pages[0].id, title: "All" } },
+    ]);
+  });
+
+  it("finds the images and files of the pages", async () => {
+    const attachment = (name: string, size = 5) => ({
+      name,
+      size,
+      read: async () => new Blob(["Hello"]),
+    });
+    const attachments = new Map([
+      ["export/files/a.jpg", attachment("a.jpg")],
+      ["export/files/b 2.pdf", attachment("b 2.pdf", 50_000_000)],
+      ["export/files/unused.pdf", attachment("unused.pdf")],
+    ]);
+    const { pages, files: found } = await planImport(
+      files({
+        "export/pages/Trip/Plan.md":
+          '<img src="../../files/a.jpg" alt="A fjord" width="25%">\n\n[b.pdf](../../files/b%202.pdf)',
+        "export/pages/Trip.md":
+          "[The plan](Trip/Plan.md) [our image](../files/a.jpg)\n\n[c](../files/c.jpg)",
+        "export/pages/Long.md": `![](../files/a.jpg) ${"x".repeat(1_100_000)}`,
+      }).map((file) => ({ ...file, attachments })),
+    );
+
+    expect(
+      found.map(({ attachment, name, alt, isImage, width }) => ({
+        path: attachment.name,
+        name,
+        alt,
+        isImage,
+        width,
+      })),
+    ).toEqual([
+      {
+        path: "a.jpg",
+        name: "a.jpg",
+        alt: "",
+        isImage: false,
+        width: undefined,
+      },
+      {
+        path: "a.jpg",
+        name: "a.jpg",
+        alt: "A fjord",
+        isImage: true,
+        width: 25,
+      },
+      // As it was called before the export.
+      {
+        path: "b 2.pdf",
+        name: "b.pdf",
+        alt: "",
+        isImage: false,
+        width: undefined,
+      },
+    ]);
+    const plan = pages.find(({ title }) => title === "Plan")!;
+    expect(plan.content?.content).toEqual([
+      { type: "file", attrs: { id: found[1].id, name: "a.jpg", size: 5 } },
+      {
+        type: "file",
+        attrs: { id: found[2].id, name: "b.pdf", size: 10_000_000 },
+      },
     ]);
   });
 

@@ -1,9 +1,7 @@
-import { strToU8, zipSync } from "fflate";
-
 import { getExportedData } from "@/db/export";
 import { getPicture } from "@/db/picture";
+import { toArchiveResponse } from "@/lib/archive-response";
 import { createArchive } from "@/lib/markdown/archive";
-import { toAttachment } from "@/lib/markdown/paths";
 import { getToday } from "@/lib/request-date";
 import { getUser } from "@/lib/session";
 
@@ -18,17 +16,10 @@ export async function GET(): Promise<Response> {
     getPicture(user.id),
     getToday(),
   ]);
-  const files = Object.entries(createArchive({ ...data, timeZone }));
-  const archive = zipSync({
-    ...Object.fromEntries(files.map(([path, text]) => [path, strToU8(text)])),
-    ...(picture && { "picture.jpg": new Uint8Array(picture) }),
-  });
-  return new Response(archive, {
-    headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": toAttachment(`stratum-${today}.zip`),
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return toArchiveResponse(
+    user.id,
+    `stratum-${today}.zip`,
+    createArchive({ ...data, timeZone }),
+    picture ? [["picture.jpg", new Uint8Array(picture)]] : [],
+  );
 }

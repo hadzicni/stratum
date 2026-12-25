@@ -260,6 +260,10 @@ month shows the same strips with all of their days, and the year each day as a t
   browser says. Only those are shown (`/api/files/[id]`); everything else is only saved.
 - A file is in the document once the server has it. Until then, `UploadPlaces` shows where it will be.
   Send it with `uploadFile()`, and make its block with `toFileBlock()`.
+- An export has the files that a text uses in `files/` (`createFilePaths()`), and is sent while it is
+  written (`toArchiveResponse()`), since they can take 500 MB. An import leaves a placeholder where a
+  file belongs (`PlannedFile`), and only reads and sends those that a page links to
+  (`addPlannedFiles()`).
 - The note of a day is a page with `pages.day`. `openDayNote()` creates it only when it is
   opened, `buildPageTree()` leaves it out, and a small sheet (`DayNoteMark`) marks its day.
 - `src/lib/markdown` writes a page as Markdown and reads it again. A new block or mark needs

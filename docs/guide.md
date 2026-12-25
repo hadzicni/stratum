@@ -281,10 +281,13 @@ what is new. A tab that was open during the update offers to reload.
 
 ## Your data
 
-- **Download as Markdown** in the menu of a page saves it as a file.
+- **Download as Markdown** in the menu of a page saves it as a file, or as an archive if it has images
+  or files.
 - **Download everything** in the profile saves an archive with all pages in folders, the notes of
   projects in one of their own, the templates, the projects as JSON, and the tasks as Markdown and
-  JSON, with what they wait for, together with your picture and date of birth. In Markdown, the icon of
+  JSON, with what they wait for, together with your picture and date of birth. The images and files
+  of pages are in the folder `files`, and the pages link to them. In Markdown, the icon of
   a page is a value above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
-  apps. They can also be dropped into the profile.
+  apps. They can also be dropped into the profile. Images and files that the pages link to come
+  along if they are in the same folder or archive. If one cannot be added, its name stays in the page.

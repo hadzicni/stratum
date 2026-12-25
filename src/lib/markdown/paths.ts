@@ -1,3 +1,4 @@
+import type { StoredFile } from "@/lib/files";
 import { UNTITLED } from "@/lib/page-tree";
 
 const MAX_LENGTH = 80;
@@ -21,9 +22,9 @@ export function toFileName(title: string): string {
 /** Gives each name once per folder, also where upper case makes no difference. */
 export function createNames() {
   const taken = new Set<string>();
-  return (folder: string, name: string): string => {
+  return (folder: string, name: string, extension = ""): string => {
     for (let number = 1; ; number += 1) {
-      const path = `${folder}${number > 1 ? `${name} ${number}` : name}`;
+      const path = `${folder}${number > 1 ? `${name} ${number}` : name}${extension}`;
       if (!taken.has(path.toLowerCase())) {
         taken.add(path.toLowerCase());
         return path;
@@ -31,6 +32,36 @@ export function createNames() {
     }
   };
 }
+
+/** The folder of an export with the images and files of its pages. */
+export const FILES_FOLDER = "files/";
+
+/** Finds a place for each file, once a text asks for it. */
+export function createFilePaths(files: Pick<StoredFile, "id" | "name">[]) {
+  const names = new Map(files.map(({ id, name }) => [id, name]));
+  const getName = createNames();
+  /** The files that are used, by their ID. */
+  const paths = new Map<string, string>();
+  function getPath(id: string): string | undefined {
+    const name = names.get(id);
+    if (name !== undefined && !paths.has(id)) {
+      const [extension = ""] = /\.[\p{L}\d_-]{1,16}$/u.exec(name) ?? [];
+      const base = name.slice(0, name.length - extension.length);
+      paths.set(id, getName(FILES_FOLDER, toFileName(base), extension));
+    }
+    return paths.get(id);
+  }
+  return { paths, getPath };
+}
+
+/** Writes the path of a file in one way, whatever wrote it. */
+export const normalizePath = (path: string): string =>
+  path
+    .normalize("NFC")
+    .replaceAll("\0", "")
+    .split("/")
+    .filter((part) => part && part !== ".")
+    .join("/");
 
 /** The address of a file as a link in another one has it. */
 export function getRelativeLink(from: string, to: string): string {

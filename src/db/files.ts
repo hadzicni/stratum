@@ -63,17 +63,17 @@ export async function findFile(
   return file;
 }
 
-/** The same for several files. Those of others are left out. */
+/** The same for several files, or all of them. Those of others are left out. */
 export async function listFiles(
   userId: string,
-  ids: string[],
+  ids?: string[],
 ): Promise<StoredFile[]> {
-  return ids.length === 0
+  return ids?.length === 0
     ? []
     : getDb()
         .select(columns)
         .from(files)
-        .where(and(eq(files.userId, userId), inArray(files.id, ids)));
+        .where(and(eq(files.userId, userId), ids && inArray(files.id, ids)));
 }
 
 export async function readFile(

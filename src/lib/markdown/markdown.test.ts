@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parsePageContent } from "@/lib/editor/content";
 import { BUILT_IN_TEMPLATES } from "@/lib/templates";
 
-import { pageFromMarkdown } from "./from-markdown";
+import { pageFromMarkdown, type FileUse } from "./from-markdown";
 import {
   pageToMarkdown,
   tasksToMarkdown,
@@ -15,6 +15,7 @@ const nothing: MarkdownContext = {
   getTask: () => undefined,
   getPage: () => undefined,
   getTaskTitle: () => undefined,
+  getFile: () => undefined,
 };
 
 const PAGE_ID = "b0000000-0000-4000-8000-000000000001";
@@ -232,6 +233,154 @@ describe("a page as Markdown and back", () => {
     ).toEqual(content);
     // Without the other page, only the text of the link is left.
     expect(read(markdown)).toEqual([p("See Budget.")]);
+  });
+
+  describe("with images and files", () => {
+    const attached = "files/a (1).jpg";
+    /** Says what the text says about the file, as an import would. */
+    const getFile = (url: string, use: FileUse) =>
+      url.startsWith("files/")
+        ? node("file", [], {
+            id: PAGE_ID,
+            name: [decodeURIComponent(url), use.isImage, use.text, use.width]
+              .filter((value) => value !== undefined)
+              .join(" "),
+            size: 1,
+          })
+        : undefined;
+    const file = (name: string) =>
+      node("file", [], { id: PAGE_ID, name, size: 1 });
+    const readFiles = (markdown: string) => read(markdown, { getFile });
+    const image = (attrs: object) =>
+      node("image", [], {
+        id: PAGE_ID,
+        alt: "",
+        width: 100,
+        naturalWidth: 4,
+        naturalHeight: 3,
+        ...attrs,
+      });
+    const writeFiles = (...content: JSONContent[]) =>
+      write(doc(...content), { getFile: () => encodeURI(attached) });
+
+    it("writes the width of an image only if it is not as usual", () => {
+      expect(writeFiles(image({ alt: "A *fjord*" }))).toBe(
+        "![A \\*fjord\\*](files/a%20\\(1\\).jpg)\n",
+      );
+      expect(writeFiles(image({ alt: '"<b>"', width: 25 }))).toBe(
+        '<img src="files/a%20(1).jpg" alt="&quot;&lt;b&gt;&quot;" width="25%">\n',
+      );
+      const upright = { naturalHeight: 9 };
+      expect(writeFiles(image({ ...upright, width: 50 }))).toMatch(/^!\[]/);
+      expect(writeFiles(image(upright))).toContain('width="100%"');
+    });
+
+    it("reads again what it writes, wherever it is", () => {
+      const inside = [
+        image({ alt: '"A" > B' }),
+        image({ alt: "C", width: 25 }),
+      ];
+      const link = file("x.pdf");
+      const read = [
+        file(`${attached} true "A" > B`),
+        file(`${attached} true C 25`),
+      ];
+      const readLink = file(`${attached} false x.pdf`);
+      for (const [content, expected] of [
+        [
+          [...inside, link, link],
+          [...read, readLink, readLink],
+        ],
+        [
+          [node("callout", [link, ...inside], { icon: "warning" })],
+          [node("callout", [readLink, ...read], { icon: "warning" })],
+        ],
+        [
+          [node("callout", [p("Text"), ...inside], { icon: "warning" })],
+          [node("callout", [p("Text"), ...read], { icon: "warning" })],
+        ],
+        [
+          [node("toggle", [p("Title"), ...inside, link], { open: true })],
+          [node("toggle", [p("Title"), ...read, readLink], { open: true })],
+        ],
+        [
+          [node("bulletList", [node("listItem", [p("One"), link, ...inside])])],
+          [
+            node("bulletList", [
+              node("listItem", [p("One"), readLink, ...read]),
+            ]),
+          ],
+        ],
+      ]) {
+        expect(readFiles(writeFiles(...content))).toEqual(expected);
+      }
+    });
+
+    it("puts an image between the text around it, and a file below it", () => {
+      expect(
+        readFiles(
+          "First  \n![One](files/1.png)\nthen [the **plan**](files/p.pdf) and\n![Two][two]\n\n[two]: files/2.png",
+        ),
+      ).toEqual([
+        p("First"),
+        file("files/1.png true One"),
+        p("then the ", t("plan", "bold"), " and"),
+        file("files/p.pdf false the plan"),
+        file("files/2.png true Two"),
+      ]);
+    });
+
+    it("keeps those of headings, tables and titles of toggles", () => {
+      expect(
+        readFiles("## Plan ![](files/1.png)\n\n| ![](files/2.png) |\n| - |"),
+      ).toEqual([
+        node("heading", [t("Plan ")], { level: 1 }),
+        file("files/1.png true "),
+        node("table", [node("tableRow", [cell("tableHeader", p())])]),
+        file("files/2.png true "),
+      ]);
+      expect(
+        readFiles(
+          '<details>\n<summary><a href="files/a.txt">A</a></summary>\n\nB\n\n</details>',
+        ),
+      ).toEqual([
+        node("toggle", [p("A"), file("files/a.txt false A"), p("B")], {
+          open: false,
+        }),
+      ]);
+    });
+
+    it("reads images from HTML, but not from a comment", () => {
+      expect(
+        readFiles(
+          '<p align="center">\n<img width="75%" src=\'files/1.png\' alt="A &amp; B">\nBelow\n</p>\n\n<!-- <img src="files/2.png"> -->\n\nSee <img src="files/3.png" width="300"> there',
+        ),
+      ).toEqual([
+        file("files/1.png true A & B 75"),
+        p("Below"),
+        p("See"),
+        file("files/3.png true "),
+        p("there"),
+      ]);
+    });
+
+    it("leaves the images of other sites there", () => {
+      const link = {
+        type: "link",
+        attrs: { href: "https://example.com/a.png" },
+      };
+      expect(
+        readFiles(
+          'See ![A](https://example.com/a.png)\n\n<img src="https://example.com/a.png">',
+        ),
+      ).toEqual([p("See ", t("A", link)), p(t("Image", link))]);
+    });
+
+    it("keeps the words of what was deleted", () => {
+      expect(
+        write(doc(image({ alt: "A fjord" }), image({}), file("x.pdf"))),
+      ).toBe("A fjord\n\nx.pdf\n");
+    });
   });
 
   it("reads what the templates write", () => {

@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 
+import { getDefaultWidth } from "@/lib/editor/file-blocks";
 import {
   FILE_NAME_HEADER,
   formatSize,
@@ -65,23 +66,29 @@ const addedImages = new Map<string, string>();
 
 export const getAddedImage = (id: string) => addedImages.get(id);
 
-/** Makes the block that shows a stored file: an image if the browser can show it. */
+/**
+ * Makes the block that shows a stored file: an image if the browser can show it. Unless it
+ * is shown right away, the browser does not have to remember it.
+ */
 export async function toFileBlock(
   { id, name, size, type }: StoredFile,
   file: Blob,
-  asFile = false,
+  { asFile = false, isShown = true } = {},
 ): Promise<JSONContent> {
   if (type && !asFile) {
     try {
       const { src, naturalWidth, naturalHeight } = await readImage(file);
-      addedImages.set(id, src);
+      if (isShown) {
+        addedImages.set(id, src);
+      } else {
+        URL.revokeObjectURL(src);
+      }
       return {
         type: "image",
         attrs: {
           id,
           alt: "",
-          // One from a phone held upright would not fit on the screen otherwise.
-          width: naturalHeight > naturalWidth ? 50 : 100,
+          width: getDefaultWidth(naturalWidth, naturalHeight),
           naturalWidth,
           naturalHeight,
         },

@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/core";
 import type {
   Definition,
   Html,
+  Image,
   Link,
   ListItem,
   Nodes,
@@ -16,6 +17,7 @@ import { gfm } from "micromark-extension-gfm";
 
 import { schema } from "@/lib/editor/content";
 import { HEADING_LEVELS } from "@/lib/editor/extensions";
+import { isImageWidth } from "@/lib/editor/file-blocks";
 import { isSafeLink } from "@/lib/editor/links";
 import { fromAlert } from "@/lib/markdown/alerts";
 import { findPageIcon } from "@/lib/page-icons";
@@ -28,15 +30,28 @@ export type ImportedPage = {
   content: JSONContent | null;
 };
 
+/** How a text shows a file. */
+export type FileUse = {
+  /** The description of an image, or what the link to a file says. */
+  text: string;
+  isImage: boolean;
+  /** Undefined if the text says nothing about it. */
+  width?: number;
+};
+
 type Context = {
   /** The ID of the page that a relative link leads to, if it is imported as well. */
   getPageId?: (url: string) => string | undefined;
+  /** The block of the file that a relative link leads to, if it is imported as well. */
+  getFile?: (url: string, use: FileUse) => JSONContent | undefined;
 };
 
 type State = Context & {
   definitions: ReadonlyMap<string, Definition>;
   /** What to take off the level of each heading. */
   above: number;
+  /** Takes the images and files that are in a text, which can only be below it. */
+  files: JSONContent[];
 };
 
 /** Reads a page from Markdown. Its title is the first heading, or the given name. */
@@ -60,6 +75,7 @@ export function pageFromMarkdown(
       ),
     ),
     above: hasTitle ? 1 : 0,
+    files: [],
   });
   return {
     title: truncate(normalizeTitle(hasTitle ? getPlainText(first) : name)),
@@ -120,11 +136,13 @@ function toBlocks(source: RootContent[], state: State): JSONContent[] {
     const last = nodes[end.index] as Html | undefined;
     const [start, attributes = "", summary = ""] = details;
     const { value } = node as { value: string };
+    const files: JSONContent[] = [];
     blocks.push({
       type: "toggle",
       attrs: { open: /\bopen\b/i.test(attributes) },
       content: [
-        toSummary(summary, state),
+        toSummary(summary, { ...state, files }),
+        ...files,
         // A piece of HTML also has the text right next to the tags.
         ...toBlocks(
           end.index === index
@@ -282,29 +300,119 @@ const joinLines = (value: string) =>
 const decodeEntities = (value: string) =>
   value.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name]);
 
+const withoutComments = (value: string) =>
+  value.replace(/<!--[^]*?(?:-->|$)/g, "");
+
 const stripTags = (value: string) =>
-  decodeEntities(
-    value.replace(/<!--[^]*?(?:-->|$)/g, "").replace(/<\/?[a-z][^<>]*>/gi, " "),
-  );
+  decodeEntities(withoutComments(value).replace(/<\/?[a-z][^<>]*>/gi, " "));
 
 const stripHtml = (value: string) =>
   stripTags(value).replace(/\s+/g, " ").trim();
 
-function toBlock(node: RootContent, state: State): JSONContent[] {
-  const inline = (children: PhrasingContent[]) => toInline(children, state);
-  switch (node.type) {
-    case "paragraph": {
-      const content = inline(node.children);
-      return content.length > 0 ? [paragraph(content)] : [];
+const IMAGE_TAG = /(<img\b[^<>]*>)/i;
+
+/** Reads an image from HTML, where it can have a width. */
+function readImageTag(tag: string): (Image & { width?: number }) | null {
+  const get = (name: string) =>
+    decodeEntities(
+      new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i")
+        .exec(tag)
+        ?.slice(1)
+        .find((value) => value !== undefined) ?? "",
+    );
+  const url = get("src");
+  const width = Number(/^(\d{2,3})%$/.exec(get("width"))?.[1]);
+  return IMAGE_TAG.test(tag) && url
+    ? {
+        type: "image",
+        url,
+        alt: get("alt"),
+        ...(isImageWidth(width) && { width }),
+      }
+    : null;
+}
+
+const isBlank = (node: PhrasingContent) =>
+  node.type === "break" || (node.type === "text" && !node.value.trim());
+
+const isLink = ({ type }: PhrasingContent) =>
+  type === "link" || type === "linkReference";
+
+const isImage = (node: PhrasingContent) =>
+  node.type === "image" ||
+  node.type === "imageReference" ||
+  (node.type === "html" && IMAGE_TAG.test(node.value));
+
+/**
+ * Makes blocks of a line of text. An image divides it, and a file that it links to comes
+ * below it. A link to a file that has the line for itself is only the file.
+ */
+function toLines(children: PhrasingContent[], state: State): JSONContent[] {
+  const blocks: JSONContent[] = [];
+  let line: PhrasingContent[] = [];
+  let below: JSONContent[] = [];
+  let hasText = false;
+  let hasFiles = false;
+
+  function endLine() {
+    if (hasText) {
+      // What is a block by now is only its text in here.
+      const content = trimBreaks(
+        tidySpaces(toInline(line, { ...state, getFile: undefined })),
+      );
+      blocks.push(...(content.length > 0 ? [paragraph(content)] : []));
     }
+    blocks.push(...below);
+    line = [];
+    below = [];
+    hasText = false;
+  }
+
+  for (const node of children) {
+    const files: JSONContent[] = [];
+    if (state.getFile) {
+      toInline([node], { ...state, files });
+    }
+    hasFiles ||= files.length > 0;
+    if (isImage(node) && files.length > 0) {
+      endLine();
+      blocks.push(...files);
+    } else {
+      line.push(node);
+      below.push(...files);
+      hasText ||= !isBlank(node) && !(isLink(node) && files.length > 0);
+    }
+  }
+  if (hasFiles) {
+    endLine();
+    return blocks;
+  }
+  const content = toInline(children, state);
+  return content.length > 0 ? [paragraph(content)] : [];
+}
+
+function trimBreaks(content: JSONContent[]): JSONContent[] {
+  const isText = ({ type }: JSONContent) => type !== "hardBreak";
+  const start = content.findIndex(isText);
+  return start < 0
+    ? []
+    : content.slice(start, content.findLastIndex(isText) + 1);
+}
+
+function toBlock(node: RootContent, state: State): JSONContent[] {
+  switch (node.type) {
+    case "paragraph":
+      return toLines(node.children, state);
     case "heading": {
-      const content = inline(node.children);
+      const files: JSONContent[] = [];
+      const content = toInline(node.children, { ...state, files });
       return [
         {
           type: "heading",
           attrs: { level: toLevel(node.depth - state.above) },
           ...(content.length > 0 && { content }),
         },
+        ...files,
       ];
     }
     case "list": {
@@ -347,12 +455,22 @@ function toBlock(node: RootContent, state: State): JSONContent[] {
     }
     case "thematicBreak":
       return [{ type: "horizontalRule" }];
-    case "table":
-      return [toTable(node, state)];
-    case "html": {
-      const value = stripHtml(node.value);
-      return value ? [paragraph([{ type: "text", text: value }])] : [];
+    case "table": {
+      const files: JSONContent[] = [];
+      return [toTable(node, { ...state, files }), ...files];
     }
+    case "html":
+      return withoutComments(node.value)
+        .split(IMAGE_TAG)
+        .flatMap((part) => {
+          const image = readImageTag(part);
+          const value = image ? "" : stripHtml(part);
+          return image
+            ? toLines([image], state)
+            : value
+              ? [paragraph([{ type: "text", text: value }])]
+              : [];
+        });
     case "footnoteDefinition": {
       const [first, ...rest] = node.children;
       const label = { type: "text", value: `[${node.identifier}] ` } as const;
@@ -435,6 +553,8 @@ const MARKS: Record<string, string> = {
   delete: "strike",
 };
 
+type ImageLike = Pick<Image, "url" | "alt"> & { width?: number };
+
 function toInline(children: PhrasingContent[], state: State): JSONContent[] {
   const result: JSONContent[] = [];
 
@@ -461,12 +581,28 @@ function toInline(children: PhrasingContent[], state: State): JSONContent[] {
       const title = truncate(children.map(getPlainText).join(""));
       result.push({ type: "pageMention", attrs: { id, title } });
     } else {
+      const text = children.map(getPlainText).join("");
+      const file = state.getFile?.(url, { text, isImage: false });
+      if (file) {
+        state.files.push(file);
+      }
       visit(
         children,
         isSafeLink(url)
           ? [...marks, { type: "link", attrs: { href: url } }]
           : marks,
       );
+    }
+  }
+
+  function addImage({ url, alt, width }: ImageLike, marks: Mark[]) {
+    const use = { text: alt ?? "", isImage: true, width };
+    const file = state.getFile?.(url, use);
+    if (file) {
+      state.files.push(file);
+    } else {
+      // Those of other sites stay there, so what is left is a link to them.
+      addLink(url, [{ type: "text", value: alt || "Image" }], marks);
     }
   }
 
@@ -488,11 +624,15 @@ function toInline(children: PhrasingContent[], state: State): JSONContent[] {
         case "break":
           result.push({ type: "hardBreak" });
           break;
-        case "html":
-          if (/^<br\s*\/?>$/i.test(node.value)) {
+        case "html": {
+          const image = readImageTag(node.value);
+          if (image) {
+            addImage(image, marks);
+          } else if (/^<br\s*\/?>$/i.test(node.value)) {
             result.push({ type: "hardBreak" });
           }
           break;
+        }
         case "strong":
         case "emphasis":
         case "delete":
@@ -510,18 +650,15 @@ function toInline(children: PhrasingContent[], state: State): JSONContent[] {
           }
           break;
         }
-        // There are no images, so what is left is a link to them.
         case "image":
-          addLink(
-            node.url,
-            [{ type: "text", value: node.alt || "Image" }],
-            marks,
-          );
+          addImage(node, marks);
           break;
         case "imageReference":
-          addLink(
-            state.definitions.get(node.identifier)?.url ?? "",
-            [{ type: "text", value: node.alt || "Image" }],
+          addImage(
+            {
+              url: state.definitions.get(node.identifier)?.url ?? "",
+              alt: node.alt,
+            },
             marks,
           );
           break;
