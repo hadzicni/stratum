@@ -319,3 +319,29 @@ test("folds the projects in the sidebar", async ({ page }) => {
   await expand.press("Enter");
   await expect(project).toBeVisible();
 });
+
+test("folds the completed projects", async ({ page }) => {
+  await createProject(page, "Move house");
+  await page
+    .getByRole("button", { name: 'Actions for the project "Move house"' })
+    .click();
+  await page.getByRole("menuitem", { name: "Complete" }).click();
+  await expect(
+    page.getByRole("main").getByText("Completed", { exact: true }),
+  ).toBeVisible();
+  await page.goto("/projects");
+  const project = page.getByRole("main").getByRole("link", {
+    name: /^Move house/,
+  });
+  const fold = page.getByRole("button", { name: "Completed 1" });
+  await expect(project).toBeVisible();
+  await insist(
+    () => fold.click({ timeout: 1000 }),
+    () => expect(project).toBeHidden({ timeout: 2000 }),
+  );
+  await page.reload();
+  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await expect(project).toBeHidden();
+  await fold.press("Enter");
+  await expect(project).toBeVisible();
+});
