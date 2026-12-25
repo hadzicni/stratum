@@ -1,6 +1,7 @@
 import { and, eq, inArray, max, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { findDayNotes } from "@/db/day-notes";
 import { deleteList } from "@/db/lists";
 import { changeTree, getNextPosition, trashPage } from "@/db/pages";
 import {
@@ -28,7 +29,8 @@ const inParts = <T>(rows: T[]) =>
 
 /**
  * Adds what is in an import after what the user has. A list or status with the name of
- * another one is that. Returns the lists and statuses that are new.
+ * another one is that, and a day that has a note keeps it. Returns the lists and statuses
+ * that are new.
  */
 export async function importData(
   userId: string,
@@ -37,10 +39,14 @@ export async function importData(
   // It also locks the order of the lists and statuses.
   const added = await changeTree(userId, async (tx) => {
     const next = await getNextPosition(tx, userId, null);
+    const days = data.pages.flatMap(({ day }) => day ?? []);
+    const dayNotes = await findDayNotes(tx, userId, days);
     for (const part of inParts(data.pages)) {
       await tx.insert(pages).values(
         part.map(({ text, position, ...page }) => ({
           ...page,
+          // The other one is an ordinary page then.
+          day: dayNotes.has(page.day) ? null : page.day,
           userId,
           position: page.parentId ? position : next + position,
           contentText: text,

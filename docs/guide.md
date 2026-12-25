@@ -295,7 +295,8 @@ what is new. A tab that was open during the update offers to reload.
   columns of the board, and the tasks with everything that belongs to them. A task written in a page
   is there again. Everything is added to what is there, so importing twice makes two of each. Only
   a list or column with the same name is used again, and a column that does not fit anymore leaves its
-  tasks in the first one. Notes of a day become ordinary pages. The templates, favorites, your
-  picture and the date of birth are not read, and a link to a task in a text becomes only text.
+  tasks in the first one. The note of a day is at that day again, or an ordinary page if
+  the day already has one. The templates, favorites, your picture and the date of birth are not
+  read, and a link to a task in a text becomes only text.
 - **Undo** after an import moves its pages and tasks to the trash, and removes its projects, new lists
   and new columns.

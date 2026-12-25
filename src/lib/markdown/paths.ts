@@ -33,6 +33,9 @@ export function createNames() {
   };
 }
 
+/** The folder of an export with the notes of days, among those of its pages. */
+export const DAYS = "Days";
+
 /** The folder of an export with the images and files of its pages. */
 export const FILES_FOLDER = "files/";
 

@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 
+import { parseDueDate } from "@/lib/due-date";
 import { MAX_CONTENT_LENGTH, parsePageContent } from "@/lib/editor/content";
 import { toAlt } from "@/lib/editor/file-blocks";
 import { MAX_FILE_BYTES, toStoredName } from "@/lib/files";
@@ -10,7 +11,7 @@ import {
   type Attachment,
   type ImportFile,
 } from "@/lib/markdown/import-limits";
-import { normalizePath, resolveLink } from "@/lib/markdown/paths";
+import { DAYS, normalizePath, resolveLink } from "@/lib/markdown/paths";
 
 /** A page as it is sent. The order among those with the same parent is theirs. */
 export type PlannedPage = {
@@ -20,6 +21,8 @@ export type PlannedPage = {
   title: string;
   icon: string | null;
   content: JSONContent | null;
+  /** The date that the page is the note of. Most have none. */
+  day?: string;
 };
 
 /** An image or file that a page has. Until it is sent, a block with this ID is there. */
@@ -116,6 +119,14 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
       ),
     );
     const pagesById = new Map(pages.map((page) => [page.id, page]));
+    for (const [path, id] of ids) {
+      const page = pagesById.get(id);
+      const day = getNotedDay(path.slice(root.length));
+      // Another archive may have one of the same day, which stays a page.
+      if (page && day && pages.every((other) => other.day !== day)) {
+        Object.assign(page, { day, parentId: null });
+      }
+    }
     const found = await planData(pages, {
       read: (name) => attachments.get(root + name),
       getPage: (path) =>
@@ -125,7 +136,7 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
       (data[name] as unknown[]).push(...found[name]);
     }
   }
-  // The folder with the notes of the projects is empty now.
+  // The folders with the notes of days and projects are empty now.
   const parents = new Set(pages.map(({ parentId }) => parentId));
   return {
     ...data,
@@ -133,6 +144,14 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
     files,
     failed,
   };
+}
+
+/** The date that a file of an export is the note of, or null. */
+function getNotedDay(path: string): string | null {
+  const folder = `pages/${DAYS}/`;
+  return path.startsWith(folder)
+    ? parseDueDate(path.slice(folder.length).replace(PAGE_FILE, ""))
+    : null;
 }
 
 const keys = <T extends object>(value: T) => Object.keys(value) as (keyof T)[];

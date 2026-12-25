@@ -1,4 +1,4 @@
-import { and, between, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, between, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { changeTree, getNextPosition } from "@/db/pages";
@@ -35,27 +35,39 @@ export async function listDayNotes(
     );
 }
 
+type Tx = Parameters<Parameters<typeof changeTree>[1]>[0];
+
 /**
- * Returns the page of a day, and creates it if there is none. One in the trash
- * stops being the page of that day, so that both can exist.
+ * Finds the pages of days, by their day. One in the trash stops being the page of its
+ * day, so that a new one can exist next to it.
  */
+export async function findDayNotes(
+  tx: Tx,
+  userId: string,
+  days: string[],
+): Promise<Map<string | null, string>> {
+  const ofDays = and(eq(pages.userId, userId), inArray(pages.day, days));
+  await tx
+    .update(pages)
+    .set({ day: null })
+    .where(and(ofDays, isNotNull(pages.deletedAt)));
+  const notes = await tx
+    .select({ id: pages.id, day: pages.day })
+    .from(pages)
+    .where(ofDays);
+  return new Map(notes.map(({ id, day }) => [day, id]));
+}
+
+/** Returns the page of a day, and creates it if there is none. */
 export async function openDayNote(
   userId: string,
   day: string,
 ): Promise<{ id: string; created: boolean }> {
   return changeTree(userId, async (tx) => {
-    const ofDay = and(eq(pages.userId, userId), eq(pages.day, day));
-    const [note] = await tx
-      .select({ id: pages.id })
-      .from(pages)
-      .where(and(ofDay, isNull(pages.deletedAt)));
-    if (note) {
-      return { id: note.id, created: false };
+    const known = (await findDayNotes(tx, userId, [day])).get(day);
+    if (known) {
+      return { id: known, created: false };
     }
-    await tx
-      .update(pages)
-      .set({ day: null })
-      .where(and(ofDay, isNotNull(pages.deletedAt)));
     const [{ id }] = await tx
       .insert(pages)
       .values({
