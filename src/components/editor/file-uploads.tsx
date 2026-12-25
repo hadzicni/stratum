@@ -59,7 +59,7 @@ export function FileUploads({
     for (const { id, file } of uploads) {
       try {
         const stored = await uploadFile(file.name, file);
-        onUploaded(id, await toFileBlock(stored, file, asFile), editor);
+        onUploaded(id, await toFileBlock(stored, file, { asFile }), editor);
       } catch (error) {
         if (!(error instanceof UploadError)) {
           console.error(error);

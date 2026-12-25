@@ -18,6 +18,12 @@ const getIds = (type: string) => (content: JSONContent | null) => {
 /** The IDs of the task blocks, which are not those of the tasks. */
 export const getTaskIds = getIds("task");
 
+/** The IDs of the images and files. */
+export const getFileIds = (content: JSONContent | null) => [
+  ...getIds("image")(content),
+  ...getIds("file")(content),
+];
+
 /** The IDs of the tasks that a page links to. */
 export const getLinkedTaskIds = getIds("taskMention");
 

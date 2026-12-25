@@ -2,7 +2,13 @@ import type { ProjectSummary } from "@/db/projects";
 import type { Dependencies } from "@/db/dependencies";
 import type { Page, Task } from "@/db/schema";
 import { getColumn, type Column } from "@/lib/board";
-import { createNames, getRelativeLink, toFileName } from "@/lib/markdown/paths";
+import type { StoredFile } from "@/lib/files";
+import {
+  createFilePaths,
+  createNames,
+  getRelativeLink,
+  toFileName,
+} from "@/lib/markdown/paths";
 import {
   pageToMarkdown,
   tasksToMarkdown,
@@ -35,8 +41,17 @@ export type ExportedData = {
   projects: ProjectSummary[];
   columns: Column[];
   templates: Pick<Template, "title" | "icon" | "content">[];
+  /** All images and files, also those that nothing uses. */
+  files: Pick<StoredFile, "id" | "name">[];
   birthDate: string | null;
   timeZone: string;
+};
+
+export type Archive = {
+  /** The texts by their path. */
+  texts: Record<string, string>;
+  /** The paths of the images and files in them, by the ID. */
+  files: ReadonlyMap<string, string>;
 };
 
 const DAYS = "Days";
@@ -96,7 +111,7 @@ function getPaths(pages: ExportedPage[]): Map<string, string> {
   return paths;
 }
 
-/** Everything a user has written, as the text of files by their path. */
+/** Everything a user has written, as files. */
 export function createArchive({
   pages,
   tasks,
@@ -105,10 +120,12 @@ export function createArchive({
   projects,
   columns,
   templates,
+  files,
   birthDate,
   timeZone,
-}: ExportedData): Record<string, string> {
-  const files: Record<string, string> = {};
+}: ExportedData): Archive {
+  const texts: Record<string, string> = {};
+  const filePaths = createFilePaths(files);
   const paths = getPaths(pages);
   const pagesById = new Map(pages.map((page) => [page.id, page]));
   const listNames = new Map(lists.map(({ id, name }) => [id, name]));
@@ -139,15 +156,19 @@ export function createArchive({
         : undefined;
     },
     getTaskTitle: (id) => taskTitles.get(id),
+    getFile(id) {
+      const path = filePaths.getPath(id);
+      return path && getRelativeLink(from, path);
+    },
   });
 
   for (const page of pages) {
     const path = getPath(page.id);
     if (path && page.isFolder) {
       // An archive also takes a folder with nothing in it.
-      files[path] = "";
+      texts[path] = "";
     } else if (path) {
-      files[path] = pageToMarkdown(
+      texts[path] = pageToMarkdown(
         { ...page, title: getPageTitle(page) },
         getContext(path),
       );
@@ -157,19 +178,19 @@ export function createArchive({
   const getName = createNames();
   for (const template of templates) {
     const path = `${getName("templates/", toFileName(template.title))}.md`;
-    files[path] = pageToMarkdown(
+    texts[path] = pageToMarkdown(
       { ...template, title: getPageTitle(template) },
       getContext(path),
     );
   }
 
   if (birthDate) {
-    files["profile.json"] =
+    texts["profile.json"] =
       `${JSON.stringify({ dateOfBirth: birthDate }, null, 2)}\n`;
   }
 
   if (lists.length > 0) {
-    files["lists.json"] = `${JSON.stringify(
+    texts["lists.json"] = `${JSON.stringify(
       lists.map(({ name, icon }) => ({ name, icon })),
       null,
       2,
@@ -177,7 +198,7 @@ export function createArchive({
   }
 
   if (projects.length > 0) {
-    files["projects.json"] = `${JSON.stringify(
+    texts["projects.json"] = `${JSON.stringify(
       projects.map((project) => ({
         name: project.name,
         icon: project.icon,
@@ -193,7 +214,7 @@ export function createArchive({
   }
 
   if (tasks.length > 0) {
-    files["tasks.md"] = tasksToMarkdown(
+    texts["tasks.md"] = tasksToMarkdown(
       "Tasks",
       columns.map(({ id, title }) => ({
         title,
@@ -210,7 +231,7 @@ export function createArchive({
           }),
       })),
     );
-    files["tasks.json"] = `${JSON.stringify(
+    texts["tasks.json"] = `${JSON.stringify(
       tasks.map((task) => ({
         title: task.title,
         status: columnTitles.get(getColumn(task)),
@@ -232,5 +253,5 @@ export function createArchive({
       2,
     )}\n`;
   }
-  return files;
+  return { texts, files: filePaths.paths };
 }

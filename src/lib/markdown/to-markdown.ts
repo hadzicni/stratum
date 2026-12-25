@@ -10,6 +10,7 @@ import type {
 import { gfmToMarkdown } from "mdast-util-gfm";
 import { toMarkdown as writeMarkdown } from "mdast-util-to-markdown";
 
+import { getDefaultWidth } from "@/lib/editor/file-blocks";
 import { toAlert } from "@/lib/markdown/alerts";
 import type { Step } from "@/lib/task-input";
 
@@ -30,6 +31,8 @@ export type MarkdownContext = {
   getPage: (id: string) => { title: string; url?: string } | undefined;
   /** The current title of a task that a text links to. */
   getTaskTitle: (id: string) => string | undefined;
+  /** The address of an image or file. Undefined if it was deleted. */
+  getFile: (id: string) => string | undefined;
 };
 
 /** Writes a page as Markdown, with its icon above it and its title as the first heading. */
@@ -201,7 +204,10 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
     case "blockquote":
       return [{ type: "blockquote", children: inside() }];
     case "callout": {
-      const [first, ...rest] = inside();
+      // Only a text can be next to the word that makes it a callout.
+      const [first] =
+        content[0]?.type === "paragraph" ? toBlock(content[0], context) : [];
+      const rest = toBlocks(first ? content.slice(1) : content, context);
       const name = toAlert(attrs.icon);
       // Not a text, which would escape the bracket.
       const icon: PhrasingContent = {
@@ -214,10 +220,7 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
           children:
             first?.type === "paragraph"
               ? [{ ...first, children: [icon, ...first.children] }, ...rest]
-              : [
-                  { type: "paragraph", children: [icon] },
-                  ...(first ? [first, ...rest] : []),
-                ],
+              : [{ type: "paragraph", children: [icon] }, ...rest],
         },
       ];
     }
@@ -242,6 +245,38 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
           value: content.map(({ text = "" }) => text).join(""),
         },
       ];
+    case "image": {
+      const url = context.getFile(attrs.id);
+      if (!url) {
+        return attrs.alt
+          ? [{ type: "paragraph", children: [text(attrs.alt)] }]
+          : [];
+      }
+      return attrs.width ===
+        getDefaultWidth(attrs.naturalWidth, attrs.naturalHeight)
+        ? [
+            {
+              type: "paragraph",
+              children: [{ type: "image", url, alt: attrs.alt }],
+            },
+          ]
+        : // Markdown has no width.
+          [
+            html(
+              `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(attrs.alt)}" width="${attrs.width}%">`,
+            ),
+          ];
+    }
+    case "file": {
+      const url = context.getFile(attrs.id);
+      const name = text(attrs.name);
+      return [
+        {
+          type: "paragraph",
+          children: [url ? { type: "link", url, children: [name] } : name],
+        },
+      ];
+    }
     case "horizontalRule":
       return [{ type: "thematicBreak" }];
     case "table":
@@ -417,8 +452,7 @@ const toHtml = (nodes: PhrasingContent[]): string =>
         case "inlineCode":
           return `<code>${escapeHtml(node.value)}</code>`;
         case "link": {
-          const url = escapeHtml(node.url).replaceAll('"', "&quot;");
-          return `<a href="${url}">${toHtml(node.children)}</a>`;
+          return `<a href="${escapeAttribute(node.url)}">${toHtml(node.children)}</a>`;
         }
         case "strong":
         case "emphasis":
@@ -434,3 +468,6 @@ const toHtml = (nodes: PhrasingContent[]): string =>
 
 const escapeHtml = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+
+const escapeAttribute = (value: string) =>
+  escapeHtml(value).replaceAll(">", "&gt;").replaceAll('"', "&quot;");

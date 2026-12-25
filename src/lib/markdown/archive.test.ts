@@ -60,13 +60,14 @@ const empty = {
   projects: [],
   columns: getColumns([{ id: "w", title: "Waiting" }]),
   templates: [],
+  files: [],
   birthDate: null,
   timeZone: "Europe/Zurich",
 };
 
 describe("createArchive", () => {
   it("has the pages in folders, also those with the same title", () => {
-    const files = createArchive({
+    const { texts: files } = createArchive({
       ...empty,
       pages: [
         page("a", "Trip", { icon: "luggage" }),
@@ -87,7 +88,7 @@ describe("createArchive", () => {
   });
 
   it("has folders without a file of their own", () => {
-    const files = createArchive({
+    const { texts: files } = createArchive({
       ...empty,
       pages: [
         page("f", "Work", { isFolder: true }),
@@ -106,7 +107,7 @@ describe("createArchive", () => {
   });
 
   it("has the projects, with their notes in a folder", () => {
-    const files = createArchive({
+    const { texts: files } = createArchive({
       ...empty,
       pages: [
         page("p", "Move house", { projectId: "m", content: mention("a") }),
@@ -159,7 +160,7 @@ describe("createArchive", () => {
       { id: "b", title: "Order boxes", done: false },
       { id: "c", title: "Sign", done: true },
     ];
-    const files = createArchive({
+    const { texts: files } = createArchive({
       ...empty,
       tasks: [
         task({ title: "Pack", waitsFor }),
@@ -178,7 +179,7 @@ describe("createArchive", () => {
   });
 
   it("only has the title of a page that is not in it", () => {
-    const files = createArchive({
+    const { texts: files } = createArchive({
       ...empty,
       pages: [page("a", "A", { content: mention("trashed") })],
       templates: [{ title: "Week", icon: null, content: mention("a") }],
@@ -188,18 +189,81 @@ describe("createArchive", () => {
     expect(files["templates/Week.md"]).toBe("# Week\n\n[A](../pages/A.md)\n");
   });
 
+  it("has the images and files that a text uses", () => {
+    const file = (id: string, name: string) => ({
+      type: "file",
+      attrs: { id, name, size: 5 },
+    });
+    const image = {
+      type: "image",
+      attrs: {
+        id: "i",
+        alt: "A fjord",
+        width: 100,
+        naturalWidth: 4,
+        naturalHeight: 3,
+      },
+    };
+    const { texts, files } = createArchive({
+      ...empty,
+      pages: [
+        page("a", "Trip", {
+          content: {
+            type: "doc",
+            content: [file("one", "plan.md"), file("two", "Plan.md")],
+          },
+        }),
+        page("b", "Inside", {
+          parentId: "a",
+          content: { type: "doc", content: [image, file("one", "plan.md")] },
+        }),
+      ],
+      templates: [
+        {
+          title: "Start",
+          icon: null,
+          content: { type: "doc", content: [file("gone", "gone.txt")] },
+        },
+      ],
+      files: [
+        { id: "unused", name: "unused.pdf" },
+        { id: "one", name: "plan.md" },
+        { id: "two", name: "Plan.md" },
+        { id: "i", name: "a: fjord?.jpg" },
+      ],
+    });
+
+    expect(files).toEqual(
+      new Map([
+        ["one", "files/plan.md"],
+        ["two", "files/Plan 2.md"],
+        ["i", "files/a fjord.jpg"],
+      ]),
+    );
+    expect(texts).toEqual({
+      "pages/Trip.md":
+        "# Trip\n\n[plan.md](../files/plan.md)\n\n[Plan.md](../files/Plan%202.md)\n",
+      "pages/Trip/Inside.md":
+        "# Inside\n\n![A fjord](../../files/a%20fjord.jpg)\n\n[plan.md](../../files/plan.md)\n",
+      "templates/Start.md": "# Start\n\ngone.txt\n",
+    });
+  });
+
   it("has the date of birth, if there is one", () => {
-    const files = createArchive({ ...empty, birthDate: "1990-05-17" });
+    const { texts: files } = createArchive({
+      ...empty,
+      birthDate: "1990-05-17",
+    });
 
     expect(Object.keys(files)).toEqual(["profile.json"]);
     expect(JSON.parse(files["profile.json"])).toEqual({
       dateOfBirth: "1990-05-17",
     });
-    expect(createArchive(empty)).toEqual({});
+    expect(createArchive(empty).texts).toEqual({});
   });
 
   it("has all tasks as text and as data", () => {
-    const files = createArchive({
+    const { texts: files } = createArchive({
       ...empty,
       pages: [page("a", "Trip")],
       lists: [{ id: "l", name: "Home", icon: "home" }],

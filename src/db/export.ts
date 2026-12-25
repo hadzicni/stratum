@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { getBirthDate } from "@/db/account";
+import { listFiles } from "@/db/files";
 import { listLists } from "@/db/lists";
 import { selectShown } from "@/db/page-tasks";
 import { listProjects } from "@/db/projects";
@@ -25,6 +26,7 @@ export async function getExportedData(
     projects,
     columns,
     templates,
+    files,
     birthDate,
   ] = await Promise.all([
     getDb()
@@ -47,6 +49,7 @@ export async function getExportedData(
     listProjects(userId),
     listColumns(userId),
     listTemplates(userId),
+    listFiles(userId),
     getBirthDate(userId),
   ]);
   return {
@@ -57,6 +60,7 @@ export async function getExportedData(
     projects,
     columns,
     templates,
+    files,
     birthDate,
   };
 }

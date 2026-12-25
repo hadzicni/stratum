@@ -22,7 +22,7 @@ export function UserData({
   /** What the images and files in pages take. */
   usedBytes: number;
 }) {
-  const { importFiles, chooseFiles, importing } = useImport();
+  const { importFiles, chooseFiles, importing, progress } = useImport();
   const holdsFiles = useFileDrop({
     onDrop: ({ dataTransfer }) => importFiles(getDropped(dataTransfer!)),
   });
@@ -69,7 +69,7 @@ export function UserData({
               onClick={chooseFiles}
               disabled={importing}
             >
-              Import
+              {progress ? `Files: ${progress}` : "Import"}
             </Button>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import type { Page } from "@playwright/test";
 
 import {
@@ -118,6 +120,79 @@ test("puts images and files into a page", async ({ page }) => {
   const { width } = (await image.boundingBox())!;
   const all = (await content.boundingBox())!;
   expect(width).toBeCloseTo(all.width / 2, 0);
+});
+
+test("takes images and files along, and brings them back", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Trip to Norway");
+  await page.keyboard.type("/image");
+  await expect(page.getByRole("option", { name: "Image" })).toBeVisible();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.keyboard.press("Enter"),
+  ]);
+  await chooser.setFiles({
+    name: "fjord.png",
+    mimeType: "image/png",
+    buffer: await drawImage(page, 400, 200),
+  });
+  await content.getByRole("img").click();
+  await content.getByRole("button", { name: "Add description" }).click();
+  await page.getByRole("textbox", { name: "Description" }).fill("A fjord");
+  await page.keyboard.press("Enter");
+  await content.getByRole("button", { name: "Width: 100%" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "25%" }).click();
+  await content.locator("p").last().click();
+  // A text could be a page as well.
+  const saved = waitForSave(page);
+  await transfer(page, "paste", "packing (1).txt");
+  await expect(
+    content.getByRole("link", { name: "packing (1).txt" }),
+  ).toBeVisible();
+  await saved;
+  await expect(page.getByText(/^Saved at/)).toBeVisible();
+
+  for (const download of ["Download as Markdown", "Download everything"]) {
+    const isPage = download === "Download as Markdown";
+    if (isPage) {
+      await page.getByRole("button", { name: "Page actions" }).click();
+    } else {
+      await page.goto("/profile");
+    }
+    const [archive] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole(isPage ? "menuitem" : "link", { name: download }).click(),
+    ]);
+    expect(archive.suggestedFilename()).toMatch(
+      isPage ? /^Trip to Norway\.zip$/ : /^stratum-.*\.zip$/,
+    );
+    const path = await archive.path();
+    await page.goto("/profile");
+    const [importer] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.getByRole("button", { name: "Import" }).click(),
+    ]);
+    await importer.setFiles({
+      name: "archive.zip",
+      mimeType: "application/zip",
+      buffer: await readFile(path),
+    });
+    await expect(
+      page.getByText(`Imported ${isPage ? "1 page" : "2 pages"}`),
+    ).toBeVisible();
+    if (isPage) {
+      await page.waitForURL(/\/pages\//);
+      await expect(content.getByRole("img", { name: "A fjord" })).toBeVisible();
+      await expect(
+        content.getByRole("button", { name: "Width: 25%" }),
+      ).toBeAttached();
+      const file = content.getByRole("link", { name: "packing (1).txt" });
+      const response = await page.request.get(
+        (await file.getAttribute("href"))!,
+      );
+      expect(await response.text()).toBe("Some text");
+    }
+  }
 });
 
 test("says which file is too large", async ({ page }) => {
