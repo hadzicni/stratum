@@ -1,4 +1,5 @@
 import type { LegalKind } from "@/lib/legal";
+import { KEEP_DAYS } from "@/lib/page-versions";
 import { SESSION_DAYS } from "@/lib/session-days";
 
 /**
@@ -34,7 +35,8 @@ The server is hosted by TODO: name and country of the hosting provider. Nothing 
 ## How long it is kept
 
 - What you write stays until you delete it for good, and everything in your account until you delete the account.
-- An image or file that you take out of your pages is deleted about a week later.
+- How the text of a page was before is kept for up to ${KEEP_DAYS} days, to bring it back.
+- An image or file is deleted about a week after neither a page nor an earlier version has it anymore.
 - You are signed out on a device that you have not used for ${SESSION_DAYS} days.
 - What admins did with accounts is kept for a year. If an admin deletes an account, that includes its email.
 - How many people use Stratum in each week is kept as a number. To count you once, your account has the last week in which you were here.

@@ -171,3 +171,51 @@ test("says when a page was created", async ({ page }) => {
     page.getByRole("menu").getByText(/^Created today at \d\d:\d\d$/),
   ).toBeVisible();
 });
+
+test("brings back a text that was deleted by mistake, with its task", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Trip to Norway");
+  await page.keyboard.type("/task");
+  await page.keyboard.press("Enter");
+  await page.getByRole("textbox", { name: "New task" }).fill("Book the ferry");
+  await page.keyboard.press("Enter");
+  const task = content.getByRole("checkbox", { name: "Book the ferry" });
+  await expect(task).toBeVisible();
+  await page.keyboard.press("Escape");
+  await content.getByRole("paragraph").last().click();
+  const written = waitForSave(page);
+  const text = "We take the night train to Bergen. ".repeat(12).trim();
+  await page.keyboard.insertText(text);
+  await written;
+  await expect(page.getByText(/^Saved at/)).toBeVisible();
+
+  const deleted = waitForSave(page);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText("Oh no");
+  await deleted;
+  await expect(content).toHaveText("Oh no");
+  await page.getByRole("button", { name: "Page actions" }).click();
+  await page.getByRole("menuitem", { name: "Earlier versions" }).click();
+  await expect(page.getByText(/^From today at/)).toBeVisible();
+  const article = page.getByRole("article");
+  await expect(article.getByText("Book the ferry")).toBeVisible();
+  await expect(article.getByText(text)).toBeVisible();
+
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(content).toContainText(text);
+  await expect(task).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(content).toHaveText("Oh no");
+
+  // The text goes on from there, without asking which version to keep.
+  const saved = waitForSave(page);
+  await content.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(", it is gone");
+  await saved;
+  await page.reload();
+  await expect(content).toHaveText("Oh no, it is gone");
+});

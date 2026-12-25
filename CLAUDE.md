@@ -253,9 +253,12 @@ month shows the same strips with all of their days, and the year each day as a t
 - Deleting a project remembers its tasks for `restoreProject()`, which the next deletion forgets after
   a day.
 - Images and files of pages are in `files`, in the database, so that a backup has them. A block only
-  stores the ID and what it takes to show it. Several pages and templates can have the same file, so
+  stores the ID and what it takes to show it. Several pages, versions and templates can have the same file, so
   never copy or delete one with a page. `file_ids`, which PostgreSQL derives from the content, says
   which ones are used, and `deleteUnusedFiles()` deletes the others after a week.
+- How the text of a page was before is in `page_versions`. `savePageContent()` keeps it now and then
+  (`isWorthKeeping()`), and `deleteOldVersions()` thins it out. Whatever else replaces the text of a
+  page that has one calls `keepVersion()` first. A version is shown by `PageText` with `readOnly`.
 - Whether a file is an image is decided by its bytes (`getImageType()`), never by its name or what the
   browser says. Only those are shown (`/api/files/[id]`); everything else is only saved.
 - A file is in the document once the server has it. Until then, `UploadPlaces` shows where it will be.

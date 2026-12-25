@@ -12,6 +12,7 @@ import {
   movePage,
   renamePage,
   restorePage,
+  restoreVersion,
   savePageContent,
   setPageFavorite,
   setPageIcon,
@@ -166,6 +167,22 @@ export async function savePageContentAction(
     refresh();
   }
   return saved;
+}
+
+/**
+ * Gives a page the text of an earlier version. Returns the ID of the version with the text
+ * from before, or null if there is nothing to restore anymore.
+ */
+export async function restoreVersionAction(
+  pageId: string,
+  versionId: string,
+): Promise<{ keptId: string | null }> {
+  const user = await requireUser();
+  requireId(pageId);
+  requireId(versionId);
+  const keptId = await restoreVersion(user.id, pageId, versionId);
+  refresh();
+  return { keptId };
 }
 
 /** Creates the task of a new block in a page. */

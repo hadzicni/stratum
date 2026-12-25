@@ -9,6 +9,7 @@ import {
   CornerLeftUpIcon,
   FileDownIcon,
   FileSymlinkIcon,
+  HistoryIcon,
   LinkIcon,
   SquareArrowOutUpRightIcon,
   StarIcon,
@@ -209,10 +210,15 @@ export function TaskActions({
 export function PageActions({
   page,
   open,
+  onVersions,
   onMove,
   onBack,
   onClose,
-}: ActionsProps & { page: PageSummary; onMove: () => void }) {
+}: ActionsProps & {
+  page: PageSummary;
+  onVersions: () => void;
+  onMove: () => void;
+}) {
   const [text, setText] = useState("");
   const copyLink = useCopyLink();
   const duplicatePage = useDuplicatePage();
@@ -294,6 +300,12 @@ export function PageActions({
                         onClose();
                         downloadPage(page.id);
                       },
+                    },
+                    {
+                      id: "versions",
+                      name: "Earlier versions",
+                      icon: <HistoryIcon />,
+                      run: onVersions,
                     },
                   ]),
               {
