@@ -128,7 +128,7 @@ breaking changes the major version.
 2. Approve the workflow run in that pull request so that CI checks it.
 3. Merge it to publish the tag and the [GitHub release](https://github.com/hadzicni/stratum/releases).
 
-The app shows its version at the bottom of the sidebar and links to the release notes.
+The app shows its version at the bottom of the settings and links to the release notes.
 
 </details>
 

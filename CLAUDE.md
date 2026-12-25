@@ -4,8 +4,6 @@ A calm workspace for one person, similar to Notion: nested pages with a block
 editor, a board of tasks that also appear in the week, and projects that bring both together.
 Prefer the simplest solution that works.
 
-Not planned for now: databases with properties, sharing and editing together.
-
 @AGENTS.md
 
 ## Stack
