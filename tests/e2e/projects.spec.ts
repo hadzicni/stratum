@@ -298,3 +298,24 @@ test("is gone again when its import is undone", async ({ page }) => {
   await expect(getColumn(page, "Ordered")).toBeHidden();
   await expect(page.getByText("Order boxes")).toBeHidden();
 });
+
+test("folds the projects in the sidebar", async ({ page }) => {
+  await createProject(page, "Move house");
+  const views = page.getByRole("navigation", { name: "Views" });
+  const all = views.getByRole("link", { name: "Projects", exact: true });
+  const project = views.getByRole("link", { name: "Move house" });
+  await expect(project).toHaveAttribute("aria-current", "page");
+  await expect(all).not.toHaveAttribute("aria-current");
+
+  await views.getByRole("button", { name: "Collapse projects" }).click();
+  await expect(project).toBeHidden();
+  // The link to all of them stands in for the open one.
+  await expect(all).toHaveAttribute("aria-current", "page");
+
+  await page.reload();
+  const expand = views.getByRole("button", { name: "Expand projects" });
+  await expect(expand).toBeVisible();
+  await expect(project).toBeHidden();
+  await expand.press("Enter");
+  await expect(project).toBeVisible();
+});
