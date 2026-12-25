@@ -1,5 +1,6 @@
 import { ArrowUpRightIcon } from "lucide-react";
 
+import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { formatFullDate } from "@/lib/dates/due-date";
@@ -11,17 +12,20 @@ export function ReleaseNotes({ release }: { release: Release }) {
   const { version, date, sections } = release;
   return (
     <>
-      <header className="shrink-0 bg-sidebar px-6 pt-6 pb-5 max-sm:-mt-3 max-sm:pt-9 sm:px-8 sm:pt-7 sm:pb-6">
-        <p className="text-sm text-muted-foreground">What&rsquo;s new</p>
-        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4">
-          <p className="font-title text-4xl font-light tracking-tight sm:text-5xl">
-            {version}
-          </p>
-          {date && (
-            <p className="text-sm text-muted-foreground">
-              {formatFullDate(date)}
+      <header className="flex shrink-0 items-center gap-4 bg-sidebar px-6 py-5 max-sm:-mt-3 max-sm:pt-9 sm:gap-5 sm:px-8 sm:py-6">
+        <Logo className="size-14 shrink-0 sm:size-16" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-muted-foreground">What&rsquo;s new</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <p className="font-title text-4xl font-light tracking-tight sm:text-5xl">
+              {version}
             </p>
-          )}
+            {date && (
+              <p className="text-sm text-muted-foreground">
+                {formatFullDate(date)}
+              </p>
+            )}
+          </div>
         </div>
       </header>
       <div
@@ -34,7 +38,7 @@ export function ReleaseNotes({ release }: { release: Release }) {
         {sections.map(({ title, changes }) => (
           <section
             key={title}
-            className="grid gap-x-6 border-b py-5 last:border-b-0 sm:grid-cols-[5rem_1fr] sm:py-6"
+            className="grid gap-x-5 border-b py-5 last:border-b-0 sm:grid-cols-[4rem_1fr] sm:py-6"
           >
             <h3 className="font-title text-xl font-light max-sm:mb-1.5">
               {title}
