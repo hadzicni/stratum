@@ -79,6 +79,9 @@ with all of their days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
   tasks on the board that are not due today. A task that is in progress has a dot in its circle, and its status next to it
   outside of the board.
+- Where all tasks are done anyway (`data-finished`, and "Done" on the board), their titles have
+  no line through them and their circles are pale.
+- The name of the app is in Newsreader next to its icon (`Wordmark`).
 - The app icon is a circle in two halves that have moved apart, like layers of rock, white on
   black in both themes. Keep `Logo`, `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
 - On the board, the tasks of a column lie on each other like layers, without a shadow or a

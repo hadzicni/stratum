@@ -243,7 +243,7 @@ function Layers({
               aria-hidden="true"
               className={cn(
                 "flex h-44 flex-col rounded-lg p-1 transition-colors group-hover/strip:bg-day-line sm:h-52 sm:rounded-xl sm:p-1.5",
-                date > today ? "bg-day-tint/60" : "bg-day-tint",
+                date > today ? "bg-day-pale" : "bg-day-tint",
               )}
             >
               <span

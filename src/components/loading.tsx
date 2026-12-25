@@ -1,3 +1,4 @@
+import { viewHeadClass } from "@/components/view-head";
 import { pageGridClass } from "@/lib/page-grid";
 import { cn } from "@/lib/utils";
 
@@ -29,18 +30,23 @@ export function LoadingTasks() {
   );
 }
 
+/** The head of the wide views, which all have the same height. */
+const WideHead = () => (
+  <div
+    aria-hidden="true"
+    className={cn(viewHeadClass, "flex-col items-start justify-end pb-1")}
+  >
+    <Bar className="h-7 w-40 rounded-md" />
+    <Bar className="w-28" />
+  </div>
+);
+
 /** The outline of the board. */
 export function LoadingBoard() {
   return (
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading board…</span>
-      <div
-        aria-hidden="true"
-        className="mb-3 flex h-21 flex-col justify-end gap-3 pb-1 md:mb-7 md:h-23"
-      >
-        <Bar className="h-7 w-40 rounded-md" />
-        <Bar className="w-28" />
-      </div>
+      <WideHead />
       <div aria-hidden="true" className="@container/board">
         <div className="grid gap-5.5 @2xl/board:grid-cols-3">
           {[4, 2, 3].map((count, index) => (
@@ -68,9 +74,7 @@ export function LoadingWeek() {
   return (
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading week…</span>
-      <div aria-hidden="true" className="mb-3 flex h-8 items-center md:mb-2.5">
-        <Bar className="w-28" />
-      </div>
+      <WideHead />
       <div
         aria-hidden="true"
         className="flex flex-col gap-1 lg:flex-1 lg:flex-row lg:gap-1.5"
@@ -91,9 +95,7 @@ export function LoadingMonth() {
   return (
     <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
       <span className="sr-only">Loading month…</span>
-      <div aria-hidden="true" className="mb-3 flex h-8 items-center md:mb-2.5">
-        <Bar className="w-36" />
-      </div>
+      <WideHead />
       <div
         aria-hidden="true"
         className="grid grid-cols-7 gap-0.75 lg:flex-1 lg:gap-1.5"

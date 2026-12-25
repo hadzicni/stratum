@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 /**
  * The app icon: a circle in two halves that have moved apart, like layers of rock. It
  * is the same in both themes, like `src/app/icon.svg`.
@@ -10,3 +12,16 @@ export function Logo({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** The app icon with the name next to it. */
+export const Wordmark = ({ className }: { className?: string }) => (
+  <span
+    className={cn(
+      "flex items-center gap-2.5 font-title text-[1.375rem] leading-none font-medium tracking-tight",
+      className,
+    )}
+  >
+    <Logo className="size-5.5" />
+    Stratum
+  </span>
+);
