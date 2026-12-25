@@ -7,7 +7,7 @@ import { PageIcon } from "@/components/pages/page-icon";
 import { ViewLink } from "@/components/shared/view-link";
 import { DeleteForeverDialog } from "@/components/trash/delete-forever-dialog";
 import { TrashRow } from "@/components/trash/trash-row";
-import type { TrashedPage } from "@/db/pages";
+import type { TrashedPage } from "@/db/page-trash";
 import { useServerChange } from "@/hooks/use-server-change";
 import { getPageTitle } from "@/lib/pages/page-tree";
 

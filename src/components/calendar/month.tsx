@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useId,
   useLayoutEffect,
   useOptimistic,
   useRef,
@@ -12,49 +11,34 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import {
-  CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PlusIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { moveOnBoardAction } from "@/actions/tasks";
 import { CalendarSwitch } from "@/components/calendar/calendar-switch";
-import { DayNoteMark } from "@/components/calendar/day-note";
+import { type MonthTask, MonthDay } from "@/components/calendar/month-day";
+import { MonthDayTasks } from "@/components/calendar/month-day-tasks";
 import { Glide } from "@/components/shared/glide";
 import {
   DaysSummary,
   viewHeadClass,
   ViewTools,
 } from "@/components/shared/view-head";
-import { ViewLink } from "@/components/shared/view-link";
-import { useNewTask } from "@/components/tasks/new-task";
 import { TaskDialog } from "@/components/tasks/task-dialog";
-import { TaskList } from "@/components/tasks/task-list";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
-import type { ListedTask } from "@/db/task-queries";
 import { useDeleteTask } from "@/hooks/use-delete-task";
 import { useMoveTasks } from "@/hooks/use-move-tasks";
 import { useServerChange } from "@/hooks/use-server-change";
 import { useWaitingNotice } from "@/hooks/use-waiting-notice";
-import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
+import { getDayParts } from "@/lib/dates/due-date";
 import {
   addMonths,
   getMonthHref,
   getMonthTitle,
   toColumns,
 } from "@/lib/dates/month";
-import {
-  addDays,
-  applyMoves,
-  getDayHref,
-  getWeekday,
-  groupByDay,
-  type Day,
-} from "@/lib/dates/week";
+import { addDays, applyMoves, getWeekday, groupByDay } from "@/lib/dates/week";
 import { startDrag } from "@/lib/motion/drag";
 import type { Column } from "@/lib/tasks/board";
 import { cn } from "@/lib/utils";
@@ -70,10 +54,6 @@ const getStripClasses = (index: number) => ({
 
 /** The height of a task with the gap below it. */
 const TASK_PX = 27;
-const MAX_DOTS = 3;
-
-/** From here on, a day has room for its tasks. Below, they are under the month. */
-const WIDE = "(width >= 64rem)";
 
 /** How far an arrow key goes. */
 const STEPS: Record<string, number> = {
@@ -82,8 +62,6 @@ const STEPS: Record<string, number> = {
   ArrowUp: -7,
   ArrowDown: 7,
 };
-
-type MonthTask = ListedTask & { completedOn: string | null };
 
 type MonthProps = {
   month: string;
@@ -327,7 +305,7 @@ export function Month({
           on={tasks}
         />
       </div>
-      <DayTasks
+      <MonthDayTasks
         day={days.get(activeDate)!}
         lists={lists}
         projects={projects}
@@ -358,264 +336,5 @@ export function Month({
         />
       )}
     </>
-  );
-}
-
-/** The tasks of the chosen day below the month, where the days only have dots. */
-function DayTasks({
-  day: { date, overdue, open, done },
-  onMove,
-  ...props
-}: Pick<MonthProps, "lists" | "projects" | "columns" | "today"> & {
-  day: Day<MonthTask>;
-  onMove: (task: Task, date: string | null) => void;
-}) {
-  const headingId = useId();
-  const { openFor } = useNewTask();
-  const openTasks = [...overdue, ...open];
-  const listProps = { ...props, hideDueDate: true };
-
-  return (
-    <section
-      aria-labelledby={headingId}
-      data-weekday={getWeekday(date)}
-      data-open=""
-      data-today={date === props.today ? "" : undefined}
-      className="mt-3 space-y-3 rounded-xl bg-day-open px-5 pt-4 pb-5 inset-ring inset-ring-day-line lg:hidden"
-    >
-      <div className="flex items-center gap-1">
-        <h2 id={headingId} className="mr-auto min-w-0 text-lg font-semibold">
-          {formatLongDate(date)}
-        </h2>
-        <ViewLink
-          href={getDayHref(date, props.today)}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          Open
-          <span className="sr-only"> in the week</span>
-        </ViewLink>
-        {date >= props.today && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-haspopup="dialog"
-            aria-label="Add a task on this day"
-            className="-mr-2"
-            onClick={() => openFor(date)}
-          >
-            <PlusIcon />
-          </Button>
-        )}
-      </div>
-      {openTasks.length > 0 && (
-        <TaskList tasks={openTasks} {...listProps} onMove={onMove} />
-      )}
-      {done.length > 0 && (
-        <div data-finished="">
-          <h3 className="mb-1 text-sm font-semibold text-muted-foreground">
-            Done
-          </h3>
-          <TaskList tasks={done} {...listProps} />
-        </div>
-      )}
-      {openTasks.length + done.length === 0 && (
-        <p className="text-muted-foreground">
-          {date < props.today ? "Nothing was planned." : "Nothing planned."}
-        </p>
-      )}
-    </section>
-  );
-}
-
-/**
- * The number leads to the day in its week. Small screens show dots for the tasks, and
- * the number shows them below the month instead.
- */
-function MonthDay({
-  day: { date, overdue, open, done },
-  hasNote,
-  today,
-  outside,
-  active,
-  isDropTarget,
-  draggedId,
-  room,
-  onPick,
-  onPointerDown,
-  onOpenTask,
-}: {
-  day: Day<MonthTask>;
-  hasNote: boolean;
-  today: string;
-  /** In another month. */
-  outside: boolean;
-  active: boolean;
-  isDropTarget: boolean;
-  draggedId?: string;
-  room: number;
-  onPick: () => void;
-  onPointerDown: (event: PointerEvent<HTMLElement>, task: MonthTask) => void;
-  onOpenTask: (task: MonthTask, row: HTMLElement) => void;
-}) {
-  const { openFor } = useNewTask();
-  const openTasks = [...overdue, ...open];
-  const tasks = [...openTasks, ...done];
-  const shown = tasks.length > room ? tasks.slice(0, room - 1) : tasks;
-  const more = tasks.length - shown.length;
-  const isToday = date === today;
-  const name = [
-    isToday && "Today",
-    formatLongDate(date),
-    openTasks.length > 0 &&
-      `${openTasks.length} open ${openTasks.length === 1 ? "task" : "tasks"}`,
-    hasNote && "with a note",
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return (
-    <li
-      data-date={date}
-      className={cn(
-        "group/day relative flex min-h-[clamp(3rem,8dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
-        isDropTarget && "bg-day-tint inset-ring-2 inset-ring-day",
-        isToday && !isDropTarget && "bg-day-tint",
-        active && "max-lg:rounded-md max-lg:inset-ring-2 max-lg:inset-ring-day",
-      )}
-    >
-      <ViewLink
-        href={getDayHref(date, today)}
-        draggable={false}
-        tabIndex={active ? undefined : -1}
-        aria-label={name}
-        aria-current={isToday ? "date" : undefined}
-        // Not called for a click that opens a new tab.
-        onNavigate={(event) => {
-          if (!window.matchMedia(WIDE).matches) {
-            event.preventDefault();
-            onPick();
-          }
-        }}
-        className={cn(
-          "date-number mt-1.5 rounded-sm p-0.5 text-[1.0625rem] after:absolute after:inset-0 hover:after:bg-day/6 focus-visible:outline-none focus-visible:after:inset-0.5 focus-visible:after:rounded-md focus-visible:after:border-2 focus-visible:after:border-ring lg:mx-2 lg:self-start",
-          // Lighter instead of faded, so that they can still be read.
-          (outside || date < today) && "font-normal text-muted-foreground",
-          isToday &&
-            "mt-1 min-w-7 bg-day-solid px-1.5 py-1 text-center text-white lg:mx-1",
-        )}
-      >
-        {Number(date.slice(8))}
-      </ViewLink>
-      {hasNote && (
-        <DayNoteMark
-          className={cn(
-            "absolute top-2.5 right-2.5 max-lg:hidden",
-            // Makes room for the button.
-            date >= today &&
-              "transition-transform duration-quick group-focus-within/day:-translate-x-6 group-hover/day:-translate-x-6 pointer-coarse:-translate-x-7",
-          )}
-        />
-      )}
-      {/* On a small screen, a day has no room for it. */}
-      {date >= today && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          tabIndex={active ? undefined : -1}
-          aria-haspopup="dialog"
-          aria-label={`Add a task on ${formatLongDate(date)}`}
-          className="absolute top-1 right-1.5 text-day opacity-0 group-focus-within/day:opacity-100 group-hover/day:opacity-100 hover:bg-day/10 hover:text-day max-lg:hidden pointer-coarse:size-8 pointer-coarse:opacity-100"
-          onClick={() => openFor(date)}
-        >
-          <PlusIcon />
-        </Button>
-      )}
-      <span
-        aria-hidden="true"
-        className="mt-1 flex items-center gap-0.75 text-day lg:hidden"
-      >
-        {openTasks.slice(0, MAX_DOTS).map(({ id, dueDate }) => (
-          <span
-            key={id}
-            className={cn(
-              "size-1.5 rounded-full border-[1.5px] border-current",
-              dueDate! < today && "bg-current",
-            )}
-          />
-        ))}
-        {openTasks.length > MAX_DOTS && (
-          <span className="text-[0.625rem] leading-none font-semibold">+</span>
-        )}
-        {openTasks.length === 0 && done.length > 0 && (
-          <CheckIcon className="size-2.5 stroke-3" />
-        )}
-      </span>
-      {hasNote && <DayNoteMark className="mt-1 lg:hidden" />}
-      <ul
-        data-tasks=""
-        data-glide-clip=""
-        className="mt-1 min-h-0 flex-1 space-y-0.75 overflow-hidden px-1 pb-1 max-lg:hidden xl:px-1.5"
-      >
-        {shown.map((task) => {
-          const isDone = task.completedOn !== null;
-          const isOverdue = !isDone && task.dueDate! < today;
-          return (
-            <li key={task.id}>
-              <button
-                type="button"
-                data-task-id={task.id}
-                data-glide={`task-${task.id}`}
-                data-dragged={task.id === draggedId ? "" : undefined}
-                aria-haspopup="dialog"
-                tabIndex={active ? undefined : -1}
-                title={task.title}
-                className={cn(
-                  "relative flex h-6 w-full items-center gap-1.5 rounded-md pr-1.5 pl-1.5 text-left text-sm select-none",
-                  isDone
-                    ? "text-muted-foreground hover:bg-day/8"
-                    : "transition-colors hover:bg-day/8",
-                  task.id === draggedId && "opacity-40",
-                )}
-                onPointerDown={
-                  isDone ? undefined : (event) => onPointerDown(event, task)
-                }
-                onClick={(event) => onOpenTask(task, event.currentTarget)}
-              >
-                {isDone ? (
-                  <CheckIcon
-                    aria-label="Done"
-                    className="size-3 shrink-0 stroke-3 text-day"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-2.5 shrink-0 rounded-full border-2 border-day",
-                      isOverdue && "bg-day",
-                    )}
-                  />
-                )}
-                {task.dueTime && !isDone && !isOverdue && (
-                  <span className="shrink-0 text-xs text-muted-foreground max-xl:sr-only">
-                    {task.dueTime}
-                  </span>
-                )}
-                <span className={cn("truncate", isOverdue && "text-overdue")}>
-                  {task.title}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-        {more > 0 && (
-          <li
-            aria-hidden="true"
-            className="pl-1.5 text-xs leading-6 font-medium text-day"
-          >
-            {more} more
-          </li>
-        )}
-      </ul>
-    </li>
   );
 }

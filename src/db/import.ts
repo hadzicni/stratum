@@ -3,7 +3,8 @@ import { and, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { findDayNotes } from "@/db/day-notes";
 import { deleteList } from "@/db/lists";
-import { changeTree, getNextPosition, trashPage } from "@/db/pages";
+import { trashPage } from "@/db/page-trash";
+import { changeTree, getNextPosition } from "@/db/page-tree";
 import {
   files,
   lists,

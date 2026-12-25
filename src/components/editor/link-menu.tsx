@@ -17,7 +17,7 @@ import {
 import { PageIcon } from "@/components/pages/page-icon";
 import { DayTag } from "@/components/shared/day-tag";
 import { TaskIcon } from "@/components/tasks/task-icon";
-import type { LinkedPage } from "@/db/pages";
+import type { LinkedPage } from "@/db/page-queries";
 import { useSearch } from "@/hooks/use-search";
 import { useServerChange } from "@/hooks/use-server-change";
 import { formatDue } from "@/lib/dates/due-date";

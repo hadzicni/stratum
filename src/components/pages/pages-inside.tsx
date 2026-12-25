@@ -9,7 +9,7 @@ import { WithPagePreview } from "@/components/pages/page-preview";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ViewLink } from "@/components/shared/view-link";
 import { Button } from "@/components/ui/button";
-import type { PageSummary } from "@/db/pages";
+import type { PageSummary } from "@/db/page-queries";
 import { formatShortDate } from "@/lib/dates/due-date";
 import { toDateString } from "@/lib/dates/today";
 import { useLastEdit } from "@/lib/pages/page-changes";

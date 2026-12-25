@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-import type { ListedAccount } from "@/components/admin/accounts";
+import type { ListedAccount } from "@/components/admin/account-row";
 import { NewPasswordField } from "@/components/auth/new-password-field";
 import { PasswordField } from "@/components/auth/password-field";
 import { FormField } from "@/components/shared/form-field";

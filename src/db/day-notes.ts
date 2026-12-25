@@ -1,7 +1,7 @@
 import { and, between, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { changeTree, getNextPosition } from "@/db/pages";
+import { changeTree, getNextPosition } from "@/db/page-tree";
 import { pages } from "@/db/schema";
 import { getDayNoteTitle, type DayNote } from "@/lib/pages/day-note";
 

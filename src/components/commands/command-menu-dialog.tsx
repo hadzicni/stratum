@@ -35,17 +35,17 @@ import { useTheme } from "next-themes";
 import { addTaskAction, deleteTaskAction } from "@/actions/tasks";
 import { useOpenDayNote } from "@/components/calendar/day-note";
 import {
-  MovePageActions,
-  PageActions,
-  TaskActions,
-} from "@/components/commands/command-actions";
-import {
   CommandList,
   type Option,
   type Section,
 } from "@/components/commands/command-list";
 import { useCommandMenu } from "@/components/commands/command-menu";
+import {
+  MovePageActions,
+  PageActions,
+} from "@/components/commands/page-actions";
 import { useShortcuts } from "@/components/commands/shortcuts";
+import { TaskActions } from "@/components/commands/task-actions";
 import { useWhatsNew } from "@/components/layout/whats-new";
 import { ListIcon } from "@/components/lists/list-icon";
 import { useNewFolder } from "@/components/pages/new-folder";
@@ -61,7 +61,7 @@ import { useNewTask } from "@/components/tasks/new-task";
 import { TaskIcon } from "@/components/tasks/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useSidebar } from "@/components/ui/sidebar";
-import type { PageSummary } from "@/db/pages";
+import type { PageSummary } from "@/db/page-queries";
 import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import { useImport } from "@/hooks/use-import";

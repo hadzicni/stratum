@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { changeTree } from "@/db/pages";
+import { changeTree } from "@/db/page-tree";
 import { pages, tasks, type Task } from "@/db/schema";
 import { visiblePages } from "@/db/visible-pages";
 import { isInTrashedPage } from "@/db/visible-tasks";

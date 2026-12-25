@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { changeTree, getNextPosition } from "@/db/pages";
+import { changeTree, getNextPosition } from "@/db/page-tree";
 import { pages, projects, tasks, type Project } from "@/db/schema";
 import { visibleProject, visibleProjects } from "@/db/visible-projects";
 import { isEmptyContent } from "@/lib/pages/templates";

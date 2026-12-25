@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ViewLink } from "@/components/shared/view-link";
 import { TaskList } from "@/components/tasks/task-list";
 import { listLists } from "@/db/lists";
-import { searchPages, type FoundPage } from "@/db/pages";
+import { searchPages, type FoundPage } from "@/db/page-queries";
 import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
 import { searchTasks } from "@/db/task-queries";

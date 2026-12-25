@@ -1,26 +1,21 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { TaskInput } from "@/lib/tasks/task-input";
-
-import { getDb } from "./index";
-import { createPageTask, listPageTasks } from "./page-tasks";
-import {
-  createPage,
-  deletePageForever,
-  getPage,
-  restorePage,
-  savePageContent,
-  trashPage,
-} from "./pages";
-import { tasks, user } from "./schema";
-import { completeTask, createTask, deleteTasks, reopenTask } from "./tasks";
+import { getDb } from "@/db";
+import { getPage } from "@/db/page-queries";
+import { createPageTask, listPageTasks } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { deletePageForever, restorePage, trashPage } from "@/db/page-trash";
+import { createPage } from "@/db/pages";
+import { tasks, user } from "@/db/schema";
 import {
   listCompletedTasks,
   listTasks,
   listTasksOfDays,
   searchTasks,
-} from "./task-queries";
+} from "@/db/task-queries";
+import { completeTask, createTask, deleteTasks, reopenTask } from "@/db/tasks";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 const TODAY = "2026-12-24";
 const ONE = "00000000-0000-4000-8000-000000000001";

@@ -1,36 +1,37 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
+import { getDb } from "@/db";
+import { listDayNotes, openDayNote } from "@/db/day-notes";
+import { getExportedData } from "@/db/export";
+import { addFile } from "@/db/files";
+import { importData, undoImport } from "@/db/import";
+import { createList, listLists, setListIcon } from "@/db/lists";
+import {
+  getPage,
+  listBacklinks,
+  listPages,
+  searchPages,
+} from "@/db/page-queries";
+import { createPageTask } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { listTrash, trashPage } from "@/db/page-trash";
+import { createPage, setPageCover } from "@/db/pages";
+import {
+  createProject,
+  listProjects,
+  setProjectCompleted,
+} from "@/db/projects";
+import { taskDependencies, tasks as tasksTable, user } from "@/db/schema";
+import { createFirstStatus, createStatus, listColumns } from "@/db/statuses";
+import { listAllTasks } from "@/db/task-queries";
+import { completeTask, createTask, placeTask, updateTask } from "@/db/tasks";
 import { addPlannedFiles } from "@/lib/files/import-files";
 import { createArchive } from "@/lib/markdown/archive";
 import { planImport } from "@/lib/markdown/import";
 import { parseNewImport, type NewImport } from "@/lib/markdown/new-import";
 import { buildPageTree } from "@/lib/pages/page-tree";
 import type { TaskInput } from "@/lib/tasks/task-input";
-
-import { listDayNotes, openDayNote } from "./day-notes";
-import { getExportedData } from "./export";
-import { addFile } from "./files";
-import { importData, undoImport } from "./import";
-import { getDb } from "./index";
-import { createList, listLists, setListIcon } from "./lists";
-import { createPageTask } from "./page-tasks";
-import {
-  createPage,
-  getPage,
-  listBacklinks,
-  listPages,
-  listTrash,
-  savePageContent,
-  searchPages,
-  setPageCover,
-  trashPage,
-} from "./pages";
-import { createProject, listProjects, setProjectCompleted } from "./projects";
-import { taskDependencies, tasks as tasksTable, user } from "./schema";
-import { createFirstStatus, createStatus, listColumns } from "./statuses";
-import { completeTask, createTask, placeTask, updateTask } from "./tasks";
-import { listAllTasks } from "./task-queries";
 
 let userId: string;
 let otherUserId: string;
