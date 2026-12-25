@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode, type Ref } from "react";
 import {
   CalendarIcon,
-  ListIcon,
+  LayersPlusIcon,
   SquareKanbanIcon,
   Trash2Icon,
   XIcon,
@@ -11,11 +11,20 @@ import {
 
 import { Count } from "@/components/count";
 import { DatePopoverContent } from "@/components/date-picker";
+import { ListIcon } from "@/components/list-icon";
 import { PriorityMark } from "@/components/priority-mark";
+import { ProjectIcon } from "@/components/project-icon";
 import { DateMenuItems, PriorityMenuItems } from "@/components/task-menu";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/menu";
 import { Popover } from "@/components/ui/popover";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import type { Column } from "@/lib/board";
 import type { TasksChange } from "@/lib/task-changes";
@@ -31,6 +40,7 @@ const actionClass =
 export function SelectionBar({
   count,
   lists,
+  projects,
   columns,
   today,
   onChange,
@@ -38,12 +48,14 @@ export function SelectionBar({
 }: {
   count: number;
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
   onChange: (change: TasksChange) => void;
   onClear: () => void;
 }) {
   const open = count > 0;
+  const openProjects = projects.filter(({ completedAt }) => !completedAt);
   const dateTrigger = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   // While it leaves, it does not count down to 0.
@@ -99,19 +111,39 @@ export function SelectionBar({
       <Action icon={<PriorityMark priority={2} />} label="Priority">
         <PriorityMenuItems onPriority={(priority) => onChange({ priority })} />
       </Action>
-      {lists.length > 0 && (
-        <Action icon={<ListIcon />} label="List">
-          {lists.map(({ id, name }) => (
+      {lists.length + openProjects.length > 0 && (
+        <Action icon={<LayersPlusIcon />} label="Add to">
+          {lists.map(({ id, name, icon }) => (
             <MenuItem key={id} onClick={() => onChange({ listId: id })}>
+              <ListIcon icon={icon} />
               <span className="max-w-56 truncate">{name}</span>
             </MenuItem>
           ))}
-          <MenuItem
-            className="text-muted-foreground"
-            onClick={() => onChange({ listId: null })}
-          >
-            No list
-          </MenuItem>
+          {lists.length > 0 && (
+            <MenuItem
+              className="text-muted-foreground"
+              onClick={() => onChange({ listId: null })}
+            >
+              <XIcon />
+              No list
+            </MenuItem>
+          )}
+          {lists.length > 0 && openProjects.length > 0 && <MenuSeparator />}
+          {openProjects.map(({ id, name, icon }) => (
+            <MenuItem key={id} onClick={() => onChange({ projectId: id })}>
+              <ProjectIcon icon={icon} />
+              <span className="max-w-56 truncate">{name}</span>
+            </MenuItem>
+          ))}
+          {openProjects.length > 0 && (
+            <MenuItem
+              className="text-muted-foreground"
+              onClick={() => onChange({ projectId: null })}
+            >
+              <XIcon />
+              No project
+            </MenuItem>
+          )}
         </Action>
       )}
       <Button

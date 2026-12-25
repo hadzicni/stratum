@@ -1,7 +1,7 @@
 # Stratum
 
 A calm workspace for one person, similar to Notion: nested pages with a block
-editor, and a board of tasks that also appear in the week.
+editor, a board of tasks that also appear in the week, and projects that bring both together.
 Prefer the simplest solution that works.
 
 Not planned for now: databases with properties, images and files in pages, sharing and
@@ -239,6 +239,15 @@ month shows the same strips with all of their days, and the year each day as a t
   beginning of it. `pages.linkedPageIds` is written with the text, for "Linked from".
 - Menus that open while typing, such as `/` and `[[`, are a `createTypedQuery()` with a
   `SuggestionMenu`.
+- A project (`projects`) has a page for its notes, which `projectOfPage()` finds. The name and icon of
+  that page only change together with the project (`changeProject()`), and `freePage()` keeps it from
+  being renamed, moved or deleted alone. `buildPageTree()` leaves it out, and `/pages/[id]` leads to
+  the project. Its view is the board with only its tasks, next to the notes (`PageText`) from
+  `beside` on. Below that, `?show=notes` shows them instead.
+- A task has at most one project (`tasks.projectId`), whatever its list is. One in the notes of a
+  project always belongs to that: write it with `toOwnProject()`, which sees to it.
+- Deleting a project remembers its tasks for `restoreProject()`, which the next deletion forgets after
+  a day.
 - The note of a day is a page with `pages.day`. `openDayNote()` creates it only when it is
   opened, `buildPageTree()` leaves it out, and a small sheet (`DayNoteMark`) marks its day.
 - `src/lib/markdown` writes a page as Markdown and reads it again. A new block or mark needs

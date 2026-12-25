@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 
 import type { FoundTask } from "@/app/api/search/route";
 import type { LinkedPage } from "@/db/pages";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import type { Column } from "@/lib/board";
@@ -14,6 +15,7 @@ type Links = {
   /** The tasks that the text links to. */
   linkedTasks: ListedTask[];
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
 };

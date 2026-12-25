@@ -77,6 +77,8 @@ export type TaskInput = {
   dueTime?: string | null;
   repeat: Repeat | null;
   listId: string | null;
+  /** Left out where it stays as it is. */
+  projectId?: string | null;
   /** Left out where it stays as it is, which is none for a new task. */
   priority?: Priority;
   /** Left out where they stay as they are. */
@@ -92,6 +94,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     dueTime,
     repeat = null,
     listId = null,
+    projectId,
     priority,
     steps,
   } = Object(input);
@@ -120,6 +123,9 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (listId !== null && !isId(listId)) {
     return { error: "Choose a valid list." };
   }
+  if (projectId != null && !isId(projectId)) {
+    return { error: "Choose a valid project." };
+  }
   if (priority !== undefined && !isPriority(priority)) {
     return { error: "Choose a valid priority." };
   }
@@ -137,6 +143,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     }),
     repeat,
     listId,
+    ...(projectId !== undefined && { projectId }),
     ...(priority !== undefined && { priority }),
     ...(parsedSteps && { steps: parsedSteps }),
   };

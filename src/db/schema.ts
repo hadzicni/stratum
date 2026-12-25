@@ -242,6 +242,52 @@ export const pages = pgTable(
 
 export type Page = typeof pages.$inferSelect;
 
+/** Tasks with a goal and, if the user wants, an end. They can come from any list. */
+export const projects = pgTable(
+  "projects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Also the title of its page. */
+    name: text("name").notNull(),
+    /** The ID of one of `PAGE_ICONS`, also of its page. */
+    icon: text("icon"),
+    startDate: date("start_date", { mode: "string" }),
+    endDate: date("end_date", { mode: "string" }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** The page with its notes, which is only shown together with it. */
+    pageId: uuid("page_id").notNull(),
+    // Kept for a while so that deleting can be undone, with the tasks it had.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    deletedTaskIds: uuid("deleted_task_ids").array().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "projects_name_length",
+      sql`char_length(${table.name}) between 1 and 100`,
+    ),
+    check(
+      "projects_icon_length",
+      sql`char_length(${table.icon}) between 1 and 16`,
+    ),
+    check("projects_dates", sql`${table.startDate} <= ${table.endDate}`),
+    unique("projects_page_id_key").on(table.pageId),
+    foreignKey({
+      name: "projects_page_fk",
+      columns: [table.pageId, table.userId],
+      foreignColumns: [pages.id, pages.userId],
+    }).onDelete("cascade"),
+    index("projects_user_id_idx").on(table.userId),
+  ],
+);
+
+export type Project = typeof projects.$inferSelect;
+
 /** What the user saved to start new pages from. */
 export const templates = pgTable(
   "templates",
@@ -284,6 +330,10 @@ export const tasks = pgTable(
     steps: jsonb("steps").$type<Step[]>().notNull().default([]),
     // Deleting a list keeps its tasks.
     listId: uuid("list_id").references(() => lists.id, {
+      onDelete: "set null",
+    }),
+    // Deleting a project keeps its tasks too.
+    projectId: uuid("project_id").references(() => projects.id, {
       onDelete: "set null",
     }),
     // Set for tasks written in a page. They go to the trash and back with it.
@@ -348,6 +398,7 @@ export const tasks = pgTable(
     // Finds the few open tasks among all that were ever completed.
     index("tasks_user_id_completed_at_idx").on(table.userId, table.completedAt),
     index("tasks_list_id_idx").on(table.listId),
+    index("tasks_project_id_idx").on(table.projectId),
     index("tasks_status_id_idx").on(table.statusId),
     // Includes the user, so that a task can only be in a page of its owner.
     foreignKey({

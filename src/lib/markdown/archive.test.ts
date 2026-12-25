@@ -17,6 +17,7 @@ const page = (
   icon: null,
   content: null,
   day: null,
+  projectId: null,
   ...values,
 });
 
@@ -27,6 +28,7 @@ const task = (values: Partial<Task>): Task =>
     notes: "",
     steps: [],
     listId: null,
+    projectId: null,
     pageId: null,
     blockId: null,
     dueDate: null,
@@ -53,6 +55,7 @@ const empty = {
   tasks: [],
   shownTasks: new Map(),
   lists: [],
+  projects: [],
   columns: getColumns([{ id: "w", title: "Waiting" }]),
   templates: [],
   birthDate: null,
@@ -97,6 +100,55 @@ describe("createArchive", () => {
       "pages/Work/Empty/": "",
       "pages/Work/Plan.md": "# Plan\n",
       "pages/Work 2.md": "# Work\n\n[Work](Work/)\n",
+    });
+  });
+
+  it("has the projects, with their notes in a folder", () => {
+    const files = createArchive({
+      ...empty,
+      pages: [
+        page("p", "Move house", { projectId: "m", content: mention("a") }),
+        page("i", "Quotes", { parentId: "p" }),
+        page("a", "Projects"),
+      ],
+      projects: [
+        {
+          id: "m",
+          name: "Move house",
+          icon: "home",
+          startDate: null,
+          endDate: "2027-02-28",
+          completedAt: new Date("2026-12-24T23:30:00Z"),
+          pageId: "p",
+        },
+      ],
+      tasks: [
+        task({ title: "Pack", projectId: "m", pageId: "p" }),
+        task({ title: "Paint", projectId: "m", pageId: "a" }),
+      ],
+    });
+
+    expect(files["pages/Projects/Move house.md"]).toBe(
+      "# Move house\n\n[Projects](../Projects%202.md)\n",
+    );
+    expect(files["pages/Projects/Move house/Quotes.md"]).toBe("# Quotes\n");
+    expect(JSON.parse(files["projects.json"])).toEqual([
+      {
+        name: "Move house",
+        icon: "home",
+        startDate: null,
+        endDate: "2027-02-28",
+        completedOn: "2026-12-25",
+        notes: "pages/Projects/Move house.md",
+      },
+    ]);
+    expect(files["tasks.md"]).toContain("- [ ] Pack (Move house)\n");
+    expect(files["tasks.md"]).toContain(
+      '- [ ] Paint (Move house, in "Projects")\n',
+    );
+    expect(JSON.parse(files["tasks.json"])[0]).toMatchObject({
+      project: "Move house",
+      page: "pages/Projects/Move house.md",
     });
   });
 
@@ -172,6 +224,7 @@ describe("createArchive", () => {
       priority: "high",
       repeat: "weekly",
       list: "Home",
+      project: null,
       notes: "",
       steps: [{ title: "Balcony", done: true }],
       page: "pages/Trip.md",

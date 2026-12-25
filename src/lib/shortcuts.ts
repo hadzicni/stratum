@@ -6,6 +6,7 @@ export const VIEW_KEYS = [
   { key: "w", name: "Week", href: "/week" },
   { key: "m", name: "Month", href: "/month" },
   { key: "y", name: "Year", href: "/year" },
+  { key: "j", name: "Projects", href: "/projects" },
 ] as const;
 export const LAST_PAGE_KEY = "p";
 
@@ -63,7 +64,7 @@ const GROUPS: ShortcutGroup[] = [
   EVERYWHERE,
   {
     title: "Board",
-    view: /^\/(board|lists)\b/,
+    view: /^\/(board|lists|projects\/)/,
     shortcuts: [
       { does: "Go from card to card", keys: ["↑", "↓", "←", "→"] },
       { does: "Open the card", keys: ["Enter"] },

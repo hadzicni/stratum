@@ -7,6 +7,8 @@ export type PageNode = {
   icon: string | null;
   /** The date that the page is the note of. */
   day?: string | null;
+  /** The project whose notes are in it. */
+  projectId?: string | null;
 };
 
 export type PageTree<T extends PageNode> = T & { children: PageTree<T>[] };
@@ -30,8 +32,8 @@ export function getCopyTitle(title: string): string {
 }
 
 /**
- * Nests pages below their parents and keeps their order. The notes of days, with
- * what is inside them, are left out: the week leads to them.
+ * Nests pages below their parents and keeps their order. The notes of days and projects,
+ * with what is inside them, are left out: the week and the project lead to them.
  */
 export function buildPageTree<T extends PageNode>(pages: T[]): PageTree<T>[] {
   const nodes = new Map(
@@ -42,8 +44,11 @@ export function buildPageTree<T extends PageNode>(pages: T[]): PageTree<T>[] {
     const parent = node.parentId ? nodes.get(node.parentId) : undefined;
     (parent?.children ?? roots).push(node);
   }
-  return roots.filter((page) => !page.day);
+  return roots.filter((page) => !isElsewhere(page));
 }
+
+/** A page that is not in the tree itself, but may have pages inside it. */
+const isElsewhere = ({ day, projectId }: PageNode) => !!day || !!projectId;
 
 /** Lists the pages as the open tree shows them, each before its children. */
 export function listInTreeOrder<T extends PageNode>(pages: T[]): T[] {
@@ -121,7 +126,7 @@ export function getStepTarget(
 ): MoveTarget | null {
   const parentId = pages.find((page) => page.id === id)?.parentId ?? null;
   const siblings = pages.filter(
-    (page) => page.parentId === parentId && !page.day,
+    (page) => page.parentId === parentId && !isElsewhere(page),
   );
   const index = siblings.findIndex((page) => page.id === id);
   if (step === "up") {

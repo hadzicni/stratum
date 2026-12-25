@@ -29,6 +29,8 @@ describe("parseTasksChange", () => {
     { dueDate: null },
     { listId: ID },
     { listId: null },
+    { projectId: ID },
+    { projectId: null },
     { priority: 3 },
     { priority: 0 },
     { deleted: true },
@@ -42,6 +44,7 @@ describe("parseTasksChange", () => {
     { column: "later" },
     { dueDate: "2026-02-30" },
     { listId: "1" },
+    { projectId: "1" },
     { priority: 4 },
     { priority: "high" },
     { priority: null },
@@ -61,6 +64,7 @@ describe("parseTaskStates", () => {
     dueTime: "14:30",
     repeatStart: null,
     listId: null,
+    projectId: ID,
     priority: 2,
   };
 
@@ -78,6 +82,7 @@ describe("parseTaskStates", () => {
     { dueDate: "tomorrow" },
     { dueTime: "25:00" },
     { listId: undefined },
+    { projectId: "1" },
     { priority: 1.5 },
   ])("rejects %j", (change) => {
     expect(parseTaskStates([{ ...state, ...change }])).toBeNull();
@@ -86,6 +91,7 @@ describe("parseTaskStates", () => {
 
 describe("describeChange", () => {
   const lists = [{ id: ID, name: "Work" }];
+  const projects = [{ id: ID, name: "Move house" }];
   const columns = getColumns([{ id: ID, title: "Waiting" }]);
 
   it.each([
@@ -96,13 +102,20 @@ describe("describeChange", () => {
     [["a", "b"], { dueDate: null }, "Removed the date of 2 tasks"],
     [["a", "b"], { listId: ID }, "Moved 2 tasks to Work"],
     [["a"], { listId: null }, 'Removed the list of "a"'],
+    [["a"], { projectId: ID }, 'Moved "a" to Move house'],
+    [["a"], { projectId: null }, 'Removed the project of "a"'],
     [["a"], { priority: 3 }, 'Gave "a" a high priority'],
     [["a", "b"], { priority: 0 }, "Removed the priority of 2 tasks"],
     [["a", "b"], { deleted: true }, "Deleted 2 tasks"],
     [[], { column: "done" }, "Nothing to change"],
   ] as const)("describes %j %j", (titles, change, expected) => {
     expect(
-      describeChange([...titles], change, { today: TODAY, lists, columns }),
+      describeChange([...titles], change, {
+        today: TODAY,
+        lists,
+        projects,
+        columns,
+      }),
     ).toBe(expected);
   });
 });

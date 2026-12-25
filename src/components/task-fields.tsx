@@ -6,6 +6,7 @@ import { ListChecksIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
 import { DatePicker } from "@/components/date-picker";
 import { ListIcon } from "@/components/list-icon";
 import { PriorityMark } from "@/components/priority-mark";
+import { ProjectIcon } from "@/components/project-icon";
 import { RepeatEditor } from "@/components/repeat-editor";
 import { createStep, StepsField } from "@/components/steps-field";
 import { TimePicker } from "@/components/time-picker";
@@ -17,6 +18,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import { isInProgress, type Column, type ColumnId } from "@/lib/board";
 import { NO_PRIORITY, PRIORITIES, type Priority } from "@/lib/priority";
@@ -53,6 +55,9 @@ type TaskFieldsProps = {
   values: TaskInput;
   onChange: (values: TaskInput) => void;
   lists: List[];
+  projects: ProjectSummary[];
+  /** Set for a task in the notes of its project, which it always belongs to. */
+  projectFixed?: boolean;
   today: string;
   /** The statuses to choose from. */
   columns?: Column[];
@@ -71,6 +76,8 @@ export function TaskFields({
   values,
   onChange,
   lists,
+  projects,
+  projectFixed,
   today,
   columns = [],
   column,
@@ -83,6 +90,14 @@ export function TaskFields({
   const listItems: { value: string | null; label: string }[] = [
     { value: null, label: "No list" },
     ...lists.map(({ id, name }) => ({ value: id, label: name })),
+  ];
+
+  const project = projects.find(({ id }) => id === values.projectId);
+  const projectItems: { value: string | null; label: string }[] = [
+    { value: null, label: "No project" },
+    ...projects
+      .filter((other) => !other.completedAt || other === project)
+      .map(({ id, name }) => ({ value: id, label: name })),
   ];
 
   const columnItems = columns.map(({ id, title }) => ({
@@ -297,6 +312,27 @@ export function TaskFields({
             />
             <SelectContent>
               {listItems.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {projectItems.length > 1 && (
+          <Select
+            items={projectItems}
+            value={project?.id ?? null}
+            disabled={projectFixed}
+            onValueChange={(projectId) => onChange({ ...values, projectId })}
+          >
+            <SelectTrigger
+              icon={<ProjectIcon icon={project?.icon} />}
+              aria-label="Project"
+              className={cn("max-w-44", !project && "text-muted-foreground")}
+            />
+            <SelectContent>
+              {projectItems.map(({ value, label }) => (
                 <SelectItem key={value} value={value}>
                   {label}
                 </SelectItem>

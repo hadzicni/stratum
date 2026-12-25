@@ -131,6 +131,7 @@ function TemplateGroup({
                   content={template.content}
                   tasks={[]}
                   lists={[]}
+                  projects={[]}
                   columns={[]}
                   today=""
                 />

@@ -6,6 +6,7 @@ import { SidebarContent } from "@/components/sidebar-content";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
 import { UserLinks } from "@/components/user-nav";
+import { UserProjects } from "@/components/user-projects";
 import { UserPages } from "@/components/user-pages";
 import { ViewLink } from "@/components/view-link";
 import { ViewLinks, ViewNav } from "@/components/view-nav";
@@ -20,7 +21,11 @@ export function AppSidebar() {
       </div>
       <SidebarContent>
         <Suspense fallback={<ViewLinks />}>
-          <ViewNav />
+          <ViewNav>
+            <Suspense>
+              <UserProjects />
+            </Suspense>
+          </ViewNav>
         </Suspense>
         <Suspense fallback={<LoadingNav title="Pages" />}>
           <UserPages />

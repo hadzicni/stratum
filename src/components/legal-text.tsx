@@ -29,6 +29,7 @@ export async function LegalText({ kind }: { kind: LegalKind }) {
         content={found.content}
         tasks={[]}
         lists={[]}
+        projects={[]}
         columns={[]}
         today={today}
       />

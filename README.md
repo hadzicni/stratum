@@ -26,6 +26,7 @@
 - **Pages** nest inside each other, in folders if you like. Write with blocks or Markdown, link
   pages and tasks with `[[`, and start from templates.
 - **Board** with columns of your own. Drag tasks, filter them, or change several at once.
+- **Projects** with a board of their own next to their notes, their progress and an end date.
 - **Week, month and year** in which every weekday has its own color. Drag a task to another day, write
   a note for the day, and look back with a review.
 - **Tasks** have steps, notes, lists, times and repetitions. A task written in a page is the same

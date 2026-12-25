@@ -7,9 +7,11 @@ import {
   useOptimistic,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { RepeatIcon } from "lucide-react";
@@ -18,12 +20,14 @@ import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
 import { PriorityTag } from "@/components/priority-mark";
+import { ProjectIcon } from "@/components/project-icon";
 import { StepCount } from "@/components/step-count";
 import { TaskDialog } from "@/components/task-dialog";
 import { TaskMenu, type BoardActions } from "@/components/task-menu";
 import { TaskNotes } from "@/components/task-notes";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ViewLink } from "@/components/view-link";
+import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import {
@@ -49,11 +53,13 @@ export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
   task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
   /** Hidden where the surrounding page already shows it. */
   hideDueDate?: boolean;
   hideList?: boolean;
+  hideProject?: boolean;
   /** Outside of a list. */
   as?: "li" | "div";
   readOnly?: boolean;
@@ -150,13 +156,43 @@ function useKeptFocus(row: RefObject<HTMLElement | null>, busy: boolean) {
   };
 }
 
+/** Leads to the project or page that a task belongs to. */
+const PlaceLink = ({
+  href,
+  icon,
+  onBoard,
+  children,
+}: {
+  href: ComponentProps<typeof ViewLink>["href"];
+  icon: ReactNode;
+  onBoard: boolean;
+  children: string;
+}) => (
+  <ViewLink
+    href={href}
+    draggable={false}
+    className={cn(
+      "relative flex items-center gap-1 rounded-sm transition-colors after:absolute after:-inset-1 hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
+      // There, the icon is enough.
+      onBoard ? "min-w-4.5" : "min-w-10",
+    )}
+  >
+    {icon}
+    <span className={cn("truncate", onBoard && "@max-[17rem]/task:sr-only")}>
+      {children}
+    </span>
+  </ViewLink>
+);
+
 export function TaskItem({
   task,
   lists,
+  projects,
   columns,
   today,
   hideDueDate,
   hideList,
+  hideProject,
   as: Element = "li",
   readOnly,
   onDelete,
@@ -168,8 +204,9 @@ export function TaskItem({
 }: TaskItemProps) {
   const { id, title, dueDate, page } = task;
   const list = lists.find((list) => list.id === task.listId);
+  const project = projects.find((project) => project.id === task.projectId);
   const deleteTask = useDeleteTask();
-  const changeTasks = useChangeTasks({ today, lists, columns });
+  const changeTasks = useChangeTasks({ today, lists, projects, columns });
   const duplicate = useDuplicateTask();
   const titleId = useId();
   const [column, showColumn] = useOptimistic(getColumn(task));
@@ -446,26 +483,24 @@ export function TaskItem({
                   {list.name}
                 </span>
               )}
-              {page && (
-                <ViewLink
-                  href={`/pages/${page.id}`}
-                  draggable={false}
-                  className={cn(
-                    "relative flex items-center gap-1 rounded-sm transition-colors after:absolute after:-inset-1 hover:text-foreground [&_svg]:size-3.5",
-                    // Of the page, the icon is enough.
-                    board ? "min-w-4.5" : "min-w-10",
-                  )}
+              {project && !hideProject && (
+                <PlaceLink
+                  href={`/projects/${project.id}`}
+                  icon={<ProjectIcon icon={project.icon} />}
+                  onBoard={!!board}
                 >
-                  <PageIcon icon={page.icon} />
-                  <span
-                    className={cn(
-                      "truncate",
-                      board && "@max-[17rem]/task:sr-only",
-                    )}
-                  >
-                    {getPageTitle(page)}
-                  </span>
-                </ViewLink>
+                  {project.name}
+                </PlaceLink>
+              )}
+              {/* The notes of its project are where that leads to. */}
+              {page && page.id !== project?.pageId && (
+                <PlaceLink
+                  href={`/pages/${page.id}`}
+                  icon={<PageIcon icon={page.icon} />}
+                  onBoard={!!board}
+                >
+                  {getPageTitle(page)}
+                </PlaceLink>
               )}
             </span>
           </span>
@@ -507,6 +542,7 @@ export function TaskItem({
         card={row}
         task={task}
         lists={lists}
+        projects={projects}
         columns={columns}
         today={today}
         onColumn={handleColumn}

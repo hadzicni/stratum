@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   CalendarDaysIcon,
@@ -7,6 +8,7 @@ import {
   CheckCheckIcon,
   SearchIcon,
   SquareKanbanIcon,
+  TargetIcon,
 } from "lucide-react";
 
 import {
@@ -23,9 +25,10 @@ const views = [
   { href: "/week", label: "Week", icon: CalendarRangeIcon },
   { href: "/month", label: "Month", icon: CalendarDaysIcon },
   { href: "/completed", label: "Completed", icon: CheckCheckIcon },
+  { href: "/projects", label: "Projects", icon: TargetIcon },
 ] as const;
 
-export function ViewNav() {
+export function ViewNav({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { setOpen } = useCommandMenu();
 
@@ -36,11 +39,18 @@ export function ViewNav() {
     }
   });
 
-  return <ViewLinks pathname={pathname} />;
+  return <ViewLinks pathname={pathname}>{children}</ViewLinks>;
 }
 
 /** The links without a current page, for while the path is not known yet. */
-export function ViewLinks({ pathname }: { pathname?: string }) {
+export function ViewLinks({
+  pathname,
+  children,
+}: {
+  pathname?: string;
+  /** The projects, below their link. */
+  children?: ReactNode;
+}) {
   const openMenu = useOpenOnClick();
   const searchProps = {
     className:
@@ -54,14 +64,19 @@ export function ViewLinks({ pathname }: { pathname?: string }) {
         <SidebarLink
           key={href}
           href={href}
-          // The review belongs to the week.
-          current={`${pathname}/`.startsWith(`${href}/`)}
+          // The review belongs to the week. A project has its own link.
+          current={
+            href === "/projects"
+              ? pathname === href
+              : `${pathname}/`.startsWith(`${href}/`)
+          }
           icon={<Icon />}
           {...(href === "/search" && searchProps)}
         >
           {label}
         </SidebarLink>
       ))}
+      {children}
     </nav>
   );
 }

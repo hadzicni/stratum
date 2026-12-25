@@ -1,5 +1,6 @@
 import { changeTasksAction, restoreTasksAction } from "@/app/actions";
 import { useOfferUndo } from "@/components/undo";
+import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { Column } from "@/lib/board";
 import { describeChange, type TasksChange } from "@/lib/task-changes";
@@ -8,10 +9,12 @@ import { describeChange, type TasksChange } from "@/lib/task-changes";
 export function useChangeTasks({
   today,
   lists,
+  projects,
   columns,
 }: {
   today: string;
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
 }) {
   const offerUndo = useOfferUndo();
@@ -26,7 +29,12 @@ export function useChangeTasks({
       ({ id }) => tasks.find((task) => task.id === id)!.title,
     );
     offerUndo({
-      message: describeChange(titles, change, { today, lists, columns }),
+      message: describeChange(titles, change, {
+        today,
+        lists,
+        projects,
+        columns,
+      }),
       undo: before.length > 0 ? () => restoreTasksAction(before) : undefined,
     });
   };

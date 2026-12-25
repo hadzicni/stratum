@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
+import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { Column } from "@/lib/board";
 
@@ -9,6 +10,7 @@ export type PageTasks = {
   pageId: string;
   tasks: Task[];
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
 };

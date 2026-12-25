@@ -130,6 +130,7 @@ describe("planImport", () => {
       icon: null,
       content: null,
       day: null,
+      projectId: null,
       parentId: null,
     };
     const archive = createArchive({
@@ -138,6 +139,7 @@ describe("planImport", () => {
         { ...page, id: "b", title: "Budget: 1/2", parentId: "a" },
       ],
       templates: [{ title: "Week", icon: null, content: { type: "doc" } }],
+      projects: [],
       tasks: [],
       shownTasks: new Map(),
       lists: [],

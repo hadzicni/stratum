@@ -1,3 +1,4 @@
+import type { ProjectSummary } from "@/db/projects";
 import type { Page, Task } from "@/db/schema";
 import { getColumn, type Column } from "@/lib/board";
 import { createNames, getRelativeLink, toFileName } from "@/lib/markdown/paths";
@@ -16,7 +17,10 @@ import { toDateString } from "@/lib/today";
 export type ExportedPage = Pick<
   Page,
   "id" | "parentId" | "isFolder" | "title" | "icon" | "content" | "day"
->;
+> & {
+  /** The project whose notes are in it. */
+  projectId: string | null;
+};
 
 export type ExportedData = {
   /** In the order of the tree. */
@@ -25,6 +29,7 @@ export type ExportedData = {
   /** The task that each block shows, by the ID of the block. */
   shownTasks: ReadonlyMap<string, Task>;
   lists: { id: string; name: string; icon: string | null }[];
+  projects: ProjectSummary[];
   columns: Column[];
   templates: Pick<Template, "title" | "icon" | "content">[];
   birthDate: string | null;
@@ -32,11 +37,12 @@ export type ExportedData = {
 };
 
 const DAYS = "Days";
+const PROJECTS = "Projects";
 
 /** Puts a task into words. The names say where else it belongs. */
 export const toTaskText = (
   task: Task,
-  ...names: (string | undefined)[]
+  ...names: (string | false | undefined)[]
 ): TaskText => ({
   title: task.title,
   notes: task.notes,
@@ -62,13 +68,18 @@ function getPaths(pages: ExportedPage[]): Map<string, string> {
     for (const page of inside.get(parentId) ?? []) {
       const path = page.day
         ? getName(`pages/${DAYS}/`, page.day)
-        : getName(folder, toFileName(page.title));
+        : page.projectId
+          ? getName(`pages/${PROJECTS}/`, toFileName(page.title))
+          : getName(folder, toFileName(page.title));
       paths.set(page.id, path);
       visit(page.id, `${path}/`);
     }
   };
-  // No page takes the name of the folder for the notes of days.
+  // No page takes the name of the folder for the notes of days or projects.
   getName("pages/", DAYS);
+  if (pages.some(({ projectId }) => projectId)) {
+    getName("pages/", PROJECTS);
+  }
   visit(null, "pages/");
   return paths;
 }
@@ -79,6 +90,7 @@ export function createArchive({
   tasks,
   shownTasks,
   lists,
+  projects,
   columns,
   templates,
   birthDate,
@@ -90,6 +102,9 @@ export function createArchive({
   const listNames = new Map(lists.map(({ id, name }) => [id, name]));
   const columnTitles = new Map(columns.map(({ id, title }) => [id, title]));
   const taskTitles = new Map(tasks.map(({ id, title }) => [id, title]));
+  const projectNames = new Map(projects.map(({ id, name }) => [id, name]));
+  const getProjectName = ({ projectId }: Task) =>
+    projectId ? projectNames.get(projectId) : undefined;
   const getListName = ({ listId }: Task) =>
     listId ? listNames.get(listId) : undefined;
   const getPath = (id: string | null) => {
@@ -149,6 +164,22 @@ export function createArchive({
     )}\n`;
   }
 
+  if (projects.length > 0) {
+    files["projects.json"] = `${JSON.stringify(
+      projects.map((project) => ({
+        name: project.name,
+        icon: project.icon,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        completedOn:
+          project.completedAt && toDateString(project.completedAt, timeZone),
+        notes: getPath(project.pageId) ?? null,
+      })),
+      null,
+      2,
+    )}\n`;
+  }
+
   if (tasks.length > 0) {
     files["tasks.md"] = tasksToMarkdown(
       "Tasks",
@@ -161,7 +192,8 @@ export function createArchive({
             return toTaskText(
               task,
               getListName(task),
-              page && `in "${getPageTitle(page)}"`,
+              getProjectName(task),
+              page && !page.projectId && `in "${getPageTitle(page)}"`,
             );
           }),
       })),
@@ -175,6 +207,7 @@ export function createArchive({
         priority: task.priority > 0 ? getPriorityId(task.priority) : null,
         repeat: task.repeat,
         list: getListName(task) ?? null,
+        project: getProjectName(task) ?? null,
         notes: task.notes,
         steps: task.steps.map(({ title, done }) => ({ title, done })),
         page: getPath(task.pageId) ?? null,

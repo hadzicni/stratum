@@ -6,6 +6,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentProps,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { Trash2Icon } from "lucide-react";
@@ -17,6 +19,7 @@ import {
 } from "@/app/actions";
 import { HistoryLines } from "@/components/history-lines";
 import { PageIcon } from "@/components/page-icon";
+import { ProjectIcon } from "@/components/project-icon";
 import { TaskFields } from "@/components/task-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +29,7 @@ import {
   isCasualClose,
 } from "@/components/ui/dialog";
 import { ViewLink } from "@/components/view-link";
+import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import { getColumn, type Column, type ColumnId } from "@/lib/board";
@@ -39,6 +43,7 @@ import { useServerChange } from "@/lib/use-server-change";
 type TaskDialogProps = {
   task: Task & { page?: ListedTask["page"] };
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
   onColumn: (column: ColumnId) => void;
@@ -121,9 +126,31 @@ export function TaskDialog({
   );
 }
 
+/** Leads to the project or page that the task belongs to. */
+const PlaceLink = ({
+  href,
+  icon,
+  children,
+}: {
+  href: ComponentProps<typeof ViewLink>["href"];
+  icon: ReactNode;
+  children: string;
+}) => (
+  <ViewLink
+    href={href}
+    className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0"
+  >
+    {icon}
+    <span className="truncate underline decoration-foreground/30 underline-offset-3">
+      {children}
+    </span>
+  </ViewLink>
+);
+
 function TaskForm({
   task,
   lists,
+  projects,
   columns,
   today,
   titleRef,
@@ -156,13 +183,16 @@ function TaskForm({
     dueTime: task.dueTime,
     repeat: task.repeat,
     listId: task.listId,
+    projectId: task.projectId,
     priority: task.priority,
     steps: task.steps,
     column: getColumn(task),
   });
   const [{ column, ...values }, setValues] = useState(saved);
   const [, startCheck] = useServerChange();
-  const { page } = task;
+  const project = projects.find(({ id }) => id === values.projectId);
+  // The notes of its project are in the view of that.
+  const page = task.page?.id === project?.pageId ? undefined : task.page;
 
   function change(next: Partial<typeof saved>) {
     const all = { ...values, column, ...next };
@@ -224,6 +254,8 @@ function TaskForm({
     >
       <TaskFields
         lists={lists}
+        projects={projects}
+        projectFixed={projects.some(({ pageId }) => pageId === task.pageId)}
         today={today}
         values={values}
         onChange={change}
@@ -236,16 +268,21 @@ function TaskForm({
         invalid={state.error !== undefined}
       />
       <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
-        {page && (
-          <ViewLink
-            href={`/pages/${page.id}`}
-            className="flex min-w-0 items-center gap-1.5 rounded-sm hover:text-foreground [&_svg]:size-3.5"
+        {project && (
+          <PlaceLink
+            href={`/projects/${project.id}`}
+            icon={<ProjectIcon icon={project.icon} />}
           >
-            <PageIcon icon={page.icon} />
-            <span className="truncate underline decoration-foreground/30 underline-offset-3">
-              {getPageTitle(page)}
-            </span>
-          </ViewLink>
+            {project.name}
+          </PlaceLink>
+        )}
+        {page && (
+          <PlaceLink
+            href={`/pages/${page.id}`}
+            icon={<PageIcon icon={page.icon} />}
+          >
+            {getPageTitle(page)}
+          </PlaceLink>
         )}
         <HistoryLines
           createdAt={task.createdAt}
