@@ -14,16 +14,13 @@ import {
   trashPage,
 } from "./pages";
 import { tasks, user } from "./schema";
+import { completeTask, createTask, deleteTasks, reopenTask } from "./tasks";
 import {
-  completeTask,
-  createTask,
-  deleteTasks,
   listCompletedTasks,
   listTasks,
   listTasksOfDays,
-  reopenTask,
   searchTasks,
-} from "./tasks";
+} from "./task-queries";
 
 const TODAY = "2026-12-24";
 const ONE = "00000000-0000-4000-8000-000000000001";

@@ -22,7 +22,7 @@ import { TaskList } from "@/components/tasks/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
-import type { ListedTask } from "@/db/tasks";
+import type { ListedTask } from "@/db/task-queries";
 import { useMoveTasks } from "@/hooks/use-move-tasks";
 import { useServerChange } from "@/hooks/use-server-change";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";

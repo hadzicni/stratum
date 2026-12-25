@@ -36,7 +36,7 @@ import { TaskItem } from "@/components/tasks/task-item";
 import { Button } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
-import type { ListedTask } from "@/db/tasks";
+import type { ListedTask } from "@/db/task-queries";
 import { useChangeTasks } from "@/hooks/use-change-tasks";
 import { useDuplicateTask } from "@/hooks/use-duplicate-task";
 import { useServerChange } from "@/hooks/use-server-change";

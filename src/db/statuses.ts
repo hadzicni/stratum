@@ -1,7 +1,9 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, min, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { statuses, user, type lists } from "@/db/schema";
+import { statuses, tasks, user, type lists } from "@/db/schema";
+import { boardOrder, inStatus, saveTaskOrder } from "@/db/task-order";
+import { visibleTo } from "@/db/visible-tasks";
 import {
   getColumns,
   insertBefore,
@@ -142,4 +144,36 @@ export async function findStatusId(
     .from(statuses)
     .where(and(eq(statuses.id, column), eq(statuses.userId, userId)));
   return status?.id ?? null;
+}
+
+/** Deletes a status. Its open tasks go to the top of "To do", in their order. */
+export async function deleteStatus(userId: string, id: string): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await lockOrder(tx, userId);
+    if (!(await findStatusId(tx, userId, id))) {
+      return;
+    }
+    const isOpen = and(visibleTo(userId), isNull(tasks.completedAt));
+    const moved = await tx
+      .select({ id: tasks.id })
+      .from(tasks)
+      .where(and(isOpen, inStatus(id)))
+      .orderBy(...boardOrder);
+    const [{ first }] = await tx
+      .select({ first: min(tasks.position) })
+      .from(tasks)
+      .where(and(isOpen, inStatus(null)));
+    // Also those that are done or in the trash.
+    await tx
+      .update(tasks)
+      .set({ statusId: null })
+      .where(and(eq(tasks.userId, userId), inStatus(id)));
+    await tx.delete(statuses).where(eq(statuses.id, id));
+    await saveTaskOrder(
+      tx,
+      userId,
+      moved.map(({ id }) => id),
+      Math.min(first ?? 0, 0) - moved.length,
+    );
+  });
 }

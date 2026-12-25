@@ -1,6 +1,6 @@
 import { Year } from "@/components/calendar/year";
 import { DateSync } from "@/components/shared/date-sync";
-import { countTasksByDay } from "@/db/tasks";
+import { countTasksByDay } from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getShownYear } from "@/lib/dates/year";

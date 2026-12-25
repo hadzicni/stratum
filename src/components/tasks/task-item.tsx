@@ -30,7 +30,7 @@ import { TaskNotes } from "@/components/tasks/task-notes";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
-import type { ListedTask } from "@/db/tasks";
+import type { ListedTask } from "@/db/task-queries";
 import { useChangeTasks } from "@/hooks/use-change-tasks";
 import { useDeleteTask } from "@/hooks/use-delete-task";
 import { useDuplicateTask } from "@/hooks/use-duplicate-task";

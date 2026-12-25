@@ -2,8 +2,8 @@
 
 import { refresh } from "next/cache";
 
+import { changeTasks, restoreTasks } from "@/db/task-changes";
 import {
-  changeTasks,
   completeTask,
   createTask,
   deleteTasks,
@@ -11,7 +11,6 @@ import {
   placeTask,
   reopenTask,
   restoreTask,
-  restoreTasks,
   setStepDone,
   updateTask,
 } from "@/db/tasks";

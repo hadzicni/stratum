@@ -10,8 +10,9 @@ import {
   listColumns,
   moveStatus,
   renameColumn,
+  deleteStatus,
 } from "./statuses";
-import { deleteStatus, listBoardTasks } from "./tasks";
+import { listBoardTasks } from "./task-queries";
 
 let userId: string;
 let otherUserId: string;

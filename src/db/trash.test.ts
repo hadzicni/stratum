@@ -12,7 +12,8 @@ import {
   trashPage,
 } from "./pages";
 import { pages, tasks, user } from "./schema";
-import { createTask, deleteTasks, listTasks, restoreTask } from "./tasks";
+import { createTask, deleteTasks, restoreTask } from "./tasks";
+import { listTasks } from "./task-queries";
 import { deleteTaskForever, emptyTrash, listTrashedTasks } from "./trash";
 
 const BLOCK = "00000000-0000-4000-8000-000000000001";

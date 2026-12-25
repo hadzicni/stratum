@@ -29,13 +29,8 @@ import {
 import { createProject, listProjects, setProjectCompleted } from "./projects";
 import { taskDependencies, tasks as tasksTable, user } from "./schema";
 import { createFirstStatus, createStatus, listColumns } from "./statuses";
-import {
-  completeTask,
-  createTask,
-  listAllTasks,
-  placeTask,
-  updateTask,
-} from "./tasks";
+import { completeTask, createTask, placeTask, updateTask } from "./tasks";
+import { listAllTasks } from "./task-queries";
 
 let userId: string;
 let otherUserId: string;

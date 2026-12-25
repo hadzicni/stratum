@@ -6,7 +6,7 @@ import { PageEditor } from "@/components/editor/page-editor";
 import type { PageTasks } from "@/components/editor/page-tasks";
 import { listLinkedPages, type PageSummary } from "@/db/pages";
 import type { Page } from "@/db/schema";
-import { listTasks } from "@/db/tasks";
+import { listTasks } from "@/db/task-queries";
 import { getLinkedPageIds, getLinkedTaskIds } from "@/lib/editor/block-ids";
 
 /** The text of a page, to read and to write. In the trash, or as a version, only to read. */

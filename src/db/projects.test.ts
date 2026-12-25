@@ -24,16 +24,9 @@ import {
   updateProject,
 } from "./projects";
 import { pages, projects, tasks, user } from "./schema";
-import {
-  changeTasks,
-  completeTask,
-  countTasksByProject,
-  createTask,
-  duplicateTask,
-  listBoardTasks,
-  restoreTasks,
-  updateTask,
-} from "./tasks";
+import { changeTasks, restoreTasks } from "./task-changes";
+import { completeTask, createTask, duplicateTask, updateTask } from "./tasks";
+import { countTasksByProject, listBoardTasks } from "./task-queries";
 
 const TODAY = "2026-12-24";
 const ZURICH = "Europe/Zurich";

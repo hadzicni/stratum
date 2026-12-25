@@ -17,7 +17,7 @@ import { moveOnBoardAction, setTaskCompletedAction } from "@/actions/tasks";
 import { useLinkedTask, useLinks } from "@/components/editor/links-context";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { ListedTask } from "@/db/tasks";
+import type { ListedTask } from "@/db/task-queries";
 import { useDeleteTask } from "@/hooks/use-delete-task";
 import { useServerChange } from "@/hooks/use-server-change";
 import { useWaitingNotice } from "@/hooks/use-waiting-notice";

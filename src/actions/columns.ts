@@ -2,8 +2,12 @@
 
 import { refresh } from "next/cache";
 
-import { createStatus, moveStatus, renameColumn } from "@/db/statuses";
-import { deleteStatus } from "@/db/tasks";
+import {
+  createStatus,
+  moveStatus,
+  renameColumn,
+  deleteStatus,
+} from "@/db/statuses";
 import { requireUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import type { SaveResult } from "@/lib/save-result";

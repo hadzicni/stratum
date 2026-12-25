@@ -8,7 +8,7 @@ import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
 import { listBacklinks } from "@/db/pages";
 import { listColumns } from "@/db/statuses";
-import { countTasksByProject, listBoardTasks } from "@/db/tasks";
+import { countTasksByProject, listBoardTasks } from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { addDays } from "@/lib/dates/week";

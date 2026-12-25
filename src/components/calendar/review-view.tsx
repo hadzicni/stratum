@@ -3,7 +3,10 @@ import { DateSync } from "@/components/shared/date-sync";
 import { listLists } from "@/db/lists";
 import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
-import { listCompletedTasksOfDays, listOpenTasksUntil } from "@/db/tasks";
+import {
+  listCompletedTasksOfDays,
+  listOpenTasksUntil,
+} from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getReviewWeek } from "@/lib/dates/review";

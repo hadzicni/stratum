@@ -13,7 +13,8 @@ import {
   taskDependencies,
   tasks,
 } from "@/db/schema";
-import { deleteStatus, deleteTasks } from "@/db/tasks";
+import { deleteStatus } from "@/db/statuses";
+import { deleteTasks } from "@/db/tasks";
 import { getLinkedPageIds } from "@/lib/editor/block-ids";
 import type { ImportedIds, NewImport } from "@/lib/markdown/new-import";
 import { MAX_STATUSES } from "@/lib/tasks/board";

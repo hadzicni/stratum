@@ -8,18 +8,17 @@ import { createPageTask } from "./page-tasks";
 import { createPage, restorePage, trashPage } from "./pages";
 import { createProject } from "./projects";
 import { taskDependencies, user } from "./schema";
+import { changeTasks } from "./task-changes";
 import {
-  changeTasks,
   completeTask,
   createTask,
   deleteTasks,
   duplicateTask,
-  listBoardTasks,
-  listTasks,
   reopenTask,
   restoreTask,
   updateTask,
 } from "./tasks";
+import { listBoardTasks, listTasks } from "./task-queries";
 
 const TODAY = "2026-12-24";
 const ZURICH = "Europe/Zurich";
