@@ -50,6 +50,8 @@ test("adds an account, blocks it, and deletes it", async ({
   await signUp(page, baseURL!, admin);
   await makeAdmin(admin.email);
   await page.goto("/admin");
+  await page.getByRole("link", { name: "Manage accounts" }).click();
+  await page.waitForURL("/admin/accounts");
 
   const dialog = page.getByRole("dialog", { name: "New account" });
   await insist(
@@ -63,6 +65,11 @@ test("adds an account, blocks it, and deletes it", async ({
   await dialog.getByRole("button", { name: "Create account" }).click();
   const row = page.getByRole("listitem").filter({ hasText: added.email });
   await expect(row).toContainText("Not signed in");
+
+  // Finds one of many.
+  await page.getByRole("searchbox").fill(added.email);
+  await expect(page.getByText("1 account", { exact: true })).toBeVisible();
+  await expect(row).toBeVisible();
 
   const choose = async (action: string) => {
     await row.getByRole("button", { name: `Actions for ${name}` }).click();

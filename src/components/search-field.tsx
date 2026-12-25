@@ -7,11 +7,26 @@ import { SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SEARCH_MAX_LENGTH } from "@/lib/search";
 import { useShortcut } from "@/lib/use-shortcut";
+import { cn } from "@/lib/utils";
 
 const SEARCH_AFTER_MS = 250;
 
-/** Keeps the text in the URL, so that the results survive a reload. */
-export function SearchField() {
+const getSearchHref = (text: string) =>
+  text ? `/search?q=${encodeURIComponent(text)}` : "/search";
+
+/** Keeps the text in the URL as `q`, so that the results survive a reload. */
+export function SearchField({
+  label = "Search pages and tasks",
+  getHref = getSearchHref,
+  takesFocus = true,
+  className,
+}: {
+  label?: string;
+  getHref?: (text: string) => string;
+  /** Whether the user is only here to search. */
+  takesFocus?: boolean;
+  className?: string;
+}) {
   const router = useRouter();
   const query = useSearchParams().get("q") ?? "";
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,19 +46,19 @@ export function SearchField() {
 
   // Next.js keeps hidden pages, so this runs each time the page is shown.
   useEffect(() => {
-    inputRef.current?.focus();
+    if (takesFocus) {
+      inputRef.current?.focus();
+    }
     return () => {
       clearTimeout(timer.current);
       setTyped(undefined);
     };
-  }, []);
+  }, [takesFocus]);
 
   function search(text: string) {
     clearTimeout(timer.current);
     startSearch(() => {
-      router.replace(
-        text ? `/search?q=${encodeURIComponent(text)}` : "/search",
-      );
+      router.replace(getHref(text));
     });
   }
 
@@ -56,7 +71,7 @@ export function SearchField() {
   return (
     <form
       role="search"
-      className="relative mb-5"
+      className={cn("relative", className)}
       onSubmit={(event) => {
         event.preventDefault();
         searchNow();
@@ -70,8 +85,8 @@ export function SearchField() {
         className="h-11 pl-10.5"
         ref={inputRef}
         type="search"
-        aria-label="Search pages and tasks"
-        placeholder="Search pages and tasks"
+        aria-label={label}
+        placeholder={label}
         autoComplete="off"
         enterKeyHint="search"
         maxLength={SEARCH_MAX_LENGTH}

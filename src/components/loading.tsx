@@ -163,7 +163,7 @@ export function LoadingAdmin() {
       <div aria-hidden="true">
         <Bar className="mb-8 h-8 w-28 rounded-md md:mb-10" />
         <div className="divide-y *:py-8 *:first:pt-0">
-          {[3, 2, 5].map((count) => (
+          {[4, 2, 5].map((count) => (
             <div
               key={count}
               className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
@@ -173,6 +173,31 @@ export function LoadingAdmin() {
                 {Array.from({ length: count }, (_, index) => (
                   <Bar key={index} className={index % 2 ? "w-3/5" : "w-4/5"} />
                 ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The outline of the accounts. */
+export function LoadingAccounts() {
+  return (
+    <div role="status" className="loading">
+      <span className="sr-only">Loading accounts…</span>
+      <div aria-hidden="true">
+        <Bar className="mb-6 h-8 w-40 rounded-md md:mb-8" />
+        <Bar className="mb-3 h-11 rounded-md" />
+        <Bar className="mb-8 h-8 w-64 max-w-full rounded-md" />
+        <div className="divide-y">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex items-center gap-3.5 py-3">
+              <Bar className="size-8 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Bar className="w-36" />
+                <Bar className="w-52 max-w-full" />
               </div>
             </div>
           ))}

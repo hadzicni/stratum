@@ -171,6 +171,8 @@ with all of their days.
 - Call `requireAdmin()` instead for whatever belongs to the admin view (`/admin`), also in its
   Server Actions. The first user becomes an admin (`makeFirstAdmin()`), and the only one can never
   leave others behind. An admin never sees what someone wrote.
+- There may be very many accounts: `listAccounts()` reads one page of them, and counts only what is
+  in those. What it shows is in the address, read by `parseAccountQuery()`.
 - `src/db/accounts.ts` is the only place that reads and changes the accounts of others. Every change
   goes through `changeAccount()`, which refuses the admin's own account, so that an admin is always
   left. What could take an account over also asks for the admin's password and is a route in

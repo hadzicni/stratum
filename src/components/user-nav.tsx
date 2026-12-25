@@ -61,7 +61,10 @@ export function UserLinks({
           href="/admin"
           aria-label="Admin"
           title="Admin"
-          aria-current={getCurrent("/admin")}
+          // The accounts belong to it.
+          aria-current={getCurrent(
+            pathname === "/admin/accounts" ? pathname : "/admin",
+          )}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon-sm" }),
             currentClass,

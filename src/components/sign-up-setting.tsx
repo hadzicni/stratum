@@ -20,7 +20,7 @@ export function SignUpSetting({ open }: { open: boolean }) {
         <p className="text-sm text-muted-foreground">
           {shown
             ? "Anyone who can reach this address can create an account."
-            : "Only admins can create an account, above."}
+            : "Only admins can create an account."}
         </p>
       </div>
       <Button
