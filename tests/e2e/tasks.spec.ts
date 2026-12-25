@@ -167,7 +167,10 @@ test("gives a new task a date only in the week", async ({ page }) => {
   await expect(card).not.toContainText("Today");
 
   await page.goto("/week");
-  await expect(page.getByText("Nothing planned.")).toBeVisible();
+  // While it loads, there can be a hidden copy.
+  await expect(
+    page.getByText("Nothing planned.").filter({ visible: true }),
+  ).toBeVisible();
   await addTask(page, "Buy milk");
   await expect(page.getByText('Added "Buy milk" for today')).toBeVisible();
 });

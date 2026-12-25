@@ -13,7 +13,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import type { ProjectSummary } from "@/db/projects";
-import { PROJECTS_GROUP, useFoldedGroup } from "@/lib/folded-groups";
+import { useFoldedGroup } from "@/lib/folded-groups";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
  */
 export function ProjectNav({ projects }: { projects: ProjectSummary[] }) {
   const pathname = usePathname();
-  const [folded, setFolded] = useFoldedGroup(PROJECTS_GROUP);
+  const { folded, setFolded, sentGroup } = useFoldedGroup("Projects");
   // It moves when the user asks for it, not when it is loaded.
   const [unfolds, setUnfolds] = useState(false);
   const shown = projects.filter(
@@ -35,6 +35,7 @@ export function ProjectNav({ projects }: { projects: ProjectSummary[] }) {
           setUnfolds(true);
           setFolded(!open);
         }}
+        data-group={sentGroup}
         className="relative collapsed:hidden"
       >
         {/* In the row of the link above, which leads to the view. */}
@@ -47,7 +48,7 @@ export function ProjectNav({ projects }: { projects: ProjectSummary[] }) {
           >
             <ChevronRightIcon
               className={cn(
-                "size-3.5 transition-[rotate] duration-calm",
+                "fold-arrow size-3.5 transition-[rotate] duration-calm",
                 !folded && "rotate-90",
               )}
             />

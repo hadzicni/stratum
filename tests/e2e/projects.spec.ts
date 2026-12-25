@@ -312,6 +312,13 @@ test("folds the projects in the sidebar", async ({ page }) => {
   // The link to all of them stands in for the open one.
   await expect(all).toHaveAttribute("aria-current", "page");
 
+  // Also before React is there, which knows that they are folded.
+  await page.route(/\.js(\?|$)/, (route) => route.abort());
+  await page.reload();
+  await expect(views.getByText("Move house")).toBeAttached();
+  await expect(views.getByText("Move house")).toBeHidden();
+  await page.unroute(/\.js(\?|$)/);
+
   await page.reload();
   const expand = views.getByRole("button", { name: "Expand projects" });
   await expect(expand).toBeVisible();
