@@ -8,19 +8,20 @@ import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
 
 import { getDb } from "@/db";
-import { isLastAdmin, makeFirstAdmin } from "@/db/account";
+import {
+  isBlocked,
+  isLastAdmin,
+  makeFirstAdmin,
+  signOutDevice,
+} from "@/db/account";
 import * as authSchema from "@/db/auth-schema";
 import { isSignUpOpen } from "@/db/server-settings";
 import { createFirstStatus } from "@/db/statuses";
+import { adminRoutes } from "@/lib/auth-admin";
+import { checkPassword, refuseEmail, refusePassword } from "@/lib/auth-checks";
 import { birthDateSchema } from "@/lib/birth-date";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { SESSION_DAYS } from "@/lib/session-days";
-
-const refusePassword = () =>
-  APIError.from("BAD_REQUEST", {
-    code: "INVALID_PASSWORD",
-    message: "Invalid password",
-  });
 
 /**
  * Better Auth changes the email without a password, and says that it did when it did not
@@ -34,24 +35,13 @@ async function checkEmailChange(
     // Refused by the route itself.
     return;
   }
-  const { internalAdapter, password } = ctx.context;
-  const { password: given, newEmail } = ctx.body ?? {};
-  const account = await internalAdapter.findCredentialAccount(session.user.id);
-  if (
-    typeof given !== "string" ||
-    !account?.password ||
-    !(await password.verify({ hash: account.password, password: given }))
-  ) {
-    throw refusePassword();
-  }
+  const { password, newEmail } = ctx.body ?? {};
+  await checkPassword(ctx, session.user.id, password);
   const found =
     typeof newEmail === "string" &&
-    (await internalAdapter.findUserByEmail(newEmail.toLowerCase()));
+    (await ctx.context.internalAdapter.findUserByEmail(newEmail.toLowerCase()));
   if (found && found.user.id !== session.user.id) {
-    throw APIError.from("UNPROCESSABLE_ENTITY", {
-      code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
-      message: "User already exists. Use another email.",
-    });
+    throw refuseEmail();
   }
 }
 
@@ -105,6 +95,21 @@ function createAuth() {
           },
         },
       },
+      session: {
+        create: {
+          // Only here, a user who is being blocked right now is known to be. Nobody has
+          // the token yet, and only who has the password gets to know about it.
+          after: async ({ id, userId }) => {
+            if (await isBlocked(userId)) {
+              await signOutDevice(userId, id);
+              throw APIError.from("FORBIDDEN", {
+                code: "ACCOUNT_BLOCKED",
+                message: "The account is blocked",
+              });
+            }
+          },
+        },
+      },
     },
     session: {
       // For who stays signed in. Otherwise, a session ends after a day at the latest.
@@ -144,7 +149,7 @@ function createAuth() {
     },
     advanced: { database: { generateId: "uuid" } },
     // Must stay the last plugin.
-    plugins: [nextCookies()],
+    plugins: [adminRoutes(), nextCookies()],
   });
 }
 
