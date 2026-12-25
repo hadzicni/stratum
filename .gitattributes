@@ -1,0 +1,6 @@
+# The same line endings on every system.
+* text=auto eol=lf
+
+# Generated files, which GitHub folds in a pull request.
+pnpm-lock.yaml linguist-generated
+drizzle/meta/** linguist-generated
