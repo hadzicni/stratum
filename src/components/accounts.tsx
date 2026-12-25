@@ -36,7 +36,7 @@ import { Avatar } from "@/components/avatar";
 import { DayTag } from "@/components/day-tag";
 import { EmptyState } from "@/components/empty-state";
 import { SearchField } from "@/components/search-field";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Menu,
   MenuContent,
@@ -225,14 +225,12 @@ function Pager({ query, total }: { query: AccountQuery; total: number }) {
   const last = Math.min(page * ACCOUNTS_PER_PAGE, total);
   const link = (label: string, to: number, possible: boolean) =>
     possible ? (
-      <Button
-        variant="outline"
-        size="sm"
-        nativeButton={false}
-        render={<Link href={getAccountsHref({ ...query, page: to })} />}
+      <Link
+        href={getAccountsHref({ ...query, page: to })}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
       >
         {label}
-      </Button>
+      </Link>
     ) : (
       <Button variant="outline" size="sm" disabled>
         {label}

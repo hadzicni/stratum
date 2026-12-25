@@ -4,7 +4,7 @@ import { DateSync } from "@/components/date-sync";
 import { DayTag } from "@/components/day-tag";
 import { SignUpSetting } from "@/components/sign-up-setting";
 import { ViewSection } from "@/components/view-section";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import { ViewTitle } from "@/components/view-title";
 import { countAccounts } from "@/db/accounts";
@@ -17,6 +17,7 @@ import { getToday } from "@/lib/request-date";
 import { requireAdmin } from "@/lib/session";
 import { getDatabaseInfo, getRuntimeInfo } from "@/lib/start-info";
 import { formatTime, toDateString } from "@/lib/today";
+import { cn } from "@/lib/utils";
 
 /** What concerns everyone on this server. Never shows what someone wrote. */
 export async function AdminView(): Promise<ReactNode> {
@@ -70,14 +71,12 @@ export async function AdminView(): Promise<ReactNode> {
                 )}
               </Fact>
             </dl>
-            <Button
-              variant="outline"
-              className="mt-5"
-              nativeButton={false}
-              render={<ViewLink href={getAccountsHref()} />}
+            <ViewLink
+              href={getAccountsHref()}
+              className={cn(buttonVariants({ variant: "outline" }), "mt-5")}
             >
               Manage accounts
-            </Button>
+            </ViewLink>
           </div>
         </ViewSection>
         <ViewSection
