@@ -49,7 +49,8 @@ build, before finishing a change. CI runs the same checks.
   `board` or `calendar`. What several parts use is in `shared`, and the frame around every view
   in `layout`
 - `src/components/editor`: the block editor
-- `src/hooks`: hooks that several components use, one in each `use-*.ts`
+- `src/hooks`: hooks that several components use, one in each `use-*.ts`. One that belongs to a
+  single component is next to it
 - `src/lib`: everything without an interface of its own, in the same kind of folders. What belongs
   to no part is directly in it
 - `src/lib/editor`: the blocks of a page, their rules and the server-side check

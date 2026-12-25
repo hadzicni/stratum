@@ -32,6 +32,9 @@ export type ListedTask = Task &
     page: Pick<Page, "id" | "title" | "icon"> | null;
   };
 
+/** With the day it was completed on, if it was. */
+export type BoardTask = ListedTask & { completedOn: string | null };
+
 const listedTask = {
   ...getTableColumns(tasks),
   ...dependencies,
@@ -350,7 +353,7 @@ export async function listBoardTasks(
   { listId, projectId }: { listId?: string; projectId?: string },
   doneSince: string,
   timeZone: string,
-): Promise<(ListedTask & { completedOn: string | null })[]> {
+): Promise<BoardTask[]> {
   return getDb()
     .select({ ...listedTask, completedOn: completionDay(timeZone) })
     .from(tasks)
