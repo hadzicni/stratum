@@ -13,7 +13,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     <div>
       <ViewTitle>Search</ViewTitle>
       <Suspense fallback={<div className="h-11" />}>
-        <SearchField />
+        <SearchField className="mb-5" />
       </Suspense>
       <Suspense fallback={<LoadingTasks />}>
         {searchParams.then(({ q }) => (

@@ -48,7 +48,7 @@ const isSignedIn = async (cookie: string) =>
   null;
 
 const find = async (email: string) =>
-  (await listAccounts()).find((account) => account.email === email);
+  (await listAccounts()).accounts.find((account) => account.email === email);
 
 const refusal = async (response: Response) => {
   const { code } = await response.json();
@@ -115,7 +115,7 @@ describe("create account", () => {
       400,
       code,
     ]);
-    expect(await listAccounts()).toHaveLength(2);
+    expect((await listAccounts()).accounts).toHaveLength(2);
   });
 
   it("refuses an email that is in use", async () => {
@@ -129,7 +129,7 @@ describe("create account", () => {
   it("is only for admins", async () => {
     expect((await create(input, memberCookie)).status).toBe(404);
     expect((await create(input, "")).status).toBe(401);
-    expect(await listAccounts()).toHaveLength(2);
+    expect((await listAccounts()).accounts).toHaveLength(2);
   });
 });
 
@@ -181,7 +181,7 @@ describe("what needs the password of the admin", () => {
   ])("refuses everything else at %s", async (path) => {
     const adminId = (await find(ADMIN))!.id;
     const body = { id: memberId, password: PASSWORD, newPassword };
-    const before = await listAccounts();
+    const before = (await listAccounts()).accounts;
     const wrong = [400, "INVALID_PASSWORD"];
     const missing = [404, "ACCOUNT_NOT_FOUND"];
     for (const [change, cookie, expected] of [
@@ -197,7 +197,7 @@ describe("what needs the password of the admin", () => {
       const response = await post(path, { ...body, ...change }, cookie);
       expect(await refusal(response)).toEqual(expected);
     }
-    expect(await listAccounts()).toEqual(before);
+    expect((await listAccounts()).accounts).toEqual(before);
     expect((await signIn(MEMBER)).status).toBe(200);
   });
 });

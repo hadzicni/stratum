@@ -24,6 +24,7 @@ import {
   SunIcon,
   SunMoonIcon,
   Trash2Icon,
+  UsersIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 
@@ -85,9 +86,12 @@ const VIEWS = [
   { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
 
-const ADMIN_VIEW = { href: "/admin", name: "Admin", icon: ShieldIcon } as const;
+const ADMIN_VIEWS = [
+  { href: "/admin", name: "Admin", icon: ShieldIcon },
+  { href: "/admin/accounts", name: "Accounts", icon: UsersIcon },
+] as const;
 
-type View = (typeof VIEWS)[number] | typeof ADMIN_VIEW;
+type View = (typeof VIEWS)[number] | (typeof ADMIN_VIEWS)[number];
 
 type MenuProps = {
   pages: PageSummary[];
@@ -192,7 +196,7 @@ function Menu({
   const query = words.join(" ");
   const found = useSearch(query);
   const searching = found.query !== query;
-  const views: View[] = isAdmin ? [...VIEWS, ADMIN_VIEW] : [...VIEWS];
+  const views: View[] = isAdmin ? [...VIEWS, ...ADMIN_VIEWS] : [...VIEWS];
   /** The option whose actions the user has been in, which slide in and out. */
   const [lastId, setLastId] = useState<string>();
 

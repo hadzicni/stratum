@@ -198,8 +198,10 @@ opens first. "About" at their end has the version with what is new in it, the so
 shortcuts.
 
 The **admin view**, behind the shield next to it, is only there for admins. Whoever creates the
-first account is one. It lists all accounts, with when each was last used and how many pages and
-tasks it has, but never what is in them. An admin can
+first account is one. It says how many accounts there are, and "Manage accounts" lists them, with
+when each was last used and how many pages and tasks it has, but never what is in them. The list
+finds names and emails, also with `/`, can show only the admins, who is blocked or who is not signed
+in, and starts with the newest account, the last used or by name. An admin can
 
 - add an account, also while registration is closed,
 - set a new password for someone who forgot theirs, which signs them out everywhere,

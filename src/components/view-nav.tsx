@@ -30,8 +30,8 @@ export function ViewNav() {
   const { setOpen } = useCommandMenu();
 
   useShortcut("/", () => {
-    // The search page moves the focus to its field instead.
-    if (pathname !== "/search") {
+    // These move the focus to their own field instead.
+    if (pathname !== "/search" && pathname !== "/admin/accounts") {
       setOpen(true);
     }
   });

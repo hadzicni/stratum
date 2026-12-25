@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
 
-import { Accounts } from "@/components/accounts";
 import { DateSync } from "@/components/date-sync";
 import { DayTag } from "@/components/day-tag";
 import { SignUpSetting } from "@/components/sign-up-setting";
 import { ViewSection } from "@/components/view-section";
+import { Button } from "@/components/ui/button";
+import { ViewLink } from "@/components/view-link";
 import { ViewTitle } from "@/components/view-title";
-import { listAccounts } from "@/db/accounts";
+import { countAccounts } from "@/db/accounts";
 import { isSignUpOpen } from "@/db/server-settings";
+import { getAccountsHref } from "@/lib/account-query";
 import { formatDueDate } from "@/lib/due-date";
+import { formatCount } from "@/lib/format-count";
 import { version } from "@/lib/repository";
 import { getToday } from "@/lib/request-date";
 import { requireAdmin } from "@/lib/session";
@@ -17,23 +20,16 @@ import { formatTime, toDateString } from "@/lib/today";
 
 /** What concerns everyone on this server. Never shows what someone wrote. */
 export async function AdminView(): Promise<ReactNode> {
-  const { id: adminId } = await requireAdmin();
-  const [accounts, signUpOpen, database, { today, timeZone, storedTimeZone }] =
+  await requireAdmin();
+  const [counts, signUpOpen, database, { today, timeZone, storedTimeZone }] =
     await Promise.all([
-      listAccounts(),
+      countAccounts(),
       isSignUpOpen(),
       getDatabaseInfo(),
       getToday(),
     ]);
   const runtime = getRuntimeInfo();
-  const toDay = (instant: Date) => {
-    const date = toDateString(instant, timeZone);
-    return {
-      date,
-      name: date === today ? "Today" : formatDueDate(date, today),
-    };
-  };
-  const started = toDay(runtime.startedAt);
+  const started = toDateString(runtime.startedAt, timeZone);
 
   return (
     <>
@@ -44,19 +40,45 @@ export async function AdminView(): Promise<ReactNode> {
           title="Accounts"
           description="Who uses Stratum here. What they write stays theirs."
         >
-          <Accounts
-            accounts={accounts.map((account) => ({
-              id: account.id,
-              name: `${account.firstName} ${account.lastName}`,
-              email: account.email,
-              current: account.id === adminId,
-              admin: account.isAdmin,
-              blocked: account.blockedAt !== null,
-              registered: toDay(account.registeredAt),
-              used: account.usedAt && toDay(account.usedAt),
-              contents: `${countOf(account.pages, "page")}, ${countOf(account.tasks, "task")}`,
-            }))}
-          />
+          <div>
+            <dl className={factsClass}>
+              <Fact name="Registered">
+                {formatCount(counts.total, "account")},{" "}
+                {counts.registered.toLocaleString("en-US")} in the last 30 days
+              </Fact>
+              <Fact name="In use">
+                {counts.used.toLocaleString("en-US")} in the last 30 days
+              </Fact>
+              <Fact name="Admins">
+                <ViewLink
+                  href={getAccountsHref({ show: "admins" })}
+                  className={linkClass}
+                >
+                  {formatCount(counts.admins, "admin")}
+                </ViewLink>
+              </Fact>
+              <Fact name="Blocked">
+                {counts.blocked === 0 ? (
+                  "Nobody"
+                ) : (
+                  <ViewLink
+                    href={getAccountsHref({ show: "blocked" })}
+                    className={linkClass}
+                  >
+                    {formatCount(counts.blocked, "account")}
+                  </ViewLink>
+                )}
+              </Fact>
+            </dl>
+            <Button
+              variant="outline"
+              className="mt-5"
+              nativeButton={false}
+              render={<ViewLink href={getAccountsHref()} />}
+            >
+              Manage accounts
+            </Button>
+          </div>
         </ViewSection>
         <ViewSection
           title="Registration"
@@ -65,10 +87,12 @@ export async function AdminView(): Promise<ReactNode> {
           <SignUpSetting open={signUpOpen} />
         </ViewSection>
         <ViewSection title="Server" description="What Stratum runs on.">
-          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-y-2.5">
+          <dl className={factsClass}>
             <Fact name="Version">Stratum {version}</Fact>
             <Fact name="Running since">
-              <DayTag date={started.date}>{started.name}</DayTag>{" "}
+              <DayTag date={started}>
+                {started === today ? "Today" : formatDueDate(started, today)}
+              </DayTag>{" "}
               {formatTime(runtime.startedAt, timeZone)}
             </Fact>
             <Fact name="System">
@@ -90,12 +114,13 @@ export async function AdminView(): Promise<ReactNode> {
   );
 }
 
+const factsClass =
+  "grid gap-x-6 gap-y-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-y-2.5";
+const linkClass = "underline underline-offset-4 hover:no-underline";
+
 const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
   <div className="sm:contents">
     <dt className="text-muted-foreground max-sm:text-sm">{name}</dt>
     <dd className="wrap-anywhere">{children}</dd>
   </div>
 );
-
-const countOf = (value: number, name: string) =>
-  `${value} ${name}${value === 1 ? "" : "s"}`;
