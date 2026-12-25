@@ -4,7 +4,7 @@ import { listDayNotes } from "@/db/day-notes";
 import { listLists } from "@/db/lists";
 import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
-import { listTasksOfDays } from "@/db/tasks";
+import { listTasksOfDays } from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getMonthDays, getShownMonth } from "@/lib/dates/month";
 import { getToday } from "@/lib/dates/request-date";

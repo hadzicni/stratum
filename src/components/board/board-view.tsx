@@ -5,7 +5,7 @@ import { DateSync } from "@/components/shared/date-sync";
 import { listLists } from "@/db/lists";
 import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
-import { listBoardTasks } from "@/db/tasks";
+import { listBoardTasks } from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { addDays } from "@/lib/dates/week";

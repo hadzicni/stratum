@@ -8,7 +8,7 @@ import { DateSync } from "@/components/shared/date-sync";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ViewLink } from "@/components/shared/view-link";
 import type { ProjectSummary } from "@/db/projects";
-import { countTasksByProject } from "@/db/tasks";
+import { countTasksByProject } from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getUserProjects } from "@/lib/projects/projects";

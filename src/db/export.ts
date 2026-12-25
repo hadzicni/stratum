@@ -8,7 +8,7 @@ import { selectShown } from "@/db/page-tasks";
 import { listProjects } from "@/db/projects";
 import { pages, tasks } from "@/db/schema";
 import { listColumns } from "@/db/statuses";
-import { countTasks, listAllTasks } from "@/db/tasks";
+import { countTasks, listAllTasks } from "@/db/task-queries";
 import { listTemplates } from "@/db/templates";
 import { visiblePages } from "@/db/visible-pages";
 import { projectOfPage } from "@/db/visible-projects";

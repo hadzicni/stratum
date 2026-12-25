@@ -8,7 +8,7 @@ import {
   type LinkedPage,
 } from "@/db/pages";
 import type { Page, Task } from "@/db/schema";
-import { listTasks } from "@/db/tasks";
+import { listTasks } from "@/db/task-queries";
 import { getUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getBeginning } from "@/lib/editor/beginning";

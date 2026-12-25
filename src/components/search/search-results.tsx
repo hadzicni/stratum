@@ -10,7 +10,7 @@ import { listLists } from "@/db/lists";
 import { searchPages, type FoundPage } from "@/db/pages";
 import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
-import { searchTasks } from "@/db/tasks";
+import { searchTasks } from "@/db/task-queries";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { getPageTitle } from "@/lib/pages/page-tree";

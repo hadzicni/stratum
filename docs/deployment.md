@@ -78,7 +78,7 @@ them, so leave enough room for the database and its backups.
   INFO  Database is up to date, applied 4 migrations
   INFO  Stratum is ready after 0.9 s
   ERROR GET /completed: relation "tasks" does not exist (42P01), reference 615501426
-          at countCompletedByDay (src/db/tasks.ts:264:16)
+          at countCompletedByDay (src/db/task-queries.ts:264:16)
   ```
 
   `scripts/quiet-start.mjs` leaves out what Next.js prints when it starts. If these lines

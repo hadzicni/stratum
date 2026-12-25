@@ -2,7 +2,7 @@ import { listFiles } from "@/db/files";
 import { listLists } from "@/db/lists";
 import { listPageTasks } from "@/db/page-tasks";
 import { getPage, listLinkedPages } from "@/db/pages";
-import { listTasks } from "@/db/tasks";
+import { listTasks } from "@/db/task-queries";
 import { getUser } from "@/lib/auth/session";
 import {
   getFileIds,

@@ -1,16 +1,38 @@
 import type { ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { NotebookTextIcon } from "lucide-react";
 
+import { FilterButton } from "@/components/board/board-filter";
+import { ListHeader } from "@/components/lists/list-header";
+import { ProjectHeader } from "@/components/projects/project-header";
 import { Count } from "@/components/shared/count";
 import {
   viewHeadClass,
   viewSummaryClass,
   ViewTools,
 } from "@/components/shared/view-head";
+import { Button } from "@/components/ui/button";
+import type { ProjectSummary } from "@/db/projects";
+import type { List } from "@/db/schema";
+import type { BoardTask } from "@/db/task-queries";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { getWeekday } from "@/lib/dates/week";
+import type { DayCounts } from "@/lib/dates/year";
+import { toggleNotes } from "@/lib/projects/project-notes";
 import { countDue } from "@/lib/tasks/board";
-import { toggle, type BoardFilter, type Due } from "@/lib/tasks/board-filter";
+import {
+  matchesFilter,
+  toggle,
+  type BoardFilter,
+  type Due,
+} from "@/lib/tasks/board-filter";
 import { cn } from "@/lib/utils";
+
+export type BoardProject = ProjectSummary & {
+  /** Of all its tasks, also those that were done long ago. */
+  counts: DayCounts;
+  notes: ReactNode;
+};
 
 type Tasks = Parameters<typeof countDue>[0];
 
@@ -22,12 +44,7 @@ type DueSummaryProps = {
 };
 
 /** What is due and what is overdue, in one line. Each leads to these tasks alone. */
-export function DueSummary({
-  tasks,
-  today,
-  filter,
-  onFilter,
-}: DueSummaryProps) {
+function DueSummary({ tasks, today, filter, onFilter }: DueSummaryProps) {
   const { due, overdue, done } = countDue(tasks, today);
 
   const filterBy = (value: Due, className: string, children: ReactNode) => (
@@ -88,7 +105,7 @@ const DayBand = ({ date }: { date: string }) => (
 );
 
 /** The board of all tasks starts with the day. */
-export function TodayHead({
+function TodayHead({
   children,
   ...props
 }: DueSummaryProps & {
@@ -110,4 +127,87 @@ export function TodayHead({
       <ViewTools>{children}</ViewTools>
     </header>
   );
+}
+
+/** What is above the board: a list, a project or the day. */
+export function BoardHead({
+  list,
+  project,
+  tasks,
+  savedTasks,
+  today,
+  filter,
+  onFilter,
+  choices,
+  showsNotes,
+}: {
+  list?: List;
+  project?: BoardProject;
+  /** All of the board, whatever the filter shows. */
+  tasks: BoardTask[];
+  /** The same without what is not saved yet. */
+  savedTasks: BoardTask[];
+  today: string;
+  filter: BoardFilter;
+  onFilter: (filter: BoardFilter) => void;
+  choices: { lists: List[]; projects: ProjectSummary[] };
+  showsNotes: boolean;
+}) {
+  const searchParams = useSearchParams();
+  const summary = {
+    // Counts what could be due, whether or not the rest is shown.
+    tasks: tasks.filter((task) =>
+      matchesFilter(task, { ...filter, due: [] }, today),
+    ),
+    today,
+    filter,
+    onFilter,
+  };
+  const filterButton = (
+    <FilterButton filter={filter} onChange={onFilter} {...choices} />
+  );
+  const countDone = (tasks: BoardTask[]) =>
+    tasks.filter(({ completedAt }) => completedAt).length;
+
+  if (list) {
+    return (
+      <ListHeader list={list} action={filterButton}>
+        <DueSummary {...summary} />
+      </ListHeader>
+    );
+  }
+  if (project) {
+    return (
+      <ProjectHeader
+        project={project}
+        counts={{
+          open: tasks.length - countDone(tasks),
+          // The board only has the latest ones.
+          done: project.counts.done - countDone(savedTasks) + countDone(tasks),
+        }}
+        today={today}
+      >
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-pressed={showsNotes}
+          className="aria-pressed:bg-foreground/8 max-md:size-9 max-md:px-0 beside:hidden max-md:[&_svg]:size-4.5"
+          onClick={() =>
+            window.history.replaceState(
+              null,
+              "",
+              window.location.pathname + toggleNotes(searchParams),
+            )
+          }
+        >
+          <NotebookTextIcon />
+          <span className="max-md:sr-only">Notes</span>
+        </Button>
+        <span className={cn("contents", showsNotes && "max-beside:hidden")}>
+          {filterButton}
+        </span>
+      </ProjectHeader>
+    );
+  }
+  return <TodayHead {...summary}>{filterButton}</TodayHead>;
 }
