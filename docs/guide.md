@@ -217,7 +217,9 @@ other weeks. Completed tasks stay on the day they were completed.
 
 The **month** shows the same strips with all of its weeks. A click on a day opens it in the week, its
 "+" adds a task on it, and a task can be dragged to another day. With the keyboard, the arrows go
-from day to day, and `Alt` with an arrow moves the task that has the focus.
+from day to day, and `Alt` with an arrow moves the task that has the focus. Where the days are too
+small for titles, as on a phone, they have a circle for each open task, and a click on a day lists its
+tasks below the month.
 
 The **year** shows every day as a thin layer in the color of its weekday, with only today in the
 strongest one. A layer is filled by its tasks: a full bar for what is done and an outline for what is
