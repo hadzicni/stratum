@@ -1,4 +1,5 @@
 import { isDueTime, parseDueDate } from "./due-date";
+import { isPriority, type Priority } from "./priority";
 import { parseRepeat, type Repeat } from "./repeat";
 
 export const MAX_TITLE_LENGTH = 200;
@@ -76,6 +77,8 @@ export type TaskInput = {
   dueTime?: string | null;
   repeat: Repeat | null;
   listId: string | null;
+  /** Left out where it stays as it is, which is none for a new task. */
+  priority?: Priority;
   /** Left out where they stay as they are. */
   steps?: Step[];
 };
@@ -89,6 +92,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     dueTime,
     repeat = null,
     listId = null,
+    priority,
     steps,
   } = Object(input);
   const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
@@ -116,6 +120,9 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (listId !== null && !isId(listId)) {
     return { error: "Choose a valid list." };
   }
+  if (priority !== undefined && !isPriority(priority)) {
+    return { error: "Choose a valid priority." };
+  }
   const parsedSteps = steps === undefined ? undefined : parseSteps(steps);
   if (parsedSteps && "error" in parsedSteps) {
     return parsedSteps;
@@ -130,6 +137,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     }),
     repeat,
     listId,
+    ...(priority !== undefined && { priority }),
     ...(parsedSteps && { steps: parsedSteps }),
   };
 }

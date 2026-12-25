@@ -377,8 +377,7 @@ export function Board({
     move(...args);
   }
 
-  function setDate(task: BoardTask, dueDate: string | null) {
-    const change = { dueDate };
+  function changeOne(task: BoardTask, change: TasksChange) {
     keepFocus(task.id);
     startMove(async () => {
       showChange({ ids: [task.id], change, today });
@@ -649,7 +648,7 @@ export function Board({
                           selecting ? undefined : handlePointerDown
                         }
                         dragged={drag?.id === task.id}
-                        onMove={(_, date) => setDate(task, date)}
+                        onMove={(_, dueDate) => changeOne(task, { dueDate })}
                         onRemove={() => {
                           keepFocus(task.id);
                           showChange({ id: task.id, deleted: true });
@@ -660,6 +659,8 @@ export function Board({
                             : undefined,
                           onSelect: (range) => select(task.id, range),
                           onColumn: (to) => moveFromMenu(task.id, to),
+                          onPriority: (priority) =>
+                            changeOne(task, { priority }),
                           onUp:
                             up &&
                             (() => moveFromMenu(task.id, column, up.beforeId)),

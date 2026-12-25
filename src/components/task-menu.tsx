@@ -18,6 +18,7 @@ import {
 
 import { DatePopoverContent } from "@/components/date-picker";
 import { DayTag } from "@/components/day-tag";
+import { PriorityMark } from "@/components/priority-mark";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -31,6 +32,7 @@ import { Popover } from "@/components/ui/popover";
 import type { Task } from "@/db/schema";
 import type { Column, ColumnId } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
+import { PRIORITIES, type Priority } from "@/lib/priority";
 import { addDays } from "@/lib/week";
 
 /** With more of them, the statuses have a menu of their own. */
@@ -39,6 +41,7 @@ const MAX_COLUMN_ITEMS = 3;
 /** What a card on the board can do in addition. */
 export type BoardActions = {
   onColumn: (column: ColumnId) => void;
+  onPriority: (priority: Priority) => void;
   /** Missing at the ends of the column. */
   onUp?: () => void;
   onDown?: () => void;
@@ -47,6 +50,24 @@ export type BoardActions = {
   /** Selects the card or takes it out, or selects all cards up to it. */
   onSelect: (range?: boolean) => void;
 };
+
+/** The priorities to give something. */
+export const PriorityMenuItems = ({
+  current,
+  onPriority,
+}: {
+  /** The one it has already. */
+  current?: Priority;
+  onPriority: (priority: Priority) => void;
+}) =>
+  PRIORITIES.filter(({ priority }) => priority !== current).map(
+    ({ priority, label }) => (
+      <MenuItem key={priority} onClick={() => onPriority(priority)}>
+        <PriorityMark priority={priority} />
+        {label}
+      </MenuItem>
+    ),
+  );
 
 /** The dates to move something to. */
 export function DateMenuItems({
@@ -94,9 +115,9 @@ export function DateMenuItems({
   );
 }
 
-/** Moves a task to another column or date, or deletes it. */
+/** Moves a task to another column or date, gives it a priority, or deletes it. */
 export function TaskMenu({
-  task: { title, dueDate, repeat, completedAt },
+  task: { title, dueDate, repeat, priority, completedAt },
   today,
   className,
   disabled,
@@ -107,6 +128,7 @@ export function TaskMenu({
   onEdit,
   onDuplicate,
   onMove,
+  onPriority,
   onDelete,
 }: {
   task: Task;
@@ -120,6 +142,7 @@ export function TaskMenu({
   onEdit: () => void;
   onDuplicate: () => void;
   onMove: (date: string | null) => void;
+  onPriority: (priority: Priority) => void;
   onDelete: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -189,6 +212,16 @@ export function TaskMenu({
               {columnItems}
             </Submenu>
           )}
+          <Submenu
+            label={
+              <>
+                <PriorityMark priority={priority} />
+                Priority
+              </>
+            }
+          >
+            <PriorityMenuItems current={priority} onPriority={onPriority} />
+          </Submenu>
           {board && !completedAt && (
             <>
               <MenuItem disabled={!board.onUp} onClick={board.onUp}>

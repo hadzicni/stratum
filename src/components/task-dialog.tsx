@@ -156,6 +156,7 @@ function TaskForm({
     dueTime: task.dueTime,
     repeat: task.repeat,
     listId: task.listId,
+    priority: task.priority,
     steps: task.steps,
     column: getColumn(task),
   });

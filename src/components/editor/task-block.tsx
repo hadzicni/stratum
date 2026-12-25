@@ -14,14 +14,15 @@ import { restoreTaskAction } from "@/app/actions";
 import { addPageTaskAction } from "@/app/page-actions";
 import { usePageTasks } from "@/components/editor/page-tasks";
 import { focusEditor } from "@/components/editor/position";
+import { PriorityTag } from "@/components/priority-mark";
 import { TaskItem } from "@/components/task-item";
 import { useOfferUndo } from "@/components/undo";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
 import { TaskBlock } from "@/lib/editor/extensions";
 import { getTaskIds } from "@/lib/editor/block-ids";
-import { parseListTag } from "@/lib/list-tag";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
+import { parseTaskTags } from "@/lib/task-tags";
 import { isTouch } from "@/lib/utils";
 import { useServerChange } from "@/lib/use-server-change";
 
@@ -147,7 +148,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
   const [title, setTitle] = useState<string>(node.attrs.text);
   const [error, setError] = useState<string>();
   const [adding, startAdd] = useServerChange();
-  const tag = parseListTag(title, lists);
+  const tag = parseTaskTags(title, { lists });
   const list = lists.find(({ id }) => id === tag?.listId);
 
   useEffect(() => {
@@ -189,6 +190,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
         dueDate: null,
         repeat: null,
         listId: list?.id ?? null,
+        priority: tag?.priority,
       });
       if ("error" in result) {
         setError(result.error);
@@ -254,9 +256,10 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           onKeyDown={handleKeyDown}
           onBlur={add}
         />
-        {title.trim() && list && (
+        {(list || tag?.priority) && (
           <span className="flex shrink-0 gap-2.5 text-sm text-muted-foreground @max-md/task:ml-8 @md/task:mr-7.5">
-            <span className="max-w-32 truncate">{list.name}</span>
+            {tag?.priority && <PriorityTag priority={tag.priority} />}
+            {list && <span className="max-w-32 truncate">{list.name}</span>}
           </span>
         )}
       </div>

@@ -17,6 +17,7 @@ import { RepeatIcon } from "lucide-react";
 import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
 import { PageIcon } from "@/components/page-icon";
+import { PriorityTag } from "@/components/priority-mark";
 import { StepCount } from "@/components/step-count";
 import { TaskDialog } from "@/components/task-dialog";
 import { TaskMenu, type BoardActions } from "@/components/task-menu";
@@ -35,10 +36,11 @@ import { formatDueDate, formatShortDate } from "@/lib/due-date";
 import { useIsFoundTask } from "@/lib/found-task";
 import { getPageTitle } from "@/lib/page-tree";
 import { pause } from "@/lib/motion";
+import type { Priority } from "@/lib/priority";
 import { getRepeatLabel } from "@/lib/repeat";
+import { useChangeTasks } from "@/lib/use-change-tasks";
 import { useDeleteTask } from "@/lib/use-delete-task";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
-import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
@@ -167,7 +169,7 @@ export function TaskItem({
   const { id, title, dueDate, page } = task;
   const list = lists.find((list) => list.id === task.listId);
   const deleteTask = useDeleteTask();
-  const moveTasks = useMoveTasks(today);
+  const changeTasks = useChangeTasks({ today, lists, columns });
   const duplicate = useDuplicateTask();
   const titleId = useId();
   const [column, showColumn] = useOptimistic(getColumn(task));
@@ -239,8 +241,17 @@ export function TaskItem({
     if (onMove) {
       onMove(task, date);
     } else {
-      startMove(() => moveTasks([task], date));
+      startMove(() => changeTasks([task], { dueDate: date }));
     }
+  }
+
+  function handlePriority(priority: Priority) {
+    if (board) {
+      board.onPriority(priority);
+      return;
+    }
+    keepFocus();
+    startMove(() => changeTasks([task], { priority }));
   }
 
   function handlePointerDown(event: PointerEvent<HTMLElement>) {
@@ -407,6 +418,9 @@ export function TaskItem({
                   {columns.find(({ id }) => id === column)?.title}
                 </span>
               )}
+              {task.priority > 0 && (
+                <PriorityTag priority={task.priority} done={completed} />
+              )}
               {task.repeat && (
                 <span
                   title={getRepeatLabel(task.repeat)}
@@ -483,6 +497,7 @@ export function TaskItem({
         onEdit={() => setOpen(true)}
         onDuplicate={() => startToggle(() => duplicate(task))}
         onMove={handleMove}
+        onPriority={handlePriority}
         onDelete={handleDelete}
       />
       <TaskDialog

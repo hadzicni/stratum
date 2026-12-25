@@ -134,7 +134,7 @@ const GROUPS: ShortcutGroup[] = [
       { does: "Save", keys: ["Mod+Enter"] },
       { does: "Next step", keys: ["Enter"] },
       { does: "Move the step", keys: ["Alt+↑", "Alt+↓"] },
-      { does: "Complete the name of a list", keys: ["Tab"] },
+      { does: "Complete a list or a priority", keys: ["Tab"] },
     ],
   },
 ];

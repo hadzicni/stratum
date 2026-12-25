@@ -1,4 +1,4 @@
-import { toFilterQuery } from "@/lib/board-filter";
+import { NO_FILTER, toFilterQuery } from "@/lib/board-filter";
 
 /** How many completed tasks are listed at first, and how many more each time. */
 export const COMPLETED_STEP = 100;
@@ -16,7 +16,7 @@ export function getCompletedHref(
   listIds: string[],
   shown = COMPLETED_STEP,
 ): string {
-  const query = toFilterQuery({ due: [], lists: listIds });
+  const query = toFilterQuery({ ...NO_FILTER, lists: listIds });
   return shown === COMPLETED_STEP
     ? `/completed${query}`
     : `/completed${query}${query ? "&" : "?"}show=${shown}`;

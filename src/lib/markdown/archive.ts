@@ -8,6 +8,7 @@ import {
   type TaskText,
 } from "@/lib/markdown/to-markdown";
 import { getPageTitle } from "@/lib/page-tree";
+import { getPriorityId, getPriorityLabel } from "@/lib/priority";
 import { describeRepeat } from "@/lib/repeat";
 import type { Template } from "@/lib/templates";
 import { toDateString } from "@/lib/today";
@@ -43,6 +44,7 @@ export const toTaskText = (
   done: task.completedAt !== null,
   details: [
     [task.dueDate, task.dueTime].filter(Boolean).join(" "),
+    task.priority > 0 && getPriorityLabel(task.priority).toLowerCase(),
     task.repeat && describeRepeat(task.repeat),
     ...names,
   ].filter((detail) => !!detail) as string[],
@@ -170,6 +172,7 @@ export function createArchive({
         status: columnTitles.get(getColumn(task)),
         dueDate: task.dueDate,
         dueTime: task.dueTime,
+        priority: task.priority > 0 ? getPriorityId(task.priority) : null,
         repeat: task.repeat,
         list: getListName(task) ?? null,
         notes: task.notes,

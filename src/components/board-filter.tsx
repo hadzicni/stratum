@@ -13,14 +13,17 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { PriorityMark } from "@/components/priority-mark";
 import type { List } from "@/db/schema";
 import {
   isFiltering,
+  NO_FILTER,
   NO_LIST,
   toggle,
   type BoardFilter,
   type Due,
 } from "@/lib/board-filter";
+import { getPriorityLabel, PRIORITIES } from "@/lib/priority";
 import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
 
@@ -28,20 +31,21 @@ const DUE_LABELS: Record<Due, string> = {
   today: "Due today",
   overdue: "Overdue",
 };
+const DUES: Due[] = ["today", "overdue"];
 
 /** Chooses what the board shows, and says so while something is left out. */
 export function FilterButton({
   filter,
   onChange,
   lists,
-  dues = ["today", "overdue"],
+  onlyLists = false,
 }: {
   filter: BoardFilter;
   onChange: (filter: BoardFilter) => void;
   /** Empty on the board of a list. */
   lists: List[];
-  /** What can be chosen about the date. */
-  dues?: Due[];
+  /** Where neither the date nor the priority matters. */
+  onlyLists?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   useShortcut("f", () => setOpen(true));
@@ -51,9 +55,10 @@ export function FilterButton({
     ...(lists.length > 0 ? [{ id: NO_LIST, name: "No list" }] : []),
   ];
   const active = isFiltering(filter);
-  const clear = () => onChange({ due: [], lists: [] });
+  const clear = () => onChange(NO_FILTER);
   const names = [
     ...filter.due.map((due) => DUE_LABELS[due]),
+    ...filter.priorities.map(getPriorityLabel),
     ...listItems
       .filter(({ id }) => filter.lists.includes(id))
       .map(({ name }) => name),
@@ -96,18 +101,38 @@ export function FilterButton({
           }
         />
         <MenuContent align="end">
-          {dues.map((due) => (
-            <MenuCheckboxItem
-              key={due}
-              checked={filter.due.includes(due)}
-              onCheckedChange={() =>
-                onChange({ ...filter, due: toggle(filter.due, due) })
-              }
-            >
-              {DUE_LABELS[due]}
-            </MenuCheckboxItem>
-          ))}
-          {dues.length > 0 && listItems.length > 0 && <MenuSeparator />}
+          {!onlyLists && (
+            <>
+              {DUES.map((due) => (
+                <MenuCheckboxItem
+                  key={due}
+                  checked={filter.due.includes(due)}
+                  onCheckedChange={() =>
+                    onChange({ ...filter, due: toggle(filter.due, due) })
+                  }
+                >
+                  {DUE_LABELS[due]}
+                </MenuCheckboxItem>
+              ))}
+              <MenuSeparator />
+              {PRIORITIES.map(({ priority, label }) => (
+                <MenuCheckboxItem
+                  key={priority}
+                  checked={filter.priorities.includes(priority)}
+                  onCheckedChange={() =>
+                    onChange({
+                      ...filter,
+                      priorities: toggle(filter.priorities, priority),
+                    })
+                  }
+                >
+                  {label}
+                  <PriorityMark priority={priority} className="ml-auto" />
+                </MenuCheckboxItem>
+              ))}
+              {listItems.length > 0 && <MenuSeparator />}
+            </>
+          )}
           {listItems.map(({ id, name }) => (
             <MenuCheckboxItem
               key={id}
