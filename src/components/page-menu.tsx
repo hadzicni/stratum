@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentProps, type ReactElement } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -9,6 +10,7 @@ import {
   FileDownIcon,
   FolderOpenIcon,
   FolderPlusIcon,
+  HistoryIcon,
   LayoutTemplateIcon,
   LinkIcon,
   PencilIcon,
@@ -31,9 +33,11 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { VIEW_CHANGE } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import { downloadPage } from "@/lib/download";
 import { getStepTarget, type MoveTarget } from "@/lib/page-tree";
+import { getVersionsHref } from "@/lib/page-versions";
 import { useCopyLink } from "@/lib/use-copy-link";
 import { useDuplicatePage } from "@/lib/use-duplicate-page";
 import { useSaveTemplate } from "@/lib/use-save-template";
@@ -62,6 +66,7 @@ export function PageMenu({
   history?: Omit<ComponentProps<typeof PageHistoryLines>, "id">;
 }) {
   const historyId = useId();
+  const router = useRouter();
   const [dialog, setDialog] = useState<"move" | "rename">();
   const { createPage } = useCreatePage();
   const newFolder = useNewFolder();
@@ -127,6 +132,16 @@ export function PageMenu({
               <MenuItem onClick={() => downloadPage(page.id)}>
                 <FileDownIcon />
                 Download as Markdown
+              </MenuItem>
+              <MenuItem
+                onClick={() =>
+                  router.push(getVersionsHref(page.id), {
+                    transitionTypes: [VIEW_CHANGE],
+                  })
+                }
+              >
+                <HistoryIcon />
+                Earlier versions
               </MenuItem>
             </>
           )}

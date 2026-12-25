@@ -9,15 +9,17 @@ import type { Page } from "@/db/schema";
 import { listTasks } from "@/db/tasks";
 import { getLinkedPageIds, getLinkedTaskIds } from "@/lib/editor/block-ids";
 
-/** The text of a page, to read and to write. In the trash, it can only be read. */
+/** The text of a page, to read and to write. In the trash, or as a version, only to read. */
 export async function PageText({
   page: { id, userId, content, revision, deletedAt },
   pages,
+  readOnly = false,
   ...taskProps
 }: Omit<PageTasks, "pageId"> & {
   page: Page;
   /** All pages of the user. */
   pages: PageSummary[];
+  readOnly?: boolean;
 }) {
   const visibleIds = new Set(pages.map(({ id }) => id));
   const [linkedTasks, trashed] = await Promise.all([
@@ -47,7 +49,7 @@ export async function PageText({
 
   return (
     <LinksProvider {...links}>
-      {deletedAt ? (
+      {readOnly || deletedAt ? (
         <PageContent content={content} {...taskProps} />
       ) : (
         <PageEditor

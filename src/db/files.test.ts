@@ -23,7 +23,7 @@ import {
   savePageContent,
   trashPage,
 } from "./pages";
-import { files, templates, user } from "./schema";
+import { files, pages, pageVersions, templates, user } from "./schema";
 import { applyTemplate, getTemplate, saveTemplate } from "./templates";
 
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0xd, 0xa, 0x1a, 0xa, 1]);
@@ -192,6 +192,19 @@ it("keeps the files of a page in the trash until that is gone", async () => {
   await restorePage(userId, page);
   await trashPage(userId, page);
   await deletePageForever(userId, page);
+  expect(await cleanUpLater()).toBe(1);
+});
+
+it("keeps the files of an earlier version for as long as that", async () => {
+  const { id } = await add();
+  const page = await addPage();
+  await write(page, [id]);
+  await getDb()
+    .update(pages)
+    .set({ createdAt: sql`now() - interval '1 day'` });
+  await write(page, []);
+  expect(await cleanUpLater()).toBe(0);
+  await getDb().delete(pageVersions);
   expect(await cleanUpLater()).toBe(1);
 });
 

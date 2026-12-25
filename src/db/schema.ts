@@ -37,7 +37,7 @@ const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
 });
 
 /**
- * The IDs of the files in the content of a page or template, which the database finds
+ * The IDs of the files in the content of a page, version or template, which the database finds
  * itself, so that none can be missed.
  */
 const fileIds = () =>
@@ -255,7 +255,33 @@ export const pages = pgTable(
 
 export type Page = typeof pages.$inferSelect;
 
-/** The images and files in pages and templates. Several of those can have the same one. */
+/** How the text of a page was before, for a while. */
+export const pageVersions = pgTable(
+  "page_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pageId: uuid("page_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    content: jsonb("content").$type<JSONContent>().notNull(),
+    fileIds: fileIds(),
+    /** How many words it has, to find the right one. */
+    words: integer("words").notNull(),
+    /** When the page was last edited with this text. */
+    editedAt: timestamp("edited_at", { withTimezone: true }).notNull(),
+    /** When another text took its place. */
+    keptAt: timestamp("kept_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "page_versions_page_fk",
+      columns: [table.pageId, table.userId],
+      foreignColumns: [pages.id, pages.userId],
+    }).onDelete("cascade"),
+    index("page_versions_page_id_kept_at_idx").on(table.pageId, table.keptAt),
+  ],
+);
+
+/** The images and files in pages, their versions and templates. Several of those can have the same one. */
 export const files = pgTable(
   "files",
   {

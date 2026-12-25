@@ -70,11 +70,21 @@ rests on a link to a page, or the link is selected, the beginning of the page ap
 page also lists which pages link to it.
 
 A file can take up to 10 MB, and all files of an account up to 500 MB. The profile shows how much that
-is. A file that is not in any page anymore, not even in one in the trash, is deleted after a week, so
-that "Undo" can bring it back until then.
+is. A file that is not in any page anymore, not even in one in the trash or in an earlier version, is
+deleted after a week, so that "Undo" can bring it back until then.
 
 **Saving:** changes save themselves, and the corner says when that was. If a page was changed
 somewhere else in the meantime, Stratum asks which version to keep.
+
+**Earlier versions** in the menu of a page show how its text was before. While you write, Stratum keeps
+it about every ten minutes, and always before much of it goes at once. Each version says when the
+page was like that and how many words it had, and the arrows lead from one to the next.
+
+- "Restore" brings the text back, with the tasks that were deleted with it. A task is as it is now, also
+  in an earlier version, and one that was deleted for good is left out. The title stays as it is.
+- What the page had until then becomes a version too, so nothing is lost, and "Undo" takes it back.
+- All versions stay for a week. After that, the last one of each day stays, until it is 30 days old.
+- The versions of the notes of a project are in the menu of the project.
 
 ## Tasks
 
@@ -287,7 +297,8 @@ what is new. A tab that was open during the update offers to reload.
   or files.
 - **Download everything** in the profile saves an archive with all pages in folders, the notes of
   projects in one of their own, the templates, the projects, lists and columns as JSON, and the tasks
-  as Markdown and JSON, together with your picture and date of birth. The images and files
+  as Markdown and JSON, together with your picture and date of birth. Earlier versions
+  and what is in the trash are not in it. The images and files
   of pages are in the folder `files`, and the pages link to them. In Markdown, the icon of
   a page is a value above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other

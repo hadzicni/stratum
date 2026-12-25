@@ -68,6 +68,7 @@ import type { Column } from "@/lib/board";
 import { formatDue, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
+import { getVersionsHref } from "@/lib/page-versions";
 import { getPriorityLabel, NO_PRIORITY } from "@/lib/priority";
 import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
@@ -608,6 +609,7 @@ function Menu({
         <PageActions
           page={subject.page}
           open={() => goTo(`/pages/${subject.page.id}`)}
+          onVersions={() => goTo(getVersionsHref(subject.page.id))}
           onMove={() => onSubject({ page: subject.page, moving: true })}
           {...actions}
         />

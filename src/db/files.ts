@@ -88,14 +88,16 @@ export async function readFile(
 }
 
 /**
- * Deletes the files of everyone that no page or template has had for some days. Pages in
- * the trash still have theirs. Returns how many went.
+ * Deletes the files of everyone that no page, version or template has had for some days.
+ * Pages in the trash still have theirs. Returns how many went.
  */
 export async function deleteUnusedFiles(): Promise<number> {
   return getDb().transaction(async (tx) => {
     // A page of someone else that names a file does not keep it.
     const isUsed = sql`(${files.userId}, ${files.id}::text) in (
       select user_id, jsonb_array_elements_text(file_ids) from pages
+      union all
+      select user_id, jsonb_array_elements_text(file_ids) from page_versions
       union all
       select user_id, jsonb_array_elements_text(file_ids) from templates
     )`;

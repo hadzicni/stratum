@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   CircleCheckIcon,
   EllipsisIcon,
+  HistoryIcon,
   PencilIcon,
   RotateCcwIcon,
   Trash2Icon,
@@ -37,6 +38,7 @@ import {
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { ProjectSummary } from "@/db/projects";
 import { useRefreshOnPageChange } from "@/lib/page-changes";
+import { getVersionsHref } from "@/lib/page-versions";
 import { useServerChange } from "@/lib/use-server-change";
 import { cn } from "@/lib/utils";
 import type { DayCounts } from "@/lib/year";
@@ -138,6 +140,16 @@ export function ProjectHeader({
               >
                 {completedAt ? <RotateCcwIcon /> : <CircleCheckIcon />}
                 {completedAt ? "Reopen" : "Complete"}
+              </MenuItem>
+              <MenuItem
+                onClick={() =>
+                  router.push(getVersionsHref(project.pageId), {
+                    transitionTypes: [VIEW_CHANGE],
+                  })
+                }
+              >
+                <HistoryIcon />
+                Earlier versions of the notes
               </MenuItem>
               <MenuItem onClick={handleDelete}>
                 <Trash2Icon />

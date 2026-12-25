@@ -50,9 +50,8 @@ type Drop = { id: string; place: DropPlace };
 export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   const pathname = usePathname();
   const router = useRouter();
-  const currentId = pathname.startsWith("/pages/")
-    ? pathname.slice("/pages/".length)
-    : undefined;
+  // Also while its versions are shown.
+  const currentId = pathname.match(/^\/pages\/([^/]+)/)?.[1];
   const [, startMove] = useServerChange();
   const [pages, movePage] = useOptimistic(
     savedPages,
