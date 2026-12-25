@@ -1,12 +1,12 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { listPageTasks } from "@/db/page-tasks";
 import {
   getPage,
   listInside,
   listLinkedPages,
   type LinkedPage,
-} from "@/db/pages";
+} from "@/db/page-queries";
+import { listPageTasks } from "@/db/page-tasks";
 import type { Page, Task } from "@/db/schema";
 import { listTasks } from "@/db/task-queries";
 import { getUser } from "@/lib/auth/session";

@@ -1,17 +1,18 @@
 import { strFromU8, unzipSync } from "fflate";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
+import { getDb } from "@/db";
+import { saveBirthDate } from "@/db/account";
+import { countExported, getExportedData } from "@/db/export";
+import { addFile } from "@/db/files";
+import { createPageTask } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { trashPage } from "@/db/page-trash";
+import { createPage } from "@/db/pages";
+import { user } from "@/db/schema";
+import { createTask, deleteTasks } from "@/db/tasks";
 import { toArchiveResponse } from "@/lib/files/archive-response";
 import { createArchive } from "@/lib/markdown/archive";
-
-import { saveBirthDate } from "./account";
-import { countExported, getExportedData } from "./export";
-import { addFile } from "./files";
-import { getDb } from "./index";
-import { createPageTask } from "./page-tasks";
-import { createPage, savePageContent, trashPage } from "./pages";
-import { user } from "./schema";
-import { createTask, deleteTasks } from "./tasks";
 
 let userId: string;
 let otherUserId: string;

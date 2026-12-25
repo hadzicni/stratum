@@ -1,11 +1,13 @@
 import type { JSONContent } from "@tiptap/core";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { listDayNotes, openDayNote } from "./day-notes";
-import { getDb } from "./index";
-import { duplicatePage } from "./page-copies";
-import { getPage, restorePage, savePageContent, trashPage } from "./pages";
-import { user } from "./schema";
+import { getDb } from "@/db";
+import { listDayNotes, openDayNote } from "@/db/day-notes";
+import { duplicatePage } from "@/db/page-copies";
+import { getPage } from "@/db/page-queries";
+import { savePageContent } from "@/db/page-text";
+import { restorePage, trashPage } from "@/db/page-trash";
+import { user } from "@/db/schema";
 
 const DAY = "2026-12-24";
 const WEEK = { from: "2026-12-21", to: "2026-12-27" };

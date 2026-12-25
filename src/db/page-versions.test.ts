@@ -1,20 +1,20 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
+import { getDb } from "@/db";
+import { getPage } from "@/db/page-queries";
+import { createPageTask, listPageTasks } from "@/db/page-tasks";
+import { restoreVersion, savePageContent } from "@/db/page-text";
+import { trashPage } from "@/db/page-trash";
+import {
+  deleteOldVersions,
+  getVersion,
+  listVersions,
+} from "@/db/page-versions";
+import { createPage } from "@/db/pages";
+import { pages, pageVersions, tasks, user } from "@/db/schema";
 import { parsePageContent } from "@/lib/editor/content";
 import { KEEP_ALL_DAYS, KEEP_DAYS } from "@/lib/pages/page-versions";
-
-import { getDb } from "./index";
-import { createPageTask, listPageTasks } from "./page-tasks";
-import { deleteOldVersions, getVersion, listVersions } from "./page-versions";
-import {
-  createPage,
-  getPage,
-  restoreVersion,
-  savePageContent,
-  trashPage,
-} from "./pages";
-import { pages, pageVersions, tasks, user } from "./schema";
 
 let userId: string;
 let otherUserId: string;

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import type { LinkedPage } from "@/db/pages";
+import type { LinkedPage } from "@/db/page-queries";
 import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import type { ListedTask } from "@/db/task-queries";

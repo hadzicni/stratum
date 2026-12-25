@@ -1,19 +1,13 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { TaskInput } from "@/lib/tasks/task-input";
-
-import { getDb } from "./index";
-import { createPageTask } from "./page-tasks";
-import {
-  createPage,
-  getPage,
-  listPages,
-  movePage,
-  renamePage,
-  savePageContent,
-  trashPage,
-} from "./pages";
+import { getDb } from "@/db";
+import { getPage, listPages } from "@/db/page-queries";
+import { createPageTask } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { trashPage } from "@/db/page-trash";
+import { movePage } from "@/db/page-tree";
+import { createPage, renamePage } from "@/db/pages";
 import {
   createProject,
   deleteProject,
@@ -22,11 +16,17 @@ import {
   setProjectCompleted,
   setProjectIcon,
   updateProject,
-} from "./projects";
-import { pages, projects, tasks, user } from "./schema";
-import { changeTasks, restoreTasks } from "./task-changes";
-import { completeTask, createTask, duplicateTask, updateTask } from "./tasks";
-import { countTasksByProject, listBoardTasks } from "./task-queries";
+} from "@/db/projects";
+import { pages, projects, tasks, user } from "@/db/schema";
+import { changeTasks, restoreTasks } from "@/db/task-changes";
+import { countTasksByProject, listBoardTasks } from "@/db/task-queries";
+import {
+  completeTask,
+  createTask,
+  duplicateTask,
+  updateTask,
+} from "@/db/tasks";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 const TODAY = "2026-12-24";
 const ZURICH = "Europe/Zurich";

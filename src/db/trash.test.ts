@@ -1,20 +1,16 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { getDb } from "./index";
-import { createPageTask } from "./page-tasks";
-import {
-  createPage,
-  getPage,
-  listTrash,
-  restorePage,
-  savePageContent,
-  trashPage,
-} from "./pages";
-import { pages, tasks, user } from "./schema";
-import { createTask, deleteTasks, restoreTask } from "./tasks";
-import { listTasks } from "./task-queries";
-import { deleteTaskForever, emptyTrash, listTrashedTasks } from "./trash";
+import { getDb } from "@/db";
+import { getPage } from "@/db/page-queries";
+import { createPageTask } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { listTrash, restorePage, trashPage } from "@/db/page-trash";
+import { createPage } from "@/db/pages";
+import { pages, tasks, user } from "@/db/schema";
+import { listTasks } from "@/db/task-queries";
+import { createTask, deleteTasks, restoreTask } from "@/db/tasks";
+import { deleteTaskForever, emptyTrash, listTrashedTasks } from "@/db/trash";
 
 const BLOCK = "00000000-0000-4000-8000-000000000001";
 

@@ -21,7 +21,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { PageSummary } from "@/db/pages";
+import type { PageSummary } from "@/db/page-queries";
 import type { Page } from "@/db/schema";
 import { useServerChange } from "@/hooks/use-server-change";
 import { formatDueDate } from "@/lib/dates/due-date";

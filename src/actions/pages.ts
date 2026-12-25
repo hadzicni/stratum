@@ -7,19 +7,19 @@ import { undoImport } from "@/db/import";
 import { duplicatePage } from "@/db/page-copies";
 import { createPageTask } from "@/db/page-tasks";
 import {
-  createPage,
-  deletePageForever,
-  movePage,
-  renamePage,
-  restorePage,
   restoreVersion,
   savePageContent,
+  type SaveResult,
+} from "@/db/page-text";
+import { deletePageForever, restorePage, trashPage } from "@/db/page-trash";
+import { movePage } from "@/db/page-tree";
+import {
+  createPage,
+  renamePage,
   setPageCover,
   setPageFavorite,
   setPageIcon,
-  trashPage,
   type RenameResult,
-  type SaveResult,
 } from "@/db/pages";
 import type { Task } from "@/db/schema";
 import {

@@ -1,19 +1,20 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { getTaskIds } from "@/lib/editor/block-ids";
-import { BUILT_IN_TEMPLATES } from "@/lib/pages/templates";
-
-import { getDb } from "./index";
-import { createPageTask, listPageTasks } from "./page-tasks";
-import { createPage, getPage, savePageContent, setPageIcon } from "./pages";
-import { user } from "./schema";
+import { getDb } from "@/db";
+import { getPage } from "@/db/page-queries";
+import { createPageTask, listPageTasks } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { createPage, setPageIcon } from "@/db/pages";
+import { user } from "@/db/schema";
 import {
   applyTemplate,
   getTemplate,
   listTemplates,
   saveTemplate,
   setTemplateDeleted,
-} from "./templates";
+} from "@/db/templates";
+import { getTaskIds } from "@/lib/editor/block-ids";
+import { BUILT_IN_TEMPLATES } from "@/lib/pages/templates";
 
 const BLOCK = "00000000-0000-4000-8000-000000000001";
 

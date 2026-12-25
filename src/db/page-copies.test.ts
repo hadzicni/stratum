@@ -1,23 +1,17 @@
 import type { JSONContent } from "@tiptap/core";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { TaskInput } from "@/lib/tasks/task-input";
-
-import { getDb } from "./index";
-import { duplicatePage } from "./page-copies";
-import { createPageTask, listPageTasks } from "./page-tasks";
-import {
-  createPage,
-  getPage,
-  listBacklinks,
-  listPages,
-  savePageContent,
-  setPageFavorite,
-  trashPage,
-} from "./pages";
-import { user } from "./schema";
-import { deleteTasks } from "./tasks";
+import { getDb } from "@/db";
+import { duplicatePage } from "@/db/page-copies";
+import { getPage, listBacklinks, listPages } from "@/db/page-queries";
+import { createPageTask, listPageTasks } from "@/db/page-tasks";
+import { savePageContent } from "@/db/page-text";
+import { trashPage } from "@/db/page-trash";
+import { createPage, setPageFavorite } from "@/db/pages";
+import { user } from "@/db/schema";
+import { deleteTasks } from "@/db/tasks";
 import { getTaskIds } from "@/lib/editor/block-ids";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 const TODAY = "2026-12-24";
 const ONE = "00000000-0000-4000-8000-000000000001";

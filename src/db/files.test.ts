@@ -1,9 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
-import { parsePageContent } from "@/lib/editor/content";
-import { MAX_ACCOUNT_BYTES, MAX_FILE_BYTES } from "@/lib/files/files";
-
+import { getDb } from "@/db";
 import {
   addFile,
   deleteUnusedFiles,
@@ -12,20 +10,16 @@ import {
   KEPT_FOR_DAYS,
   listFiles,
   readFile,
-} from "./files";
-import { getDb } from "./index";
-import { duplicatePage } from "./page-copies";
-import {
-  createPage,
-  deletePageForever,
-  getPage,
-  restorePage,
-  savePageContent,
-  setPageCover,
-  trashPage,
-} from "./pages";
-import { files, pages, pageVersions, templates, user } from "./schema";
-import { applyTemplate, getTemplate, saveTemplate } from "./templates";
+} from "@/db/files";
+import { duplicatePage } from "@/db/page-copies";
+import { getPage } from "@/db/page-queries";
+import { savePageContent } from "@/db/page-text";
+import { deletePageForever, restorePage, trashPage } from "@/db/page-trash";
+import { createPage, setPageCover } from "@/db/pages";
+import { files, pages, pageVersions, templates, user } from "@/db/schema";
+import { applyTemplate, getTemplate, saveTemplate } from "@/db/templates";
+import { parsePageContent } from "@/lib/editor/content";
+import { MAX_ACCOUNT_BYTES, MAX_FILE_BYTES } from "@/lib/files/files";
 
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0xd, 0xa, 0x1a, 0xa, 1]);
 const TEXT = new TextEncoder().encode("<svg onload='alert(1)' />");

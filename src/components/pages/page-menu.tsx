@@ -35,7 +35,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
-import type { PageSummary } from "@/db/pages";
+import type { PageSummary } from "@/db/page-queries";
 import { useCopyLink } from "@/hooks/use-copy-link";
 import { useDuplicatePage } from "@/hooks/use-duplicate-page";
 import { useSaveTemplate } from "@/hooks/use-save-template";

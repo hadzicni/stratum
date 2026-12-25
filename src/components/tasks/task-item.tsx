@@ -1,32 +1,21 @@
 "use client";
 
 import {
-  useEffect,
   useId,
-  useLayoutEffect,
   useOptimistic,
   useRef,
   useState,
-  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
-  type RefObject,
 } from "react";
-import { RepeatIcon } from "lucide-react";
 
 import { moveOnBoardAction, setTaskCompletedAction } from "@/actions/tasks";
-import { PageIcon } from "@/components/pages/page-icon";
-import { ProjectIcon } from "@/components/projects/project-icon";
-import { DayTag } from "@/components/shared/day-tag";
-import { ViewLink } from "@/components/shared/view-link";
-import { WaitingTag } from "@/components/tasks/dependencies";
-import { PriorityTag } from "@/components/tasks/priority-mark";
-import { StepCount } from "@/components/tasks/step-count";
 import { TaskDialog } from "@/components/tasks/task-dialog";
+import { TaskFacts } from "@/components/tasks/task-facts";
 import { TaskMenu, type BoardActions } from "@/components/tasks/task-menu";
 import { TaskNotes } from "@/components/tasks/task-notes";
+import { useKeptFocus } from "@/components/tasks/use-kept-focus";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
@@ -36,11 +25,8 @@ import { useDeleteTask } from "@/hooks/use-delete-task";
 import { useDuplicateTask } from "@/hooks/use-duplicate-task";
 import { useServerChange } from "@/hooks/use-server-change";
 import { useWaitingNotice } from "@/hooks/use-waiting-notice";
-import { formatDueDate, formatShortDate } from "@/lib/dates/due-date";
-import { getRepeatLabel } from "@/lib/dates/repeat";
 import { getWeekday } from "@/lib/dates/week";
 import { pause } from "@/lib/motion/motion";
-import { getPageTitle } from "@/lib/pages/page-tree";
 import {
   getColumn,
   isInProgress,
@@ -89,107 +75,6 @@ const CHECK_OFF_MS = 440;
 const actionClass =
   "opacity-0 group-focus-within/task:opacity-100 group-hover/task:opacity-100 aria-expanded:opacity-100 pointer-coarse:size-8 pointer-coarse:opacity-100";
 
-const MENU = "[aria-haspopup=menu]";
-
-/** The rows that can have the focus. A copy that only fades out is inert. */
-const findRows = (selector = "[data-task-row]") =>
-  [...document.querySelectorAll<HTMLElement>(selector)].filter(
-    (row) => row.checkVisibility() && !row.closest("[inert]"),
-  );
-
-/**
- * Gives the focus to the same task somewhere else, or to the next one, when a row that
- * has it leaves. Otherwise the keyboard would start at the top of the page again.
- * Returns what to call before the menu changes the task, since its button cannot keep
- * the focus while the row is busy.
- */
-function useKeptFocus(row: RefObject<HTMLElement | null>, busy: boolean) {
-  const changing = useRef(false);
-
-  // The button gets it back if the task is still in its row.
-  useEffect(() => {
-    if (!busy && changing.current) {
-      changing.current = false;
-      if (document.activeElement === document.body) {
-        row.current?.querySelector<HTMLElement>(MENU)?.focus();
-      }
-    }
-  }, [row, busy]);
-
-  useLayoutEffect(() => {
-    const element = row.current!;
-    // The menu has given the focus back, so the row still has it.
-    const handleFocus = () => {
-      changing.current = false;
-    };
-    element.addEventListener("focusin", handleFocus);
-    return () => {
-      element.removeEventListener("focusin", handleFocus);
-      const focused = element.contains(document.activeElement)
-        ? document.activeElement!
-        : undefined;
-      if (!focused && !changing.current) {
-        return;
-      }
-      const part =
-        changing.current || focused?.matches(MENU)
-          ? MENU
-          : focused?.matches("[role=checkbox]")
-            ? "[role=checkbox]"
-            : "[role=button]";
-      const rows = findRows();
-      const index = rows.indexOf(element);
-      const near = [
-        ...rows.slice(index + 1),
-        ...rows.slice(0, Math.max(index, 0)).reverse(),
-      ];
-      requestAnimationFrame(() => {
-        // It is still there if Next.js only hides the view.
-        if (element.isConnected || document.activeElement !== document.body) {
-          return;
-        }
-        const [same] = findRows(`[data-task-id="${element.dataset.taskId}"]`);
-        (same ?? near.find((row) => row.isConnected))
-          ?.querySelector<HTMLElement>(part)
-          ?.focus({ preventScroll: true });
-      });
-    };
-  }, [row]);
-
-  return () => {
-    changing.current = true;
-  };
-}
-
-/** Leads to the project or page that a task belongs to. */
-const PlaceLink = ({
-  href,
-  icon,
-  onBoard,
-  children,
-}: {
-  href: ComponentProps<typeof ViewLink>["href"];
-  icon: ReactNode;
-  onBoard: boolean;
-  children: string;
-}) => (
-  <ViewLink
-    href={href}
-    draggable={false}
-    className={cn(
-      "relative flex items-center gap-1 rounded-sm transition-colors after:absolute after:-inset-1 hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
-      // There, the icon is enough.
-      // It also makes room for the name of the list first.
-      onBoard ? "min-w-4.5 shrink-99" : "min-w-10",
-    )}
-  >
-    {icon}
-    <span className={cn("truncate", onBoard && "@max-[17rem]/task:sr-only")}>
-      {children}
-    </span>
-  </ViewLink>
-);
-
 export function TaskItem({
   task,
   lists,
@@ -208,7 +93,7 @@ export function TaskItem({
   onPointerDown,
   dragged,
 }: TaskItemProps) {
-  const { id, title, dueDate, page } = task;
+  const { id, title, dueDate } = task;
   const list = lists.find((list) => list.id === task.listId);
   const project = projects.find((project) => project.id === task.projectId);
   const deleteTask = useDeleteTask();
@@ -234,9 +119,6 @@ export function TaskItem({
     ? (task.completedOn ?? (task.completedOn === null ? today : null))
     : null;
   const date = completedOn ?? dueDate;
-  const day = date === today ? "Today" : date && formatDueDate(date, today);
-  // Once it is late or done, only the day matters.
-  const time = completed || overdue || !dueDate ? null : task.dueTime;
   const selecting = board?.selected !== undefined;
   // On the board, only what is due today has a color.
   const dueToday = !!board && !completed && dueDate === today;
@@ -422,98 +304,26 @@ export function TaskItem({
                 {title}
               </span>
             </span>
-            <span
-              className={cn(
-                "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
-                board
-                  ? // In one line with the title, it leaves room for the actions.
-                    "mt-0.5 overflow-x-clip in-data-[column=done]:mr-1 in-data-[column=done]:shrink-0 in-data-[column=done]:*:not-first:hidden @md/task:mr-8 pointer-coarse:in-data-[column=done]:mr-8 pointer-fine:in-data-[column=done]:group-focus-within/task:invisible pointer-fine:in-data-[column=done]:group-hover/task:invisible compact:mt-0"
-                  : "flex-wrap @md/task:max-w-3/5 @md/task:shrink-0 @md/task:flex-nowrap @md/task:justify-end",
-              )}
-            >
-              {overdue ? (
-                <span className="font-medium text-overdue">
-                  {!hideDueDate && "Overdue, "}
-                  {formatShortDate(dueDate, today)}
-                </span>
-              ) : (
-                date &&
-                (hideDueDate ? (
-                  time && <DayTag date={date}>{time}</DayTag>
-                ) : board && completedOn ? (
-                  <span>
-                    <span className="sr-only">Completed {day}</span>
-                    {/* It is there for seven days, so the weekday is enough. */}
-                    <span aria-hidden="true">{day?.split(",")[0]}</span>
-                  </span>
-                ) : board ? (
-                  <span className={cn(dueToday && "font-medium text-day")}>
-                    {[day, time].filter(Boolean).join(", ")}
-                  </span>
-                ) : (
-                  <DayTag date={date}>
-                    {completedOn
-                      ? `Completed ${date === today ? "today" : day}`
-                      : [day, time].filter(Boolean).join(", ")}
-                  </DayTag>
-                ))
-              )}
-              {inProgress && !board && (
-                <span className="font-medium text-foreground">
-                  {columns.find(({ id }) => id === column)?.title}
-                </span>
-              )}
-              {task.priority > 0 && (
-                <PriorityTag priority={task.priority} done={completed} />
-              )}
-              {!completed && task.waitsFor && (
-                <WaitingTag waitsFor={task.waitsFor} onBoard={!!board} />
-              )}
-              {task.repeat && (
-                <span
-                  title={getRepeatLabel(task.repeat)}
-                  className="flex items-center gap-1"
-                >
-                  <RepeatIcon aria-hidden="true" className="size-3.5" />
-                  <span className={cn(board && "sr-only")}>
-                    {getRepeatLabel(task.repeat)}
-                  </span>
-                </span>
-              )}
-              {task.steps.length > 0 && (
-                <StepCount steps={task.steps} weekday={weekday} />
-              )}
-              {list && !hideList && (
-                <span
-                  className={cn(
-                    "truncate",
-                    // A percentage needs a line that does not shrink to fit.
-                    board ? "max-w-2/5 min-w-6 @md/task:max-w-32" : "min-w-8",
-                  )}
-                >
-                  {list.name}
-                </span>
-              )}
-              {project && !hideProject && (
-                <PlaceLink
-                  href={`/projects/${project.id}`}
-                  icon={<ProjectIcon icon={project.icon} />}
-                  onBoard={!!board}
-                >
-                  {project.name}
-                </PlaceLink>
-              )}
-              {/* The notes of its project are where that leads to. */}
-              {page && page.id !== project?.pageId && (
-                <PlaceLink
-                  href={`/pages/${page.id}`}
-                  icon={<PageIcon icon={page.icon} />}
-                  onBoard={!!board}
-                >
-                  {getPageTitle(page)}
-                </PlaceLink>
-              )}
-            </span>
+            <TaskFacts
+              task={task}
+              list={hideList ? undefined : list}
+              project={project}
+              status={
+                inProgress
+                  ? columns.find(({ id }) => id === column)?.title
+                  : undefined
+              }
+              today={today}
+              date={date}
+              weekday={weekday}
+              completed={completed}
+              completedOn={completedOn}
+              overdue={overdue}
+              dueToday={dueToday}
+              onBoard={!!board}
+              hideDueDate={hideDueDate}
+              hideProject={hideProject}
+            />
           </span>
         </div>
         {task.notes && (

@@ -1,14 +1,14 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { TaskInput } from "@/lib/tasks/task-input";
-
-import { findPossibleBlockers } from "./dependencies";
-import { getDb } from "./index";
-import { createPageTask } from "./page-tasks";
-import { createPage, restorePage, trashPage } from "./pages";
-import { createProject } from "./projects";
-import { taskDependencies, user } from "./schema";
-import { changeTasks } from "./task-changes";
+import { getDb } from "@/db";
+import { findPossibleBlockers } from "@/db/dependencies";
+import { createPageTask } from "@/db/page-tasks";
+import { restorePage, trashPage } from "@/db/page-trash";
+import { createPage } from "@/db/pages";
+import { createProject } from "@/db/projects";
+import { taskDependencies, user } from "@/db/schema";
+import { changeTasks } from "@/db/task-changes";
+import { listBoardTasks, listTasks } from "@/db/task-queries";
 import {
   completeTask,
   createTask,
@@ -17,8 +17,8 @@ import {
   reopenTask,
   restoreTask,
   updateTask,
-} from "./tasks";
-import { listBoardTasks, listTasks } from "./task-queries";
+} from "@/db/tasks";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 const TODAY = "2026-12-24";
 const ZURICH = "Europe/Zurich";

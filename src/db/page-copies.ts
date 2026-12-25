@@ -1,7 +1,7 @@
 import { inArray, sql } from "drizzle-orm";
 
 import { selectShown } from "@/db/page-tasks";
-import { changeTree, listSiblings, saveOrder, subtree } from "@/db/pages";
+import { changeTree, listSiblings, saveOrder, subtree } from "@/db/page-tree";
 import { pages, tasks } from "@/db/schema";
 import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
 import { copyContent } from "@/lib/editor/copy-content";

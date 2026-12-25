@@ -319,8 +319,8 @@ month shows the same strips with all of their days, and the year each day as a t
   is in the task. Saving the page deletes or restores tasks to match its blocks.
 - The command menu (`CommandMenu`) finds names in the browser and asks `/api/search` for
   the rest. New views, lists of things and actions belong there too. What can be done
-  with a task or page is one level deeper, in `command-actions.tsx`. What the user opened
-  or chose is remembered for all devices with `rememberRecent()`, in `recent_items`.
+  with a task or page is one level deeper, in `task-actions.tsx` and `page-actions.tsx`. What the
+  user opened or chose is remembered for all devices with `rememberRecent()`, in `recent_items`.
 - After an update, `WhatsNew` shows what the changelog says about the version, once per
   user (`user.seenRelease`). It takes the titles of pull requests from there, which
   follow the best practices for Git and are not written for the user. `/api/release` is
