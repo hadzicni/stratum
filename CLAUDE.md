@@ -94,6 +94,9 @@ month shows the same strips with all of their days, and the year each day as a t
   lie on each other, and those that are over share a row, so that today is close to the top.
 - Every wide view starts with the same head (`viewHeadClass`, `ViewTools`), so that its title
   is always at the same place.
+- The week, the month and the year are one entry in the sidebar and in the bar of a phone, "Calendar".
+  `CalendarSwitch` leads from one to the others at the same date. It is in the head from `xl` on, and
+  below it on narrower screens.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
   of the week come back wherever something is counted or listed by its place
   (`DoneStrips`, `PageOutline`). In the review of a week, each task that got done is a

@@ -8,12 +8,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
-import {
-  CalendarDaysIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
+import { CalendarSwitch } from "@/components/calendar-switch";
 import { Count } from "@/components/count";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -99,6 +96,8 @@ export function Year({
     }
   }
 
+  const calendar = { current: "year", date: activeDate, today } as const;
+
   return (
     <>
       <header className={viewHeadClass}>
@@ -153,15 +152,10 @@ export function Year({
               <ChevronRightIcon />
             </Link>
           </div>
-          <ViewLink
-            href={getMonthHref(activeDate.slice(0, 7), today)}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            <CalendarDaysIcon />
-            <span className="max-sm:sr-only">Month</span>
-          </ViewLink>
+          <CalendarSwitch {...calendar} place="head" />
         </ViewTools>
       </header>
+      <CalendarSwitch {...calendar} place="row" />
       <div
         ref={root}
         className="grid grid-cols-6 gap-x-0.75 gap-y-5 sm:grid-cols-12 lg:min-h-0 lg:flex-1 lg:gap-x-1.5"

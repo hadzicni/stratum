@@ -25,16 +25,37 @@ test("collapses to its icons and stays that way", async ({ page }) => {
   await expect(expand).toBeVisible();
   await expect(lists).toBeHidden();
   // An icon says where it leads, and leads there.
-  const month = sidebar.getByRole("link", { name: "Month" });
-  await month.hover();
+  const calendar = sidebar.getByRole("link", { name: "Calendar" });
+  await calendar.hover();
   await expect(
-    page.locator("[data-slot=tooltip-content]", { hasText: "Month" }),
+    page.locator("[data-slot=tooltip-content]", { hasText: "Calendar" }),
   ).toBeVisible();
-  await month.click();
-  await expect(page).toHaveURL("/month");
+  await calendar.click();
+  await expect(page).toHaveURL("/week");
 
   await page.keyboard.press("ControlOrMeta+b");
   await expect(lists).toBeVisible();
+});
+
+test("switches between the week, the month and the year", async ({ page }) => {
+  await page.goto("/week?day=2026-03-11");
+  const calendar = page.getByRole("navigation", { name: "Calendar" });
+  const entry = page
+    .getByRole("navigation", { name: "Views" })
+    .getByRole("link", { name: "Calendar" });
+  // All of them stay at the date that was shown.
+  await calendar.getByRole("link", { name: "Month" }).click();
+  await expect(page).toHaveURL("/month?month=2026-03");
+  await expect(entry).toHaveAttribute("aria-current", "page");
+  await calendar.getByRole("link", { name: "Week" }).click();
+  await expect(page).toHaveURL("/week?day=2026-03-01");
+  await calendar.getByRole("link", { name: "Year" }).click();
+  await expect(page).toHaveURL(/\/year/);
+  await expect(calendar.getByRole("link", { name: "Year" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(entry).toHaveAttribute("aria-current", "page");
 });
 
 test("leaves the key for bold text to the editor", async ({ page }) => {
@@ -78,8 +99,8 @@ test.describe("on a phone", () => {
         () => expect(sidebar).toBeVisible({ timeout: 2000 }),
       );
     await open();
-    await sidebar.getByRole("link", { name: "Year" }).tap();
-    await expect(page).toHaveURL("/year");
+    await sidebar.getByRole("link", { name: "Calendar" }).tap();
+    await expect(page).toHaveURL("/week");
     await expect(sidebar).toBeHidden();
 
     await open();
