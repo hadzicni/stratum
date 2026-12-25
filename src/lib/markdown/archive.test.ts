@@ -16,6 +16,7 @@ const page = (
   parentId: null,
   isFolder: false,
   icon: null,
+  coverId: null,
   content: null,
   day: null,
   projectId: null,

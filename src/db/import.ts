@@ -1,10 +1,11 @@
-import { and, eq, inArray, max, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { findDayNotes } from "@/db/day-notes";
 import { deleteList } from "@/db/lists";
 import { changeTree, getNextPosition, trashPage } from "@/db/pages";
 import {
+  files,
   lists,
   pages,
   projects,
@@ -41,10 +42,16 @@ export async function importData(
     const next = await getNextPosition(tx, userId, null);
     const days = data.pages.flatMap(({ day }) => day ?? []);
     const dayNotes = await findDayNotes(tx, userId, days);
+    const covers = await findImages(
+      tx,
+      userId,
+      data.pages.flatMap(({ coverId }) => coverId ?? []),
+    );
     for (const part of inParts(data.pages)) {
       await tx.insert(pages).values(
         part.map(({ text, position, ...page }) => ({
           ...page,
+          coverId: covers.has(page.coverId) ? page.coverId : null,
           // The other one is an ordinary page then.
           day: dayNotes.has(page.day) ? null : page.day,
           userId,
@@ -110,6 +117,25 @@ export async function importData(
     sql`analyze ${pages}, ${projects}, ${tasks}, ${taskDependencies}`,
   );
   return added;
+}
+
+/** Which of these are images that the user has. */
+async function findImages(
+  tx: Tx,
+  userId: string,
+  ids: string[],
+): Promise<Set<string | null>> {
+  const found = await tx
+    .select({ id: files.id })
+    .from(files)
+    .where(
+      and(
+        eq(files.userId, userId),
+        inArray(files.id, ids),
+        isNotNull(files.type),
+      ),
+    );
+  return new Set(found.map(({ id }) => id));
 }
 
 const toDate = (value: string | null) =>

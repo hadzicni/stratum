@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { EllipsisIcon, ShapesIcon, StarIcon } from "lucide-react";
+import { EllipsisIcon, ImageIcon, ShapesIcon, StarIcon } from "lucide-react";
 
 import {
   movePageAction,
@@ -10,6 +10,7 @@ import {
 } from "@/app/page-actions";
 import { DayTag } from "@/components/day-tag";
 import { IconPicker } from "@/components/icon-picker";
+import { PageCover, usePageCover } from "@/components/page-cover";
 import { PageIcon } from "@/components/page-icon";
 import { PageMenu } from "@/components/page-menu";
 import { PageTitle } from "@/components/page-title";
@@ -50,6 +51,7 @@ export function PageHeader({
   const favorite = page.favoritedAt !== null;
   const [pickingIcon, setPickingIcon] = useState(false);
   const [, startChange] = useServerChange();
+  const cover = usePageCover(page);
 
   // Next.js keeps hidden pages, so close the picker when leaving.
   useEffect(() => () => setPickingIcon(false), []);
@@ -108,6 +110,7 @@ export function PageHeader({
             <PageMenu
               page={page}
               pages={pages}
+              cover={cover}
               history={{
                 createdAt: page.createdAt,
                 editedAt: page.editedAt,
@@ -131,6 +134,8 @@ export function PageHeader({
           </>
         )}
       </div>
+      {/* What can be added to the page has its place below it. */}
+      <PageCover cover={cover} className="mb-4 md:mb-10" />
       {/* One head: the icon lies in front of the title, outside of the text if there is
           room for that. */}
       <div
@@ -187,6 +192,21 @@ export function PageHeader({
               />
             </PopoverContent>
           </Popover>
+        )}
+        {!readOnly && !cover.src && (
+          // On a touch screen, it is only in the menu.
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "absolute bottom-full mb-1 -ml-2.5 opacity-0 group-focus-within/header:opacity-100 group-hover/header:opacity-100 max-md:hidden pointer-coarse:hidden",
+              !hasIcon && "left-24",
+            )}
+            onClick={cover.choose}
+          >
+            <ImageIcon />
+            Add cover
+          </Button>
         )}
         <div className="w-full min-w-0 grow">
           {readOnly ? (

@@ -21,6 +21,7 @@ import {
   getPage,
   restorePage,
   savePageContent,
+  setPageCover,
   trashPage,
 } from "./pages";
 import { files, pages, pageVersions, templates, user } from "./schema";
@@ -231,6 +232,30 @@ it("shares files with copies and templates", async () => {
     }),
   );
   expect(await getDb().$count(files)).toBe(1);
+});
+
+it("keeps the cover of a page, also for its copy", async () => {
+  const { id } = await add();
+  const page = await addPage();
+  await setPageCover(userId, page, id);
+  expect((await getPage(userId, page))!.coverId).toBe(id);
+  const copy = (await duplicatePage(userId, page, "2026-12-25"))!;
+  await setPageCover(userId, page, null);
+  expect(await cleanUpLater()).toBe(0);
+  expect((await getPage(userId, copy))!.coverId).toBe(id);
+  await setPageCover(userId, copy, null);
+  expect(await cleanUpLater()).toBe(1);
+});
+
+it("only takes an image of the user as a cover", async () => {
+  const page = await addPage();
+  const text = await add("a.png", TEXT);
+  const other = await add("other.png", PNG, otherUserId);
+  for (const { id } of [text, other]) {
+    await expect(setPageCover(userId, page, id)).rejects.toThrow();
+  }
+  await setPageCover(otherUserId, page, other.id);
+  expect((await getPage(userId, page))!.coverId).toBeNull();
 });
 
 it("does not keep a file for the page of someone else", async () => {

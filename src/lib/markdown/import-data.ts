@@ -91,12 +91,17 @@ export async function planData(
         typeof values.notes === "string" ? getPage(values.notes) : undefined;
       const page: PlannedPage = {
         // Its notes may be missing or too long.
-        ...(found ?? { id: crypto.randomUUID(), content: null }),
+        ...(found ?? {
+          id: crypto.randomUUID(),
+          content: null,
+        }),
         parentId: null,
         day: undefined,
         isFolder: false,
         title: typeof values.name === "string" ? values.name : "",
         icon: findPageIcon(values.icon) ? (values.icon as string) : null,
+        // The notes of a project have no title to put it above.
+        coverId: null,
       };
       const project = parseNewProject(
         { ...values, id: crypto.randomUUID(), pageId: page.id },

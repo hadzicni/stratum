@@ -211,6 +211,10 @@ export const pages = pgTable(
     title: text("title").notNull().default(""),
     /** The ID of one of `PAGE_ICONS`. */
     icon: text("icon"),
+    /** The image above its title. */
+    coverId: uuid("cover_id").references((): AnyPgColumn => files.id, {
+      onDelete: "set null",
+    }),
     // The order among the pages with the same parent.
     position: integer("position").notNull().default(0),
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),
@@ -225,7 +229,7 @@ export const pages = pgTable(
     fileIds: fileIds(),
     // Counts the saves of the content, so that no save overwrites a newer one.
     revision: integer("revision").notNull().default(0),
-    /** When its title, icon or text last changed. */
+    /** When its title, icon, cover or text last changed. */
     editedAt: timestamp("edited_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -250,6 +254,8 @@ export const pages = pgTable(
     ),
     index("pages_user_id_parent_id_idx").on(table.userId, table.parentId),
     uniqueIndex("pages_user_id_day_idx").on(table.userId, table.day),
+    // Whatever deletes a file looks for it here.
+    index("pages_cover_id_idx").on(table.coverId),
   ],
 );
 

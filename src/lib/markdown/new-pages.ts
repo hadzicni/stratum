@@ -16,6 +16,7 @@ export type NewPage = {
   position: number;
   title: string;
   icon: string | null;
+  coverId: string | null;
   content: JSONContent | null;
   text: string;
   /** The date that the page is the note of. */
@@ -37,6 +38,8 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
     const { id, parentId, isFolder, icon, content, day, ...rest } = Object(
       page,
     ) as Partial<PlannedPage>;
+    // A tab from before an update does not send it.
+    const { coverId = null } = rest;
     const title = parsePageTitle(rest.title);
     const notedDay = day === undefined ? null : parseDueDate(day);
     const position = parentId === undefined ? undefined : counts.get(parentId);
@@ -50,7 +53,8 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
       (isFolder && content !== null) ||
       (day !== undefined &&
         (!notedDay || days.has(notedDay) || parentId !== null || isFolder)) ||
-      (icon !== null && !findPageIcon(icon))
+      (icon !== null && !findPageIcon(icon)) ||
+      (coverId !== null && !isId(coverId))
     ) {
       return null;
     }
@@ -73,6 +77,7 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
       position,
       title: title.text,
       icon: icon as string | null,
+      coverId,
       day: notedDay,
       ...parsed,
     });
