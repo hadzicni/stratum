@@ -5,6 +5,8 @@ import {
   getSessionFromCtx,
 } from "better-auth/api";
 
+import { getDb } from "@/db";
+import { logAdminAction } from "@/db/admin-log";
 import { deleteAccount, makeAdmin, setPasswordHash } from "@/db/accounts";
 import {
   checkPassword,
@@ -103,7 +105,7 @@ export const adminRoutes = () =>
         "/admin/create-account",
         POST,
         async (ctx) => {
-          await requireAdminId(ctx);
+          const adminId = await requireAdminId(ctx);
           const { internalAdapter } = ctx.context;
           const body = ctx.body ?? {};
           const firstName = parseUserName(body.firstName);
@@ -137,6 +139,11 @@ export const adminRoutes = () =>
             providerId: "credential",
             accountId: id,
             password: hash,
+          });
+          await logAdminAction(getDb(), {
+            action: "account-added",
+            adminId,
+            userId: id,
           });
           return { success: true };
         },

@@ -9,11 +9,11 @@ import { isId } from "@/lib/task-input";
 
 /** Lets anyone who can reach the app create an account, or only the admins. */
 export async function setSignUpOpenAction(open: boolean): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   if (typeof open !== "boolean") {
     throw new Error("Invalid setting.");
   }
-  await setSignUpOpen(open);
+  await setSignUpOpen(admin.id, open);
   refresh();
 }
 

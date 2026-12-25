@@ -1,3 +1,4 @@
+import { parsePageNumber } from "@/lib/page-number";
 import { SEARCH_MAX_LENGTH } from "@/lib/search";
 
 export const ACCOUNTS_PER_PAGE = 50;
@@ -38,13 +39,11 @@ export function parseAccountQuery({
   order,
   page,
 }: Params): AccountQuery {
-  const number = Number(page);
   return {
     text: typeof q === "string" ? q.slice(0, SEARCH_MAX_LENGTH) : "",
     show: isKey(ACCOUNT_FILTERS, show) ? show : "all",
     order: isKey(ACCOUNT_ORDERS, order) ? order : "newest",
-    // PostgreSQL has no place for more, and nobody has that many accounts.
-    page: Number.isInteger(number) && number > 0 ? Math.min(number, 1e6) : 1,
+    page: parsePageNumber(page),
   };
 }
 
