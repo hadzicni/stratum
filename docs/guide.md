@@ -19,7 +19,7 @@ What you can do in Stratum, view by view. On Windows and Linux, `Cmd` is `Ctrl`.
 
 The sidebar leads to every view. The button at its top or `Cmd+B` collapses it to its icons, which
 leaves more room for the view, and brings it back. A click on "Favorites", "Pages" or "Lists" folds
-only that part. Both stay that way on this device.
+only that part, and so does the arrow next to "Projects". All of this stays that way on this device.
 
 On a phone, a bar at the bottom leads to the board, the calendar, a new task, the search and the sidebar,
 which slides in from the left and leaves with a swipe.

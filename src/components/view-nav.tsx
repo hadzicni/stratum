@@ -19,6 +19,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { isCalendar } from "@/lib/calendar";
+import { PROJECTS_GROUP, useFoldedGroup } from "@/lib/folded-groups";
 
 const views = [
   { href: "/search", label: "Search", icon: SearchIcon },
@@ -43,6 +44,8 @@ export function ViewLinks({
 }) {
   const openMenu = useOpenOnClick();
   const { open, isMobile } = useSidebar();
+  const [projectsFolded] = useFoldedGroup(PROJECTS_GROUP);
+  const showsProjects = (open || isMobile) && !projectsFolded;
   const searchProps = {
     className:
       "mb-3 border border-sidebar-border bg-card/60 text-muted-foreground hover:bg-card",
@@ -56,11 +59,11 @@ export function ViewLinks({
           <SidebarMenuItem key={href}>
             <SidebarLink
               href={href}
-              // A project has its own link, unless only the icons are there.
+              // A project has its own link, unless that is folded or only the icons are there.
               current={
                 href === "/week"
                   ? isCalendar(pathname)
-                  : href === "/projects" && (open || isMobile)
+                  : href === "/projects" && showsProjects
                     ? pathname === href
                     : `${pathname}/`.startsWith(`${href}/`)
               }
