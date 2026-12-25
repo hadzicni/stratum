@@ -20,8 +20,7 @@ The sidebar leads to every view. On a phone, a bar at the bottom leads to the bo
 new task, the search and the sidebar.
 
 The app opens with the board, unless the settings say otherwise. It follows the light or dark mode
-of the system. The button at the bottom of the sidebar switches between the two, and the settings
-go back to the system.
+of the system. The settings and `Cmd K` switch between the two, or go back to the system.
 
 ## Pages
 
@@ -40,7 +39,7 @@ keyboard and on a phone.
   saved with "Save as template" in its menu.
 - **Duplicate** copies a page with the pages inside it. Its tasks become new, open tasks.
 - **Copy link** copies the address of a page.
-- **Trash:** deleted pages and tasks stay there until they are restored or deleted for good, one by
+- **Trash:** deleted pages and tasks stay there, at the bottom of the sidebar, until they are restored or deleted for good, one by
   one or all at once with "Empty trash".
 
 ## Writing
@@ -197,7 +196,7 @@ The **settings** next to it belong to the device: the theme, how dense the cards
 opens first. "About" at their end has the version with what is new in it, the source code and the
 shortcuts.
 
-The **admin view**, behind the shield next to it, is only there for admins. Whoever creates the
+The **admin view**, above the name in the sidebar, is only there for admins. Whoever creates the
 first account is one. It says how many accounts there are and how many were added and used in each
 of the last twelve weeks, and "Manage accounts" lists them, with when each was last used and how
 many pages and tasks it has, but never what is in them. The list finds names and emails, also with

@@ -1,20 +1,16 @@
 "use client";
 
-import type { ComponentProps } from "react";
 import { usePathname } from "next/navigation";
-import { SettingsIcon, ShieldIcon } from "lucide-react";
+import { SettingsIcon, ShieldIcon, Trash2Icon } from "lucide-react";
 
 import { Avatar } from "@/components/avatar";
-import { sidebarItemClass } from "@/components/sidebar-link";
+import { SidebarLink } from "@/components/sidebar-link";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import { getInitial } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
-const currentClass =
-  "aria-[current=page]:bg-card aria-[current=page]:text-foreground";
-
-/** Leads to what belongs to the user, and next to it to what belongs to the device. */
+/** Leads to the trash, to what belongs to the user and to what belongs to the device. */
 export function UserNav(props: {
   name: string;
   pictureId: string | null;
@@ -35,56 +31,56 @@ export function UserLinks({
   isAdmin?: boolean;
   pathname?: string;
 }) {
-  const getCurrent = (href: string): ComponentProps<"a">["aria-current"] =>
-    pathname === href ? "page" : undefined;
   return (
     <>
-      {name === undefined ? (
-        <div className="flex-1" />
-      ) : (
-        <ViewLink
-          href="/profile"
-          aria-current={getCurrent("/profile")}
-          className={cn(sidebarItemClass, "w-auto flex-1", currentClass)}
+      <SidebarLink
+        href="/trash"
+        current={pathname === "/trash"}
+        icon={<Trash2Icon />}
+      >
+        Trash
+      </SidebarLink>
+      {isAdmin && (
+        <SidebarLink
+          href="/admin"
+          // The accounts and the log belong to it.
+          current={`${pathname}/`.startsWith("/admin/")}
+          icon={<ShieldIcon />}
         >
-          <Avatar pictureId={pictureId} className="size-5 text-xs">
-            {getInitial(name)}
-          </Avatar>
-          <span className="truncate">
+          Admin
+        </SidebarLink>
+      )}
+      <div className="flex items-center gap-1">
+        {name === undefined ? (
+          <div className="flex-1" />
+        ) : (
+          <SidebarLink
+            href="/profile"
+            current={pathname === "/profile"}
+            icon={
+              <Avatar pictureId={pictureId} className="-ml-0.5 size-5 text-xs">
+                {getInitial(name)}
+              </Avatar>
+            }
+            className="w-auto flex-1"
+          >
             {name}
             <span className="sr-only">, profile</span>
-          </span>
-        </ViewLink>
-      )}
-      {isAdmin && (
+          </SidebarLink>
+        )}
         <ViewLink
-          href="/admin"
-          aria-label="Admin"
-          title="Admin"
-          // The accounts and the log belong to it.
-          aria-current={getCurrent(
-            pathname?.startsWith("/admin/") ? pathname : "/admin",
-          )}
+          href="/settings"
+          aria-label="Settings"
+          title="Settings"
+          aria-current={pathname === "/settings" ? "page" : undefined}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon-sm" }),
-            currentClass,
+            "aria-[current=page]:bg-card aria-[current=page]:text-foreground",
           )}
         >
-          <ShieldIcon />
+          <SettingsIcon />
         </ViewLink>
-      )}
-      <ViewLink
-        href="/settings"
-        aria-label="Settings"
-        title="Settings"
-        aria-current={getCurrent("/settings")}
-        className={cn(
-          buttonVariants({ variant: "ghost", size: "icon-sm" }),
-          currentClass,
-        )}
-      >
-        <SettingsIcon />
-      </ViewLink>
+      </div>
     </>
   );
 }

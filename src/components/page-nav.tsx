@@ -16,7 +16,6 @@ import {
   EllipsisIcon,
   FolderPlusIcon,
   PlusIcon,
-  Trash2Icon,
 } from "lucide-react";
 
 import { movePageAction } from "@/app/page-actions";
@@ -61,7 +60,6 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
       movePageInList(current, id, target),
   );
   const tree = useMemo(() => buildPageTree(pages), [pages]);
-  const nested = tree.some((page) => page.isFolder || page.children.length > 0);
   const favorites = pages
     .filter((page) => page.favoritedAt)
     .sort((a, b) => a.favoritedAt!.getTime() - b.favoritedAt!.getTime());
@@ -107,23 +105,21 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   const renderPages = (nodes: PageTree<PageSummary>[], level: number) => (
     <ul
       data-unfolds={level === 0 && unfolds ? "" : undefined}
-      className={cn(
-        "space-y-px",
-        // Room for the arrows, only when there are any.
-        level === 0 &&
-          (nested
-            ? "[--gutter:1.125rem] pointer-coarse:[--gutter:1.5rem]"
-            : "[--gutter:0rem]"),
-      )}
+      className="space-y-px"
     >
       {nodes.map((page) => {
         const title = getPageTitle(page);
         // A folder also opens when it is empty.
         const folds = page.isFolder || page.children.length > 0;
         const open = expanded.has(page.id) && folds;
-        const itemClass =
+        const itemClass = cn(
           // The ring is inside, since what unfolds cuts off what is around it.
-          "gap-2 focus-visible:-outline-offset-2 pl-[calc(var(--indent)+var(--gutter)+0.5rem)] group-hover/page:pr-14 group-has-focus-visible/page:pr-14 group-has-data-popup-open/page:pr-14 pointer-coarse:pr-10!";
+          "gap-2 pl-[calc(var(--indent)+0.5rem)] focus-visible:-outline-offset-2",
+          // Room for the arrow and the actions next to it.
+          folds
+            ? "pr-7 group-hover/page:pr-20 group-has-focus-visible/page:pr-20 group-has-data-popup-open/page:pr-20 pointer-coarse:pr-18!"
+            : "group-hover/page:pr-14 group-has-focus-visible/page:pr-14 group-has-data-popup-open/page:pr-14 pointer-coarse:pr-10!",
+        );
         const indent = (level: number) =>
           ({
             "--indent": `${Math.min(level, MAX_INDENT_LEVEL) * 0.875}rem`,
@@ -166,7 +162,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 // The whole row folds it.
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-[calc(var(--indent)+0.25rem)] z-10 grid h-6 w-5 place-items-center text-muted-foreground pointer-coarse:left-(--indent) pointer-coarse:h-10 pointer-coarse:w-8"
+                  className="pointer-events-none absolute right-1 z-10 grid size-6 place-items-center text-muted-foreground pointer-coarse:size-8"
                 >
                   {chevron}
                 </span>
@@ -178,7 +174,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                       open ? `Collapse "${title}"` : `Expand "${title}"`
                     }
                     aria-expanded={open}
-                    className="absolute left-[calc(var(--indent)+0.25rem)] z-10 grid h-6 w-5 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-sidebar-accent-foreground pointer-coarse:left-(--indent) pointer-coarse:h-10 pointer-coarse:w-8"
+                    className="absolute right-1 z-10 grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-sidebar-accent-foreground pointer-coarse:size-8"
                     onClick={() => unfold([page.id], !open)}
                   >
                     {chevron}
@@ -211,7 +207,12 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   {title}
                 </SidebarLink>
               )}
-              <div className="absolute right-1 flex opacity-0 group-hover/page:opacity-100 group-has-focus-visible/page:opacity-100 group-has-data-popup-open/page:opacity-100 pointer-coarse:opacity-100">
+              <div
+                className={cn(
+                  "absolute flex opacity-0 group-hover/page:opacity-100 group-has-focus-visible/page:opacity-100 group-has-data-popup-open/page:opacity-100 pointer-coarse:opacity-100",
+                  folds ? "right-7 pointer-coarse:right-9" : "right-1",
+                )}
+              >
                 <PageMenu
                   page={page}
                   pages={pages}
@@ -258,7 +259,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
               ) : (
                 <p
                   style={indent(level + 1)}
-                  className="py-1 pl-[calc(var(--indent)+var(--gutter)+2.125rem)] text-sm text-muted-foreground"
+                  className="py-1 pl-[calc(var(--indent)+2.125rem)] text-sm text-muted-foreground"
                 >
                   Nothing inside yet
                 </p>
@@ -328,14 +329,6 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
             together.
           </p>
         )}
-        <SidebarLink
-          href="/trash"
-          current={pathname === "/trash"}
-          icon={<Trash2Icon />}
-          className="mt-1 text-muted-foreground"
-        >
-          Trash
-        </SidebarLink>
       </SidebarSection>
     </>
   );
