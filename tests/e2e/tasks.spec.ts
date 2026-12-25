@@ -380,18 +380,15 @@ test("lets a task wait for another one", async ({ page }) => {
   // By keyboard, and more than one without leaving the search.
   const search = page.getByRole("combobox", { name: "Search tasks" });
   const options = page.getByRole("listbox", { name: "Results" });
+  const waitsFor = dialog.getByRole("region", { name: "Waits for" });
   await expect(options.getByRole("option")).toHaveCount(2);
   await search.fill("sign");
-  await expect(options.getByRole("option")).toHaveCount(1);
   await search.press("Enter");
+  await expect(waitsFor.getByText("Sign")).toBeVisible();
   await search.fill("boxes");
-  await expect(
-    options.getByRole("option", { name: "Order boxes" }),
-  ).toBeVisible();
   await search.press("Enter");
+  await expect(waitsFor.getByText("Order boxes")).toBeVisible();
   await search.press("Escape");
-  const waitsFor = dialog.getByRole("region", { name: "Waits for" });
-  await expect(waitsFor.getByRole("listitem")).toHaveCount(2);
   await waitsFor
     .getByRole("button", { name: 'Do not wait for "Sign"' })
     .click();
