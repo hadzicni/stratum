@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { LoginForm } from "@/components/auth-form";
+import { LegalLinks } from "@/components/legal-links";
 import { RegisterLink } from "@/components/register-link";
 
 export const metadata: Metadata = {
@@ -15,6 +16,9 @@ export default function LoginPage() {
       <LoginForm />
       <Suspense>
         <RegisterLink />
+      </Suspense>
+      <Suspense>
+        <LegalLinks />
       </Suspense>
     </>
   );

@@ -45,7 +45,13 @@ certificate provider. The host must match `BETTER_AUTH_URL`.
 Registration closes by itself after the first account. The shield at the bottom of the sidebar
 leads to the admin view, which can add accounts or open it for others.
 
-## 5. Set up backups
+## 5. Publish the legal texts
+
+Before you open the registration for others, write a privacy policy and terms of use in the admin
+view. Each has a draft to start from, which says what Stratum stores. Have them checked: they are no
+legal advice. Everyone can read them at `/privacy` and `/terms`.
+
+## 6. Set up backups
 
 Add an S3 destination in Dokploy and a schedule in the **Backups** tab of the
 database. Run a manual backup and restore it once to make sure it works.

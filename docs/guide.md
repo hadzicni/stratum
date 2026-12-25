@@ -213,8 +213,9 @@ account, the last used or by name. An admin can
 
 A new password, a new admin and deleting need the admin's own password. Nobody can change their own
 account there, so there is always an admin left. A log says for a year which admin did what. The
-view also opens or closes the registration for everyone, and shows how the server and its database
-are doing.
+privacy policy and the terms of use are written there too, for everyone to read before they
+register. The view also opens or closes the registration for everyone, and shows how the server and
+its database are doing.
 
 After an update, a small card says so once, on whichever device comes first, and opens the list of
 what is new. A tab that was open during the update offers to reload.

@@ -177,6 +177,8 @@ with all of their days.
   goes through `changeAccount()`, which refuses the admin's own account, so that an admin is always
   left. What could take an account over also asks for the admin's password and is a route in
   `adminRoutes()`, which is rate limited. The rest is in Server Actions.
+- What is stored about someone is described in the draft of the privacy policy (`LEGAL_DRAFTS`). Change
+  it together with that. An admin publishes the texts, which are at `/privacy` and `/terms` then.
 - `weekly_numbers` only has sums, which the hooks of `getAuth()` count. When someone was here is never
   stored, only the last week they were counted in (`user.activeWeek`).
 - Whatever an admin does is written down with `logAdminAction()`, in the same transaction, and has an

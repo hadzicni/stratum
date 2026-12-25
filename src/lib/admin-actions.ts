@@ -10,6 +10,10 @@ export const ADMIN_ACTIONS = {
   "account-deleted": (who: string) => `deleted the account ${who}`,
   "sign-up-opened": () => "opened the registration",
   "sign-up-closed": () => "closed the registration",
+  "privacy-published": () => "published the privacy policy",
+  "privacy-removed": () => "removed the privacy policy",
+  "terms-published": () => "published the terms of use",
+  "terms-removed": () => "removed the terms of use",
 } as const;
 
 export type AdminAction = keyof typeof ADMIN_ACTIONS;

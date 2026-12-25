@@ -125,3 +125,45 @@ test("adds an account, blocks it, and deletes it", async ({
   await expect(row).toHaveCount(0);
   await expect(page.getByRole("button", { name: "New account" })).toBeFocused();
 });
+
+test("publishes a privacy policy for everyone", async ({
+  page,
+  baseURL,
+  browser,
+}) => {
+  const admin = createUser();
+  await signUp(page, baseURL!, admin);
+  await makeAdmin(admin.email);
+  await page.goto("/admin");
+  await page.getByRole("link", { name: "Write the privacy policy" }).click();
+  await page.waitForURL("/admin/legal/privacy");
+
+  const text = page.getByLabel("Text, in Markdown");
+  await insist(
+    () => page.getByRole("button", { name: "Start with a draft" }).click(),
+    () => expect(text).toHaveValue(/What is stored/, { timeout: 2000 }),
+  );
+  const publish = page.getByRole("button", { name: "Publish" });
+  await publish.click();
+  await expect(page.getByText(/marked with TODO first/)).toBeVisible();
+  await text.fill("## Who is responsible\n\nThe **crew** of this test.");
+  await publish.click();
+  await expect(page.getByRole("link", { name: "View" })).toBeVisible();
+
+  const context = await browser.newContext({ baseURL });
+  const visitor = await context.newPage();
+  await visitor.goto("/login");
+  await visitor.getByRole("link", { name: "Privacy policy" }).click();
+  await visitor.waitForURL("/privacy");
+  await expect(
+    visitor.getByRole("heading", { name: "Who is responsible" }),
+  ).toBeVisible();
+  await context.close();
+
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByRole("link", { name: "View" })).toHaveCount(0);
+  await page.goto("/admin/log");
+  await expect(
+    page.getByText("Ada Lovelace removed the privacy policy").first(),
+  ).toBeVisible();
+});
