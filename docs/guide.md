@@ -207,7 +207,7 @@ The **year** shows every day as a thin layer in the color of its weekday, with o
 strongest one. A layer is filled by its tasks: a full bar for what is done and an outline for what is
 open. It has no titles; resting on a day says how many there are, and a click opens it in the week.
 With the keyboard, `↑/↓` go from day to day and `←/→` to the same day of another month. "Year" in the
-month leads to it, as do `g` `y` and the search.
+sidebar and in the month leads to it, as do `g` `y` and the search.
 
 ## Completed
 
