@@ -66,20 +66,26 @@ with all of their days.
 - Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
   element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
   `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
-  decoration. Show a date with `DayTag`, and a task's circle in the color of its date.
+  decoration.
+- The full color (`bg-day-solid`) means today and nothing else: the band that hangs from the
+  top edge of the board. On the board, only a task that is due today has a color at all. In
+  the other views, show a date with `DayTag`, and a task's circle in the color of its date.
 - Above the sign-in, the week hangs in as seven strips (`AuthStrips`). The one of today has
   its date, and comes down once the browser knows which day it is.
 - How strong these colors are is set once per theme in `globals.css`
-  (`--day-shade`, `--day-tint-shade`). Keep them quiet.
+  (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`). Keep all but the first quiet.
 - Code is the only other thing with color: `data-token` has one of four hues in
   `--code-shade`, which stays about half as strong as the days.
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
-  columns of the board. A task that is in progress has a dot in its circle, and its status next to it
+  tasks on the board that are not due today. A task that is in progress has a dot in its circle, and its status next to it
   outside of the board.
 - The app icon is a circle in two halves that have moved apart, like layers of rock, white on
   black in both themes. Keep `Logo`, `icon.svg`, `favicon.ico` and `apple-icon.png` the same.
-- A card has its title and below it one line, which starts with the date and never wraps.
-  The columns in progress stand out, and "Done" steps back. A status has no color.
+- On the board, the tasks of a column lie on each other like layers, without a shadow or a
+  surface of the column. A card has its title and below it one line, which starts with the
+  date and never wraps. In "Done", each is only a line. A status has no color.
+- Every wide view starts with the same head (`viewHeadClass`, `ViewTools`), so that its title
+  is always at the same place.
 - In a page, a callout is a sheet that lies on it and code is sunk into it. The strips
   of the week come back wherever something is counted or listed by its place
   (`DoneStrips`, `PageOutline`). In the review of a week, each task that got done is a

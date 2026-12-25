@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Count } from "@/components/count";
-import { NewTaskButton } from "@/components/new-task";
+import {
+  viewHeadClass,
+  viewSummaryClass,
+  ViewTools,
+} from "@/components/view-head";
 import { countDue } from "@/lib/board";
 import { toggle, type BoardFilter, type Due } from "@/lib/board-filter";
 import { formatLongDate, getDayParts } from "@/lib/due-date";
@@ -42,7 +46,7 @@ export function DueSummary({
   );
 
   return (
-    <p className="truncate text-sm text-muted-foreground">
+    <p className={viewSummaryClass}>
       {due > 0
         ? filterBy(
             "today",
@@ -70,6 +74,19 @@ export function DueSummary({
   );
 }
 
+/** Hangs from the edge of the sheet in the full color of the day, as above the sign-in. */
+const DayBand = ({ date }: { date: string }) => (
+  <span
+    aria-hidden="true"
+    data-weekday={getWeekday(date)}
+    className="-mt-[max(1rem,env(safe-area-inset-top))] flex w-15.5 shrink-0 items-end justify-center self-stretch rounded-b-2xl bg-day-solid pb-2.5 md:-mt-5 md:w-19 md:pb-3"
+  >
+    <span className="date-number text-[2.5rem] tracking-[-0.03em] text-white md:text-[3.125rem]">
+      {Number(date.slice(8))}
+    </span>
+  </span>
+);
+
 /** The board of all tasks starts with the day. */
 export function TodayHead({
   children,
@@ -79,28 +96,18 @@ export function TodayHead({
   children: ReactNode;
 }) {
   const { today } = props;
-  const { day, weekday, month } = getDayParts(today, today);
+  const { weekday } = getDayParts(today, today);
   return (
-    <header className="mb-3 flex items-center gap-3 md:mb-2.5">
-      <span
-        aria-hidden="true"
-        data-weekday={getWeekday(today)}
-        className="date-number ml-1 text-[2.875rem] tracking-[-0.035em]"
-      >
-        {day}
-      </span>
+    <header className={viewHeadClass}>
+      <DayBand date={today} />
       <div className="mr-auto min-w-0">
-        <h1 className="truncate font-title text-2xl tracking-tight">
+        <h1 className="truncate font-title text-title">
           <span className="sr-only">Board, {formatLongDate(today)}</span>
-          <span aria-hidden="true">
-            {weekday}
-            <span className="max-[22.5rem]:hidden">, {month}</span>
-          </span>
+          <span aria-hidden="true">{weekday}</span>
         </h1>
         <DueSummary {...props} />
       </div>
-      {children}
-      <NewTaskButton />
+      <ViewTools>{children}</ViewTools>
     </header>
   );
 }

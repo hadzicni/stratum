@@ -192,6 +192,9 @@ export function TaskItem({
   // Once it is late or done, only the day matters.
   const time = completed || overdue || !dueDate ? null : task.dueTime;
   const selecting = board?.selected !== undefined;
+  // On the board, only what is due today has a color.
+  const dueToday = !!board && !completed && dueDate === today;
+  const weekday = date && (!board || dueToday) ? getWeekday(date) : undefined;
 
   function handleToggle(next: boolean) {
     startToggle(async () => {
@@ -291,13 +294,14 @@ export function TaskItem({
       data-glide={`task-${id}`}
       data-dragged={dragged ? "" : undefined}
       data-picked={board?.selected ? "" : undefined}
+      data-weekday={dueToday ? weekday : undefined}
       onClick={handleClick}
       onPointerDown={onPointerDown && handlePointerDown}
       className={cn(
         "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
-          ? // What is being done lies on top, and what is done sinks back.
-            "bg-card py-2.5 pr-1.5 pl-3 shadow-card transition-[box-shadow] duration-quick select-none in-data-doing:bg-card-doing in-data-doing:shadow-resting in-data-[column=done]:bg-card/60 in-data-[column=done]:shadow-none has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring data-picked:inset-ring data-picked:inset-ring-foreground/60 compact:py-1.5 compact:text-sm"
+          ? // Tasks lie on each other like layers, and what is done is only a line.
+            "rounded-[0.25rem] bg-layer py-3 pr-1.5 pl-3 transition-colors select-none first:rounded-t-xl last:rounded-b-xl hover:bg-accent in-data-[column=done]:rounded-lg in-data-[column=done]:bg-transparent in-data-[column=done]:py-1.5 in-data-[column=done]:pl-1 in-data-[column=done]:hover:bg-layer has-[[role=button]:focus-visible]:outline-2 has-[[role=button]:focus-visible]:-outline-offset-2 has-[[role=button]:focus-visible]:outline-ring data-picked:inset-ring data-picked:inset-ring-foreground/60 data-weekday:bg-day-tint data-weekday:hover:bg-day-line compact:py-1.5 compact:text-sm"
           : "px-2 py-2 transition-colors focus-within:bg-muted hover:bg-muted compact:py-1",
         // The actions lie beside the column where there is room for them.
         !board && "xl:pointer-fine:-mr-7.5",
@@ -307,7 +311,7 @@ export function TaskItem({
         open && "opacity-0",
         readOnly ? "hover:bg-transparent" : "cursor-pointer",
         // On the board only the room where it will land.
-        dragged && (board ? "bg-gap shadow-none *:invisible" : "opacity-40"),
+        dragged && (board ? "bg-gap! *:invisible" : "opacity-40"),
       )}
     >
       <div
@@ -317,9 +321,8 @@ export function TaskItem({
           <Checkbox
             className={cn(
               "mt-0.5",
-              // Loud only while it is new.
               board &&
-                "in-data-[column=done]:before:bg-day-line in-data-[column=done]:data-checked:border-transparent in-data-[column=done]:data-checked:text-day",
+                "bg-transparent not-data-weekday:not-data-checked:border-muted-foreground/80 not-data-weekday:not-data-checked:before:bg-muted-foreground in-data-[column=done]:before:bg-secondary in-data-[column=done]:data-checked:border-transparent in-data-[column=done]:data-checked:text-muted-foreground",
             )}
             // In the week, it is also the dot of the task on its strip.
             data-glide={board ? undefined : `circle-${id}`}
@@ -332,14 +335,14 @@ export function TaskItem({
                   onCheckedChange: () => board.onSelect(),
                 }
               : {
-                  "data-weekday": date && getWeekday(date),
+                  "data-weekday": weekday,
                   "data-doing": inProgress ? "" : undefined,
                   checked: completed,
                   onCheckedChange: handleToggle,
                 })}
             disabled={busy || readOnly}
           />
-          <span className="flex min-w-0 flex-1 flex-col gap-x-4 @md/task:flex-row @md/task:items-baseline @md/task:justify-between">
+          <span className="flex min-w-0 flex-1 flex-col gap-x-4 in-data-[column=done]:flex-row in-data-[column=done]:items-baseline in-data-[column=done]:justify-between @md/task:flex-row @md/task:items-baseline @md/task:justify-between">
             <span
               ref={titleRef}
               id={titleId}
@@ -353,8 +356,9 @@ export function TaskItem({
               className={cn(
                 "min-w-0 rounded-sm wrap-anywhere transition-colors",
                 // The card shows the focus.
-                board && "mr-6 line-clamp-3 outline-none pointer-coarse:mr-7",
-                board && !completed && "font-medium",
+                board &&
+                  "mr-6 line-clamp-3 outline-none in-data-[column=done]:mr-0 pointer-coarse:mr-7",
+                dueToday && "font-medium",
                 completed && "text-muted-foreground",
               )}
             >
@@ -367,7 +371,7 @@ export function TaskItem({
                 "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
                 board
                   ? // In one line with the title, it leaves room for the actions.
-                    "mt-0.5 overflow-x-clip @md/task:mr-8 compact:mt-0"
+                    "mt-0.5 overflow-x-clip in-data-[column=done]:mr-1 in-data-[column=done]:shrink-0 in-data-[column=done]:*:not-first:hidden @md/task:mr-8 pointer-coarse:in-data-[column=done]:mr-8 pointer-fine:in-data-[column=done]:group-focus-within/task:invisible pointer-fine:in-data-[column=done]:group-hover/task:invisible compact:mt-0"
                   : "flex-wrap @md/task:max-w-3/5 @md/task:shrink-0 @md/task:flex-nowrap @md/task:justify-end",
               )}
             >
@@ -382,8 +386,13 @@ export function TaskItem({
                   time && <DayTag date={date}>{time}</DayTag>
                 ) : board && completedOn ? (
                   <span>
-                    <span className="sr-only">Completed </span>
-                    {day}
+                    <span className="sr-only">Completed {day}</span>
+                    {/* It is there for seven days, so the weekday is enough. */}
+                    <span aria-hidden="true">{day?.split(",")[0]}</span>
+                  </span>
+                ) : board ? (
+                  <span className={cn(dueToday && "font-medium text-day")}>
+                    {[day, time].filter(Boolean).join(", ")}
                   </span>
                 ) : (
                   <DayTag date={date}>
@@ -410,10 +419,7 @@ export function TaskItem({
                 </span>
               )}
               {task.steps.length > 0 && (
-                <StepCount
-                  steps={task.steps}
-                  weekday={date ? getWeekday(date) : null}
-                />
+                <StepCount steps={task.steps} weekday={weekday} />
               )}
               {list && !hideList && (
                 <span

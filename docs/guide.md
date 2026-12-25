@@ -109,8 +109,9 @@ that need neither a date nor a status.
 ## Board
 
 The columns show the status of each task: "To do", "Doing" and "Done". Drag a task to another
-column, or up and down to put what matters most at the top. "Done" goes back seven days. On a phone,
-the board shows one column at a time.
+column, or up and down to put what matters most at the top. "Done" goes back seven days. Above the
+board is the date of today, and only the tasks that are due today have its color. On a phone, the
+board shows one column at a time.
 
 - **Lists:** a list such as "Home" or "Work" is a board with only its tasks. A click on the icon next
   to its name changes it. In the sidebar, drag the lists into your own order, or move the one that

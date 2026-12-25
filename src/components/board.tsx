@@ -565,13 +565,13 @@ export function Board({
       >
         <div
           data-column-picker=""
-          className="flex items-center gap-1 rounded-xl bg-column p-1 @2xl/board:hidden"
+          className="flex items-center gap-1 @2xl/board:hidden"
         >
           <div
             ref={picker}
             role="group"
             aria-label="Column to show"
-            className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-1 overflow-x-auto rounded-lg"
+            className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-4 overflow-x-auto"
           >
             {columns.map(({ id, title, tasks }) => (
               <button
@@ -579,7 +579,7 @@ export function Board({
                 type="button"
                 data-shows={id}
                 aria-pressed={id === shown}
-                className="h-10 min-w-max flex-1 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
+                className="h-11 min-w-max text-lg font-medium tracking-tight text-muted-foreground transition-[color,box-shadow] focus-visible:-outline-offset-2 aria-pressed:text-foreground aria-pressed:shadow-[inset_0_-2px_var(--foreground)]"
                 onClick={() => setShown(id)}
               >
                 <span className="inline-block max-w-40 truncate align-bottom">
@@ -592,9 +592,9 @@ export function Board({
               </button>
             ))}
           </div>
-          {renderColumnMenu(shown, "h-10 w-9 rounded-lg")}
+          {renderColumnMenu(shown, "size-9 rounded-lg")}
         </div>
-        <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1 @2xl/board:flex-row @2xl/board:overflow-x-auto @2xl/board:overflow-y-hidden">
+        <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1 @2xl/board:flex-row @2xl/board:gap-5.5 @2xl/board:overflow-x-auto @2xl/board:overflow-y-hidden">
           {columns.map(({ id: column, title, tasks }) => {
             const ids = tasks.map(({ id }) => id);
             return (
@@ -604,7 +604,7 @@ export function Board({
                 data-column={column}
                 data-doing={isInProgress(column) ? "" : undefined}
                 className={cn(
-                  "relative min-h-48 min-w-0 flex-col rounded-xl bg-column data-doing:bg-column-doing data-[column=done]:bg-transparent lg:min-h-0 @2xl/board:flex @2xl/board:min-w-51 @2xl/board:flex-1",
+                  "relative min-h-48 min-w-0 flex-col lg:min-h-0 @2xl/board:flex @2xl/board:min-w-51 @2xl/board:flex-1",
                   column === shown ? "flex" : "hidden",
                   !knownIds.includes(column) &&
                     "animate-in duration-calm ease-settle zoom-in-95 fade-in",
@@ -618,7 +618,7 @@ export function Board({
               >
                 <h2
                   id={`${headingId}-${column}`}
-                  className="flex shrink-0 items-baseline gap-2 pt-3.5 pr-10 pb-2.5 pl-4 text-sm font-semibold @max-2xl/board:sr-only"
+                  className="flex shrink-0 items-baseline gap-2 pr-8 pb-3 text-lg font-semibold tracking-tight @max-2xl/board:sr-only"
                 >
                   <span className="truncate">{title}</span>{" "}
                   <Count
@@ -628,11 +628,11 @@ export function Board({
                 </h2>
                 {renderColumnMenu(
                   column,
-                  "absolute top-2.5 right-3.5 @max-2xl/board:hidden",
+                  "absolute top-0 right-0 @max-2xl/board:hidden",
                 )}
                 <ul
                   data-glide-clip=""
-                  className="flex flex-1 flex-col gap-2 px-2 pb-3 lg:overflow-y-auto @max-2xl/board:pt-2 compact:gap-1"
+                  className="flex flex-1 flex-col gap-0.5 rounded-t-xl pb-3 lg:overflow-y-auto"
                 >
                   {tasks.map((task) => {
                     const up = getStep(ids, task.id, "up");
@@ -672,7 +672,7 @@ export function Board({
                     );
                   })}
                   {column === "todo" && allTasks.length === 0 ? (
-                    <li className="px-2 pt-3 pb-6">
+                    <li className="pt-3 pb-6">
                       <EmptyState drawing="board" title="Room for your tasks">
                         Add the first one here, or write it inside a page.
                       </EmptyState>
@@ -689,7 +689,7 @@ export function Board({
                     </li>
                   ) : (
                     tasks.length === 0 && (
-                      <li className="px-2 py-1 text-sm text-muted-foreground">
+                      <li className="py-1 text-sm text-muted-foreground">
                         {isFiltering(filter)
                           ? "Nothing here with this filter."
                           : getEmptyText(column)}
@@ -697,7 +697,7 @@ export function Board({
                     )
                   )}
                   {column === "done" && (
-                    <li className="px-2 pt-1 text-sm">
+                    <li className="pt-3 text-sm">
                       <ViewLink
                         href="/completed"
                         className="rounded-sm text-muted-foreground underline decoration-foreground/30 underline-offset-3 hover:text-foreground"
@@ -717,7 +717,7 @@ export function Board({
               aria-label="New status"
               title="New status"
               aria-haspopup="dialog"
-              className="mt-1.5 mr-1 text-muted-foreground @max-2xl/board:hidden"
+              className="-mt-0.5 -ml-3 text-muted-foreground @max-2xl/board:hidden"
               onClick={() => openDialog("new", allColumns.at(-1)!)}
             >
               <PlusIcon />

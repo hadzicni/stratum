@@ -36,21 +36,26 @@ export function LoadingBoard() {
       <span className="sr-only">Loading board…</span>
       <div
         aria-hidden="true"
-        className="mb-3 ml-1 flex h-13 flex-col justify-center gap-2 md:mb-2.5"
+        className="mb-3 flex h-21 flex-col justify-end gap-3 pb-1 md:mb-7 md:h-23"
       >
-        <Bar className="w-40" />
-        <Bar className="h-3 w-28" />
+        <Bar className="h-7 w-40 rounded-md" />
+        <Bar className="w-28" />
       </div>
-      <div
-        aria-hidden="true"
-        className="@container/board lg:flex lg:flex-1 lg:flex-col"
-      >
-        <div className="grid gap-2 lg:flex-1 @2xl/board:grid-cols-3">
-          {Array.from({ length: 3 }, (_, index) => (
+      <div aria-hidden="true" className="@container/board">
+        <div className="grid gap-5.5 @2xl/board:grid-cols-3">
+          {[4, 2, 3].map((count, index) => (
             <div
               key={index}
-              className="h-72 rounded-xl bg-column last:bg-transparent nth-2:bg-column-doing lg:h-auto not-first:@max-2xl/board:hidden"
-            />
+              className="space-y-0.5 not-first:@max-2xl/board:hidden"
+            >
+              <Bar className="mt-1.5 mb-5 h-4 w-24" />
+              {Array.from({ length: count }, (_, index) => (
+                <Bar
+                  key={index}
+                  className="h-16 rounded-sm last:rounded-b-xl nth-2:rounded-t-xl"
+                />
+              ))}
+            </div>
           ))}
         </div>
       </div>

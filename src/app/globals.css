@@ -26,6 +26,8 @@
   --color-day-tint: var(--day-tint);
   --color-day-line: var(--day-line);
   --color-day-open: var(--day-open);
+  --color-day-solid: var(--day-solid);
+  --color-day-pale: var(--day-pale);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
@@ -57,9 +59,7 @@
   --shadow-raised: var(--raised);
   --shadow-resting: var(--resting);
   --shadow-card: var(--card-shadow);
-  --color-column: var(--column);
-  --color-column-doing: var(--column-doing);
-  --color-card-doing: var(--card-doing);
+  --color-layer: var(--layer);
   --color-gap: var(--gap);
   /* Over everything behind a dialog. */
   --color-shade: rgb(13 20 27 / 0.45);
@@ -207,16 +207,16 @@
     0 1px 2px rgb(20 22 28 / 0.06), 0 12px 36px -8px rgb(20 22 28 / 0.2);
   --resting:
     0 1px 2px rgb(20 22 28 / 0.05), 0 6px 18px -8px rgb(20 22 28 / 0.16);
-  /* The columns of the board, and the cards that lie on them. */
-  --column: oklch(0.952 0.004 260);
-  --column-doing: oklch(0.934 0.006 260);
-  --card-doing: #ffffff;
+  /* A task on the board. */
+  --layer: oklch(0.965 0.003 260);
   /* The room in a column where a card will land. */
   --gap: rgb(20 22 28 / 0.06);
   --card-shadow: 0 1px 2px rgb(20 22 28 / 0.09);
   /* How light and how colorful the day colors are. */
-  --day-shade: 0.485 0.125;
-  --day-tint-shade: 0.95 0.022;
+  --day-shade: 0.45 0.13;
+  --day-solid-shade: 0.45 0.13;
+  --day-tint-shade: 0.945 0.028;
+  --day-pale-shade: 0.965 0.014;
   --day-line-shade: 0.92 0.03;
   --day-open-shade: 0.985 0.007;
   /* Code, about half as colorful as the days. */
@@ -246,14 +246,14 @@
   --sidebar-border: oklch(0.28 0.008 260);
   --raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -6px rgb(0 0 0 / 0.55);
   --resting: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
-  --column: oklch(0.185 0.005 260);
-  --column-doing: oklch(0.17 0.005 260);
-  --card-doing: oklch(0.29 0.009 260);
+  --layer: oklch(0.262 0.007 260);
   --gap: rgb(0 0 0 / 0.3);
   --card-shadow: none;
   --day-shade: 0.8 0.1;
-  --day-tint-shade: 0.25 0.024;
-  --day-line-shade: 0.3 0.032;
+  --day-solid-shade: 0.5 0.13;
+  --day-tint-shade: 0.305 0.042;
+  --day-pale-shade: 0.25 0.016;
+  --day-line-shade: 0.36 0.05;
   --day-open-shade: 0.205 0.011;
   --code-shade: 0.8 0.06;
 }
@@ -451,7 +451,9 @@
    */
   [data-weekday] {
     --day: oklch(var(--day-shade) var(--day-hue));
+    --day-solid: oklch(var(--day-solid-shade) var(--day-hue));
     --day-tint: oklch(var(--day-tint-shade) var(--day-hue));
+    --day-pale: oklch(var(--day-pale-shade) var(--day-hue));
     --day-line: oklch(var(--day-line-shade) var(--day-hue));
     --day-open: oklch(var(--day-open-shade) var(--day-hue));
   }
@@ -715,6 +717,10 @@
   }
   [data-slot="checkbox-indicator"][data-starting-style] path {
     stroke-dashoffset: -24;
+  }
+  /* On the board, the column says it already. */
+  [data-column="done"] .crossed-out {
+    background: none;
   }
   .crossed-out {
     background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 0

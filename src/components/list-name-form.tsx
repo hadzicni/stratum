@@ -54,7 +54,7 @@ export function ListNameForm({ name, save, onClose }: ListNameFormProps) {
           required
           maxLength={MAX_LIST_NAME_LENGTH}
           defaultValue={state.name}
-          className="ml-1 h-8 min-w-0 flex-1 bg-transparent font-title text-2xl tracking-tight shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)]"
+          className="ml-1 h-12 min-w-0 flex-1 bg-transparent font-title text-title shadow-[0_2px_var(--input)] outline-none focus:shadow-[0_2px_var(--ring)]"
         />
         <Button type="submit" size="sm" disabled={pending}>
           Save
