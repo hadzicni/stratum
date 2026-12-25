@@ -46,6 +46,21 @@ describe("parseTask", () => {
     });
   });
 
+  it("takes the IDs of the tasks that come first", () => {
+    const task = { title: "a", dueDate: null };
+    const id = "b0000000-0000-4000-8000-000000000001";
+    expect(parseTask(task)).not.toHaveProperty("waitsFor");
+    expect(parseTask({ ...task, waitsFor: [] })).toMatchObject({
+      waitsFor: [],
+    });
+    expect(parseTask({ ...task, waitsFor: [id] })).toMatchObject({
+      waitsFor: [id],
+    });
+    for (const waitsFor of [null, id, ["a"], [null], Array(21).fill(id)]) {
+      expect(parseTask({ ...task, waitsFor })).toHaveProperty("error");
+    }
+  });
+
   it("accepts a task without a date", () => {
     expect(parseTask({ title: "a", dueDate: null })).toMatchObject({
       dueDate: null,

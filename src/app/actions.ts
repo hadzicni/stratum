@@ -79,7 +79,9 @@ export async function updateTaskAction(
   if ("error" in result) {
     return result;
   }
-  await updateTask(user.id, id, result);
+  if (!(await updateTask(user.id, id, result))) {
+    return { error: "These tasks would wait for each other in a circle." };
+  }
   refresh();
   return {};
 }
@@ -101,7 +103,7 @@ export async function setStepDoneAction(
 export async function changeTasksAction(
   ids: string[],
   change: TasksChange,
-): Promise<TaskState[]> {
+): Promise<{ before: TaskState[]; waitingIds: string[] }> {
   const user = await requireUser();
   const taskIds = parseTaskIds(ids);
   const result = parseTasksChange(change);
@@ -109,9 +111,9 @@ export async function changeTasksAction(
     throw new Error("Invalid change of tasks.");
   }
   const { today } = await getToday();
-  const before = await changeTasks(user.id, taskIds, result, today);
+  const changed = await changeTasks(user.id, taskIds, result, today);
   refresh();
-  return before;
+  return changed;
 }
 
 export async function restoreTasksAction(states: TaskState[]): Promise<void> {
@@ -126,37 +128,43 @@ export async function restoreTasksAction(states: TaskState[]): Promise<void> {
 }
 
 /** Moves a task on the board. "Done" completes it and has no order. */
-export async function moveOnBoardAction(move: BoardMove): Promise<void> {
+/** Moves a task, and returns what it still waits for if it got done. */
+export async function moveOnBoardAction(move: BoardMove): Promise<string[]> {
   const user = await requireUser();
   const result = parseBoardMove(move);
   if (!result) {
     throw new Error("Invalid move.");
   }
   const { id, column, beforeId } = result;
+  let blockers: string[] = [];
   if (column === "done") {
     const { today } = await getToday();
-    await completeTask(user.id, id, today);
+    blockers = await completeTask(user.id, id, today);
   } else {
     await placeTask(user.id, { id, column, beforeId });
   }
   refresh();
+  return blockers;
 }
 
+/** Completes or reopens a task, and returns what it still waits for if it got done. */
 export async function setTaskCompletedAction(
   id: string,
   completed: boolean,
-): Promise<void> {
+): Promise<string[]> {
   const user = await requireUser();
   if (!isId(id) || typeof completed !== "boolean") {
     throw new Error("Invalid task update.");
   }
+  let blockers: string[] = [];
   if (completed) {
     const { today } = await getToday();
-    await completeTask(user.id, id, today);
+    blockers = await completeTask(user.id, id, today);
   } else {
     await reopenTask(user.id, id);
   }
   refresh();
+  return blockers;
 }
 
 /** Adds a copy of a task and returns its ID. */

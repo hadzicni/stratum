@@ -110,6 +110,17 @@ A task can have steps, and its card shows how many are done. `Enter` adds the ne
 does the handle next to it. Checking a step saves it at once. The next task of a repeating one
 starts with all steps open.
 
+### Waiting for other tasks
+
+"Waits for…" in the dialog of a task finds the tasks that have to be done first. The dialog lists
+them, and on the other side what the task is needed for. A task that still waits has an hourglass on
+the board, in the week and in its project.
+
+It can be done anyway: Stratum only says what it still waits for, and "Undo" opens it again. What is
+done or deleted holds nothing up. Two tasks can never wait for each other, not even by way of others,
+so the search leaves out what would lead to that. Copies and the next task of a series wait for
+nothing.
+
 ### Tasks in a page
 
 A task in a page is a full task. It also appears in the other views, with a link to its page.
@@ -262,8 +273,9 @@ what is new. A tab that was open during the update offers to reload.
 ## Your data
 
 - **Download as Markdown** in the menu of a page saves it as a file.
-- **Download everything** in the profile saves an archive with all pages in folders, the notes of projects
-  in one of their own, the templates, the projects as JSON, and the tasks as Markdown and JSON, together with your picture and date of birth. In Markdown, the icon
-  of a page is a value above its title, which an import reads again.
+- **Download everything** in the profile saves an archive with all pages in folders, the notes of
+  projects in one of their own, the templates, the projects as JSON, and the tasks as Markdown and
+  JSON, with what they wait for, together with your picture and date of birth. In Markdown, the icon of
+  a page is a value above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile.

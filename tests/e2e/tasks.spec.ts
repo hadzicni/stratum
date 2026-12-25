@@ -364,3 +364,60 @@ test("shows the completed tasks of one list", async ({ page }) => {
   ).toBeVisible();
   await expect(page).toHaveURL(/\?list=/);
 });
+
+test("lets a task wait for another one", async ({ page }) => {
+  await page.goto("/board");
+  for (const title of ["Order boxes", "Pack", "Sign"]) {
+    await addTask(page, title);
+  }
+  const todo = getColumn(page, "To do");
+  const pack = todo.getByRole("listitem").filter({ hasText: "Pack" });
+  await expect(pack).toBeVisible();
+  await todo.getByRole("button", { name: "Pack", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Task" });
+  await dialog.getByRole("button", { name: "Waits for…" }).click();
+
+  // By keyboard, and more than one without leaving the search.
+  const search = page.getByRole("combobox", { name: "Search tasks" });
+  const options = page.getByRole("listbox", { name: "Results" });
+  await expect(options.getByRole("option")).toHaveCount(2);
+  await search.fill("sign");
+  await expect(options.getByRole("option")).toHaveCount(1);
+  await search.press("Enter");
+  await search.fill("boxes");
+  await expect(
+    options.getByRole("option", { name: "Order boxes" }),
+  ).toBeVisible();
+  await search.press("Enter");
+  await search.press("Escape");
+  const waitsFor = dialog.getByRole("region", { name: "Waits for" });
+  await expect(waitsFor.getByRole("listitem")).toHaveCount(2);
+  await waitsFor
+    .getByRole("button", { name: 'Do not wait for "Sign"' })
+    .click();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(pack.getByTitle('Waits for "Order boxes"')).toBeVisible();
+
+  // The other one says so too, and cannot wait for it in turn.
+  await todo.getByRole("button", { name: "Order boxes", exact: true }).click();
+  await expect(
+    dialog.getByRole("region", { name: "Needed for" }).getByText("Pack"),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Waits for…" }).click();
+  await expect(options.getByRole("option")).toHaveCount(1);
+  await expect(options.getByRole("option", { name: "Sign" })).toBeVisible();
+  await search.press("Escape");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  // It can be done anyway.
+  await pack.getByRole("checkbox", { name: "Pack" }).click();
+  await expect(
+    page.getByText('Completed "Pack", which still waits for "Order boxes"'),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(pack).toBeVisible();
+
+  await todo.getByRole("checkbox", { name: "Order boxes" }).click();
+  await expect(getColumn(page, "Done").getByText("Order boxes")).toBeVisible();
+  await expect(pack.getByTitle(/^Waits for/)).toBeHidden();
+});

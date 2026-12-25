@@ -60,6 +60,7 @@ import { prefersLessMotion } from "@/lib/motion";
 import { isShowingNotes, toggleNotes } from "@/lib/project-notes";
 import type { TasksChange } from "@/lib/task-changes";
 import { useChangeTasks } from "@/lib/use-change-tasks";
+import { useWaitingNotice } from "@/lib/use-waiting-notice";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
 import { useShortcut } from "@/lib/use-shortcut";
 import { cn } from "@/lib/utils";
@@ -189,6 +190,7 @@ export function Board({
     [allTasks, filter, today],
   );
   const [, startMove] = useServerChange();
+  const sayWaiting = useWaitingNotice();
   const duplicate = useDuplicateTask();
   const { setOpen: setNewTaskOpen } = useNewTask();
   /** Of a filtered board, small screens show the first column that has something. */
@@ -347,7 +349,11 @@ export function Board({
   function move(id: string, column: ColumnId, beforeId?: string | null) {
     startMove(async () => {
       showChange({ id, column, beforeId, today });
-      await moveOnBoardAction({ id, column, beforeId });
+      const blockers = await moveOnBoardAction({ id, column, beforeId });
+      const task = tasks.find((task) => task.id === id);
+      if (task) {
+        sayWaiting(task, blockers);
+      }
     });
   }
 

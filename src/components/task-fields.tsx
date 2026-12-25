@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type Ref } from "react";
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { ListChecksIcon, RepeatIcon, SquareKanbanIcon } from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
@@ -51,9 +57,12 @@ const PRIORITY_ITEMS = PRIORITIES.map(({ priority, label }) => ({
   label,
 }));
 
+/** What a task waits for is not one of the fields, but follows them as `children`. */
+type TaskValues = Omit<TaskInput, "waitsFor">;
+
 type TaskFieldsProps = {
-  values: TaskInput;
-  onChange: (values: TaskInput) => void;
+  values: TaskValues;
+  onChange: (values: TaskValues) => void;
   lists: List[];
   projects: ProjectSummary[];
   /** Set for a task in the notes of its project, which it always belongs to. */
@@ -69,6 +78,8 @@ type TaskFieldsProps = {
   titleRef: Ref<HTMLTextAreaElement>;
   errorId: string;
   invalid: boolean;
+  /** Follows the other buttons. */
+  children?: ReactNode;
 };
 
 /** The fields of a task, without a frame around them. */
@@ -86,6 +97,7 @@ export function TaskFields({
   titleRef,
   errorId,
   invalid,
+  children,
 }: TaskFieldsProps) {
   const listItems: { value: string | null; label: string }[] = [
     { value: null, label: "No list" },
@@ -351,6 +363,7 @@ export function TaskFields({
             Steps
           </button>
         )}
+        {children}
         {customizing && repeat && values.dueDate && (
           <RepeatEditor
             repeat={repeat}

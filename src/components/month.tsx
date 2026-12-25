@@ -36,6 +36,7 @@ import { startDrag } from "@/lib/drag";
 import { formatLongDate, getDayParts } from "@/lib/due-date";
 import { addMonths, getMonthHref, getMonthTitle, toColumns } from "@/lib/month";
 import { useDeleteTask } from "@/lib/use-delete-task";
+import { useWaitingNotice } from "@/lib/use-waiting-notice";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
 import {
@@ -100,6 +101,7 @@ export function Month({
   const [, startChange] = useServerChange();
   const moveTasks = useMoveTasks(today);
   const deleteTask = useDeleteTask();
+  const sayWaiting = useWaitingNotice();
   const root = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; date?: string }>();
   // Tab leads to one day and its tasks, and the arrow keys to the others.
@@ -338,7 +340,12 @@ export function Month({
           columns={columns}
           today={today}
           onColumn={(column) =>
-            startChange(() => moveOnBoardAction({ id: opened.task.id, column }))
+            startChange(async () =>
+              sayWaiting(
+                opened.task,
+                await moveOnBoardAction({ id: opened.task.id, column }),
+              ),
+            )
           }
           onDelete={() => startChange(() => deleteTask(opened.task))}
         />

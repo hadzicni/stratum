@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { Dependencies } from "@/db/dependencies";
 import type { Task } from "@/db/schema";
 import { getColumns } from "@/lib/board";
 
@@ -21,7 +22,7 @@ const page = (
   ...values,
 });
 
-const task = (values: Partial<Task>): Task =>
+const task = (values: Partial<Task & Dependencies>) =>
   ({
     id: "t",
     title: "Task",
@@ -37,8 +38,9 @@ const task = (values: Partial<Task>): Task =>
     statusId: null,
     completedAt: null,
     createdAt: new Date("2026-12-23T23:30:00Z"),
+    waitsFor: [],
     ...values,
-  }) as Task;
+  }) as Task & Dependencies;
 
 const mention = (id: string) => ({
   type: "doc",
@@ -152,6 +154,29 @@ describe("createArchive", () => {
     });
   });
 
+  it("says what a task waits for", () => {
+    const waitsFor = [
+      { id: "b", title: "Order boxes", done: false },
+      { id: "c", title: "Sign", done: true },
+    ];
+    const files = createArchive({
+      ...empty,
+      tasks: [
+        task({ title: "Pack", waitsFor }),
+        task({ title: "Rest", waitsFor, completedAt: new Date() }),
+      ],
+    });
+
+    expect(files["tasks.md"]).toContain(
+      '- [ ] Pack (waits for "Order boxes")\n',
+    );
+    expect(files["tasks.md"]).toContain("- [x] Rest\n");
+    expect(JSON.parse(files["tasks.json"])[0].waitsFor).toEqual([
+      "Order boxes",
+      "Sign",
+    ]);
+  });
+
   it("only has the title of a page that is not in it", () => {
     const files = createArchive({
       ...empty,
@@ -227,6 +252,7 @@ describe("createArchive", () => {
       project: null,
       notes: "",
       steps: [{ title: "Balcony", done: true }],
+      waitsFor: [],
       page: "pages/Trip.md",
       createdOn: "2026-12-24",
       completedOn: null,
