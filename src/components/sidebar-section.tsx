@@ -47,7 +47,7 @@ export function SidebarSection({
         {action}
       </div>
       <div data-unfolds={unfolds ? "" : undefined}>
-        {/* The mark of the current view glides in and out of it. */}
+        {/* The ring around a link is a little wider than it. */}
         <Collapsible.Panel className="unfold overflows">
           {children}
         </Collapsible.Panel>

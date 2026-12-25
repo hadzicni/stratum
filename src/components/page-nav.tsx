@@ -274,7 +274,6 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 <SidebarLink
                   href={`/pages/${page.id}`}
                   current={page.id === currentId}
-                  mark="current-favorite"
                   icon={
                     <PageIcon
                       icon={page.icon}
