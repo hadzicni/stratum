@@ -144,12 +144,14 @@ month shows the same strips with all of their days, and the year each day as a t
   or leaves and `duration-travel` with `ease-travel` for what goes somewhere else; do not
   use other durations. Popups share `pop`, and a number that changes is a `Count`.
 - What keeps its name in `data-glide` moves to its new place when the `Glide` around it
-  renders again. In the week, the dot and the checkbox of a task share a name. Link to
-  another view with `ViewLink`, which shows the change.
+  renders again. Around what the server renders, use `GlideArea`. In the week, the dot and the
+  checkbox of a task share a name. Link to another view with `ViewLink`, which shows the change.
 - `BlockMotion` lets the blocks of a page slide whenever a change adds, removes or moves
   one. Commands only change the document.
 - `Alt+↑/↓` moves what has the focus, in the board and in the steps of a task. A card
   with the focus has a ring around all of it.
+- What shows how much is done has the class `fill`, and fills up when its view opens. On the board,
+  two layers come out from under the date once nothing is left for today (`isDayFinished()`).
 - Drag tasks with `startDrag()`: a copy follows the pointer, the list shows the gap, and
   the copy settles into it.
 - An empty view says what belongs there (`EmptyState`) next to its own `Drawing` of strips

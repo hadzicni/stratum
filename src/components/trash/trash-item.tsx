@@ -26,6 +26,7 @@ export function TrashItem({
 
   return (
     <TrashRow
+      id={id}
       icon={<PageIcon icon={icon} isFolder={isFolder} className="mt-px" />}
       title={
         <ViewLink

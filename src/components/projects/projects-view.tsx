@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { CompletedProjects } from "@/components/projects/completed-projects";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import {
@@ -25,9 +27,10 @@ export async function ProjectsView() {
     getToday(),
   ]);
 
-  const renderProject = (project: ProjectSummary) => (
+  const renderProject = (project: ProjectSummary, index: number) => (
     <li
       key={project.id}
+      style={{ "--at": index * 4 } as CSSProperties}
       className="group/project sm:col-span-full sm:grid sm:grid-cols-subgrid"
     >
       <ViewLink
