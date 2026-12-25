@@ -22,9 +22,10 @@ import {
 import { moveOnBoardAction } from "@/app/actions";
 import { DayNoteMark } from "@/components/day-note";
 import { Glide } from "@/components/glide";
-import { NewTaskButton, useNewTask } from "@/components/new-task";
+import { useNewTask } from "@/components/new-task";
 import { TaskDialog } from "@/components/task-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DaysSummary, viewHeadClass, ViewTools } from "@/components/view-head";
 import { ViewLink } from "@/components/view-link";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -203,41 +204,50 @@ export function Month({
 
   return (
     <>
-      <header className="mb-3 flex items-center gap-1 md:mb-2.5">
-        <Link
-          href={getMonthHref(addMonths(month, -1), today)}
-          transitionTypes={[EARLIER_MONTH]}
-          aria-label="Previous month"
-          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-        >
-          <ChevronLeftIcon />
-        </Link>
-        <Link
-          href={getMonthHref(addMonths(month, 1), today)}
-          transitionTypes={[LATER_MONTH]}
-          aria-label="Next month"
-          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-        >
-          <ChevronRightIcon />
-        </Link>
-        <h1 className="mr-2 ml-1 truncate font-title text-2xl tracking-tight">
-          {getMonthTitle(month)}
-        </h1>
-        {!isCurrentMonth && (
-          <Link
-            href="/month"
-            transitionTypes={[
-              today.slice(0, 7) < month ? EARLIER_MONTH : LATER_MONTH,
-            ]}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "max-sm:hidden",
+      <header className={viewHeadClass}>
+        <div className="mr-auto min-w-0">
+          <h1 className="truncate font-title text-title max-sm:text-2xl">
+            {getMonthTitle(month)}
+          </h1>
+          <DaysSummary
+            days={[...days.values()].filter(({ date }) =>
+              date.startsWith(month),
             )}
-          >
-            Today
-          </Link>
-        )}
-        <div className="ml-auto flex items-center gap-1.5">
+          />
+        </div>
+        <ViewTools>
+          {!isCurrentMonth && (
+            <Link
+              href="/month"
+              transitionTypes={[
+                today.slice(0, 7) < month ? EARLIER_MONTH : LATER_MONTH,
+              ]}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "max-sm:hidden",
+              )}
+            >
+              Today
+            </Link>
+          )}
+          <div className="flex">
+            <Link
+              href={getMonthHref(addMonths(month, -1), today)}
+              transitionTypes={[EARLIER_MONTH]}
+              aria-label="Previous month"
+              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+            >
+              <ChevronLeftIcon />
+            </Link>
+            <Link
+              href={getMonthHref(addMonths(month, 1), today)}
+              transitionTypes={[LATER_MONTH]}
+              aria-label="Next month"
+              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+            >
+              <ChevronRightIcon />
+            </Link>
+          </div>
           <ViewLink
             href={getDayHref(isCurrentMonth ? today : `${month}-01`, today)}
             className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -245,8 +255,7 @@ export function Month({
             <CalendarRangeIcon />
             <span className="max-sm:sr-only">Week</span>
           </ViewLink>
-          <NewTaskButton />
-        </div>
+        </ViewTools>
       </header>
       <div
         ref={root}
@@ -263,7 +272,7 @@ export function Month({
             <section
               data-weekday={getWeekday(column[0])}
               aria-label={getDayParts(column[0], today).weekday}
-              className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-day-tint lg:rounded-xl"
+              className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-day-pale lg:rounded-xl"
             >
               <h2
                 aria-hidden="true"
@@ -367,8 +376,8 @@ function MonthDay({
       data-date={date}
       className={cn(
         "group/day relative flex min-h-[clamp(3.5rem,11dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
-        isDropTarget && "bg-day-line inset-ring-2 inset-ring-day",
-        isToday && !isDropTarget && "bg-day-line",
+        isDropTarget && "bg-day-tint inset-ring-2 inset-ring-day",
+        isToday && !isDropTarget && "bg-day-tint",
       )}
     >
       <ViewLink
@@ -380,8 +389,9 @@ function MonthDay({
         className={cn(
           "date-number mt-1.5 rounded-sm p-0.5 text-[1.0625rem] after:absolute after:inset-0 hover:after:bg-day/6 focus-visible:outline-none focus-visible:after:inset-0.5 focus-visible:after:rounded-md focus-visible:after:border-2 focus-visible:after:border-ring lg:mx-2 lg:self-start",
           // Lighter instead of faded, so that they can still be read.
-          (outside || date < today) && "font-normal",
-          outside && "text-muted-foreground",
+          (outside || date < today) && "font-normal text-muted-foreground",
+          isToday &&
+            "mt-1 min-w-7 bg-day-solid px-1.5 py-1 text-center text-white lg:mx-1",
         )}
       >
         {Number(date.slice(8))}
@@ -450,7 +460,7 @@ function MonthDay({
                   "relative flex h-6 w-full items-center gap-1.5 rounded-md pr-1.5 pl-1.5 text-left text-sm select-none",
                   isDone
                     ? "text-muted-foreground hover:bg-day/8"
-                    : "bg-card shadow-card transition-shadow hover:shadow-resting dark:bg-foreground/10",
+                    : "transition-colors hover:bg-day/8",
                   task.id === draggedId && "opacity-40",
                 )}
                 onPointerDown={

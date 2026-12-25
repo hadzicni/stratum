@@ -134,8 +134,10 @@ board shows one column at a time.
 
 ## Week and month
 
-The **week** shows the tasks with a date: seven days, each weekday in its own color. One day is open
-and lists its tasks. The others are strips with a circle for each open task, and a click opens them.
+The **week** shows the tasks with a date: seven days, each weekday in its own color, with today in the
+strongest one and the days before it in grey. One day is open and lists its tasks. The others are
+strips with their tasks in short, or only a circle for each open one where there is less room, and a
+click opens them.
 It starts with today, which also lists what is left over from earlier weeks. The arrows lead to
 other weeks. Completed tasks stay on the day they were completed.
 

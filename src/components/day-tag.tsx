@@ -18,6 +18,8 @@ export function DayTag({
       data-weekday={getWeekday(date)}
       className={cn(
         "rounded-md bg-day-tint px-1.5 font-medium text-day",
+        // The open day of today already lies on this color.
+        "in-data-today:bg-transparent in-data-today:px-0",
         className,
       )}
     >
