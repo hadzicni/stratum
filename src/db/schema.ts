@@ -391,6 +391,7 @@ export const tasks = pgTable(
       "tasks_repeat_due_date",
       sql`${table.repeat} is null or ${table.dueDate} is not null`,
     ),
+    unique("tasks_id_user_id_key").on(table.id, table.userId),
     // Completing a task twice at the same time creates only one next task.
     unique("tasks_repeat_of_key").on(table.repeatOf),
     check("tasks_notes_length", sql`char_length(${table.notes}) <= 5000`),
@@ -412,3 +413,35 @@ export const tasks = pgTable(
 );
 
 export type Task = typeof tasks.$inferSelect;
+
+/** Which task waits for which other one. `saveWaitsFor()` keeps them from going in a circle. */
+export const taskDependencies = pgTable(
+  "task_dependencies",
+  {
+    userId: uuid("user_id").notNull(),
+    taskId: uuid("task_id").notNull(),
+    waitsForId: uuid("waits_for_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.waitsForId] }),
+    check(
+      "task_dependencies_not_itself",
+      sql`${table.taskId} <> ${table.waitsForId}`,
+    ),
+    // Both include the user, so that a task can only wait for one of its owner.
+    foreignKey({
+      name: "task_dependencies_task_fk",
+      columns: [table.taskId, table.userId],
+      foreignColumns: [tasks.id, tasks.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "task_dependencies_waits_for_fk",
+      columns: [table.waitsForId, table.userId],
+      foreignColumns: [tasks.id, tasks.userId],
+    }).onDelete("cascade"),
+    index("task_dependencies_waits_for_id_idx").on(table.waitsForId),
+  ],
+);

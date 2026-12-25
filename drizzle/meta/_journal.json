@@ -253,6 +253,13 @@
       "when": 1798208558883,
       "tag": "0035_add_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798209681732,
+      "tag": "0036_add_task_dependencies",
+      "breakpoints": true
     }
   ]
 }

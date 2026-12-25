@@ -16,10 +16,17 @@ import {
   ne,
   or,
   sql,
+  TransactionRollbackError,
   type SQLWrapper,
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import {
+  dependencies,
+  findOpenBlockers,
+  saveWaitsFor,
+  type Dependencies,
+} from "@/db/dependencies";
 import {
   lists,
   pages,
@@ -31,6 +38,7 @@ import {
 } from "@/db/schema";
 import { findStatusId, lockOrder } from "@/db/statuses";
 import { projectOfPage, visibleProject } from "@/db/visible-projects";
+import { visibleTo } from "@/db/visible-tasks";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
 import { NONE } from "@/lib/board-filter";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
@@ -39,29 +47,15 @@ import type { TasksChange, TaskState } from "@/lib/task-changes";
 import type { TaskInput, TaskMove } from "@/lib/task-input";
 import type { DayCounts } from "@/lib/year";
 
-export const isInTrashedPage = sql`exists (
-  select 1 from ${pages} as trashed
-  where trashed.id = ${tasks.pageId} and trashed.deleted_at is not null
-)`;
-
-/**
- * The tasks a user can see. Every query uses it, except for those about the trash. Tasks
- * of a page in the trash are hidden together with the page.
- */
-const visibleTo = (userId: string) =>
-  and(
-    eq(tasks.userId, userId),
-    isNull(tasks.deletedAt),
-    sql`not ${isInTrashedPage}`,
-  );
-
-/** A task with the page it was written in. */
-export type ListedTask = Task & {
-  page: Pick<Page, "id" | "title" | "icon"> | null;
-};
+/** A task with the page it was written in, and the tasks it depends on. */
+export type ListedTask = Task &
+  Dependencies & {
+    page: Pick<Page, "id" | "title" | "icon"> | null;
+  };
 
 const listedTask = {
   ...getTableColumns(tasks),
+  ...dependencies,
   page: { id: pages.id, title: pages.title, icon: pages.icon },
 };
 
@@ -113,7 +107,7 @@ const inStatus = (statusId: string | null) =>
 
 const toColumns = (
   userId: string,
-  { listId, projectId, ...input }: TaskInput,
+  { listId, projectId, ...input }: Omit<TaskInput, "waitsFor">,
 ) => ({
   ...input,
   listId: toOwnList(userId, listId),
@@ -267,9 +261,11 @@ export async function listTasks(
 }
 
 /** Lists all tasks, in the order of the board. */
-export async function listAllTasks(userId: string): Promise<Task[]> {
+export async function listAllTasks(
+  userId: string,
+): Promise<(Task & Dependencies)[]> {
   return getDb()
-    .select()
+    .select({ ...getTableColumns(tasks), ...dependencies })
     .from(tasks)
     .where(visibleTo(userId))
     .orderBy(...boardOrder);
@@ -484,24 +480,46 @@ export async function createTask(
   return task;
 }
 
+/**
+ * Changes a task. Returns false, without changing anything, if tasks would wait for each
+ * other in a circle then.
+ */
 export async function updateTask(
   userId: string,
   id: string,
-  input: TaskInput,
-): Promise<void> {
-  await getDb()
-    .update(tasks)
-    .set({
-      ...edited,
-      ...toColumns(userId, input),
-      // Starts a new series only if the date or the repetition changed.
-      repeatStart: sql`case
-        when ${input.repeat}::text is null then null
-        when ${tasks.dueDate} = ${input.dueDate}::date and ${tasks.repeat} = ${input.repeat}::text then ${tasks.repeatStart}
-        else ${input.dueDate}::date
-      end`,
+  { waitsFor, ...input }: TaskInput,
+): Promise<boolean> {
+  return getDb()
+    .transaction(async (tx) => {
+      if (waitsFor) {
+        await lockOrder(tx, userId);
+      }
+      const updated = await tx
+        .update(tasks)
+        .set({
+          ...edited,
+          ...toColumns(userId, input),
+          // Starts a new series only if the date or the repetition changed.
+          repeatStart: sql`case
+          when ${input.repeat}::text is null then null
+          when ${tasks.dueDate} = ${input.dueDate}::date and ${tasks.repeat} = ${input.repeat}::text then ${tasks.repeatStart}
+          else ${input.dueDate}::date
+        end`,
+        })
+        .where(ownTask(userId, id))
+        .returning({ id: tasks.id });
+      if (updated.length === 0 || !waitsFor) {
+        return true;
+      }
+      const saved = await saveWaitsFor(tx, userId, id, waitsFor);
+      return saved || tx.rollback();
     })
-    .where(ownTask(userId, id));
+    .catch((error) => {
+      if (error instanceof TransactionRollbackError) {
+        return false;
+      }
+      throw error;
+    });
 }
 
 /** Checks a step of a task, without touching what else may be changing in it. */
@@ -576,21 +594,30 @@ export async function moveTasks(
   });
 }
 
-/** Completes a task. A repeating task is created again for its next date. */
+/**
+ * Completes a task. A repeating task is created again for its next date, and that one waits
+ * for nothing. Returns the titles of the open tasks that it still waited for.
+ */
 export async function completeTask(
   userId: string,
   id: string,
   today: string,
   db: Transactions = getDb(),
-): Promise<void> {
-  await db.transaction(async (tx) => {
+): Promise<string[]> {
+  return db.transaction(async (tx) => {
     const [task] = await tx
       .update(tasks)
       .set({ ...edited, completedAt: new Date() })
       .where(and(ownTask(userId, id), isNull(tasks.completedAt)))
       .returning();
-    if (!task?.repeat || !task.dueDate) {
-      return;
+    if (!task) {
+      return [];
+    }
+    const blockers = (await findOpenBlockers(tx, userId, [id])).map(
+      ({ title }) => title,
+    );
+    if (!task.repeat || !task.dueDate) {
+      return blockers;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
     const { projectId, dueTime, priority, statusId, position, steps } = task;
@@ -621,6 +648,7 @@ export async function completeTask(
         priority,
       })
       .onConflictDoNothing({ target: tasks.repeatOf });
+    return blockers;
   });
 }
 
@@ -823,14 +851,15 @@ export async function restoreTask(userId: string, id: string): Promise<void> {
 
 /**
  * Changes several tasks in the same way and returns how those that did change were
- * before, for `restoreTasks`. On the board, they come first in their new column.
+ * before, for `restoreTasks`. On the board, they come first in their new column. With
+ * them come the IDs of those that got done although they still wait for others.
  */
 export async function changeTasks(
   userId: string,
   ids: string[],
   change: TasksChange,
   today: string,
-): Promise<TaskState[]> {
+): Promise<{ before: TaskState[]; waitingIds: string[] }> {
   return getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
     const statusId =
@@ -927,7 +956,12 @@ export async function changeTasks(
         top,
       );
     }
-    return found
+    // Only now, since those that got done together do not wait for each other anymore.
+    const blockers =
+      "column" in change && change.column === "done"
+        ? await findOpenBlockers(tx, userId, changedIds)
+        : [];
+    const before = found
       .filter(({ id }) => changedIds.includes(id))
       .map(({ id, statusId, position, completedAt, ...task }) => ({
         id,
@@ -941,6 +975,10 @@ export async function changeTasks(
         projectId: task.projectId,
         priority: task.priority,
       }));
+    return {
+      before,
+      waitingIds: [...new Set(blockers.map(({ taskId }) => taskId))],
+    };
   });
 }
 

@@ -179,7 +179,7 @@ describe("tasks of a project", () => {
     expect((await findTask(task.id)).projectId).toBe(id);
     expect(
       await changeTasks(userId, [task.id], { projectId: null }, TODAY),
-    ).toEqual([]);
+    ).toMatchObject({ before: [] });
     expect((await findTask(task.id)).projectId).toBe(id);
   });
 
@@ -210,7 +210,12 @@ describe("tasks of a project", () => {
     const other = await createProject(userId, project("Trip"));
     const { id: a } = await createTask(userId, input({ projectId: other }));
     const { id: b } = await createTask(userId, input({ projectId: id }));
-    const before = await changeTasks(userId, [a, b], { projectId: id }, TODAY);
+    const { before } = await changeTasks(
+      userId,
+      [a, b],
+      { projectId: id },
+      TODAY,
+    );
     expect(before).toMatchObject([{ id: a, projectId: other }]);
     expect((await findTask(a)).projectId).toBe(id);
     await restoreTasks(userId, before, TODAY);

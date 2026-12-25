@@ -1,4 +1,5 @@
 import type { ProjectSummary } from "@/db/projects";
+import type { Dependencies } from "@/db/dependencies";
 import type { Page, Task } from "@/db/schema";
 import { getColumn, type Column } from "@/lib/board";
 import { createNames, getRelativeLink, toFileName } from "@/lib/markdown/paths";
@@ -22,12 +23,14 @@ export type ExportedPage = Pick<
   projectId: string | null;
 };
 
+type ExportedTask = Task & Pick<Dependencies, "waitsFor">;
+
 export type ExportedData = {
   /** In the order of the tree. */
   pages: ExportedPage[];
-  tasks: Task[];
+  tasks: ExportedTask[];
   /** The task that each block shows, by the ID of the block. */
-  shownTasks: ReadonlyMap<string, Task>;
+  shownTasks: ReadonlyMap<string, ExportedTask>;
   lists: { id: string; name: string; icon: string | null }[];
   projects: ProjectSummary[];
   columns: Column[];
@@ -39,9 +42,17 @@ export type ExportedData = {
 const DAYS = "Days";
 const PROJECTS = "Projects";
 
+const describeBlockers = ({ waitsFor }: ExportedTask) => {
+  const open = waitsFor.filter(({ done }) => !done);
+  return (
+    open.length > 0 &&
+    `waits for ${open.map(({ title }) => `"${title}"`).join(", ")}`
+  );
+};
+
 /** Puts a task into words. The names say where else it belongs. */
 export const toTaskText = (
-  task: Task,
+  task: ExportedTask,
   ...names: (string | false | undefined)[]
 ): TaskText => ({
   title: task.title,
@@ -53,6 +64,7 @@ export const toTaskText = (
     task.priority > 0 && getPriorityLabel(task.priority).toLowerCase(),
     task.repeat && describeRepeat(task.repeat),
     ...names,
+    task.completedAt === null && describeBlockers(task),
   ].filter((detail) => !!detail) as string[],
 });
 
@@ -210,6 +222,7 @@ export function createArchive({
         project: getProjectName(task) ?? null,
         notes: task.notes,
         steps: task.steps.map(({ title, done }) => ({ title, done })),
+        waitsFor: task.waitsFor.map(({ title }) => title),
         page: getPath(task.pageId) ?? null,
         createdOn: toDateString(task.createdAt, timeZone),
         completedOn:

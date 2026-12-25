@@ -21,6 +21,7 @@ import type { ListedTask } from "@/db/tasks";
 import { getColumn, isInProgress, type ColumnId } from "@/lib/board";
 import { TaskMention } from "@/lib/editor/extensions";
 import { useDeleteTask } from "@/lib/use-delete-task";
+import { useWaitingNotice } from "@/lib/use-waiting-notice";
 import { getWeekday } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
 
@@ -76,19 +77,20 @@ function LinkedTask({ task }: { task: ListedTask }) {
   const [column, showColumn] = useOptimistic(getColumn(task));
   const [, startChange] = useServerChange();
   const deleteTask = useDeleteTask();
+  const sayWaiting = useWaitingNotice();
   const done = column === "done";
 
   function handleToggle(next: boolean) {
     startChange(async () => {
       showColumn(getColumn({ ...task, completedAt: next ? new Date() : null }));
-      await setTaskCompletedAction(task.id, next);
+      sayWaiting(task, await setTaskCompletedAction(task.id, next));
     });
   }
 
   function handleColumn(to: ColumnId) {
     startChange(async () => {
       showColumn(to);
-      await moveOnBoardAction({ id: task.id, column: to });
+      sayWaiting(task, await moveOnBoardAction({ id: task.id, column: to }));
     });
   }
 

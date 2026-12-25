@@ -18,6 +18,7 @@ import { RepeatIcon } from "lucide-react";
 
 import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
 import { DayTag } from "@/components/day-tag";
+import { WaitingTag } from "@/components/dependencies";
 import { PageIcon } from "@/components/page-icon";
 import { PriorityTag } from "@/components/priority-mark";
 import { ProjectIcon } from "@/components/project-icon";
@@ -45,13 +46,17 @@ import { getRepeatLabel } from "@/lib/repeat";
 import { useChangeTasks } from "@/lib/use-change-tasks";
 import { useDeleteTask } from "@/lib/use-delete-task";
 import { useDuplicateTask } from "@/lib/use-duplicate-task";
+import { useWaitingNotice } from "@/lib/use-waiting-notice";
 import { cn } from "@/lib/utils";
 import { getWeekday } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
 
 export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
-  task: Task & { completedOn?: string | null; page?: ListedTask["page"] };
+  task: Task &
+    Partial<Pick<ListedTask, "page" | "waitsFor" | "neededFor">> & {
+      completedOn?: string | null;
+    };
   lists: List[];
   projects: ProjectSummary[];
   columns: Column[];
@@ -208,6 +213,7 @@ export function TaskItem({
   const deleteTask = useDeleteTask();
   const changeTasks = useChangeTasks({ today, lists, projects, columns });
   const duplicate = useDuplicateTask();
+  const sayWaiting = useWaitingNotice();
   const titleId = useId();
   const [column, showColumn] = useOptimistic(getColumn(task));
   const [, startToggle] = useServerChange();
@@ -239,10 +245,11 @@ export function TaskItem({
     startToggle(async () => {
       showColumn(getColumn({ ...task, completedAt: next ? new Date() : null }));
       // It leaves once it was seen how it got done, not before.
-      await Promise.all([
+      const [blockers] = await Promise.all([
         setTaskCompletedAction(id, next),
         pause(next ? CHECK_OFF_MS : 0),
       ]);
+      sayWaiting(task, blockers);
     });
   }
 
@@ -253,7 +260,7 @@ export function TaskItem({
     }
     startToggle(async () => {
       showColumn(to);
-      await moveOnBoardAction({ id, column: to });
+      sayWaiting(task, await moveOnBoardAction({ id, column: to }));
     });
   }
 
@@ -457,6 +464,9 @@ export function TaskItem({
               )}
               {task.priority > 0 && (
                 <PriorityTag priority={task.priority} done={completed} />
+              )}
+              {!completed && task.waitsFor && (
+                <WaitingTag waitsFor={task.waitsFor} onBoard={!!board} />
               )}
               {task.repeat && (
                 <span

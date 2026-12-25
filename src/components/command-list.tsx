@@ -294,9 +294,11 @@ export function CommandList({
             Back
           </KeyHint>
         ) : (
-          <KeyHint keys="→" name="Right arrow" faded={!active?.more}>
-            Change
-          </KeyHint>
+          options.some(({ more }) => more) && (
+            <KeyHint keys="→" name="Right arrow" faded={!active?.more}>
+              Change
+            </KeyHint>
+          )
         )}
       </p>
     </>

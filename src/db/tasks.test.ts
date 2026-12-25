@@ -340,7 +340,12 @@ describe("tasks with a time", () => {
     await moveTasks(userId, [{ id, dueDate: "2026-12-28" }]);
     expect(await find(id)).toMatchObject({ dueTime: "14:30" });
 
-    const before = await changeTasks(userId, [id], { dueDate: null }, TODAY);
+    const { before } = await changeTasks(
+      userId,
+      [id],
+      { dueDate: null },
+      TODAY,
+    );
     expect(await find(id)).toMatchObject({ dueDate: null, dueTime: null });
     await restoreTasks(userId, before, TODAY);
     expect(await find(id)).toMatchObject({
@@ -436,7 +441,7 @@ describe("tasks with a priority", () => {
     await updateTask(otherUserId, id, input({ priority: 0 }));
     expect(
       await changeTasks(otherUserId, [id], { priority: 0 }, TODAY),
-    ).toEqual([]);
+    ).toMatchObject({ before: [] });
     const { statusId, position, completedAt, ...task } = (await find(id))!;
     const { dueDate, dueTime, repeatStart, listId, projectId } = task;
     const state = { id, statusId, position, completedAt, dueDate, dueTime };
@@ -954,7 +959,12 @@ describe("the board", () => {
   it("leaves the tasks of a deleted status to do", async () => {
     const { id } = await addTask("a", TODAY);
     await place(id, DOING);
-    const states = await changeTasks(userId, [id], { column: "done" }, TODAY);
+    const { before: states } = await changeTasks(
+      userId,
+      [id],
+      { column: "done" },
+      TODAY,
+    );
     await getDb().delete(statuses);
     await restoreTasks(userId, states, TODAY);
     expect(await show()).toEqual(["a todo"]);
@@ -1318,7 +1328,7 @@ describe("changing several tasks", () => {
   ] as const)("can be undone after %j", async (change) => {
     const { ids } = await addSome();
     const before = await getState();
-    const states = await changeTasks(userId, ids, change, TODAY);
+    const { before: states } = await changeTasks(userId, ids, change, TODAY);
     expect(states.length).toBeGreaterThan(0);
     expect(await getState()).not.toEqual(before);
     await restoreTasks(userId, states, TODAY);
@@ -1337,7 +1347,12 @@ describe("changing several tasks", () => {
       repeatStart: "2026-01-31",
     });
     const change = { dueDate: "2026-03-03" };
-    const states = await changeTasks(userId, [next.id], change, "2026-02-28");
+    const { before: states } = await changeTasks(
+      userId,
+      [next.id],
+      change,
+      "2026-02-28",
+    );
     await restoreTasks(userId, states, "2026-02-28");
     expect((await getAll()).find((task) => task.id === next.id)).toEqual({
       ...next,
@@ -1358,7 +1373,12 @@ describe("changing several tasks", () => {
       (await listBoardTasks(userId, {}, TODAY, ZURICH))
         .filter(({ statusId }) => statusId === column)
         .map(({ title }) => title);
-    const states = await changeTasks(userId, [c, b], { column: DOING }, TODAY);
+    const { before: states } = await changeTasks(
+      userId,
+      [c, b],
+      { column: DOING },
+      TODAY,
+    );
     expect(await getOrder(DOING)).toEqual(["c", "b", "d"]);
     await restoreTasks(userId, states, TODAY);
     expect(await getOrder(DOING)).toEqual(["d"]);
@@ -1368,7 +1388,7 @@ describe("changing several tasks", () => {
   it("changes and returns only those that differ", async () => {
     const { ids, list } = await addSome();
     const change = async (...args: [Parameters<typeof changeTasks>[2]]) =>
-      (await changeTasks(userId, ids, ...args, TODAY)).map(({ id }) =>
+      (await changeTasks(userId, ids, ...args, TODAY)).before.map(({ id }) =>
         ids.indexOf(id),
       );
     expect((await change({ listId: list })).sort()).toEqual([1, 2, 3]);
@@ -1382,11 +1402,16 @@ describe("changing several tasks", () => {
   it("does not touch the tasks and lists of others", async () => {
     const { ids } = await addSome();
     const before = await getState();
-    const states = await changeTasks(userId, ids, { column: "done" }, TODAY);
+    const { before: states } = await changeTasks(
+      userId,
+      ids,
+      { column: "done" },
+      TODAY,
+    );
     await restoreTasks(userId, states, TODAY);
     expect(
       await changeTasks(otherUserId, ids, { deleted: true }, TODAY),
-    ).toEqual([]);
+    ).toMatchObject({ before: [] });
     const done = states.map((state) => ({ ...state, dueDate: "2030-01-01" }));
     await restoreTasks(otherUserId, done, TODAY);
     expect(await getState()).toEqual(before);

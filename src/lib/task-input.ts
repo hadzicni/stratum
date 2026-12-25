@@ -83,7 +83,11 @@ export type TaskInput = {
   priority?: Priority;
   /** Left out where they stay as they are. */
   steps?: Step[];
+  /** The IDs of the tasks that come first. Left out where they stay as they are. */
+  waitsFor?: string[];
 };
+
+export const MAX_WAITS_FOR = 20;
 
 /** Validates the fields of a task sent by a client. */
 export function parseTask(input: unknown): TaskInput | { error: string } {
@@ -97,6 +101,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     projectId,
     priority,
     steps,
+    waitsFor,
   } = Object(input);
   const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
   if ("error" in titleResult) {
@@ -133,6 +138,15 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (parsedSteps && "error" in parsedSteps) {
     return parsedSteps;
   }
+  if (
+    waitsFor !== undefined &&
+    !(Array.isArray(waitsFor) && waitsFor.every(isId))
+  ) {
+    return { error: "Choose valid tasks to wait for." };
+  }
+  if (waitsFor?.length > MAX_WAITS_FOR) {
+    return { error: `A task can wait for ${MAX_WAITS_FOR} others at most.` };
+  }
   return {
     title: titleResult.text,
     notes: notesResult.text,
@@ -146,6 +160,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     ...(projectId !== undefined && { projectId }),
     ...(priority !== undefined && { priority }),
     ...(parsedSteps && { steps: parsedSteps }),
+    ...(waitsFor && { waitsFor }),
   };
 }
 

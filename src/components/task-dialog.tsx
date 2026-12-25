@@ -17,6 +17,7 @@ import {
   updateTaskAction,
   type SaveResult,
 } from "@/app/actions";
+import { DependencyLists, WaitsForPicker } from "@/components/dependencies";
 import { HistoryLines } from "@/components/history-lines";
 import { PageIcon } from "@/components/page-icon";
 import { ProjectIcon } from "@/components/project-icon";
@@ -29,6 +30,7 @@ import {
   isCasualClose,
 } from "@/components/ui/dialog";
 import { ViewLink } from "@/components/view-link";
+import type { RelatedTask } from "@/db/dependencies";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
@@ -41,7 +43,7 @@ import { isTouch } from "@/lib/utils";
 import { useServerChange } from "@/lib/use-server-change";
 
 type TaskDialogProps = {
-  task: Task & { page?: ListedTask["page"] };
+  task: Task & Partial<Pick<ListedTask, "page" | "waitsFor" | "neededFor">>;
   lists: List[];
   projects: ProjectSummary[];
   columns: Column[];
@@ -176,7 +178,12 @@ function TaskForm({
       return growFrom(card.current, dialog);
     }
   }, [card]);
-  const [saved, setSaved] = useState<TaskInput & { column: ColumnId }>({
+  const [saved, setSaved] = useState<
+    Omit<TaskInput, "waitsFor"> & {
+      column: ColumnId;
+      waitsFor: RelatedTask[];
+    }
+  >({
     title: task.title,
     notes: task.notes,
     dueDate: task.dueDate,
@@ -186,16 +193,18 @@ function TaskForm({
     projectId: task.projectId,
     priority: task.priority,
     steps: task.steps,
+    waitsFor: task.waitsFor ?? [],
     column: getColumn(task),
   });
-  const [{ column, ...values }, setValues] = useState(saved);
+  const [{ column, waitsFor, ...values }, setValues] = useState(saved);
+  const waitsForButton = useRef<HTMLButtonElement>(null);
   const [, startCheck] = useServerChange();
   const project = projects.find(({ id }) => id === values.projectId);
   // The notes of its project are in the view of that.
   const page = task.page?.id === project?.pageId ? undefined : task.page;
 
   function change(next: Partial<typeof saved>) {
-    const all = { ...values, column, ...next };
+    const all = { ...values, waitsFor, column, ...next };
     setValues(all);
     onChanged(JSON.stringify(all) !== JSON.stringify(saved));
   }
@@ -205,7 +214,7 @@ function TaskForm({
     const check = (steps: Step[] = [], checked = done) =>
       steps.map((step) => (step.id === id ? { ...step, done: checked } : step));
     const now = { ...saved, steps: check(saved.steps) };
-    const all = { ...values, column, steps: check(values.steps) };
+    const all = { ...values, waitsFor, column, steps: check(values.steps) };
     setSaved(now);
     setValues(all);
     onChanged(JSON.stringify(all) !== JSON.stringify(now));
@@ -228,13 +237,17 @@ function TaskForm({
     async (): Promise<SaveResult> => {
       // Only looking at a task is not an edit.
       const same =
-        JSON.stringify({ ...values, column }) ===
+        JSON.stringify({ ...values, waitsFor, column }) ===
         JSON.stringify({ ...saved, column });
       const result = same
         ? {}
-        : await updateTaskAction(task.id, values).catch(
-            (error): SaveResult => ({ error: describeFailure(error) }),
-          );
+        : await updateTaskAction(task.id, {
+            ...values,
+            // Otherwise it would undo what changed somewhere else.
+            ...(waitsFor !== saved.waitsFor && {
+              waitsFor: waitsFor.map(({ id }) => id),
+            }),
+          }).catch((error): SaveResult => ({ error: describeFailure(error) }));
       if (!result.error) {
         onClose();
         if (column !== saved.column) {
@@ -266,6 +279,21 @@ function TaskForm({
         titleRef={titleRef}
         errorId={messageId}
         invalid={state.error !== undefined}
+      >
+        <WaitsForPicker
+          taskId={task.id}
+          waitsFor={waitsFor}
+          onChange={(waitsFor) => change({ waitsFor })}
+          buttonRef={waitsForButton}
+        />
+      </TaskFields>
+      <DependencyLists
+        waitsFor={waitsFor}
+        neededFor={task.neededFor ?? []}
+        onRemove={(id) => {
+          waitsForButton.current?.focus();
+          change({ waitsFor: waitsFor.filter((task) => task.id !== id) });
+        }}
       />
       <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
         {project && (

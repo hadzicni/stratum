@@ -3,6 +3,7 @@ import {
   asc,
   desc,
   eq,
+  getTableColumns,
   inArray,
   isNotNull,
   isNull,
@@ -12,6 +13,7 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { dependencies, type Dependencies } from "@/db/dependencies";
 import { pages, tasks, type Task } from "@/db/schema";
 import { createTask } from "@/db/tasks";
 import { visiblePage } from "@/db/visible-pages";
@@ -27,7 +29,10 @@ export const selectShown = (
   condition: SQL | undefined,
 ) =>
   db
-    .selectDistinctOn([tasks.blockId])
+    .selectDistinctOn([tasks.blockId], {
+      ...getTableColumns(tasks),
+      ...dependencies,
+    })
     .from(tasks)
     .where(and(eq(tasks.userId, userId), isNotNull(tasks.blockId), condition))
     .orderBy(
@@ -47,7 +52,7 @@ export async function listPageTasks(
   userId: string,
   pageId: string,
   blockIds: string[],
-): Promise<Task[]> {
+): Promise<(Task & Dependencies)[]> {
   return selectShown(
     getDb(),
     userId,
