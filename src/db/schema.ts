@@ -61,6 +61,17 @@ export const serverSettings = pgTable(
   (table) => [check("server_settings_one_row", sql`${table.id}`)],
 );
 
+/** What whoever runs the server tells everyone who uses it. There is no row before that. */
+export const legalTexts = pgTable("legal_texts", {
+  /** One of `LEGAL_TEXTS`. */
+  kind: text("kind").primaryKey(),
+  /** Like the text of a page. */
+  content: jsonb("content").$type<JSONContent>().notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 /**
  * What admins did, for a year. It refers to accounts instead of repeating who they belong
  * to, so that nothing about someone is left here once their account is gone.

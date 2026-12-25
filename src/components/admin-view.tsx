@@ -11,11 +11,13 @@ import { ViewTitle } from "@/components/view-title";
 import { WeekBars } from "@/components/week-bars";
 import { countAccounts } from "@/db/accounts";
 import { listAdminLog } from "@/db/admin-log";
+import { listLegalTexts } from "@/db/legal-texts";
 import { isSignUpOpen } from "@/db/server-settings";
 import { listWeeks } from "@/db/weekly-numbers";
 import { getAccountsHref } from "@/lib/account-query";
-import { formatDueDate } from "@/lib/due-date";
+import { formatDueDate, formatMoment } from "@/lib/due-date";
 import { formatCount } from "@/lib/format-count";
+import { LEGAL_KINDS, LEGAL_TEXTS } from "@/lib/legal";
 import { version } from "@/lib/repository";
 import { getToday } from "@/lib/request-date";
 import { requireAdmin } from "@/lib/session";
@@ -29,6 +31,7 @@ export async function AdminView(): Promise<ReactNode> {
   const [
     counts,
     weeks,
+    legalTexts,
     log,
     signUpOpen,
     database,
@@ -36,6 +39,7 @@ export async function AdminView(): Promise<ReactNode> {
   ] = await Promise.all([
     countAccounts(),
     listWeeks(12),
+    listLegalTexts(),
     listAdminLog(1, 5),
     isSignUpOpen(),
     getDatabaseInfo(),
@@ -114,6 +118,31 @@ export async function AdminView(): Promise<ReactNode> {
           description="Who can create an account."
         >
           <SignUpSetting open={signUpOpen} />
+        </ViewSection>
+        <ViewSection
+          title="Legal"
+          description="What everyone can read, also before they register."
+        >
+          <dl className={factsClass}>
+            {LEGAL_KINDS.map((kind) => {
+              const publishedAt = legalTexts.get(kind);
+              return (
+                <Fact key={kind} name={LEGAL_TEXTS[kind].title}>
+                  {publishedAt
+                    ? `Published ${formatMoment(publishedAt, today, timeZone)}`
+                    : "Not published"}
+                  {" · "}
+                  <ViewLink
+                    href={`/admin/legal/${kind}`}
+                    aria-label={`${publishedAt ? "Change" : "Write"} the ${LEGAL_TEXTS[kind].title.toLowerCase()}`}
+                    className={linkClass}
+                  >
+                    {publishedAt ? "Change" : "Write"}
+                  </ViewLink>
+                </Fact>
+              );
+            })}
+          </dl>
         </ViewSection>
         <ViewSection title="Log" description="What admins did last.">
           {log.total === 0 ? (

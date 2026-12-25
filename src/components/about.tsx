@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+
+import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { ShortcutsButton } from "@/components/shortcuts";
 import { buttonVariants } from "@/components/ui/button";
@@ -36,6 +39,9 @@ export function About() {
           </a>
           <ShortcutsButton />
         </div>
+        <Suspense>
+          <LegalLinks className="mt-5" />
+        </Suspense>
       </div>
     </ViewSection>
   );
