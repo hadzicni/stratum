@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import {
   CalendarDaysIcon,
   CalendarIcon,
@@ -18,6 +17,7 @@ import {
   useOpenOnClick,
 } from "@/components/command-menu";
 import { SidebarLink } from "@/components/sidebar-link";
+import { useCurrentPath } from "@/lib/current-path";
 import { useShortcut } from "@/lib/use-shortcut";
 
 const views = [
@@ -31,7 +31,7 @@ const views = [
 ] as const;
 
 export function ViewNav({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   const { setOpen } = useCommandMenu();
 
   useShortcut("/", () => {

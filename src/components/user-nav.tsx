@@ -1,12 +1,12 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { SettingsIcon, ShieldIcon, Trash2Icon } from "lucide-react";
 
 import { Avatar } from "@/components/avatar";
 import { SidebarLink } from "@/components/sidebar-link";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
+import { useCurrentPath } from "@/lib/current-path";
 import { getInitial } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ export function UserNav(props: {
   pictureId: string | null;
   isAdmin: boolean;
 }) {
-  return <UserLinks {...props} pathname={usePathname()} />;
+  return <UserLinks {...props} pathname={useCurrentPath()} />;
 }
 
 /** The links without a name and a current view, for while they are not known yet. */

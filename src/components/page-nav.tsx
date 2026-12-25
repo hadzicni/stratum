@@ -9,7 +9,7 @@ import {
   type CSSProperties,
   type DragEvent,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Collapsible } from "@base-ui/react/collapsible";
 import {
   ChevronRightIcon,
@@ -28,6 +28,7 @@ import { SidebarSection } from "@/components/sidebar-section";
 import { Button } from "@/components/ui/button";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
+import { useCurrentPath } from "@/lib/current-path";
 import { useExpandedPages } from "@/lib/expanded-pages";
 import {
   buildPageTree,
@@ -48,7 +49,7 @@ type DropPlace = "before" | "inside" | "after";
 type Drop = { id: string; place: DropPlace };
 
 export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   const router = useRouter();
   // Also while its versions are shown.
   const currentId = pathname.match(/^\/pages\/([^/]+)/)?.[1];

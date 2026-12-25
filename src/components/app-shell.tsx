@@ -16,6 +16,7 @@ import { PhoneBar, PhoneBarLinks } from "@/components/phone-bar";
 import { Button } from "@/components/ui/button";
 import { ViewChange } from "@/components/view-change";
 import { VIEW_CHANGE } from "@/components/view-link";
+import { endNavigation } from "@/lib/current-path";
 
 /**
  * Shows the sidebar next to the content. On small screens it slides in over the
@@ -133,6 +134,14 @@ export function AppShell({
 function NavigationListener({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const handleNavigate = useEffectEvent(onNavigate);
-  useEffect(() => handleNavigate(), [pathname]);
+  useEffect(() => {
+    endNavigation(pathname);
+    handleNavigate();
+  }, [pathname]);
+  useEffect(() => {
+    const handleBack = () => endNavigation();
+    window.addEventListener("popstate", handleBack);
+    return () => window.removeEventListener("popstate", handleBack);
+  }, []);
   return null;
 }

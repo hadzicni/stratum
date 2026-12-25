@@ -65,6 +65,7 @@ import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import { downloadEverything } from "@/lib/download";
 import type { Column } from "@/lib/board";
+import { startNavigation } from "@/lib/current-path";
 import { formatDue, getAddedMessage } from "@/lib/due-date";
 import { getTaskHref, setFoundTask } from "@/lib/found-task";
 import { getAncestors, getPageTitle, type PageNode } from "@/lib/page-tree";
@@ -223,6 +224,7 @@ function Menu({
 
   function goTo(href: Parameters<typeof router.push>[0]) {
     close();
+    startNavigation(href);
     router.push(href, { transitionTypes: [VIEW_CHANGE] });
   }
 

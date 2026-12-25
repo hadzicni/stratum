@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Keys } from "@/components/shortcuts";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
+import { startNavigation } from "@/lib/current-path";
 import { getPageTitle } from "@/lib/page-tree";
 import { useRecent } from "@/lib/recent";
 import { LAST_PAGE_KEY, VIEW_KEYS } from "@/lib/shortcuts";
@@ -51,6 +52,7 @@ export function GoToKeys({ pages }: { pages: PageSummary[] }) {
       event.stopPropagation();
     }
     if (target && !combined) {
+      startNavigation(target.href);
       router.push(target.href, { transitionTypes: [VIEW_CHANGE] });
     }
   });

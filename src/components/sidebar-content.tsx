@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense, useRef, type ReactNode, type RefObject } from "react";
-import { usePathname } from "next/navigation";
 
 import { Glide } from "@/components/glide";
+import { useCurrentPath } from "@/lib/current-path";
 
 /** The part of the sidebar that scrolls. The mark of the current view glides in it. */
 export function SidebarContent({ children }: { children: ReactNode }) {
@@ -28,7 +28,7 @@ function MarkGlide({ content }: { content: RefObject<HTMLDivElement | null> }) {
     <Glide
       within={content}
       selector="[data-glide^=current]"
-      on={usePathname()}
+      on={useCurrentPath()}
     />
   );
 }

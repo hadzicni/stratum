@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type ReactNode, type Ref } from "react";
-import { usePathname } from "next/navigation";
 import {
   CalendarRangeIcon,
   MenuIcon,
@@ -14,6 +13,7 @@ import { useOpenOnClick } from "@/components/command-menu";
 import { Glide } from "@/components/glide";
 import { useNewTask } from "@/components/new-task";
 import { ViewLink } from "@/components/view-link";
+import { useCurrentPath } from "@/lib/current-path";
 
 const itemClass =
   "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs text-muted-foreground transition-[color,scale] active:scale-94 aria-[current=page]:font-medium aria-[current=page]:text-foreground [&_svg]:size-5";
@@ -26,7 +26,7 @@ type PhoneBarProps = {
 
 /** What a phone needs within reach of the thumb. It leaves while the user types. */
 export function PhoneBar(props: PhoneBarProps) {
-  return <PhoneBarLinks {...props} pathname={usePathname()} />;
+  return <PhoneBarLinks {...props} pathname={useCurrentPath()} />;
 }
 
 /** The bar without a current view, for while the path is not known yet. */

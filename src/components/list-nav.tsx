@@ -8,7 +8,7 @@ import {
   type PointerEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PlusIcon } from "lucide-react";
 
 import { addListAction, moveListAction } from "@/app/actions";
@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { List } from "@/db/schema";
 import { moveBefore } from "@/lib/board";
+import { useCurrentPath } from "@/lib/current-path";
 import { getDropIndex, startDrag } from "@/lib/drag";
 import { MAX_LIST_NAME_LENGTH } from "@/lib/task-input";
 import { useServerChange } from "@/lib/use-server-change";
@@ -32,7 +33,7 @@ const move = (lists: List[], { id, beforeId }: Move) =>
   moveBefore(lists, id, beforeId);
 
 export function ListNav({ lists: savedLists }: { lists: List[] }) {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const root = useRef<HTMLUListElement>(null);
