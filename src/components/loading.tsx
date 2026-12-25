@@ -155,6 +155,33 @@ export function LoadingProfile() {
   );
 }
 
+/** The outline of the admin view. */
+export function LoadingAdmin() {
+  return (
+    <div role="status" className="loading">
+      <span className="sr-only">Loading…</span>
+      <div aria-hidden="true">
+        <Bar className="mb-8 h-8 w-28 rounded-md md:mb-10" />
+        <div className="divide-y *:py-8 *:first:pt-0">
+          {[2, 5].map((count) => (
+            <div
+              key={count}
+              className="grid gap-x-10 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
+            >
+              <Bar className="my-1 h-4.5 w-24" />
+              <div className="max-w-sm space-y-4">
+                {Array.from({ length: count }, (_, index) => (
+                  <Bar key={index} className={index % 2 ? "w-3/5" : "w-4/5"} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The outline of the settings. */
 export function LoadingSettings() {
   return (

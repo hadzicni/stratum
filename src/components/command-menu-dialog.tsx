@@ -19,6 +19,7 @@ import {
   NotebookPenIcon,
   SearchIcon,
   SettingsIcon,
+  ShieldIcon,
   SquareKanbanIcon,
   SunIcon,
   SunMoonIcon,
@@ -84,11 +85,16 @@ const VIEWS = [
   { href: "/settings", name: "Settings", icon: SettingsIcon },
 ] as const;
 
+const ADMIN_VIEW = { href: "/admin", name: "Admin", icon: ShieldIcon } as const;
+
+type View = (typeof VIEWS)[number] | typeof ADMIN_VIEW;
+
 type MenuProps = {
   pages: PageSummary[];
   lists: List[];
   columns: Column[];
   today: string;
+  isAdmin: boolean;
 };
 
 /** The found task or page whose actions are shown. */
@@ -152,6 +158,7 @@ function Menu({
   lists,
   columns,
   today,
+  isAdmin,
   recentIds,
   text,
   onText,
@@ -185,6 +192,7 @@ function Menu({
   const query = words.join(" ");
   const found = useSearch(query);
   const searching = found.query !== query;
+  const views: View[] = isAdmin ? [...VIEWS, ADMIN_VIEW] : [...VIEWS];
   /** The option whose actions the user has been in, which slide in and out. */
   const [lastId, setLastId] = useState<string>();
 
@@ -280,7 +288,7 @@ function Menu({
         .slice(0, MAX_RECENT);
       return [
         { title: "Recent", options: recent },
-        { title: "Go to", options: VIEWS.map(toViewOption) },
+        { title: "Go to", options: views.map(toViewOption) },
         { title: "Do", options: commands.map(toCommandOption) },
       ];
     }
@@ -314,7 +322,7 @@ function Menu({
         title: "Go to",
         options: [
           ...findByName(
-            byRecent(VIEWS, ({ name }) => name),
+            byRecent(views, ({ name }) => name),
             words,
             ({ name }) => name,
           ).map(toViewOption),
@@ -493,11 +501,7 @@ function Menu({
     },
   });
 
-  const toViewOption = ({
-    href,
-    name,
-    icon: Icon,
-  }: (typeof VIEWS)[number]): Option => ({
+  const toViewOption = ({ href, name, icon: Icon }: View): Option => ({
     id: `view-${name}`,
     icon: <Icon />,
     label: <HighlightedText text={name} words={words} />,

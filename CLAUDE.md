@@ -168,6 +168,11 @@ with all of their days.
 - Validate all Server Action arguments; they are public endpoints.
 - Call `requireUser()` in every Server Action and wherever user data is read, and
   pass its `id` to the query. `src/proxy.ts` only checks that a cookie exists.
+- Call `requireAdmin()` instead for whatever belongs to the admin view (`/admin`), also in its
+  Server Actions. The first user becomes an admin (`makeFirstAdmin()`), and the only one can never
+  leave others behind. An admin never sees what someone wrote.
+- What an admin decides for everyone is in `server_settings`, not in environment variables, such as
+  whether registration is open (`isSignUpOpen()`).
 - `editedAt` says when a page or task was last edited (`HistoryLines`). Set it with whatever
   changes what is in one, but not with its place, the trash or a favorite.
 - What every page or task in a list has, such as its menu and dialogs, only does work once

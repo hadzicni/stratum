@@ -25,7 +25,6 @@ Set these variables in the **Environment** tab, not as build arguments:
 DATABASE_URL=<internal connection URL of the database>
 BETTER_AUTH_URL=https://<your domain>
 BETTER_AUTH_SECRET=<output of: openssl rand -base64 32>
-DISABLE_SIGN_UP=false
 ```
 
 Use a new secret instead of the one from local development. Changing it later
@@ -37,12 +36,14 @@ Point the DNS record of the domain to the server. Then add it in the **Domains**
 tab with container port `3000`, HTTPS enabled and Let's Encrypt as the
 certificate provider. The host must match `BETTER_AUTH_URL`.
 
-## 4. Deploy and close registration
+## 4. Deploy and create your account
 
 1. Deploy the application and check the logs for `Stratum is ready`.
-2. Open the domain and create your account.
-3. Set `DISABLE_SIGN_UP=true` and deploy again, unless anyone who can reach the
-   app may create an account.
+2. Open the domain and create your account right away. The first account becomes the admin, so
+   until then, that could be anyone who knows the address.
+
+Registration closes by itself after the first account. The shield at the bottom of the sidebar
+leads to the admin view, which can open it for others.
 
 ## 5. Set up backups
 
@@ -66,7 +67,7 @@ database. Run a manual backup and restore it once to make sure it works.
   INFO  Running on Node.js 26.15.1 and Next.js 16.5.3, Linux arm64 with 4 cores and 7.6 GB of memory
   INFO  Connected to PostgreSQL 18.7 at stratum@stratum-db:5432/stratum, 8.5 MB, answers in 2 ms
   INFO  Database is up to date, applied 4 migrations
-  INFO  Stratum is ready after 0.9 s, registration is closed
+  INFO  Stratum is ready after 0.9 s
   ERROR GET /completed: relation "tasks" does not exist (42P01), reference 615501426
           at countCompletedByDay (src/db/tasks.ts:264:16)
   ```
@@ -92,6 +93,13 @@ database. Run a manual backup and restore it once to make sure it works.
 
   The old version then runs briefly against the migrated database, so migrations
   must stay compatible with the previous version.
+
+- **No admin:** the only admin cannot delete their account while there are others. If there still
+  is none, or they cannot sign in anymore, make another account an admin in the database:
+
+  ```sql
+  update "user" set is_admin = true where email = 'you@example.com';
+  ```
 
 - **One replica only:** the rate limit for sign-in and registration is kept in
   memory, and migrations are not locked against running twice at once.

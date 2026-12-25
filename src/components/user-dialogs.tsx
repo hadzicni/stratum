@@ -30,6 +30,7 @@ export async function UserDialogs() {
         lists={lists}
         columns={columns}
         today={today}
+        isAdmin={user.isAdmin}
       />
       <NewTaskDialog lists={lists} today={today} />
       <ShortcutsDialog />
