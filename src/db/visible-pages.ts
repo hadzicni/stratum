@@ -1,6 +1,7 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { pages } from "@/db/schema";
+import { projectOfPage } from "@/db/visible-projects";
 
 /** Pages of the user that are not in the trash. */
 export const visiblePages = (userId: string) =>
@@ -8,3 +9,10 @@ export const visiblePages = (userId: string) =>
 
 export const visiblePage = (userId: string, id: string) =>
   and(eq(pages.id, id), visiblePages(userId));
+
+/**
+ * A page that is not the one of a project, whose name, icon and place only change together
+ * with it.
+ */
+export const freePage = (userId: string, id: string) =>
+  and(visiblePage(userId, id), sql`${projectOfPage(pages.id)} is null`);

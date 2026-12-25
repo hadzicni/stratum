@@ -1,14 +1,12 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { PageContent } from "@/components/editor/page-content";
-import { PageEditor } from "@/components/editor/page-editor";
-import { LinksProvider } from "@/components/editor/links-context";
 import { SaveStatus } from "@/components/editor/save-status";
 import { PageHistoryLines } from "@/components/history-lines";
 import { PageHeader } from "@/components/page-header";
 import { PageLayout } from "@/components/page-layout";
 import { DateSync } from "@/components/date-sync";
 import { PageTasksSummary } from "@/components/page-tasks-summary";
+import { PageText } from "@/components/page-text";
 import {
   FolderContents,
   LinkedFrom,
@@ -16,16 +14,13 @@ import {
 } from "@/components/pages-inside";
 import { TrashedPageNotice } from "@/components/trashed-page-notice";
 import { listLists } from "@/db/lists";
+import { listProjects } from "@/db/projects";
 import { listPageTasks } from "@/db/page-tasks";
-import { listBacklinks, listEditsInside, listLinkedPages } from "@/db/pages";
-import {
-  getLinkedPageIds,
-  getLinkedTaskIds,
-  getTaskIds,
-} from "@/lib/editor/block-ids";
+import { listBacklinks, listEditsInside } from "@/db/pages";
+import { getTaskIds } from "@/lib/editor/block-ids";
 import { listColumns } from "@/db/statuses";
-import { listTasks } from "@/db/tasks";
 import { getUserPage, getUserPages } from "@/lib/pages";
+import { SHOW_NOTES } from "@/lib/project-notes";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 import { isId } from "@/lib/task-input";
@@ -35,18 +30,28 @@ export async function PageView({ id }: { id: string }) {
   if (!isId(id)) {
     notFound();
   }
-  const [page, pages, lists, columns, { today, timeZone, storedTimeZone }] =
-    await Promise.all([
-      getUserPage(user.id, id),
-      getUserPages(user.id),
-      listLists(user.id),
-      listColumns(user.id),
-      getToday(),
-    ]);
+  const [
+    page,
+    pages,
+    lists,
+    projects,
+    columns,
+    { today, timeZone, storedTimeZone },
+  ] = await Promise.all([
+    getUserPage(user.id, id),
+    getUserPages(user.id),
+    listLists(user.id),
+    listProjects(user.id),
+    listColumns(user.id),
+    getToday(),
+  ]);
   if (!page) {
     notFound();
   }
-  const { content, revision, deletedAt } = page;
+  if (page.projectId) {
+    redirect(`/projects/${page.projectId}?${SHOW_NOTES}`);
+  }
+  const { content, deletedAt } = page;
   const inside = pages.filter(({ parentId }) => parentId === id);
   const { createdAt, editedAt } = page;
   const history = { id, createdAt, editedAt, today, timeZone };
@@ -83,27 +88,10 @@ export async function PageView({ id }: { id: string }) {
     );
   }
 
-  const visibleIds = new Set(pages.map(({ id }) => id));
-  const [tasks, linkedTasks, trashed, backlinks] = await Promise.all([
+  const [tasks, backlinks] = await Promise.all([
     listPageTasks(user.id, id, getTaskIds(content)),
-    listTasks(user.id, getLinkedTaskIds(content)),
-    listLinkedPages(
-      user.id,
-      getLinkedPageIds(content).filter((id) => !visibleIds.has(id)),
-    ),
     listBacklinks(user.id, id),
   ]);
-  const linkedPages = [
-    ...pages.map(({ id, isFolder, title, icon }) => ({
-      id,
-      isFolder,
-      title,
-      icon,
-      trashed: false,
-    })),
-    ...trashed,
-  ];
-  const taskProps = { tasks, lists, columns, today };
 
   return (
     <PageLayout
@@ -134,26 +122,15 @@ export async function PageView({ id }: { id: string }) {
       <div className="min-h-11 pt-2 pb-3">
         <PageTasksSummary tasks={tasks} today={today} className="xl:hidden" />
       </div>
-      <LinksProvider
-        pages={linkedPages}
-        linkedTasks={linkedTasks}
+      <PageText
+        page={page}
+        pages={pages}
+        tasks={tasks}
         lists={lists}
+        projects={projects}
         columns={columns}
         today={today}
-      >
-        {deletedAt ? (
-          <PageContent content={content} {...taskProps} />
-        ) : (
-          <PageEditor
-            id={id}
-            revision={revision}
-            content={content}
-            {...taskProps}
-          >
-            <PageContent content={content} {...taskProps} />
-          </PageEditor>
-        )}
-      </LinksProvider>
+      />
     </PageLayout>
   );
 }

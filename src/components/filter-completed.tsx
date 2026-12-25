@@ -14,7 +14,7 @@ export function FilterCompleted({ lists }: { lists: List[] }) {
   const [, startChange] = useTransition();
   const [filter, setFilter] = useOptimistic({
     ...NO_FILTER,
-    lists: parseFilter(params, lists).lists,
+    lists: parseFilter(params, { lists }).lists,
   });
 
   return (

@@ -7,6 +7,7 @@ import { DayGroup } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import { Button } from "@/components/ui/button";
 import { listLists } from "@/db/lists";
+import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
 import { countCompletedByDay, listCompletedTasks } from "@/db/tasks";
 import { parseFilter } from "@/lib/board-filter";
@@ -27,13 +28,14 @@ export async function CompletedView({
 }) {
   const user = await requireUser();
   const { today, timeZone, storedTimeZone } = await getToday();
-  const [lists, columns] = await Promise.all([
+  const [lists, projects, columns] = await Promise.all([
     listLists(user.id),
+    listProjects(user.id),
     listColumns(user.id),
   ]);
   const listIds = parseFilter(
     { get: (name) => (name === "list" && list ? String(list) : null) },
-    lists,
+    { lists },
   ).lists;
   const shown = parseShown(show);
   // One more says whether there are others.
@@ -86,6 +88,7 @@ export async function CompletedView({
           <TaskList
             tasks={dayTasks}
             lists={lists}
+            projects={projects}
             columns={columns}
             today={today}
             hideDueDate

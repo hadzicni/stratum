@@ -4,6 +4,7 @@ import {
   asc,
   desc,
   eq,
+  getTableColumns,
   ilike,
   inArray,
   isNotNull,
@@ -20,7 +21,8 @@ import type { JSONContent } from "@tiptap/core";
 import { getDb } from "@/db";
 import { syncPageTasks } from "@/db/page-tasks";
 import { pages, user, type Page } from "@/db/schema";
-import { visiblePage, visiblePages } from "@/db/visible-pages";
+import { freePage, visiblePage, visiblePages } from "@/db/visible-pages";
+import { projectOfPage } from "@/db/visible-projects";
 import type { PageContent } from "@/lib/editor/content";
 import {
   getLinkedPageIds,
@@ -35,7 +37,13 @@ type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 export type PageSummary = Pick<
   Page,
   "id" | "parentId" | "isFolder" | "title" | "icon" | "favoritedAt" | "day"
->;
+> & {
+  /** The project whose notes are in it. */
+  projectId: string | null;
+};
+
+// Drizzle leaves out the name of the table in a selection, so it is written here.
+const projectId = projectOfPage(sql`pages.id`).as("project_id");
 
 const summary = {
   id: pages.id,
@@ -45,6 +53,7 @@ const summary = {
   icon: pages.icon,
   favoritedAt: pages.favoritedAt,
   day: pages.day,
+  projectId,
 };
 
 /** The time of an edit, unless the value is the same as before. */
@@ -169,7 +178,10 @@ export async function listBacklinks(
 }
 
 /** A page found by its title or text, with the text around the first match. */
-export type FoundPage = Pick<Page, "id" | "isFolder" | "title" | "icon"> & {
+export type FoundPage = Pick<
+  PageSummary,
+  "id" | "isFolder" | "title" | "icon" | "projectId"
+> & {
   excerpt: string;
 };
 
@@ -196,6 +208,7 @@ export async function searchPages(
       isFolder: pages.isFolder,
       title: pages.title,
       icon: pages.icon,
+      projectId,
       // Starts with a whole word.
       excerpt: sql<string>`case
         when ${position} > ${EXCERPT_BEFORE_MATCH} then '…' || regexp_replace(
@@ -227,8 +240,11 @@ export async function searchPages(
 export async function getPage(
   userId: string,
   id: string,
-): Promise<Page | undefined> {
-  const [page] = await getDb().select().from(pages).where(ownPage(userId, id));
+): Promise<(Page & Pick<PageSummary, "projectId">) | undefined> {
+  const [page] = await getDb()
+    .select({ ...getTableColumns(pages), projectId })
+    .from(pages)
+    .where(ownPage(userId, id));
   return page;
 }
 
@@ -287,7 +303,7 @@ export async function renamePage(
     .set({ title, editedAt: editedUnless(eq(pages.title, title)) })
     .where(
       and(
-        visiblePage(userId, id),
+        freePage(userId, id),
         expected === undefined ? undefined : eq(pages.title, expected),
       ),
     )
@@ -383,7 +399,7 @@ export async function setPageIcon(
   await getDb()
     .update(pages)
     .set({ icon, editedAt: editedUnless(same) })
-    .where(visiblePage(userId, id));
+    .where(freePage(userId, id));
 }
 
 export async function setPageFavorite(
@@ -432,7 +448,7 @@ export async function movePage(
     return false;
   }
   return changeTree(userId, async (tx) => {
-    if (!(await isVisible(tx, userId, id))) {
+    if ((await tx.$count(pages, freePage(userId, id))) === 0) {
       return false;
     }
     if (parentId) {
@@ -461,14 +477,16 @@ export async function movePage(
 
 /** Moves a page and the pages inside it to the trash. */
 export async function trashPage(userId: string, id: string): Promise<void> {
-  await changeTree(userId, (tx) =>
-    tx
-      .update(pages)
-      .set({ deletedAt: sql`now()` })
-      .where(
-        sql`${pages.id} in ${subtree(userId, id, sql`pages.deleted_at is null`)}`,
-      ),
-  );
+  await changeTree(userId, async (tx) => {
+    if ((await tx.$count(pages, freePage(userId, id))) > 0) {
+      await tx
+        .update(pages)
+        .set({ deletedAt: sql`now()` })
+        .where(
+          sql`${pages.id} in ${subtree(userId, id, sql`pages.deleted_at is null`)}`,
+        );
+    }
+  });
 }
 
 /**

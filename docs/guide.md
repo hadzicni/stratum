@@ -7,6 +7,7 @@ What you can do in Stratum, view by view. On Windows and Linux, `Cmd` is `Ctrl`.
 - [Writing](#writing)
 - [Tasks](#tasks)
 - [Board](#board)
+- [Projects](#projects)
 - [Week, month and year](#week-month-and-year)
 - [Completed](#completed)
 - [Search and commands](#search-and-commands)
@@ -72,7 +73,8 @@ Press `n` to start typing a new task. `#` and the name of a list puts the task t
 "Call Anna #Work", and `!high`, `!medium` or `!low` gives it a priority. `Tab` completes what was
 started. This works wherever a task can be typed.
 
-A click on a task opens it in a dialog with its notes, status, date, repetition, priority and list.
+A click on a task opens it in a dialog with its notes, status, date, repetition, priority, list and
+project.
 Notes can have links. Changes apply with "Save", and `Esc` discards them. Below, it says when the task was
 created, last edited and completed.
 
@@ -132,14 +134,34 @@ board shows one column at a time.
 - **In other views,** a task that is neither to do nor done has a dot in its circle, with the name of
   the status next to it. The menu next to a task changes its status everywhere, also by keyboard and
   on a phone. Checking a task off moves it to "Done".
-- **Filter** (`f`) shows only certain lists or priorities, only what is due today or only what is
-  overdue. A click
-  on "2 due today" or "1 overdue" above the board does the same. The filter is in the address, so it
+- **Filter** (`f`) shows only certain lists, projects or priorities, only what is due today or only
+  what is overdue. A click on "2 due today" or "1 overdue" above the board does the same. The filter is in the address, so it
   can be a bookmark.
 - **Several tasks at once:** select their cards with `Cmd` and a click, with `x`, or with "Select" in
   the menu of a card. `Shift` selects everything in between, with a click or `↑/↓`. While something
   is selected, a click on any other card adds it, and a bar at the bottom changes the status, date,
-  priority or list of all of them or deletes them. One "Undo" takes it back.
+  priority, list or project of all of them or deletes them. One "Undo" takes it back.
+
+## Projects
+
+A project is for what takes more than one day, such as moving house. "Projects" in the sidebar lists
+all of them, with how many of their tasks are done and until when they last, and those that are not
+completed are right below it. "New project" there or in `Cmd K` asks for a name and, if there are
+any, for a start and an end.
+
+The view of a project has everything about it in one place:
+
+- **The board** with only its tasks. A task added here belongs to the project. Anywhere else, the
+  dialog of a task says which project it belongs to, and the bar for selected tasks adds several at
+  once. That does not depend on its list: a task can have both, but only one project.
+- **The notes** next to the board are a page like any other, with all of its blocks and pages inside.
+  Where the window is too narrow for both, "Notes" switches between them. A task that is written into
+  the notes belongs to the project for as long as it is there.
+- **The menu** next to the name changes the name and the dates, completes the project or deletes it.
+  Completing it leaves its tasks as they are.
+
+Deleting a project keeps its tasks. Its notes become a page in the sidebar, unless they are empty.
+"Undo" brings everything back together.
 
 ## Week, month and year
 
@@ -175,7 +197,7 @@ This view lists what got done, day by day: the last 100 tasks, and with "Show mo
 ## Search and commands
 
 `Cmd+K` opens the search from anywhere, and so does `/`. It finds pages by their title and text,
-tasks by their title, notes and steps, and lists by their name, and jumps to them.
+tasks by their title, notes and steps, and lists and projects by their name, and jumps to them.
 
 Whatever you type can also become a new page or a task. `→` shows what can be done with a task or
 page that was found: change its status, date or priority, or move the page into another one. What you used
@@ -186,19 +208,19 @@ instead.
 
 `?` shows all shortcuts, those of the current view first. The most useful ones:
 
-| Keys                               | Where      | What they do                          |
-| ---------------------------------- | ---------- | ------------------------------------- |
-| `Cmd+K` or `/`                     | Everywhere | Search and commands                   |
-| `n`                                | Everywhere | New task                              |
-| `g` then `b`, `w`, `m`, `y` or `p` | Everywhere | Board, week, month, year or last page |
-| `↑` `↓` `←` `→`                    | Board      | Go from card to card                  |
-| `1` to `8`                         | Board      | Move the card to that column          |
-| `Alt+↑/↓`                          | Board      | Move the card up or down              |
-| `Enter`, `d` or `x`                | Board      | Open, duplicate or select             |
-| `f`                                | Board      | Filter                                |
-| `/`                                | Page       | Insert a block                        |
-| `[[`                               | Page       | Link to a page or task                |
-| `Alt+Shift+↑/↓`                    | Page       | Move the block                        |
+| Keys                                    | Where      | What they do                                    |
+| --------------------------------------- | ---------- | ----------------------------------------------- |
+| `Cmd+K` or `/`                          | Everywhere | Search and commands                             |
+| `n`                                     | Everywhere | New task                                        |
+| `g` then `b`, `w`, `m`, `y`, `j` or `p` | Everywhere | Board, week, month, year, projects or last page |
+| `↑` `↓` `←` `→`                         | Board      | Go from card to card                            |
+| `1` to `8`                              | Board      | Move the card to that column                    |
+| `Alt+↑/↓`                               | Board      | Move the card up or down                        |
+| `Enter`, `d` or `x`                     | Board      | Open, duplicate or select                       |
+| `f`                                     | Board      | Filter                                          |
+| `/`                                     | Page       | Insert a block                                  |
+| `[[`                                    | Page       | Link to a page or task                          |
+| `Alt+Shift+↑/↓`                         | Page       | Move the block                                  |
 
 ## Profile and settings
 
@@ -240,8 +262,8 @@ what is new. A tab that was open during the update offers to reload.
 ## Your data
 
 - **Download as Markdown** in the menu of a page saves it as a file.
-- **Download everything** in the profile saves an archive with all pages in folders, the templates, and
-  the tasks as Markdown and JSON, together with your picture and date of birth. In Markdown, the icon
+- **Download everything** in the profile saves an archive with all pages in folders, the notes of projects
+  in one of their own, the templates, the projects as JSON, and the tasks as Markdown and JSON, together with your picture and date of birth. In Markdown, the icon
   of a page is a value above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile.

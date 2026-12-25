@@ -38,6 +38,17 @@ describe("buildPageTree", () => {
     ]);
   });
 
+  it("leaves out the notes of days and projects, with what is inside", () => {
+    expect(
+      buildPageTree([
+        { ...page("d"), day: "2026-12-24" },
+        { ...page("p"), projectId: "x" },
+        page("p1", "p"),
+        page("a"),
+      ]),
+    ).toMatchObject([{ id: "a" }]);
+  });
+
   it("shows a page without its parent at the top level", () => {
     expect(buildPageTree([page("x", "missing")])).toMatchObject([{ id: "x" }]);
   });

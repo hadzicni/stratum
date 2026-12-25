@@ -19,6 +19,7 @@ export type TasksChange =
   | { column: ColumnId }
   | { dueDate: string | null }
   | { listId: string | null }
+  | { projectId: string | null }
   | { priority: Priority }
   | { deleted: true };
 
@@ -33,6 +34,7 @@ export type TaskState = Pick<
   | "dueTime"
   | "repeatStart"
   | "listId"
+  | "projectId"
   | "priority"
 >;
 
@@ -51,7 +53,8 @@ const isIdOrNull = (value: unknown) => value === null || isId(value);
 
 /** Validates a change sent by a client. */
 export function parseTasksChange(input: unknown): TasksChange | null {
-  const { column, dueDate, listId, priority, deleted } = Object(input);
+  const { column, dueDate, listId, projectId, priority, deleted } =
+    Object(input);
   if (isColumnId(column)) {
     return { column };
   }
@@ -60,6 +63,9 @@ export function parseTasksChange(input: unknown): TasksChange | null {
   }
   if (isIdOrNull(listId)) {
     return { listId };
+  }
+  if (isIdOrNull(projectId)) {
+    return { projectId };
   }
   if (isPriority(priority)) {
     return { priority };
@@ -83,6 +89,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       dueTime,
       repeatStart,
       listId,
+      projectId,
       priority,
     } = Object(state);
     if (
@@ -98,6 +105,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       !(dueTime === null || isDueTime(dueTime)) ||
       !isDate(repeatStart) ||
       !isIdOrNull(listId) ||
+      !isIdOrNull(projectId) ||
       !isPriority(priority)
     ) {
       return null;
@@ -111,6 +119,7 @@ export function parseTaskStates(input: unknown): TaskState[] | null {
       dueTime,
       repeatStart,
       listId,
+      projectId,
       priority,
     });
   }
@@ -125,10 +134,12 @@ export function describeChange(
   {
     today,
     lists,
+    projects,
     columns,
   }: {
     today: string;
     lists: { id: string; name: string }[];
+    projects: { id: string; name: string }[];
     columns: Column[];
   },
 ): string {
@@ -149,6 +160,12 @@ export function describeChange(
     return list
       ? `Moved ${tasks} to ${list.name}`
       : `Removed the list of ${tasks}`;
+  }
+  if ("projectId" in change) {
+    const project = projects.find(({ id }) => id === change.projectId);
+    return project
+      ? `Moved ${tasks} to ${project.name}`
+      : `Removed the project of ${tasks}`;
   }
   if ("priority" in change) {
     return change.priority === NO_PRIORITY

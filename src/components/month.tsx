@@ -28,6 +28,7 @@ import { TaskDialog } from "@/components/task-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DaysSummary, viewHeadClass, ViewTools } from "@/components/view-head";
 import { ViewLink } from "@/components/view-link";
+import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import type { Column } from "@/lib/board";
@@ -77,6 +78,7 @@ type MonthProps = {
   dates: string[];
   tasks: MonthTask[];
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
   /** The days that have a note. */
@@ -89,6 +91,7 @@ export function Month({
   dates,
   tasks: savedTasks,
   lists,
+  projects,
   columns,
   today,
   noteDays,
@@ -331,6 +334,7 @@ export function Month({
           card={openedRow}
           task={tasks.find(({ id }) => id === opened.task.id) ?? opened.task}
           lists={lists}
+          projects={projects}
           columns={columns}
           today={today}
           onColumn={(column) =>

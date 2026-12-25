@@ -10,7 +10,7 @@ import {
 } from "vitest";
 
 import { getDb } from "./index";
-import { NO_LIST } from "@/lib/board-filter";
+import { NONE } from "@/lib/board-filter";
 import type { Priority } from "@/lib/priority";
 import type { TaskInput } from "@/lib/task-input";
 import { addDays, applyMoves } from "@/lib/week";
@@ -271,9 +271,7 @@ describe("tasks without a date", () => {
       )
     ).map(({ title }) => title);
   const listBoard = async () =>
-    (await listBoardTasks(userId, null, TODAY, ZURICH)).map(
-      ({ title }) => title,
-    );
+    (await listBoardTasks(userId, {}, TODAY, ZURICH)).map(({ title }) => title);
 
   it("are on the board after those with a date, but not in the week", async () => {
     await addTask("someday", null);
@@ -405,7 +403,7 @@ describe("tasks with a priority", () => {
 
   it("do not move on the board", async () => {
     const listBoard = async () =>
-      (await listBoardTasks(userId, null, TODAY, ZURICH)).map(
+      (await listBoardTasks(userId, {}, TODAY, ZURICH)).map(
         ({ title }) => title,
       );
     const a = await add("a");
@@ -440,11 +438,11 @@ describe("tasks with a priority", () => {
       await changeTasks(otherUserId, [id], { priority: 0 }, TODAY),
     ).toEqual([]);
     const { statusId, position, completedAt, ...task } = (await find(id))!;
-    const { dueDate, dueTime, repeatStart, listId } = task;
+    const { dueDate, dueTime, repeatStart, listId, projectId } = task;
     const state = { id, statusId, position, completedAt, dueDate, dueTime };
     await restoreTasks(
       otherUserId,
-      [{ ...state, repeatStart, listId, priority: 0 }],
+      [{ ...state, repeatStart, listId, projectId, priority: 0 }],
       TODAY,
     );
     expect(await find(id)).toMatchObject({ priority: 2 });
@@ -534,8 +532,8 @@ describe("completed tasks of some lists", () => {
 
     expect(await find()).toEqual(["home", "none", "work"]);
     expect(await find(work)).toEqual(["work"]);
-    expect(await find(NO_LIST)).toEqual(["none"]);
-    expect(await find(home, NO_LIST)).toEqual(["home", "none"]);
+    expect(await find(NONE)).toEqual(["none"]);
+    expect(await find(home, NONE)).toEqual(["home", "none"]);
   });
 });
 
@@ -567,9 +565,11 @@ describe("listCompletedTasksOfDays and listOpenTasksUntil", () => {
       expect(
         getTitles(await listTasksOfDays(userId, days, "2027-01-01", ZURICH)),
       ).toEqual(["1", "2"]);
-      expect(
-        getTitles(await listBoardTasks(userId, null, day, ZURICH)),
-      ).toEqual(["1", "2", "3"]);
+      expect(getTitles(await listBoardTasks(userId, {}, day, ZURICH))).toEqual([
+        "1",
+        "2",
+        "3",
+      ]);
     }
   });
 
@@ -609,7 +609,7 @@ describe("listCompletedTasksOfDays and listOpenTasksUntil", () => {
 
 describe("duplicateTask", () => {
   const listTitles = async () =>
-    (await listBoardTasks(userId, null, "2026-01-01", ZURICH)).map(
+    (await listBoardTasks(userId, {}, "2026-01-01", ZURICH)).map(
       ({ title }) => title,
     );
 
@@ -649,7 +649,7 @@ describe("duplicateTask", () => {
       statusId: null,
       blockId: null,
     });
-    const order = await listBoardTasks(userId, null, "2026-01-01", ZURICH);
+    const order = await listBoardTasks(userId, {}, "2026-01-01", ZURICH);
     const at = order.findIndex(({ id }) => id === task.id);
     expect(order[at + 1].id).toBe(copyId);
   });
@@ -834,7 +834,7 @@ describe("changing tasks", () => {
 
     expect(await listTitles()).toEqual([]);
     expect(await listUpcomingTasks(userId, TODAY)).toEqual([]);
-    expect(await listBoardTasks(userId, listId, TODAY, ZURICH)).toEqual([]);
+    expect(await listBoardTasks(userId, { listId }, TODAY, ZURICH)).toEqual([]);
     expect(await listCompletedTasks(userId, ZURICH, 10)).toEqual([]);
   });
 
@@ -875,7 +875,7 @@ describe("access by another user", () => {
 
 describe("the board", () => {
   const show = async () =>
-    (await listBoardTasks(userId, null, "2026-12-18", ZURICH)).map(
+    (await listBoardTasks(userId, {}, "2026-12-18", ZURICH)).map(
       ({ title, statusId, completedOn }) =>
         `${title} ${completedOn ?? (statusId === DOING ? "doing" : "todo")}`,
     );
@@ -1009,7 +1009,7 @@ describe("lists", () => {
         },
       ]);
 
-    const found = await listBoardTasks(userId, home, TODAY, ZURICH);
+    const found = await listBoardTasks(userId, { listId: home }, TODAY, ZURICH);
     expect(found.map(({ title }) => title)).toEqual([
       "done today",
       "today",
@@ -1040,7 +1040,9 @@ describe("lists", () => {
         listId: home,
       }),
     );
-    expect(await listBoardTasks(userId, home, TODAY, ZURICH)).toHaveLength(1);
+    expect(
+      await listBoardTasks(userId, { listId: home }, TODAY, ZURICH),
+    ).toHaveLength(1);
   });
 
   it("does not let another user see, use or change a list", async () => {
@@ -1048,7 +1050,9 @@ describe("lists", () => {
     await addTask("private", TODAY, home);
 
     expect(await listLists(otherUserId)).toEqual([]);
-    expect(await listBoardTasks(otherUserId, home, TODAY, ZURICH)).toEqual([]);
+    expect(
+      await listBoardTasks(otherUserId, { listId: home }, TODAY, ZURICH),
+    ).toEqual([]);
     await renameList(otherUserId, home, "x");
     await deleteList(otherUserId, home);
     await createTask(
@@ -1101,7 +1105,7 @@ describe("repeating tasks", () => {
     const { id } = await createTask(userId, input({ repeat: "weekly" }));
     await placeTask(userId, { id, column: "todo", beforeId: null });
     await completeTask(userId, id, TODAY);
-    const board = await listBoardTasks(userId, null, "2026-12-25", ZURICH);
+    const board = await listBoardTasks(userId, {}, "2026-12-25", ZURICH);
     expect(board).toMatchObject([
       { id: other.id },
       { repeatOf: id, dueDate: "2026-12-31" },
@@ -1351,7 +1355,7 @@ describe("changing several tasks", () => {
     // Not the order in which they were created.
     await placeTask(userId, { id: c, column: "todo", beforeId: a });
     const getOrder = async (column: string | null) =>
-      (await listBoardTasks(userId, null, TODAY, ZURICH))
+      (await listBoardTasks(userId, {}, TODAY, ZURICH))
         .filter(({ statusId }) => statusId === column)
         .map(({ title }) => title);
     const states = await changeTasks(userId, [c, b], { column: DOING }, TODAY);

@@ -221,6 +221,31 @@ const DRAWINGS = {
       />
     </>
   ),
+  /** Layers that lead up to the last one, like the days until the end. */
+  projects: (
+    <>
+      {[18, 30, 42, 54, 66, 78].map((height, index) => (
+        <Strip key={height} index={index} height={height} />
+      ))}
+      <rect
+        x={LEFT + 6 * STEP + 0.75}
+        y={FLOOR - 89.25}
+        width={STRIP - 1.5}
+        height={88.5}
+        rx={4}
+        strokeWidth={1.5}
+        strokeDasharray="4 4"
+        className={DASHED}
+      />
+      <g transform="translate(24 12) rotate(-4 28 34)">
+        <Sheet>
+          <Line y={16} to={36} strong />
+          <Line y={28} to={45} />
+          <Line y={40} to={30} />
+        </Sheet>
+      </g>
+    </>
+  ),
   /** A card above the place where it will land. */
   board: (
     <>

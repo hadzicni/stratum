@@ -116,6 +116,7 @@ export function PageEditor({
   content,
   tasks,
   lists,
+  projects,
   columns,
   today,
   children,
@@ -299,6 +300,7 @@ export function PageEditor({
               pageId={id}
               tasks={tasks}
               lists={lists}
+              projects={projects}
               columns={columns}
               today={today}
               unsaved={status !== "saved"}

@@ -150,6 +150,7 @@ function Preview({
           pages={linkedPages}
           linkedTasks={[]}
           lists={[]}
+          projects={[]}
           columns={[]}
           today={today}
         >
@@ -158,6 +159,7 @@ function Preview({
               content={content}
               tasks={[]}
               lists={[]}
+              projects={[]}
               columns={[]}
               today={today}
               renderTask={(blockId, text) => (

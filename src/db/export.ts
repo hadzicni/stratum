@@ -1,47 +1,60 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { getBirthDate } from "@/db/account";
 import { listLists } from "@/db/lists";
 import { selectShown } from "@/db/page-tasks";
+import { listProjects } from "@/db/projects";
 import { pages, tasks } from "@/db/schema";
 import { listColumns } from "@/db/statuses";
 import { countTasks, listAllTasks } from "@/db/tasks";
 import { listTemplates } from "@/db/templates";
 import { visiblePages } from "@/db/visible-pages";
+import { projectOfPage } from "@/db/visible-projects";
 import type { ExportedData } from "@/lib/markdown/archive";
 
 /** Reads everything outside the trash that belongs to a user. */
 export async function getExportedData(
   userId: string,
 ): Promise<Omit<ExportedData, "timeZone">> {
-  const [userPages, userTasks, shown, lists, columns, templates, birthDate] =
-    await Promise.all([
-      getDb()
-        .select({
-          id: pages.id,
-          parentId: pages.parentId,
-          isFolder: pages.isFolder,
-          title: pages.title,
-          icon: pages.icon,
-          content: pages.content,
-          day: pages.day,
-        })
-        .from(pages)
-        .where(visiblePages(userId))
-        .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id)),
-      listAllTasks(userId),
-      selectShown(getDb(), userId, isNull(tasks.deletedAt)),
-      listLists(userId),
-      listColumns(userId),
-      listTemplates(userId),
-      getBirthDate(userId),
-    ]);
+  const [
+    userPages,
+    userTasks,
+    shown,
+    lists,
+    projects,
+    columns,
+    templates,
+    birthDate,
+  ] = await Promise.all([
+    getDb()
+      .select({
+        id: pages.id,
+        parentId: pages.parentId,
+        isFolder: pages.isFolder,
+        title: pages.title,
+        icon: pages.icon,
+        content: pages.content,
+        day: pages.day,
+        projectId: projectOfPage(sql`pages.id`),
+      })
+      .from(pages)
+      .where(visiblePages(userId))
+      .orderBy(asc(pages.position), asc(pages.createdAt), asc(pages.id)),
+    listAllTasks(userId),
+    selectShown(getDb(), userId, isNull(tasks.deletedAt)),
+    listLists(userId),
+    listProjects(userId),
+    listColumns(userId),
+    listTemplates(userId),
+    getBirthDate(userId),
+  ]);
   return {
     pages: userPages,
     tasks: userTasks,
     shownTasks: new Map(shown.map((task) => [task.blockId!, task])),
     lists,
+    projects,
     columns,
     templates,
     birthDate,

@@ -246,6 +246,13 @@
       "when": 1798208038603,
       "tag": "0034_add_task_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798208558883,
+      "tag": "0035_add_projects",
+      "breakpoints": true
     }
   ]
 }

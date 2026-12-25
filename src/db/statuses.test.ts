@@ -136,7 +136,7 @@ describe("own statuses", () => {
     expect(await listTitles(userId)).toEqual(["To do", "Kept", "Done"]);
     const board = await listBoardTasks(
       userId,
-      null,
+      {},
       "2026-12-18",
       "Europe/Zurich",
     );

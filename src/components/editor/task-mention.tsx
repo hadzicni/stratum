@@ -68,7 +68,7 @@ export function TaskMentionLink({
 }
 
 function LinkedTask({ task }: { task: ListedTask }) {
-  const { lists, columns, today } = useLinks();
+  const { lists, projects, columns, today } = useLinks();
   const titleId = useId();
   const root = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
@@ -138,6 +138,7 @@ function LinkedTask({ task }: { task: ListedTask }) {
         card={root}
         task={task}
         lists={lists}
+        projects={projects}
         columns={columns}
         today={today}
         onColumn={handleColumn}

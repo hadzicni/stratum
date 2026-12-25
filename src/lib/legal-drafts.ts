@@ -13,7 +13,7 @@ TODO: name, address and email of who runs this server.
 ## What is stored
 
 - **Your account:** your name, your email, your password in a form that cannot be read back, and, if you add them, your date of birth and a picture.
-- **What you write:** your pages, tasks, lists and settings.
+- **What you write:** your pages, tasks, lists, projects and settings.
 - **What you opened last:** so that you find it again on all of your devices.
 - **Your devices:** for each device you are signed in on, its IP address, its browser and when it was last used.
 

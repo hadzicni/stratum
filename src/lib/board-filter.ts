@@ -5,33 +5,46 @@ const DUE = ["today", "overdue"] as const;
 
 export type Due = (typeof DUE)[number];
 
-/** Stands for the tasks without a list. */
-export const NO_LIST = "none";
+/** Stands for the tasks without a list, or without a project. */
+export const NONE = "none";
 
 /** What the board shows. An empty part leaves nothing out. */
 export type BoardFilter = {
   due: Due[];
-  /** IDs of lists, or `NO_LIST`. */
+  /** IDs of lists, or `NONE`. */
   lists: string[];
+  /** IDs of projects, or `NONE`. */
+  projects: string[];
   priorities: Priority[];
 };
 
-export const NO_FILTER: BoardFilter = { due: [], lists: [], priorities: [] };
+export const NO_FILTER: BoardFilter = {
+  due: [],
+  lists: [],
+  projects: [],
+  priorities: [],
+};
 
-/** Reads the filter from the address, without lists that no longer exist. */
+type Item = { id: string };
+
+/** Reads the filter from the address, without what no longer exists. */
 export function parseFilter(
   params: Pick<URLSearchParams, "get">,
-  lists: { id: string }[],
+  { lists = [], projects = [] }: { lists?: Item[]; projects?: Item[] } = {},
 ): BoardFilter {
   const read = (name: string) => params.get(name)?.split(",") ?? [];
   const due = read("due");
-  const listIds = read("list");
+  const readIds = (name: string, items: Item[]) => {
+    const ids = read(name);
+    return [...items.map(({ id }) => id), NONE].filter((id) =>
+      ids.includes(id),
+    );
+  };
   const priorityIds = read("priority");
   return {
     due: DUE.filter((value) => due.includes(value)),
-    lists: [...lists.map(({ id }) => id), NO_LIST].filter((id) =>
-      listIds.includes(id),
-    ),
+    lists: readIds("list", lists),
+    projects: readIds("project", projects),
     priorities: PRIORITIES.filter(({ id }) => priorityIds.includes(id)).map(
       ({ priority }) => priority,
     ),
@@ -39,18 +52,24 @@ export function parseFilter(
 }
 
 /** The part of the address that holds a filter, or nothing without one. */
-export function toFilterQuery({ due, lists, priorities }: BoardFilter): string {
+export function toFilterQuery({
+  due,
+  lists,
+  projects,
+  priorities,
+}: BoardFilter): string {
   const parts = [
     due.length > 0 && `due=${due.join(",")}`,
     priorities.length > 0 &&
       `priority=${priorities.map(getPriorityId).join(",")}`,
     lists.length > 0 && `list=${lists.join(",")}`,
+    projects.length > 0 && `project=${projects.join(",")}`,
   ].filter(Boolean);
   return parts.length > 0 ? `?${parts.join("&")}` : "";
 }
 
-export const isFiltering = ({ due, lists, priorities }: BoardFilter) =>
-  due.length + lists.length + priorities.length > 0;
+export const isFiltering = (filter: BoardFilter) =>
+  Object.values(filter).some((values) => values.length > 0);
 
 /** Adds a value, or takes it out if it is there. */
 export const toggle = <T>(values: T[], value: T): T[] =>
@@ -63,13 +82,20 @@ export function matchesFilter(
   {
     dueDate,
     listId,
+    projectId,
     priority,
     completedAt,
-  }: Pick<Task, "dueDate" | "listId" | "priority" | "completedAt">,
-  { due, lists, priorities }: BoardFilter,
+  }: Pick<
+    Task,
+    "dueDate" | "listId" | "projectId" | "priority" | "completedAt"
+  >,
+  { due, lists, projects, priorities }: BoardFilter,
   today: string,
 ): boolean {
-  if (lists.length > 0 && !lists.includes(listId ?? NO_LIST)) {
+  if (lists.length > 0 && !lists.includes(listId ?? NONE)) {
+    return false;
+  }
+  if (projects.length > 0 && !projects.includes(projectId ?? NONE)) {
     return false;
   }
   if (priorities.length > 0 && !priorities.includes(priority)) {

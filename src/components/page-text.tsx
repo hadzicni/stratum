@@ -1,0 +1,64 @@
+import type { ComponentProps } from "react";
+
+import { LinksProvider } from "@/components/editor/links-context";
+import { PageContent } from "@/components/editor/page-content";
+import { PageEditor } from "@/components/editor/page-editor";
+import type { PageTasks } from "@/components/editor/page-tasks";
+import { listLinkedPages, type PageSummary } from "@/db/pages";
+import type { Page } from "@/db/schema";
+import { listTasks } from "@/db/tasks";
+import { getLinkedPageIds, getLinkedTaskIds } from "@/lib/editor/block-ids";
+
+/** The text of a page, to read and to write. In the trash, it can only be read. */
+export async function PageText({
+  page: { id, userId, content, revision, deletedAt },
+  pages,
+  ...taskProps
+}: Omit<PageTasks, "pageId"> & {
+  page: Page;
+  /** All pages of the user. */
+  pages: PageSummary[];
+}) {
+  const visibleIds = new Set(pages.map(({ id }) => id));
+  const [linkedTasks, trashed] = await Promise.all([
+    listTasks(userId, getLinkedTaskIds(content)),
+    listLinkedPages(
+      userId,
+      getLinkedPageIds(content).filter((id) => !visibleIds.has(id)),
+    ),
+  ]);
+  const links: Omit<ComponentProps<typeof LinksProvider>, "children"> = {
+    pages: [
+      ...pages.map(({ id, isFolder, title, icon }) => ({
+        id,
+        isFolder,
+        title,
+        icon,
+        trashed: false,
+      })),
+      ...trashed,
+    ],
+    linkedTasks,
+    lists: taskProps.lists,
+    projects: taskProps.projects,
+    columns: taskProps.columns,
+    today: taskProps.today,
+  };
+
+  return (
+    <LinksProvider {...links}>
+      {deletedAt ? (
+        <PageContent content={content} {...taskProps} />
+      ) : (
+        <PageEditor
+          id={id}
+          revision={revision}
+          content={content}
+          {...taskProps}
+        >
+          <PageContent content={content} {...taskProps} />
+        </PageEditor>
+      )}
+    </LinksProvider>
+  );
+}

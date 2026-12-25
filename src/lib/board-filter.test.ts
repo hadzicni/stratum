@@ -11,17 +11,20 @@ import type { Priority } from "./priority";
 
 const TODAY = "2026-12-24";
 const lists = [{ id: "home" }, { id: "work" }];
-const parse = (query: string) => parseFilter(new URLSearchParams(query), lists);
+const projects = [{ id: "move" }, { id: "trip" }];
+const parse = (query: string) =>
+  parseFilter(new URLSearchParams(query), { lists, projects });
 
 describe("parseFilter", () => {
   it("reads what is known", () => {
     expect(
       parse(
-        "due=overdue,today,later&list=none,work,gone&priority=low,high,top",
+        "due=overdue,today,later&list=none,work,gone&priority=low,high,top&project=gone,trip",
       ),
     ).toEqual({
       due: ["today", "overdue"],
       lists: ["work", "none"],
+      projects: ["trip"],
       priorities: [3, 1],
     });
     expect(isFiltering(parse("due=later&list=gone&priority=4"))).toBe(false);
@@ -29,9 +32,11 @@ describe("parseFilter", () => {
   });
 
   it("reads what toFilterQuery wrote", () => {
-    const filter = parse("due=today&list=home,none&priority=none,medium");
+    const filter = parse(
+      "due=today&list=home,none&priority=none,medium&project=move,none",
+    );
     expect(toFilterQuery(filter)).toBe(
-      "?due=today&priority=medium,none&list=home,none",
+      "?due=today&priority=medium,none&list=home,none&project=move,none",
     );
     expect(parse(toFilterQuery(filter))).toEqual(filter);
     expect(toFilterQuery(parse(""))).toBe("");
@@ -51,7 +56,8 @@ describe("matchesFilter", () => {
     listId: string | null = null,
     completedAt: Date | null = null,
     priority: Priority = 0,
-  ) => ({ dueDate, listId, completedAt, priority });
+    projectId: string | null = null,
+  ) => ({ dueDate, listId, projectId, completedAt, priority });
   const matches = (query: string, ...args: Parameters<typeof task>) =>
     matchesFilter(task(...args), parse(query), TODAY);
 
@@ -78,6 +84,15 @@ describe("matchesFilter", () => {
     expect(matches("list=none", null)).toBe(true);
     expect(matches("list=home,none", null, "home", new Date())).toBe(true);
     expect(matches("list=home&due=today", TODAY, "work")).toBe(false);
+  });
+
+  it("filters by project, whatever the list is", () => {
+    const inProject = [null, "home", null, 0, "move"] as const;
+    expect(matches("project=move", ...inProject)).toBe(true);
+    expect(matches("project=trip", ...inProject)).toBe(false);
+    expect(matches("project=move&list=work", ...inProject)).toBe(false);
+    expect(matches("project=none", ...inProject)).toBe(false);
+    expect(matches("project=none", null)).toBe(true);
   });
 
   it("filters by priority, also what is done", () => {

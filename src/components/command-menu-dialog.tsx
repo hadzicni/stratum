@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
@@ -24,6 +24,7 @@ import {
   SquareKanbanIcon,
   SunIcon,
   SunMoonIcon,
+  TargetIcon,
   ScrollTextIcon,
   Trash2Icon,
   UsersIcon,
@@ -49,8 +50,10 @@ import { HighlightedText } from "@/components/highlighted-text";
 import { ListIcon } from "@/components/list-icon";
 import { useCreatePage } from "@/components/new-page";
 import { useNewFolder } from "@/components/new-folder";
+import { useNewProject } from "@/components/new-project";
 import { useNewTask } from "@/components/new-task";
 import { PageIcon } from "@/components/page-icon";
+import { ProjectIcon } from "@/components/project-icon";
 import { useShortcuts } from "@/components/shortcuts";
 import { TaskIcon } from "@/components/task-icon";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -58,6 +61,7 @@ import { useOfferUndo } from "@/components/undo";
 import { VIEW_CHANGE } from "@/components/view-link";
 import { useWhatsNew } from "@/components/whats-new";
 import type { PageSummary } from "@/db/pages";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import { downloadEverything } from "@/lib/download";
 import type { Column } from "@/lib/board";
@@ -85,6 +89,7 @@ const VIEWS = [
   { href: "/month", name: "Month", icon: CalendarDaysIcon },
   { href: "/year", name: "Year", icon: CalendarIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
+  { href: "/projects", name: "Projects", icon: TargetIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
   { href: "/profile", name: "Profile", icon: CircleUserIcon },
   { href: "/settings", name: "Settings", icon: SettingsIcon },
@@ -101,6 +106,7 @@ type View = (typeof VIEWS)[number] | (typeof ADMIN_VIEWS)[number];
 type MenuProps = {
   pages: PageSummary[];
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
   isAdmin: boolean;
@@ -116,7 +122,9 @@ const getParent = (subject: Subject): Subject | undefined =>
 /** Finds pages and tasks and changes them, goes to views, and adds something new. */
 export function CommandMenu(props: MenuProps) {
   const { open, setOpen } = useCommandMenu();
-  const currentId = /^\/(?:pages|lists)\/([^/]+)/.exec(usePathname())?.[1];
+  const currentId = /^\/(?:pages|lists|projects)\/([^/]+)/.exec(
+    usePathname(),
+  )?.[1];
   const recentIds = useRecent(currentId).filter((id) => id !== currentId);
   const [text, setText] = useState("");
   const [subject, setSubject] = useState<Subject>();
@@ -163,8 +171,9 @@ export function CommandMenu(props: MenuProps) {
 }
 
 function Menu({
-  pages,
+  pages: allPages,
   lists,
+  projects,
   columns,
   today,
   isAdmin,
@@ -185,11 +194,17 @@ function Menu({
   /** Shows the same text again. */
   reopen: () => void;
 }) {
+  // The notes of a project are found with it.
+  const pages = useMemo(
+    () => allPages.filter(({ projectId }) => !projectId),
+    [allPages],
+  );
   const [, startAdd] = useServerChange();
   const router = useRouter();
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
   const newFolder = useNewFolder();
+  const newProject = useNewProject();
   const newTask = useNewTask();
   const shortcuts = useShortcuts();
   const whatsNew = useWhatsNew();
@@ -217,15 +232,18 @@ function Menu({
     id: `${prefix}-${page.id}`,
     icon: <PageIcon icon={page.icon} isFolder={page.isFolder} />,
     label: <HighlightedText text={getPageTitle(page)} words={words} />,
-    detail: getAncestors(pages, page.id).map(getPageTitle).join(" / "),
+    detail: getAncestors(allPages, page.id).map(getPageTitle).join(" / "),
     excerpt: excerpt && <HighlightedText text={excerpt} words={words} />,
     run: () => goTo(`/pages/${page.id}`),
-    more: () => {
-      const subject = pages.find(({ id }) => id === page.id);
-      if (subject) {
-        showActions({ page: subject }, `${prefix}-${page.id}`);
-      }
-    },
+    // What can be done with a project is in its view.
+    more: page.projectId
+      ? undefined
+      : () => {
+          const subject = pages.find(({ id }) => id === page.id);
+          if (subject) {
+            showActions({ page: subject }, `${prefix}-${page.id}`);
+          }
+        },
   });
 
   const toListOption = ({ id, name, icon }: List): Option => ({
@@ -234,6 +252,19 @@ function Menu({
     label: <HighlightedText text={name} words={words} />,
     detail: "List",
     run: () => goTo(`/lists/${id}`),
+  });
+
+  const toProjectOption = ({
+    id,
+    name,
+    icon,
+    completedAt,
+  }: ProjectSummary): Option => ({
+    id: `project-${id}`,
+    icon: <ProjectIcon icon={icon} />,
+    label: <HighlightedText text={name} words={words} />,
+    detail: completedAt ? "Completed project" : "Project",
+    run: () => goTo(`/projects/${id}`),
   });
 
   function showActions(subject: Subject, optionId: string) {
@@ -293,11 +324,14 @@ function Menu({
         .flatMap((id): Option[] => {
           const page = pages.find((page) => page.id === id);
           const list = lists.find((list) => list.id === id);
+          const project = projects.find((project) => project.id === id);
           return page
             ? [toPageOption(page, { prefix: "page" })]
             : list
               ? [toListOption(list)]
-              : [];
+              : project
+                ? [toProjectOption(project)]
+                : [];
         })
         .slice(0, MAX_RECENT);
       return [
@@ -345,6 +379,11 @@ function Menu({
             words,
             ({ name }) => name,
           ).map(toListOption),
+          ...findByName(
+            byRecent(projects, ({ id }) => id),
+            words,
+            ({ name }) => name,
+          ).map(toProjectOption),
         ],
       },
       {
@@ -437,6 +476,14 @@ function Menu({
       run() {
         close();
         newFolder(null);
+      },
+    },
+    {
+      name: "New project",
+      icon: TargetIcon,
+      run() {
+        close();
+        newProject.setOpen(true);
       },
     },
     {
@@ -544,6 +591,7 @@ function Menu({
         <TaskActions
           task={subject.task}
           lists={lists}
+          projects={projects}
           columns={columns}
           today={today}
           open={() => showTask(subject.task)}

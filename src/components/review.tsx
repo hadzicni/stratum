@@ -20,6 +20,7 @@ import { DayGroup } from "@/components/task-group";
 import { TaskList } from "@/components/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
+import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
 import type { Column } from "@/lib/board";
@@ -52,6 +53,7 @@ export function Review({
   done,
   open: savedOpen,
   lists,
+  projects,
   columns,
   today,
 }: {
@@ -60,6 +62,7 @@ export function Review({
   /** All open tasks until the end of the week after. */
   open: ListedTask[];
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
 }) {
@@ -82,6 +85,7 @@ export function Review({
 
   const listProps = {
     lists,
+    projects,
     columns,
     today,
     onMove: (task: Task, date: string | null) => handleMove([task], date),
@@ -145,6 +149,7 @@ export function Review({
               <TaskList
                 tasks={tasks}
                 lists={lists}
+                projects={projects}
                 columns={columns}
                 today={today}
                 hideDueDate

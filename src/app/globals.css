@@ -19,6 +19,11 @@
  * Everything is neutral except the days: each weekday has its own color. Rust is
  * reserved for overdue tasks.
  */
+@theme {
+  /* Where the notes of a project fit next to its board. */
+  --breakpoint-beside: 90rem;
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-title: var(--font-title);

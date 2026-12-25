@@ -1,9 +1,19 @@
-import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  lt,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { selectShown } from "@/db/page-tasks";
 import { pages, tasks, templates } from "@/db/schema";
 import { visiblePage } from "@/db/visible-pages";
+import { projectOfPage } from "@/db/visible-projects";
 import { getLinkedPageIds, getTaskIds } from "@/lib/editor/block-ids";
 import { parsePageContent } from "@/lib/editor/content";
 import {
@@ -127,7 +137,10 @@ export async function applyTemplate(
 ): Promise<boolean> {
   return getDb().transaction(async (tx) => {
     const [page] = await tx
-      .select()
+      .select({
+        ...getTableColumns(pages),
+        projectId: projectOfPage(sql`pages.id`),
+      })
       .from(pages)
       .where(and(visiblePage(userId, pageId), eq(pages.isFolder, false)))
       .for("update");
@@ -143,7 +156,8 @@ export async function applyTemplate(
       .update(pages)
       .set({
         title: page.title || template.title,
-        icon: page.icon ?? template.icon,
+        // The icon of a project is its own.
+        icon: page.icon ?? (page.projectId ? null : template.icon),
         content: parsed.content,
         contentText: parsed.text,
         linkedPageIds: getLinkedPageIds(parsed.content),
@@ -152,9 +166,14 @@ export async function applyTemplate(
       })
       .where(eq(pages.id, pageId));
     if (filled.tasks.length > 0) {
-      await tx
-        .insert(tasks)
-        .values(filled.tasks.map((task) => ({ userId, pageId, ...task })));
+      await tx.insert(tasks).values(
+        filled.tasks.map((task) => ({
+          userId,
+          pageId,
+          projectId: page.projectId,
+          ...task,
+        })),
+      );
     }
     return true;
   });

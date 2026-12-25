@@ -26,6 +26,7 @@ import { PriorityMark } from "@/components/priority-mark";
 import { TaskIcon } from "@/components/task-icon";
 import { useOfferUndo } from "@/components/undo";
 import type { PageSummary } from "@/db/pages";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import { getColumn, type Column } from "@/lib/board";
 import { formatDueDate } from "@/lib/due-date";
@@ -72,6 +73,7 @@ function findActions(actions: Action[], text: string): Option[] {
 export function TaskActions({
   task,
   lists,
+  projects,
   columns,
   today,
   open,
@@ -80,11 +82,12 @@ export function TaskActions({
 }: ActionsProps & {
   task: FoundTask;
   lists: List[];
+  projects: ProjectSummary[];
   columns: Column[];
   today: string;
 }) {
   const [text, setText] = useState("");
-  const changeTasks = useChangeTasks({ today, lists, columns });
+  const changeTasks = useChangeTasks({ today, lists, projects, columns });
   const [, startChange] = useServerChange();
   const column = getColumn(task);
 

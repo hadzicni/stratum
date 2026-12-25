@@ -19,6 +19,7 @@ import {
   isCasualClose,
 } from "@/components/ui/dialog";
 import { useOfferUndo } from "@/components/undo";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import { parseFilter } from "@/lib/board-filter";
 import { getAddedMessage, parseDueDate } from "@/lib/due-date";
@@ -30,7 +31,11 @@ import { parseTaskTags, suggestTags } from "@/lib/task-tags";
 
 const MAX_SUGGESTIONS = 4;
 
-type NewTaskProps = { today: string; lists: List[] };
+type NewTaskProps = {
+  today: string;
+  lists: List[];
+  projects: ProjectSummary[];
+};
 
 /** No date, unless the view would not show the new task then. */
 function getDefaultDate(
@@ -43,15 +48,16 @@ function getDefaultDate(
     const openDay = parseDueDate(params.get("day"));
     return openDay && openDay > today ? openDay : today;
   }
-  return parseFilter(params, []).due.includes("today") ? today : null;
+  return parseFilter(params).due.includes("today") ? today : null;
 }
 
 export function NewTaskDialog(props: NewTaskProps) {
   const { open, date, setOpen } = useNewTask();
   const titleRef = useRef<HTMLTextAreaElement>(null);
-  // A task added from the page of a list belongs to it.
+  // A task added from the view of a list or project belongs to it.
   const pathname = usePathname();
   const currentListId = /^\/lists\/([^/]+)/.exec(pathname)?.[1];
+  const currentProjectId = /^\/projects\/([^/]+)/.exec(pathname)?.[1];
   const params = useSearchParams();
   const defaultDate = date ?? getDefaultDate(pathname, params, props.today);
 
@@ -76,6 +82,7 @@ export function NewTaskDialog(props: NewTaskProps) {
         <NewTaskForm
           {...props}
           currentListId={currentListId}
+          currentProjectId={currentProjectId}
           defaultDate={defaultDate}
           titleRef={titleRef}
           onClose={() => setOpen(false)}
@@ -88,12 +95,15 @@ export function NewTaskDialog(props: NewTaskProps) {
 function NewTaskForm({
   today,
   lists,
+  projects,
   currentListId,
+  currentProjectId,
   defaultDate,
   titleRef,
   onClose,
 }: NewTaskProps & {
   currentListId?: string;
+  currentProjectId?: string;
   defaultDate: string | null;
   titleRef: Ref<HTMLTextAreaElement>;
   onClose: () => void;
@@ -107,6 +117,7 @@ function NewTaskForm({
   // choice too: the user picked "No date".
   const [pickedDate, setPickedDate] = useState<string | null>();
   const [pickedListId, setPickedListId] = useState<string | null>();
+  const [pickedProjectId, setPickedProjectId] = useState<string | null>();
   const [dueTime, setDueTime] = useState<string | null>(null);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
   const [pickedPriority, setPickedPriority] = useState<Priority>();
@@ -123,6 +134,10 @@ function NewTaskForm({
   // It may have been deleted in the meantime.
   const list = lists.find(({ id }) => id === wantedListId);
   const listId = list?.id ?? null;
+  const wantedProjectId =
+    pickedProjectId !== undefined ? pickedProjectId : currentProjectId;
+  const projectId =
+    projects.find(({ id }) => id === wantedProjectId)?.id ?? null;
   const suggestions = suggestTags(title, tagOptions).slice(0, MAX_SUGGESTIONS);
   const hint = tag
     ? `Adds "${tag.title}"${list ? ` to ${list.name}` : ""}${
@@ -141,6 +156,7 @@ function NewTaskForm({
         dueTime,
         repeat,
         listId,
+        projectId,
         priority,
         steps,
       }).catch((error) => ({ id: undefined, error: describeFailure(error) }));
@@ -176,6 +192,7 @@ function NewTaskForm({
     >
       <TaskFields
         lists={lists}
+        projects={projects}
         today={today}
         values={{
           title,
@@ -184,6 +201,7 @@ function NewTaskForm({
           dueTime,
           repeat,
           listId,
+          projectId,
           priority,
           steps,
         }}
@@ -193,6 +211,9 @@ function NewTaskForm({
           setSteps(values.steps ?? []);
           if (values.listId !== listId) {
             setPickedListId(values.listId);
+          }
+          if (values.projectId !== projectId) {
+            setPickedProjectId(values.projectId);
           }
           if (values.priority !== priority) {
             setPickedPriority(values.priority);

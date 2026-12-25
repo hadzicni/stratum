@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ListFilterIcon, XIcon } from "lucide-react";
+import { ListFilterIcon, TargetIcon, XIcon } from "lucide-react";
 
 import { Count } from "@/components/count";
 import { Button } from "@/components/ui/button";
@@ -14,11 +14,12 @@ import {
   MenuTrigger,
 } from "@/components/ui/menu";
 import { PriorityMark } from "@/components/priority-mark";
+import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
 import {
   isFiltering,
   NO_FILTER,
-  NO_LIST,
+  NONE,
   toggle,
   type BoardFilter,
   type Due,
@@ -33,27 +34,37 @@ const DUE_LABELS: Record<Due, string> = {
 };
 const DUES: Due[] = ["today", "overdue"];
 
+const withNone = (items: { id: string; name: string }[], none: string) =>
+  items.length > 0 ? [...items, { id: NONE, name: none }] : [];
+
 /** Chooses what the board shows, and says so while something is left out. */
 export function FilterButton({
   filter,
   onChange,
   lists,
+  projects = [],
   onlyLists = false,
 }: {
   filter: BoardFilter;
   onChange: (filter: BoardFilter) => void;
   /** Empty on the board of a list. */
   lists: List[];
+  /** The same for a project. */
+  projects?: ProjectSummary[];
   /** Where neither the date nor the priority matters. */
   onlyLists?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   useShortcut("f", () => setOpen(true));
 
-  const listItems = [
-    ...lists.map(({ id, name }) => ({ id, name })),
-    ...(lists.length > 0 ? [{ id: NO_LIST, name: "No list" }] : []),
-  ];
+  const listItems = withNone(lists, "No list");
+  const projectItems = withNone(
+    // What is completed is only there while it is chosen.
+    projects.filter(
+      ({ id, completedAt }) => !completedAt || filter.projects.includes(id),
+    ),
+    "No project",
+  );
   const active = isFiltering(filter);
   const clear = () => onChange(NO_FILTER);
   const names = [
@@ -61,6 +72,9 @@ export function FilterButton({
     ...filter.priorities.map(getPriorityLabel),
     ...listItems
       .filter(({ id }) => filter.lists.includes(id))
+      .map(({ name }) => name),
+    ...projectItems
+      .filter(({ id }) => filter.projects.includes(id))
       .map(({ name }) => name),
   ];
 
@@ -142,6 +156,19 @@ export function FilterButton({
               }
             >
               <span className="max-w-56 truncate">{name}</span>
+            </MenuCheckboxItem>
+          ))}
+          {projectItems.length > 0 && <MenuSeparator />}
+          {projectItems.map(({ id, name }) => (
+            <MenuCheckboxItem
+              key={id}
+              checked={filter.projects.includes(id)}
+              onCheckedChange={() =>
+                onChange({ ...filter, projects: toggle(filter.projects, id) })
+              }
+            >
+              <span className="max-w-56 truncate">{name}</span>
+              <TargetIcon className="ml-auto" />
             </MenuCheckboxItem>
           ))}
           {active && (

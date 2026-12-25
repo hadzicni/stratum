@@ -16,20 +16,23 @@ import {
   ne,
   or,
   sql,
+  type SQLWrapper,
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import {
   lists,
   pages,
+  projects,
   statuses,
   tasks,
   type Page,
   type Task,
 } from "@/db/schema";
 import { findStatusId, lockOrder } from "@/db/statuses";
+import { projectOfPage, visibleProject } from "@/db/visible-projects";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/board";
-import { NO_LIST } from "@/lib/board-filter";
+import { NONE } from "@/lib/board-filter";
 import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
 import type { TasksChange, TaskState } from "@/lib/task-changes";
@@ -71,6 +74,7 @@ const taskState = {
   dueTime: tasks.dueTime,
   repeatStart: tasks.repeatStart,
   listId: tasks.listId,
+  projectId: tasks.projectId,
   priority: tasks.priority,
 };
 
@@ -82,15 +86,40 @@ const toOwnList = (userId: string, listId: string | null) =>
   listId &&
   sql<string>`(select ${lists.id} from ${lists} where ${lists.id} = ${listId} and ${lists.userId} = ${userId})`;
 
+/**
+ * The project of a task: the one whose notes it is written in, or the chosen one. That of
+ * another user is ignored.
+ */
+const toOwnProject = (
+  userId: string,
+  projectId: string | null,
+  pageId: SQLWrapper | string | null = tasks.pageId,
+) => sql<string | null>`coalesce(
+  ${pageId && projectOfPage(pageId)},
+  ${
+    projectId &&
+    getDb()
+      .select({ id: projects.id })
+      .from(projects)
+      .where(visibleProject(userId, projectId))
+  }
+)::uuid`;
+
 /** For what changes a task, but not for its place or for the trash. */
 const edited = { editedAt: sql`now()` };
 
 const inStatus = (statusId: string | null) =>
   statusId ? eq(tasks.statusId, statusId) : isNull(tasks.statusId);
 
-const toColumns = (userId: string, { listId, ...input }: TaskInput) => ({
+const toColumns = (
+  userId: string,
+  { listId, projectId, ...input }: TaskInput,
+) => ({
   ...input,
   listId: toOwnList(userId, listId),
+  ...(projectId !== undefined && {
+    projectId: toOwnProject(userId, projectId),
+  }),
 });
 
 type Transactions = Pick<ReturnType<typeof getDb>, "transaction">;
@@ -292,16 +321,16 @@ export async function listCompletedTasksOfDays(
     .orderBy(asc(tasks.completedAt), asc(tasks.id));
 }
 
-/** Whether a task is in one of some lists, or in none for `NO_LIST`. */
+/** Whether a task is in one of some lists, or in none for `NONE`. */
 const inLists = (listIds: string[]) =>
   listIds.length === 0
     ? undefined
     : or(
         inArray(
           tasks.listId,
-          listIds.filter((id) => id !== NO_LIST),
+          listIds.filter((id) => id !== NONE),
         ),
-        listIds.includes(NO_LIST) ? isNull(tasks.listId) : undefined,
+        listIds.includes(NONE) ? isNull(tasks.listId) : undefined,
       );
 
 /**
@@ -391,13 +420,29 @@ export async function searchTasks(
     .limit(limit);
 }
 
+/** Counts the tasks of each project, without those that have none. */
+export async function countTasksByProject(
+  userId: string,
+): Promise<Map<string, DayCounts>> {
+  const rows = await getDb()
+    .select({
+      id: sql<string>`${tasks.projectId}`,
+      open: sql<number>`count(*) filter (where ${tasks.completedAt} is null)::int`,
+      done: count(tasks.completedAt),
+    })
+    .from(tasks)
+    .where(and(visibleTo(userId), isNotNull(tasks.projectId)))
+    .groupBy(tasks.projectId);
+  return new Map(rows.map(({ id, open, done }) => [id, { open, done }]));
+}
+
 /**
- * Lists the tasks on the board, of one list or of all: those completed since
- * `doneSince`, latest first, then the open ones in their order.
+ * Lists the tasks on the board, of one list, of one project or of all: those completed
+ * since `doneSince`, latest first, then the open ones in their order.
  */
 export async function listBoardTasks(
   userId: string,
-  listId: string | null,
+  { listId, projectId }: { listId?: string; projectId?: string },
   doneSince: string,
   timeZone: string,
 ): Promise<(ListedTask & { completedOn: string | null })[]> {
@@ -409,6 +454,7 @@ export async function listBoardTasks(
       and(
         visibleTo(userId),
         listId ? eq(tasks.listId, listId) : undefined,
+        projectId ? eq(tasks.projectId, projectId) : undefined,
         or(isNull(tasks.completedAt), completedFrom(doneSince, timeZone)),
       ),
     )
@@ -426,6 +472,11 @@ export async function createTask(
     .values({
       userId,
       ...toColumns(userId, input),
+      projectId: toOwnProject(
+        userId,
+        input.projectId ?? null,
+        block?.pageId ?? null,
+      ),
       ...block,
       repeatStart: input.repeat && input.dueDate,
     })
@@ -542,7 +593,7 @@ export async function completeTask(
       return;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
-    const { dueTime, priority, statusId, position, steps } = task;
+    const { projectId, dueTime, priority, statusId, position, steps } = task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -552,6 +603,7 @@ export async function completeTask(
         notes,
         steps: steps.map((step) => ({ ...step, done: false })),
         listId,
+        projectId,
         pageId,
         blockId,
         repeat,
@@ -670,7 +722,8 @@ export async function duplicateTask(
     if (!task) {
       return undefined;
     }
-    const { title, notes, listId, dueDate, dueTime, priority, steps } = task;
+    const { title, notes, listId, projectId, steps } = task;
+    const { dueDate, dueTime, priority } = task;
     const [copy] = await tx
       .insert(tasks)
       .values({
@@ -678,6 +731,7 @@ export async function duplicateTask(
         title,
         notes,
         listId,
+        projectId,
         steps: steps.map((step) => ({ ...step, done: false })),
         // It would be overdue from the start.
         dueDate: dueDate && dueDate < today ? today : dueDate,
@@ -784,7 +838,11 @@ export async function changeTasks(
         ? await findStatusId(tx, userId, change.column)
         : null;
     const found = await tx
-      .select({ ...taskState, repeat: tasks.repeat })
+      .select({
+        ...taskState,
+        repeat: tasks.repeat,
+        pageProjectId: projectOfPage(sql`tasks.page_id`),
+      })
       .from(tasks)
       .where(and(inArray(tasks.id, ids), visibleTo(userId)))
       .orderBy(asc(tasks.id))
@@ -807,6 +865,10 @@ export async function changeTasks(
       if ("priority" in change) {
         return task.priority !== change.priority;
       }
+      if ("projectId" in change) {
+        // One in the notes of a project belongs to that.
+        return !task.pageProjectId && task.projectId !== change.projectId;
+      }
       return !("listId" in change) || task.listId !== change.listId;
     });
     const changedIds = changed.map(({ id }) => id);
@@ -824,6 +886,11 @@ export async function changeTasks(
       await tx
         .update(tasks)
         .set({ ...edited, listId: toOwnList(userId, change.listId) })
+        .where(inArray(tasks.id, changedIds));
+    } else if ("projectId" in change) {
+      await tx
+        .update(tasks)
+        .set({ ...edited, projectId: toOwnProject(userId, change.projectId) })
         .where(inArray(tasks.id, changedIds));
     } else if ("priority" in change) {
       await tx
@@ -871,6 +938,7 @@ export async function changeTasks(
         dueTime: task.dueTime,
         repeatStart: task.repeatStart,
         listId: task.listId,
+        projectId: task.projectId,
         priority: task.priority,
       }));
   });
@@ -884,8 +952,8 @@ export async function restoreTasks(
 ): Promise<void> {
   await getDb().transaction(async (tx) => {
     await lockOrder(tx, userId);
-    for (const { id, listId, dueDate, dueTime, statusId, ...state } of states) {
-      const { position } = state;
+    for (const { id, dueDate, dueTime, statusId, ...state } of states) {
+      const { listId, projectId, position } = state;
       const ownStatusId = await findStatusId(tx, userId, statusId ?? "todo");
       const own = and(eq(tasks.id, id), eq(tasks.userId, userId));
       const [task] = await tx
@@ -906,6 +974,7 @@ export async function restoreTasks(
           // It may repeat by now, which needs a date.
           ...(dueDate || !task?.repeat ? { dueDate, dueTime } : {}),
           listId: toOwnList(userId, listId),
+          projectId: toOwnProject(userId, projectId),
         })
         .where(own);
     }

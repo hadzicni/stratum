@@ -49,7 +49,8 @@ function AddedTask({
   deleteNode,
 }: ReactNodeViewProps & { id: string }) {
   const offerUndo = useOfferUndo();
-  const { tasks, lists, columns, today, unsaved } = usePageTasks();
+  const { pageId, tasks, lists, projects, columns, today, unsaved } =
+    usePageTasks();
   const [restoring, startRestore] = useServerChange();
   const loaded = tasks.find(({ blockId }) => blockId === id);
   const task =
@@ -97,8 +98,10 @@ function AddedTask({
         as="div"
         task={task}
         lists={lists}
+        projects={projects}
         columns={columns}
         today={today}
+        hideProject={projects.some((project) => project.pageId === pageId)}
         onDelete={() => handleDelete(task)}
       />
     );

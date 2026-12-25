@@ -38,7 +38,7 @@ export function PageHeader({
   today,
   readOnly,
 }: {
-  page: Page;
+  page: Page & Pick<PageSummary, "projectId">;
   pages: PageSummary[];
   today: string;
   readOnly: boolean;
