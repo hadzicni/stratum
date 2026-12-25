@@ -185,7 +185,8 @@ board shows one column at a time.
 
 A project is for what takes more than one day, such as moving house. "Projects" in the sidebar lists
 all of them, with how many of their tasks are done and until when they last, and those that are not
-completed are right below it. "New project" there or in `Cmd K` asks for a name and, if you like,
+completed are right below it. A click on "Completed" folds those that are, which stays that way on
+this device. "New project" there or in `Cmd K` asks for a name and, if you like,
 for an icon, a start and an end.
 
 The view of a project has everything about it in one place:

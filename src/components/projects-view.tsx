@@ -1,3 +1,4 @@
+import { CompletedProjects } from "@/components/completed-projects";
 import { DateSync } from "@/components/date-sync";
 import { EmptyState } from "@/components/empty-state";
 import { ProjectIcon } from "@/components/project-icon";
@@ -64,12 +65,9 @@ export async function ProjectsView() {
         <ul className={listClass}>{open.map(renderProject)}</ul>
       )}
       {completed.length > 0 && (
-        <section>
-          <h2 className="mb-2.5 text-lg font-semibold tracking-tight">
-            Completed
-          </h2>
+        <CompletedProjects count={completed.length}>
           <ul className={listClass}>{completed.map(renderProject)}</ul>
-        </section>
+        </CompletedProjects>
       )}
     </div>
   );
