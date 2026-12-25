@@ -5,6 +5,14 @@
 @custom-variant dark (&:is(.dark *));
 /* The user wants more tasks on the screen. */
 @custom-variant compact (&:is([data-density="compact"] *));
+/* The sidebar only has its icons. On a phone, it is a sheet with everything. */
+@custom-variant collapsed {
+  @media (width >= 48rem) {
+    &:is([data-sidebar="collapsed"] *) {
+      @slot;
+    }
+  }
+}
 /*
  * Around a view with `data-wide`. Next.js keeps the views before it in the page,
  * hidden, and those do not count.
@@ -692,6 +700,20 @@
     }
   }
 
+  /* The sidebar of a phone, which lies on the left edge. */
+  .sheet {
+    transform: translateX(var(--drawer-swipe-movement-x, 0px));
+    transition: transform var(--transition-duration-calm) var(--ease-settle);
+    &[data-swiping] {
+      transition: none;
+      user-select: none;
+    }
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: translateX(-100%);
+    }
+  }
+
   /* The keyboard of a phone needs the room, and so does the text. The actions for
      selected tasks take the place of the bar. */
   :root:has([data-selection]:not([style*="display: none"] *)) .phone-bar,
@@ -719,6 +741,16 @@
     [data-unfolds] & {
       transition: var(--transition-duration-calm) var(--ease-settle);
       transition-property: height, opacity;
+    }
+    /* What is in it may leave it, once it has all of its height. */
+    &.overflows[data-open]:not([data-starting-style]) {
+      overflow: visible;
+      [data-unfolds] & {
+        transition:
+          height var(--transition-duration-calm) var(--ease-settle),
+          opacity var(--transition-duration-calm) var(--ease-settle),
+          overflow var(--transition-duration-calm) step-end allow-discrete;
+      }
     }
   }
 

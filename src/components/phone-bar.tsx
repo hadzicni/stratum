@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode, type Ref } from "react";
+import { useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   CalendarRangeIcon,
@@ -13,32 +13,23 @@ import {
 import { useOpenOnClick } from "@/components/command-menu";
 import { Glide } from "@/components/glide";
 import { useNewTask } from "@/components/new-task";
+import { useSidebar } from "@/components/ui/sidebar";
 import { ViewLink } from "@/components/view-link";
 
 const itemClass =
   "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs text-muted-foreground transition-[color,scale] active:scale-94 aria-[current=page]:font-medium aria-[current=page]:text-foreground [&_svg]:size-5";
 
-type PhoneBarProps = {
-  menuOpen: boolean;
-  onMenu: () => void;
-  menuRef: Ref<HTMLButtonElement>;
-};
-
 /** What a phone needs within reach of the thumb. It leaves while the user types. */
-export function PhoneBar(props: PhoneBarProps) {
-  return <PhoneBarLinks {...props} pathname={usePathname()} />;
+export function PhoneBar() {
+  return <PhoneBarLinks pathname={usePathname()} />;
 }
 
 /** The bar without a current view, for while the path is not known yet. */
-export function PhoneBarLinks({
-  pathname,
-  menuOpen,
-  onMenu,
-  menuRef,
-}: PhoneBarProps & { pathname?: string }) {
+export function PhoneBarLinks({ pathname }: { pathname?: string }) {
   const bar = useRef<HTMLElement>(null);
   const newTask = useNewTask();
   const openSearch = useOpenOnClick();
+  const { openMobile, setOpenMobile } = useSidebar();
 
   const mark = (current: boolean): ReactNode =>
     current && (
@@ -95,11 +86,11 @@ export function PhoneBarLinks({
         Search
       </ViewLink>
       <button
-        ref={menuRef}
         type="button"
-        aria-expanded={menuOpen}
+        aria-haspopup="dialog"
+        aria-expanded={openMobile}
         className={itemClass}
-        onClick={onMenu}
+        onClick={() => setOpenMobile(true)}
       >
         <MenuIcon aria-hidden="true" />
         Menu

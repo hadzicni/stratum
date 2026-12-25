@@ -5,6 +5,7 @@
  */
 export const DENSITY_COOKIE = "density";
 export const START_COOKIE = "start";
+export const SIDEBAR_COOKIE = "sidebar";
 
 /** The longest time browsers keep a cookie. */
 export const SETTINGS_MAX_AGE = 60 * 60 * 24 * 400;
@@ -14,6 +15,10 @@ export type Density = (typeof DENSITIES)[number];
 
 export const START_VIEWS = ["board", "week", "month"] as const;
 export type StartView = (typeof START_VIEWS)[number];
+
+/** Changed with a button in the sidebar, not in the settings. */
+export const SIDEBARS = ["open", "collapsed"] as const;
+export type SidebarWidth = (typeof SIDEBARS)[number];
 
 export type Settings = { density: Density; start: StartView };
 
@@ -32,10 +37,19 @@ export function parseSettings(input: {
   };
 }
 
+export const parseSidebar = (value: unknown): SidebarWidth =>
+  oneOf(SIDEBARS, value);
+
 /** The view that "/" leads to. */
 export function getStartHref(start: unknown): `/${StartView}` {
   return `/${oneOf(START_VIEWS, start)}`;
 }
 
-/** Runs before the first paint, so that no card changes its size after it. */
-export const DENSITY_SCRIPT = `if(/(^|; )${DENSITY_COOKIE}=compact(;|$)/.test(document.cookie))document.documentElement.dataset.density="compact"`;
+const setBeforePaint = (name: string, value: string) =>
+  `if(/(^|; )${name}=${value}(;|$)/.test(document.cookie))document.documentElement.dataset.${name}="${value}"`;
+
+/** Runs before the first paint, so that nothing changes its size after it. */
+export const SETTINGS_SCRIPT = [
+  setBeforePaint(DENSITY_COOKIE, "compact"),
+  setBeforePaint(SIDEBAR_COOKIE, "collapsed"),
+].join(";");

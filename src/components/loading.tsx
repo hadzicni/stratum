@@ -262,7 +262,7 @@ export function LoadingSettings() {
 /** The outline of a section in the sidebar. */
 export function LoadingNav({ title }: { title: string }) {
   return (
-    <div role="status">
+    <div role="status" className="collapsed:hidden">
       <span className="sr-only">Loading {title.toLowerCase()}…</span>
       <div aria-hidden="true">
         <p className="flex h-7 items-center px-2 text-sm font-medium text-muted-foreground">

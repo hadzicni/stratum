@@ -12,13 +12,14 @@ import {
   TargetIcon,
 } from "lucide-react";
 
-import {
-  CommandMenuHint,
-  useCommandMenu,
-  useOpenOnClick,
-} from "@/components/command-menu";
+import { CommandMenuHint, useOpenOnClick } from "@/components/command-menu";
 import { SidebarLink } from "@/components/sidebar-link";
-import { useShortcut } from "@/lib/use-shortcut";
+import {
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
 
 const views = [
   { href: "/search", label: "Search", icon: SearchIcon },
@@ -31,17 +32,7 @@ const views = [
 ] as const;
 
 export function ViewNav({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const { setOpen } = useCommandMenu();
-
-  useShortcut("/", () => {
-    // These move the focus to their own field instead.
-    if (pathname !== "/search" && pathname !== "/admin/accounts") {
-      setOpen(true);
-    }
-  });
-
-  return <ViewLinks pathname={pathname}>{children}</ViewLinks>;
+  return <ViewLinks pathname={usePathname()}>{children}</ViewLinks>;
 }
 
 /** The links without a current page, for while the path is not known yet. */
@@ -54,6 +45,7 @@ export function ViewLinks({
   children?: ReactNode;
 }) {
   const openMenu = useOpenOnClick();
+  const { open, isMobile } = useSidebar();
   const searchProps = {
     className:
       "mb-3 border border-sidebar-border bg-card/60 text-muted-foreground hover:bg-card",
@@ -61,24 +53,29 @@ export function ViewLinks({
     ...openMenu,
   };
   return (
-    <nav aria-label="Views" className="space-y-px">
-      {views.map(({ href, label, icon: Icon }) => (
-        <SidebarLink
-          key={href}
-          href={href}
-          // The review belongs to the week. A project has its own link.
-          current={
-            href === "/projects"
-              ? pathname === href
-              : `${pathname}/`.startsWith(`${href}/`)
-          }
-          icon={<Icon />}
-          {...(href === "/search" && searchProps)}
-        >
-          {label}
-        </SidebarLink>
-      ))}
+    <SidebarGroup aria-label="Views">
+      <SidebarMenu>
+        {views.map(({ href, label, icon: Icon }) => (
+          <SidebarMenuItem key={href}>
+            <SidebarLink
+              href={href}
+              // The review belongs to the week. A project has its own link, unless
+              // only the icons are there.
+              current={
+                href === "/projects" && (open || isMobile)
+                  ? pathname === href
+                  : `${pathname}/`.startsWith(`${href}/`)
+              }
+              icon={<Icon />}
+              tooltip={label}
+              {...(href === "/search" && searchProps)}
+            >
+              {label}
+            </SidebarLink>
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
       {children}
-    </nav>
+    </SidebarGroup>
   );
 }
