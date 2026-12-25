@@ -9,6 +9,9 @@ import { getUserProjects } from "@/lib/projects";
 import { getToday } from "@/lib/request-date";
 import { requireUser } from "@/lib/session";
 
+const listClass =
+  "space-y-0.5 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]";
+
 /** All projects, with how far they are. */
 export async function ProjectsView() {
   const user = await requireUser();
@@ -19,19 +22,27 @@ export async function ProjectsView() {
   ]);
 
   const renderProject = (project: ProjectSummary) => (
-    <li key={project.id} className="group/project">
+    <li
+      key={project.id}
+      className="group/project sm:col-span-full sm:grid sm:grid-cols-subgrid"
+    >
       <ViewLink
         href={`/projects/${project.id}`}
-        className="flex items-start gap-3.5 rounded-[0.25rem] bg-layer px-4 py-3.5 transition-colors group-first/project:rounded-t-xl group-last/project:rounded-b-xl hover:bg-accent [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+        className="flex items-start gap-x-3.5 rounded-[0.25rem] bg-layer px-4 py-3.5 transition-colors group-first/project:rounded-t-xl group-last/project:rounded-b-xl hover:bg-accent sm:col-span-full sm:grid sm:grid-cols-subgrid [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
       >
         <ProjectIcon icon={project.icon} />
-        <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        {/* What is below each other in the list is in a column of its own. */}
+        <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1 sm:col-span-3 sm:grid sm:grid-cols-subgrid sm:gap-x-0">
           <span className="min-w-0 wrap-anywhere">{project.name}</span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            <ProjectProgress
-              {...(counts.get(project.id) ?? { open: 0, done: 0 })}
-            />
-            <ProjectDates project={project} today={today} />
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground sm:contents">
+            <span className="sm:pl-6">
+              <ProjectProgress
+                {...(counts.get(project.id) ?? { open: 0, done: 0 })}
+              />
+            </span>
+            <span className="flex flex-wrap gap-x-3 gap-y-1 empty:hidden sm:pl-3">
+              <ProjectDates project={project} today={today} />
+            </span>
           </span>
         </span>
       </ViewLink>
@@ -50,14 +61,14 @@ export async function ProjectsView() {
         </EmptyState>
       )}
       {open.length > 0 && (
-        <ul className="space-y-0.5">{open.map(renderProject)}</ul>
+        <ul className={listClass}>{open.map(renderProject)}</ul>
       )}
       {completed.length > 0 && (
         <section>
           <h2 className="mb-2.5 text-lg font-semibold tracking-tight">
             Completed
           </h2>
-          <ul className="space-y-0.5">{completed.map(renderProject)}</ul>
+          <ul className={listClass}>{completed.map(renderProject)}</ul>
         </section>
       )}
     </div>
