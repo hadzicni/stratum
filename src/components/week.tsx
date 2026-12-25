@@ -14,13 +14,9 @@ import {
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  CalendarDaysIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LayersIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, LayersIcon } from "lucide-react";
 
+import { CalendarSwitch } from "@/components/calendar-switch";
 import {
   DayNoteMark,
   DayNoteSheet,
@@ -38,7 +34,6 @@ import type { Column } from "@/lib/board";
 import type { DayNote } from "@/lib/day-note";
 import { startDrag } from "@/lib/drag";
 import { formatDueDate, formatLongDate, getDayParts } from "@/lib/due-date";
-import { getMonthHref } from "@/lib/month";
 import { getReviewHref } from "@/lib/review";
 import { useMoveTasks } from "@/lib/use-move-tasks";
 import { cn } from "@/lib/utils";
@@ -160,6 +155,8 @@ export function Week({
     return getDayHref(inThisWeek ? today : addDays(openDate, offset), today);
   }
 
+  const calendar = { current: "week", date: openDate, today } as const;
+
   return (
     <>
       <header className={viewHeadClass}>
@@ -212,15 +209,10 @@ export function Week({
               <span className="max-sm:sr-only">Review</span>
             </ViewLink>
           )}
-          <ViewLink
-            href={getMonthHref(openDate.slice(0, 7), today)}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            <CalendarDaysIcon />
-            <span className="max-sm:sr-only">Month</span>
-          </ViewLink>
+          <CalendarSwitch {...calendar} place="head" />
         </ViewTools>
       </header>
+      <CalendarSwitch {...calendar} place="row" />
       <div
         ref={week}
         className="@container/week flex gap-1 max-lg:flex-wrap lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-1.5"

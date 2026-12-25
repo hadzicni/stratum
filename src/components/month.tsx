@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useId,
   useLayoutEffect,
   useOptimistic,
   useRef,
@@ -12,8 +13,6 @@ import {
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import {
-  CalendarIcon,
-  CalendarRangeIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -21,10 +20,12 @@ import {
 } from "lucide-react";
 
 import { moveOnBoardAction } from "@/app/actions";
+import { CalendarSwitch } from "@/components/calendar-switch";
 import { DayNoteMark } from "@/components/day-note";
 import { Glide } from "@/components/glide";
 import { useNewTask } from "@/components/new-task";
 import { TaskDialog } from "@/components/task-dialog";
+import { TaskList } from "@/components/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DaysSummary, viewHeadClass, ViewTools } from "@/components/view-head";
 import { ViewLink } from "@/components/view-link";
@@ -48,7 +49,6 @@ import {
   type Day,
 } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
-import { getYearHref } from "@/lib/year";
 
 const EARLIER_MONTH = "earlier-month";
 const LATER_MONTH = "later-month";
@@ -62,6 +62,9 @@ const getStripClasses = (index: number) => ({
 /** The height of a task with the gap below it. */
 const TASK_PX = 27;
 const MAX_DOTS = 3;
+
+/** From here on, a day has room for its tasks. Below, they are under the month. */
+const WIDE = "(width >= 64rem)";
 
 /** How far an arrow key goes. */
 const STEPS: Record<string, number> = {
@@ -131,7 +134,7 @@ export function Month({
     // Another month has days of its own.
   }, [month, dates.length]);
 
-  function handleMove(task: Task, date: string) {
+  function handleMove(task: Task, date: string | null) {
     startChange(async () => {
       showMoves([{ id: task.id, dueDate: date }]);
       await moveTasks([task], date);
@@ -209,6 +212,8 @@ export function Month({
     event.preventDefault();
   }
 
+  const calendar = { current: "month", date: activeDate, today } as const;
+
   return (
     <>
       <header className={viewHeadClass}>
@@ -255,26 +260,10 @@ export function Month({
               <ChevronRightIcon />
             </Link>
           </div>
-          <ViewLink
-            href={getDayHref(isCurrentMonth ? today : `${month}-01`, today)}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              // The bar at the bottom has it too.
-              "max-sm:hidden",
-            )}
-          >
-            <CalendarRangeIcon />
-            Week
-          </ViewLink>
-          <ViewLink
-            href={getYearHref(month.slice(0, 4), today)}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            <CalendarIcon />
-            <span className="max-sm:sr-only">Year</span>
-          </ViewLink>
+          <CalendarSwitch {...calendar} place="head" />
         </ViewTools>
       </header>
+      <CalendarSwitch {...calendar} place="row" />
       <div
         ref={root}
         className="grid grid-cols-7 gap-0.75 lg:min-h-0 lg:flex-1 lg:gap-1.5"
@@ -310,6 +299,7 @@ export function Month({
                     isDropTarget={date === drag?.date}
                     draggedId={drag?.id}
                     room={room}
+                    onPick={() => setPicked(date)}
                     onPointerDown={handlePointerDown}
                     onOpenTask={(task, row) => {
                       openedRow.current = row;
@@ -328,6 +318,14 @@ export function Month({
           on={tasks}
         />
       </div>
+      <DayTasks
+        day={days.get(activeDate)!}
+        lists={lists}
+        projects={projects}
+        columns={columns}
+        today={today}
+        onMove={handleMove}
+      />
       {opened && (
         <TaskDialog
           open={opened.open}
@@ -354,7 +352,76 @@ export function Month({
   );
 }
 
-/** The number leads to the day in its week. Small screens show dots for the tasks. */
+/** The tasks of the chosen day below the month, where the days only have dots. */
+function DayTasks({
+  day: { date, overdue, open, done },
+  onMove,
+  ...props
+}: Pick<MonthProps, "lists" | "projects" | "columns" | "today"> & {
+  day: Day<MonthTask>;
+  onMove: (task: Task, date: string | null) => void;
+}) {
+  const headingId = useId();
+  const { openFor } = useNewTask();
+  const openTasks = [...overdue, ...open];
+  const listProps = { ...props, hideDueDate: true };
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-weekday={getWeekday(date)}
+      data-open=""
+      data-today={date === props.today ? "" : undefined}
+      className="mt-3 space-y-3 rounded-xl bg-day-open px-5 pt-4 pb-5 inset-ring inset-ring-day-line lg:hidden"
+    >
+      <div className="flex items-center gap-1">
+        <h2 id={headingId} className="mr-auto min-w-0 text-lg font-semibold">
+          {formatLongDate(date)}
+        </h2>
+        <ViewLink
+          href={getDayHref(date, props.today)}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
+          Open
+          <span className="sr-only"> in the week</span>
+        </ViewLink>
+        {date >= props.today && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-haspopup="dialog"
+            aria-label="Add a task on this day"
+            className="-mr-2"
+            onClick={() => openFor(date)}
+          >
+            <PlusIcon />
+          </Button>
+        )}
+      </div>
+      {openTasks.length > 0 && (
+        <TaskList tasks={openTasks} {...listProps} onMove={onMove} />
+      )}
+      {done.length > 0 && (
+        <div data-finished="">
+          <h3 className="mb-1 text-sm font-semibold text-muted-foreground">
+            Done
+          </h3>
+          <TaskList tasks={done} {...listProps} />
+        </div>
+      )}
+      {openTasks.length + done.length === 0 && (
+        <p className="text-muted-foreground">
+          {date < props.today ? "Nothing was planned." : "Nothing planned."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The number leads to the day in its week. Small screens show dots for the tasks, and
+ * the number shows them below the month instead.
+ */
 function MonthDay({
   day: { date, overdue, open, done },
   hasNote,
@@ -364,6 +431,7 @@ function MonthDay({
   isDropTarget,
   draggedId,
   room,
+  onPick,
   onPointerDown,
   onOpenTask,
 }: {
@@ -376,6 +444,7 @@ function MonthDay({
   isDropTarget: boolean;
   draggedId?: string;
   room: number;
+  onPick: () => void;
   onPointerDown: (event: PointerEvent<HTMLElement>, task: MonthTask) => void;
   onOpenTask: (task: MonthTask, row: HTMLElement) => void;
 }) {
@@ -399,9 +468,10 @@ function MonthDay({
     <li
       data-date={date}
       className={cn(
-        "group/day relative flex min-h-[clamp(3.5rem,11dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
+        "group/day relative flex min-h-[clamp(3rem,8dvh,6rem)] flex-1 flex-col items-center border-t border-background transition-colors duration-quick lg:min-h-22 lg:items-stretch",
         isDropTarget && "bg-day-tint inset-ring-2 inset-ring-day",
         isToday && !isDropTarget && "bg-day-tint",
+        active && "max-lg:rounded-md max-lg:inset-ring-2 max-lg:inset-ring-day",
       )}
     >
       <ViewLink
@@ -410,6 +480,13 @@ function MonthDay({
         tabIndex={active ? undefined : -1}
         aria-label={name}
         aria-current={isToday ? "date" : undefined}
+        // Not called for a click that opens a new tab.
+        onNavigate={(event) => {
+          if (!window.matchMedia(WIDE).matches) {
+            event.preventDefault();
+            onPick();
+          }
+        }}
         className={cn(
           "date-number mt-1.5 rounded-sm p-0.5 text-[1.0625rem] after:absolute after:inset-0 hover:after:bg-day/6 focus-visible:outline-none focus-visible:after:inset-0.5 focus-visible:after:rounded-md focus-visible:after:border-2 focus-visible:after:border-ring lg:mx-2 lg:self-start",
           // Lighter instead of faded, so that they can still be read.
@@ -459,6 +536,9 @@ function MonthDay({
         ))}
         {openTasks.length > MAX_DOTS && (
           <span className="text-[0.625rem] leading-none font-semibold">+</span>
+        )}
+        {openTasks.length === 0 && done.length > 0 && (
+          <CheckIcon className="size-2.5 stroke-3" />
         )}
       </span>
       {hasNote && <DayNoteMark className="mt-1 lg:hidden" />}

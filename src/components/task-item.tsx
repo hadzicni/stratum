@@ -179,7 +179,8 @@ const PlaceLink = ({
     className={cn(
       "relative flex items-center gap-1 rounded-sm transition-colors after:absolute after:-inset-1 hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
       // There, the icon is enough.
-      onBoard ? "min-w-4.5" : "min-w-10",
+      // It also makes room for the name of the list first.
+      onBoard ? "min-w-4.5 shrink-99" : "min-w-10",
     )}
   >
     {icon}
@@ -487,7 +488,7 @@ export function TaskItem({
                   className={cn(
                     "truncate",
                     // A percentage needs a line that does not shrink to fit.
-                    board ? "max-w-2/5 shrink-0 @md/task:max-w-32" : "min-w-8",
+                    board ? "max-w-2/5 min-w-6 @md/task:max-w-32" : "min-w-8",
                   )}
                 >
                   {list.name}

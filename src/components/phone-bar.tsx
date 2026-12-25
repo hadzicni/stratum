@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
-  CalendarRangeIcon,
+  CalendarDaysIcon,
   MenuIcon,
   PlusIcon,
   SearchIcon,
@@ -15,6 +15,7 @@ import { Glide } from "@/components/glide";
 import { useNewTask } from "@/components/new-task";
 import { useSidebar } from "@/components/ui/sidebar";
 import { ViewLink } from "@/components/view-link";
+import { isCalendar } from "@/lib/calendar";
 
 const itemClass =
   "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs text-muted-foreground transition-[color,scale] active:scale-94 aria-[current=page]:font-medium aria-[current=page]:text-foreground [&_svg]:size-5";
@@ -58,13 +59,11 @@ export function PhoneBarLinks({ pathname }: { pathname?: string }) {
       <ViewLink
         href="/week"
         className={itemClass}
-        aria-current={
-          (pathname?.startsWith("/week") ?? false) ? "page" : undefined
-        }
+        aria-current={isCalendar(pathname) ? "page" : undefined}
       >
-        {mark(pathname?.startsWith("/week") ?? false)}
-        <CalendarRangeIcon aria-hidden="true" />
-        Week
+        {mark(isCalendar(pathname))}
+        <CalendarDaysIcon aria-hidden="true" />
+        Calendar
       </ViewLink>
       <button
         type="button"
