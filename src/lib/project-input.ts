@@ -1,20 +1,25 @@
 import { parseDueDate } from "@/lib/due-date";
+import { findPageIcon } from "@/lib/page-icons";
 import { parseText } from "@/lib/task-input";
 
 export const MAX_PROJECT_NAME_LENGTH = 100;
 
 export type ProjectInput = {
   name: string;
+  icon: string | null;
   startDate: string | null;
   endDate: string | null;
 };
 
 /** Validates the fields of a project sent by a client. */
 export function parseProject(input: unknown): ProjectInput | { error: string } {
-  const { name, startDate, endDate } = Object(input);
+  const { name, icon, startDate, endDate } = Object(input);
   const result = parseText(name, MAX_PROJECT_NAME_LENGTH, "Enter a name.");
   if ("error" in result) {
     return result;
+  }
+  if (icon !== null && !findPageIcon(icon)) {
+    return { error: "Choose another icon." };
   }
   const start = parseDueDate(startDate);
   const end = parseDueDate(endDate);
@@ -27,6 +32,7 @@ export function parseProject(input: unknown): ProjectInput | { error: string } {
   // A title of a page has only one line.
   return {
     name: result.text.replace(/\s+/g, " "),
+    icon,
     startDate: start,
     endDate: end,
   };

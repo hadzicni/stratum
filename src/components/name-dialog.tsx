@@ -18,7 +18,7 @@ import {
   DialogContent,
   isCasualClose,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { TitleInput } from "@/components/ui/input";
 import { describeFailure } from "@/lib/failure";
 
 /** Asks for the name of something new, or another one for what is there. */
@@ -80,16 +80,14 @@ export function NameDialog({
         }
       }}
     >
-      <DialogContent title={title} finalFocus={finalFocus}>
+      <DialogContent title={title} titleQuiet finalFocus={finalFocus}>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
+          <TitleInput
             ref={input}
             aria-label="Name"
             aria-describedby={errorId}
             aria-invalid={error !== undefined || undefined}
             placeholder={placeholder}
-            autoComplete="off"
-            required
             maxLength={maxLength}
             defaultValue={name}
             onFocus={(event) => event.currentTarget.select()}

@@ -44,6 +44,7 @@ let otherUserId: string;
 
 const project = (name: string, values = {}) => ({
   name,
+  icon: null,
   startDate: null,
   endDate: null,
   ...values,
@@ -106,6 +107,19 @@ describe("projects", () => {
       projectId: id,
     });
     expect(await listPages(userId)).toMatchObject([{ projectId: id }]);
+  });
+
+  it("start with an icon, which also changes with the name", async () => {
+    const id = await createProject(userId, project("Move", { icon: "home" }));
+    const { pageId } = (await find(id))!;
+    expect(await find(id)).toMatchObject({ icon: "home" });
+    expect(await getPage(userId, pageId)).toMatchObject({ icon: "home" });
+    await updateProject(userId, id, project("Trip"));
+    expect(await find(id)).toMatchObject({ name: "Trip", icon: null });
+    expect(await getPage(userId, pageId)).toMatchObject({
+      title: "Trip",
+      icon: null,
+    });
   });
 
   it("keep their page where it is", async () => {

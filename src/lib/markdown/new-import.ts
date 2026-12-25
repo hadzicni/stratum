@@ -205,7 +205,13 @@ export function parseNewProject(
   },
 ): NewProject | null {
   const { id, pageId, startDate, endDate, completedAt } = Object(value);
-  const project = parseProject({ name: page.title, startDate, endDate });
+  const project = parseProject({
+    name: page.title,
+    // The page has it.
+    icon: null,
+    startDate,
+    endDate,
+  });
   const completed = parseMoment(completedAt);
   return isId(id) &&
     isId(pageId) &&

@@ -22,12 +22,7 @@ import {
   searchPages,
   trashPage,
 } from "./pages";
-import {
-  createProject,
-  listProjects,
-  setProjectCompleted,
-  setProjectIcon,
-} from "./projects";
+import { createProject, listProjects, setProjectCompleted } from "./projects";
 import { taskDependencies, tasks as tasksTable, user } from "./schema";
 import { createFirstStatus, createStatus, listColumns } from "./statuses";
 import {
@@ -144,13 +139,14 @@ async function fill(id: string) {
 
   const house = await createProject(id, {
     name: "Move house",
+    icon: "home",
     startDate: "2026-11-01",
     endDate: "2027-02-28",
   });
-  await setProjectIcon(id, house, "home");
   // Another one with the same name.
   const old = await createProject(id, {
     name: "Move house",
+    icon: null,
     startDate: null,
     endDate: null,
   });

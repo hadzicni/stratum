@@ -208,6 +208,7 @@ describe("findPossibleBlockers", () => {
   it("finds open tasks that do not wait for it, those of its project first", async () => {
     const projectId = await createProject(userId, {
       name: "Trip",
+      icon: null,
       startDate: null,
       endDate: null,
     });

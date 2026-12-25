@@ -75,22 +75,20 @@ export function DatePicker({
   label,
   value,
   today,
-  asRow = false,
+  withShortcuts,
   onChange,
 }: {
   label: string;
   value: string | null;
   today: string;
-  /** A row of the details, which also offers the days that are picked the most. */
-  asRow?: boolean;
+  /** Offers the days that are picked the most above the calendar. */
+  withShortcuts?: boolean;
   onChange: (date: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const text =
     value === null
-      ? asRow
-        ? "None"
-        : "No date"
+      ? "None"
       : value === today
         ? "Today"
         : isTomorrow(value, today)
@@ -102,46 +100,23 @@ export function DatePicker({
       <PopoverTrigger
         aria-label={`${label}: ${text}`}
         data-weekday={value && getWeekday(value)}
-        {...(asRow
-          ? { className: detailRowClass }
-          : {
-              render: (
-                <Button
-                  variant={value ? "ghost" : "outline"}
-                  size="sm"
-                  className={cn(
-                    value
-                      ? "bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
-                      : "font-normal text-muted-foreground",
-                  )}
-                />
-              ),
-            })}
+        className={detailRowClass}
       >
-        {asRow ? (
-          <>
-            <DetailLabel icon={<CalendarIcon />}>{label}</DetailLabel>
-            <DetailValue
-              isSet={value !== null}
-              className={cn(
-                value && "-mr-1 rounded-sm bg-day-tint px-1.5 py-0.5 text-day",
-              )}
-            >
-              {text}
-            </DetailValue>
-          </>
-        ) : (
-          <>
-            <CalendarIcon />
-            {text}
-          </>
-        )}
+        <DetailLabel icon={<CalendarIcon />}>{label}</DetailLabel>
+        <DetailValue
+          isSet={value !== null}
+          className={cn(
+            value && "-mr-1 rounded-sm bg-day-tint px-1.5 py-0.5 text-day",
+          )}
+        >
+          {text}
+        </DetailValue>
       </PopoverTrigger>
       <DatePopoverContent
         label={label}
         value={value}
         today={today}
-        withShortcuts={asRow}
+        withShortcuts={withShortcuts}
         onChange={(date) => {
           onChange(date);
           setOpen(false);
