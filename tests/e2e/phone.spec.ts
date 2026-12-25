@@ -20,6 +20,7 @@ for (const path of [
   "/week",
   "/week/review",
   "/month",
+  "/year",
   "/completed",
   "/trash",
   "/profile",

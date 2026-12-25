@@ -12,6 +12,7 @@ import {
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import {
+  CalendarIcon,
   CalendarRangeIcon,
   CheckIcon,
   ChevronLeftIcon,
@@ -45,6 +46,7 @@ import {
   type Day,
 } from "@/lib/week";
 import { useServerChange } from "@/lib/use-server-change";
+import { getYearHref } from "@/lib/year";
 
 const EARLIER_MONTH = "earlier-month";
 const LATER_MONTH = "later-month";
@@ -250,10 +252,21 @@ export function Month({
           </div>
           <ViewLink
             href={getDayHref(isCurrentMonth ? today : `${month}-01`, today)}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              // The bar at the bottom has it too.
+              "max-sm:hidden",
+            )}
           >
             <CalendarRangeIcon />
-            <span className="max-sm:sr-only">Week</span>
+            Week
+          </ViewLink>
+          <ViewLink
+            href={getYearHref(month.slice(0, 4), today)}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            <CalendarIcon />
+            <span className="max-sm:sr-only">Year</span>
           </ViewLink>
         </ViewTools>
       </header>

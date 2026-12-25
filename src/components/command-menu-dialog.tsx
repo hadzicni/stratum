@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
+  CalendarIcon,
   CalendarRangeIcon,
   CheckCheckIcon,
   CirclePlusIcon,
@@ -81,6 +82,7 @@ const VIEWS = [
   { href: "/week", name: "Week", icon: CalendarRangeIcon },
   { href: "/week/review", name: "Review of the week", icon: LayersIcon },
   { href: "/month", name: "Month", icon: CalendarDaysIcon },
+  { href: "/year", name: "Year", icon: CalendarIcon },
   { href: "/completed", name: "Completed", icon: CheckCheckIcon },
   { href: "/trash", name: "Trash", icon: Trash2Icon },
   { href: "/profile", name: "Profile", icon: CircleUserIcon },

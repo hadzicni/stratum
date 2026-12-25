@@ -5,6 +5,7 @@ export const VIEW_KEYS = [
   { key: "b", name: "Board", href: "/board" },
   { key: "w", name: "Week", href: "/week" },
   { key: "m", name: "Month", href: "/month" },
+  { key: "y", name: "Year", href: "/year" },
 ] as const;
 export const LAST_PAGE_KEY = "p";
 
@@ -87,6 +88,15 @@ const GROUPS: ShortcutGroup[] = [
         does: "Move the task",
         keys: ["Alt+↑", "Alt+↓", "Alt+←", "Alt+→"],
       },
+    ],
+  },
+  {
+    title: "Year",
+    view: /^\/year\b/,
+    shortcuts: [
+      { does: "Go from day to day", keys: ["↑", "↓"] },
+      { does: "Same day of another month", keys: ["←", "→"] },
+      { does: "Open the day", keys: ["Enter"] },
     ],
   },
   {
