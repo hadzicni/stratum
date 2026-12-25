@@ -88,6 +88,17 @@ export const adminLog = pgTable(
   ],
 );
 
+/**
+ * How many accounts were added and used in each week, which starts on Monday in UTC. Only
+ * has the sums, so that nobody can see when someone was here, and keeps them when an
+ * account is deleted. A week without anything has no row.
+ */
+export const weeklyNumbers = pgTable("weekly_numbers", {
+  week: date("week").primaryKey(),
+  registered: integer("registered").notNull().default(0),
+  active: integer("active").notNull().default(0),
+});
+
 /** What a user opened or chose, for the order in the menus. */
 export const recentItems = pgTable(
   "recent_items",

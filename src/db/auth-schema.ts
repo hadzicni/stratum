@@ -41,6 +41,8 @@ export const user = pgTable("user", {
   isAdmin: boolean("is_admin").notNull().default(false),
   // Not from Better Auth: since when an admin keeps the user from signing in.
   blockedAt: timestamp("blocked_at", { withTimezone: true }),
+  // Not from Better Auth: the last week the user was counted in `weekly_numbers`.
+  activeWeek: date("active_week"),
   createdAt,
   updatedAt,
 });

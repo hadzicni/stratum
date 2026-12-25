@@ -11,8 +11,10 @@ import {
   tasks,
   templates,
   user,
+  weeklyNumbers,
 } from "@/db/schema";
 import { setSignUpOpen } from "@/db/server-settings";
+import { listWeeks } from "@/db/weekly-numbers";
 
 import { getAuth } from "./auth";
 import { version } from "./repository";
@@ -56,6 +58,23 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await getDb().$client.end();
+});
+
+it("counts who registers and who is here", async () => {
+  await getDb().delete(weeklyNumbers);
+  const cookie = toCookieHeader(await post("/sign-up/email", account));
+  await post("/sign-in/email", account);
+  expect(await listWeeks(1)).toMatchObject([{ registered: 1, active: 1 }]);
+
+  // In another week, they come back without signing in again.
+  await getDb().update(user).set({ activeWeek: "2020-01-06" });
+  await getDb()
+    .update(session)
+    .set({
+      expiresAt: new Date(Date.now() + (SESSION_DAYS - 1) * 86_400_000),
+    });
+  await getSession(cookie);
+  expect(await listWeeks(1)).toMatchObject([{ registered: 1, active: 2 }]);
 });
 
 describe("sign-up", () => {

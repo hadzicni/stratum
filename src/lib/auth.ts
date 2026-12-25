@@ -17,6 +17,7 @@ import {
 import * as authSchema from "@/db/auth-schema";
 import { isSignUpOpen } from "@/db/server-settings";
 import { createFirstStatus } from "@/db/statuses";
+import { countActive, countRegistered } from "@/db/weekly-numbers";
 import { adminRoutes } from "@/lib/auth-admin";
 import { checkPassword, refuseEmail, refusePassword } from "@/lib/auth-checks";
 import { birthDateSchema } from "@/lib/birth-date";
@@ -92,6 +93,7 @@ function createAuth() {
           after: async ({ id }) => {
             await createFirstStatus(id);
             await makeFirstAdmin(id);
+            await countRegistered();
           },
         },
       },
@@ -107,8 +109,11 @@ function createAuth() {
                 message: "The account is blocked",
               });
             }
+            await countActive(userId);
           },
         },
+        // Once an hour while the user is here, see `updateAge`.
+        update: { after: ({ userId }) => countActive(userId) },
       },
     },
     session: {

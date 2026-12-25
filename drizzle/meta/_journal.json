@@ -225,6 +225,13 @@
       "when": 1798200982506,
       "tag": "0031_add_admin_log",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798201191887,
+      "tag": "0032_add_weekly_numbers",
+      "breakpoints": true
     }
   ]
 }
