@@ -201,8 +201,7 @@ function SidebarContent({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sidebar-content"
       className={cn(
-        // The marks lie behind all links, on the way from one to another.
-        "isolate flex-1 space-y-6 overflow-x-clip overflow-y-auto overscroll-contain px-2 pt-1 pb-6 not-hover:not-focus-within:[scrollbar-color:transparent_transparent] collapsed:[scrollbar-width:none]",
+        "flex-1 space-y-6 overflow-x-clip overflow-y-auto overscroll-contain px-2 pt-1 pb-6 not-hover:not-focus-within:[scrollbar-color:transparent_transparent] collapsed:[scrollbar-width:none]",
         className,
       )}
       {...props}
@@ -215,7 +214,7 @@ function SidebarFooter({ className, ...props }: ComponentProps<"footer">) {
     <footer
       data-slot="sidebar-footer"
       className={cn(
-        "isolate mx-2 shrink-0 border-t border-sidebar-border pt-2 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]",
+        "mx-2 shrink-0 border-t border-sidebar-border pt-2 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]",
         className,
       )}
       {...props}
@@ -299,7 +298,7 @@ function SidebarMenuButton({
   children,
   ...props
 }: useRender.ComponentProps<"button"> & {
-  /** Marks the current view. The mark glides from one to the next. */
+  /** Marks the current view, at once and without a transition. */
   isActive?: boolean;
   /** Its name, for while only the icons are there. */
   tooltip?: string;
@@ -311,7 +310,7 @@ function SidebarMenuButton({
       {
         "aria-current": isActive ? "page" : undefined,
         className: cn(
-          "relative flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-transparent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-primary pointer-coarse:h-10 pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground aria-[current=page]:[&_svg]:text-sidebar-primary",
+          "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-primary pointer-coarse:h-10 pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground aria-[current=page]:[&_svg]:text-sidebar-primary",
           className,
         ),
         children,
