@@ -86,9 +86,9 @@ with all of their days.
   layer in the strip of its day.
 - Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
   `DayTag`. Errors use `destructive`.
-- From `md` on, the content is a sheet (`rounded-sheet`, `shadow-sheet`) that lies on
-  the background of the sidebar. The board and the week lie on that background
-  themselves (`data-wide`; style what is around them with `wide:`).
+- From `md` on, every view is on one sheet (`rounded-sheet`) that lies on the background of
+  the sidebar, without a shadow. The board, the week and the month use all of its width
+  (`data-wide`; style what is around them with `wide:`).
 - What there is to know about a page is in a column next to its text from `xl` on
   (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
   page belong there. The editor puts the outline into it through `useOutlineSlot()`.

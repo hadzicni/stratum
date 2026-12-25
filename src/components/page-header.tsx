@@ -30,7 +30,7 @@ import { useServerChange } from "@/lib/use-server-change";
 
 // As high as a line of the title.
 const iconClass =
-  "size-9 md:-mt-0.5 md:size-12 [&_svg]:size-7 md:[&_svg]:size-9 [&_svg]:stroke-[1.5] [&_svg]:text-muted-foreground";
+  "size-9 md:-mt-0.5 md:size-10 [&_svg]:size-7 md:[&_svg]:size-8 [&_svg]:stroke-[1.5] [&_svg]:text-muted-foreground";
 
 export function PageHeader({
   page,
@@ -136,7 +136,7 @@ export function PageHeader({
       <div
         className={cn(
           "relative flex items-start",
-          hasIcon ? "gap-2.5 md:gap-3 min-[84rem]:-ml-15" : "flex-col",
+          hasIcon ? "gap-2.5 md:gap-3 min-[84rem]:-ml-13" : "flex-col",
         )}
       >
         {readOnly ? (
