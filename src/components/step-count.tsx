@@ -1,5 +1,6 @@
 import { countDone } from "@/lib/steps";
 import type { Step } from "@/lib/task-input";
+import { cn } from "@/lib/utils";
 
 /** More strips than this say less than the number next to them. */
 const MAX_STRIPS = 7;
@@ -24,7 +25,12 @@ export function StepCount({
             <span
               key={id}
               data-done={index < done ? "" : undefined}
-              className="h-2.5 w-[3px] rounded-full bg-foreground/18 transition-colors duration-calm data-done:bg-day"
+              className={cn(
+                "h-2.5 w-[3px] rounded-full bg-foreground/18 transition-colors duration-calm",
+                weekday === undefined
+                  ? "data-done:bg-muted-foreground"
+                  : "data-done:bg-day",
+              )}
             />
           ))}
         </span>

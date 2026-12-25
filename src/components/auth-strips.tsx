@@ -28,11 +28,11 @@ export function AuthStrips() {
             data-weekday={weekday}
             className={cn(
               "flex flex-1 items-end justify-center rounded-b-xl transition-[height,background-color] duration-travel ease-travel",
-              isToday ? "h-full bg-day" : "h-3/5 bg-day-line",
+              isToday ? "h-full bg-day-solid" : "h-3/5 bg-day-line",
             )}
           >
             {isToday && (
-              <span className="date-number mb-3 animate-in text-primary-foreground duration-calm fade-in">
+              <span className="date-number mb-3 animate-in text-white duration-calm fade-in">
                 {Number(today.slice(-2))}
               </span>
             )}

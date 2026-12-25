@@ -458,7 +458,7 @@ function WeekDay({
               )
             )}
             {done.length > 0 && (
-              <DayTasks title="Done">
+              <DayTasks title="Done" finished>
                 <TaskList tasks={done} {...listProps} />
               </DayTasks>
             )}
@@ -480,15 +480,18 @@ function DayTasks({
   title,
   titleClassName = "text-muted-foreground",
   action,
+  finished,
   children,
 }: {
   title?: string;
   titleClassName?: string;
   action?: ReactNode;
+  /** All of them are done. */
+  finished?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div>
+    <div data-finished={finished ? "" : undefined}>
       {title && (
         <div className="mb-1 flex min-h-5 items-center justify-between gap-3">
           <h3 className={cn("text-sm font-semibold", titleClassName)}>

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { LoadingNav } from "@/components/loading";
-import { Logo } from "@/components/logo";
+import { Wordmark } from "@/components/logo";
 import { SidebarContent } from "@/components/sidebar-content";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
@@ -14,12 +14,8 @@ export function AppSidebar() {
   return (
     <>
       <div className="flex h-13 shrink-0 items-center px-4 md:h-16">
-        <ViewLink
-          href="/board"
-          className="flex items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight text-foreground"
-        >
-          <Logo className="size-5.5" />
-          Stratum
+        <ViewLink href="/board" className="rounded-sm text-foreground">
+          <Wordmark />
         </ViewLink>
       </div>
       <SidebarContent>

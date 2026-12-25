@@ -728,8 +728,8 @@
   [data-slot="checkbox-indicator"][data-starting-style] path {
     stroke-dashoffset: -24;
   }
-  /* On the board, the column says it already. */
-  [data-column="done"] .crossed-out {
+  /* Where all of them are done, the heading says it already. */
+  :is([data-column="done"], [data-finished]) .crossed-out {
     background: none;
   }
   .crossed-out {

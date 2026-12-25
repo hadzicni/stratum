@@ -320,7 +320,7 @@ export function TaskItem({
         <div className="flex items-start gap-3">
           <Checkbox
             className={cn(
-              "mt-0.5",
+              "mt-0.5 in-data-finished:before:bg-day-line in-data-finished:data-checked:border-transparent in-data-finished:data-checked:text-day",
               board &&
                 "bg-transparent not-data-weekday:not-data-checked:border-muted-foreground/80 not-data-weekday:not-data-checked:before:bg-muted-foreground in-data-[column=done]:before:bg-secondary in-data-[column=done]:data-checked:border-transparent in-data-[column=done]:data-checked:text-muted-foreground",
             )}
