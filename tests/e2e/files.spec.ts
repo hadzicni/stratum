@@ -105,7 +105,12 @@ test("puts images and files into a page", async ({ page }) => {
   await expect(content.getByRole("img", { name: "A fjord" })).toBeVisible();
   await described;
   await content.getByRole("button", { name: "Width: 100%" }).click();
-  const saved = waitForSave(page);
+  // The description may still be on its way, so only this change counts.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().postData()?.includes('width\\":50') === true &&
+      response.ok(),
+  );
   await page.getByRole("menuitemcheckbox", { name: "50%" }).click();
   await saved;
 
