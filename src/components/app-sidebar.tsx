@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 
-import { AppVersion } from "@/components/app-version";
 import { LoadingNav } from "@/components/loading";
 import { Logo } from "@/components/logo";
 import { SidebarContent } from "@/components/sidebar-content";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { UserLists } from "@/components/user-lists";
 import { UserMenu } from "@/components/user-menu";
 import { UserLinks } from "@/components/user-nav";
@@ -35,15 +33,11 @@ export function AppSidebar() {
           <UserLists />
         </Suspense>
       </SidebarContent>
-      <footer className="flex shrink-0 items-center gap-1 px-2 pt-2 pb-1">
+      <footer className="isolate shrink-0 space-y-px px-2 pt-2 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <Suspense fallback={<UserLinks />}>
           <UserMenu />
         </Suspense>
-        <ThemeToggle />
       </footer>
-      <div className="px-4 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
-        <AppVersion />
-      </div>
     </>
   );
 }

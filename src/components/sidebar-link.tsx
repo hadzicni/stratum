@@ -5,7 +5,7 @@ import { ViewLink } from "@/components/view-link";
 import { cn } from "@/lib/utils";
 
 export const sidebarItemClass =
-  "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-base transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground pointer-coarse:h-10 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+  "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground pointer-coarse:h-10 pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
 const currentClass =
   "relative aria-[current=page]:bg-transparent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-primary aria-[current=page]:[&_svg]:text-sidebar-primary";
