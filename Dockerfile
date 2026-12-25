@@ -1,6 +1,8 @@
 # Keep the Node.js version in sync with mise.toml.
 FROM node:26.15.1-alpine AS base
 WORKDIR /app
+# For the build as well as the server.
+ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
