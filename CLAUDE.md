@@ -177,6 +177,8 @@ with all of their days.
   goes through `changeAccount()`, which refuses the admin's own account, so that an admin is always
   left. What could take an account over also asks for the admin's password and is a route in
   `adminRoutes()`, which is rate limited. The rest is in Server Actions.
+- `weekly_numbers` only has sums, which the hooks of `getAuth()` count. When someone was here is never
+  stored, only the last week they were counted in (`user.activeWeek`).
 - Whatever an admin does is written down with `logAdminAction()`, in the same transaction, and has an
   entry in `ADMIN_ACTIONS`. The log refers to accounts, and only has the email of one that an admin
   deleted. It forgets everything after a year.

@@ -8,9 +8,11 @@ import { ViewSection } from "@/components/view-section";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/view-link";
 import { ViewTitle } from "@/components/view-title";
+import { WeekBars } from "@/components/week-bars";
 import { countAccounts } from "@/db/accounts";
 import { listAdminLog } from "@/db/admin-log";
 import { isSignUpOpen } from "@/db/server-settings";
+import { listWeeks } from "@/db/weekly-numbers";
 import { getAccountsHref } from "@/lib/account-query";
 import { formatDueDate } from "@/lib/due-date";
 import { formatCount } from "@/lib/format-count";
@@ -26,12 +28,14 @@ export async function AdminView(): Promise<ReactNode> {
   await requireAdmin();
   const [
     counts,
+    weeks,
     log,
     signUpOpen,
     database,
     { today, timeZone, storedTimeZone },
   ] = await Promise.all([
     countAccounts(),
+    listWeeks(12),
     listAdminLog(1, 5),
     isSignUpOpen(),
     getDatabaseInfo(),
@@ -79,6 +83,24 @@ export async function AdminView(): Promise<ReactNode> {
                 )}
               </Fact>
             </dl>
+            <div className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              <WeekBars
+                label="New accounts"
+                weeks={weeks.map(({ week, registered }) => ({
+                  week,
+                  value: registered,
+                }))}
+                today={today}
+              />
+              <WeekBars
+                label="Accounts in use"
+                weeks={weeks.map(({ week, active }) => ({
+                  week,
+                  value: active,
+                }))}
+                today={today}
+              />
+            </div>
             <ViewLink
               href={getAccountsHref()}
               className={cn(buttonVariants({ variant: "outline" }), "mt-5")}
