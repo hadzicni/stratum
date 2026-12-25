@@ -331,6 +331,9 @@ month shows the same strips with all of their days, and the year each day as a t
   `TaskFields`: what is written on the left, and its details on the right. Each detail is a row
   (`detailRowClass`) with a label and a value, which is "None" and stays at its place while nothing
   is chosen. A phone leaves out the rare ones (`Rare`) until "More details".
+- A dialog that only asks for a name, or for a name and a few details, has a `TitleInput` below a
+  quiet title (`titleQuiet`), and the same rows for the details. Those with a password have
+  ordinary fields.
 - New tasks are added in `NewTaskDialog`, which opens from anywhere with `useNewTask()`.
 - Sign in and register through the `/api/auth` route, never through `auth.api` in a Server
   Action, because only the route is rate limited. The same goes for whatever else takes a

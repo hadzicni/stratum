@@ -161,7 +161,7 @@ export function ProjectHeader({
       <ProjectDialog
         open={editing}
         onOpenChange={setEditing}
-        project={{ name, startDate, endDate }}
+        project={{ name, icon, startDate, endDate }}
         today={today}
         save={(input) => updateProjectAction(id, input)}
       />

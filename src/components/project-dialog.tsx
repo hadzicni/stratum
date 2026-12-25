@@ -4,7 +4,14 @@ import { useActionState, useId, useRef, useState } from "react";
 
 import type { SaveResult } from "@/app/actions";
 import { DatePicker } from "@/components/date-picker";
+import { IconPicker } from "@/components/icon-picker";
+import { ProjectIcon } from "@/components/project-icon";
 import { Button } from "@/components/ui/button";
+import {
+  DetailLabel,
+  detailRowClass,
+  DetailValue,
+} from "@/components/ui/detail-row";
 import {
   Dialog,
   DialogActions,
@@ -12,8 +19,14 @@ import {
   DialogContent,
   isCasualClose,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { TitleInput } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { describeFailure } from "@/lib/failure";
+import { findPageIcon } from "@/lib/page-icons";
 import {
   MAX_PROJECT_NAME_LENGTH,
   type ProjectInput,
@@ -26,7 +39,7 @@ type FormProps = {
   save: (input: ProjectInput) => Promise<SaveResult>;
 };
 
-/** The name and the dates of a project. */
+/** The name, the icon and the dates of a project. */
 export function ProjectDialog({
   open,
   onOpenChange,
@@ -52,7 +65,10 @@ export function ProjectDialog({
         }
       }}
     >
-      <DialogContent title={props.project ? "Edit project" : "New project"}>
+      <DialogContent
+        title={props.project ? "Edit project" : "New project"}
+        titleQuiet
+      >
         <ProjectForm
           {...props}
           onChanged={() => {
@@ -74,7 +90,7 @@ function ProjectForm({
 }: FormProps & { onChanged: () => void; onClose: () => void }) {
   const errorId = useId();
   const [values, setValues] = useState<ProjectInput>(
-    () => project ?? { name: "", startDate: null, endDate: null },
+    () => project ?? { name: "", icon: null, startDate: null, endDate: null },
   );
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
@@ -105,30 +121,26 @@ function ProjectForm({
       onSubmit={(event) => pending && event.preventDefault()}
       className="space-y-4"
     >
-      <Input
+      <TitleInput
         aria-label="Name"
         aria-describedby={errorId}
         aria-invalid={state.error !== undefined || undefined}
         placeholder="Such as Move house"
-        autoComplete="off"
-        required
         maxLength={MAX_PROJECT_NAME_LENGTH}
         value={values.name}
         onChange={(event) => change({ name: event.currentTarget.value })}
       />
-      <div className="flex flex-wrap gap-x-6 gap-y-3">
+      {/* The icons of the rows are below the start of the name. */}
+      <div role="group" aria-label="Details" className="-mx-2.5">
+        <IconRow icon={values.icon} onChange={(icon) => change({ icon })} />
         {dates.map(({ label, key }) => (
-          <div key={key} className="flex items-center gap-2 text-sm">
-            <span aria-hidden="true" className="text-muted-foreground">
-              {label}
-            </span>
-            <DatePicker
-              label={label}
-              value={values[key]}
-              today={today}
-              onChange={(date) => change({ [key]: date })}
-            />
-          </div>
+          <DatePicker
+            key={key}
+            label={label}
+            value={values[key]}
+            today={today}
+            onChange={(date) => change({ [key]: date })}
+          />
         ))}
       </div>
       <p
@@ -145,5 +157,37 @@ function ProjectForm({
         </Button>
       </DialogActions>
     </form>
+  );
+}
+
+function IconRow({
+  icon,
+  onChange,
+}: {
+  icon: string | null;
+  onChange: (icon: string | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const name = findPageIcon(icon)?.name;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        type="button"
+        aria-label={`Icon: ${name ?? "None"}`}
+        className={detailRowClass}
+      >
+        <DetailLabel icon={<ProjectIcon icon={icon} />}>Icon</DetailLabel>
+        <DetailValue isSet={name !== undefined}>{name ?? "None"}</DetailValue>
+      </PopoverTrigger>
+      <PopoverContent label="Choose an icon">
+        <IconPicker
+          current={icon}
+          onSelect={(icon) => {
+            setOpen(false);
+            onChange(icon);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }

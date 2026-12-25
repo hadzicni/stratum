@@ -55,6 +55,7 @@ export const isCasualClose = (reason: string) =>
 function DialogContent({
   title,
   titleHidden,
+  titleQuiet,
   description,
   className,
   children,
@@ -63,6 +64,8 @@ function DialogContent({
   title: ReactNode;
   /** Leaves the title to screen readers. */
   titleHidden?: boolean;
+  /** Steps back behind a `TitleInput`. */
+  titleQuiet?: boolean;
   description?: ReactNode;
 }) {
   const popup = useRef<HTMLDivElement>(null);
@@ -94,8 +97,20 @@ function DialogContent({
                 titleHidden ? "max-sm:pt-3" : "gap-4 p-5 max-sm:pt-7",
               )}
             >
-              <div className={titleHidden ? "sr-only" : "space-y-1.5"}>
-                <DialogPrimitive.Title className="text-lg font-semibold wrap-anywhere">
+              <div
+                className={cn(
+                  titleHidden ? "sr-only" : "space-y-1.5",
+                  titleQuiet && "-mb-2.5",
+                )}
+              >
+                <DialogPrimitive.Title
+                  className={cn(
+                    "wrap-anywhere",
+                    titleQuiet
+                      ? "text-sm text-muted-foreground"
+                      : "text-lg font-semibold",
+                  )}
+                >
                   {title}
                 </DialogPrimitive.Title>
                 {description && (

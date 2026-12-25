@@ -46,6 +46,7 @@ export async function createProject(
       .values({
         userId,
         title: input.name,
+        icon: input.icon,
         position: await getNextPosition(tx, userId, null),
       })
       .returning({ id: pages.id });
@@ -72,7 +73,10 @@ async function changeProject(
     if (project) {
       await tx
         .update(pages)
-        .set("icon" in change ? { icon: change.icon } : { title: change.name })
+        .set({
+          icon: change.icon,
+          ...("name" in change && { title: change.name }),
+        })
         .where(eq(pages.id, project.pageId));
     }
   });

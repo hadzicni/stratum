@@ -16,4 +16,19 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   );
 }
 
-export { Input };
+/** The name of what a dialog is about, as large as the title of a task. */
+function TitleInput({ className, ...props }: React.ComponentProps<"input">) {
+  return (
+    <Input
+      autoComplete="off"
+      required
+      className={cn(
+        "rounded-none border-0 bg-transparent px-0 text-xl font-semibold tracking-tight focus-visible:outline-none md:text-xl",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { Input, TitleInput };

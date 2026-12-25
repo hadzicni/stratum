@@ -168,8 +168,8 @@ board shows one column at a time.
 
 A project is for what takes more than one day, such as moving house. "Projects" in the sidebar lists
 all of them, with how many of their tasks are done and until when they last, and those that are not
-completed are right below it. "New project" there or in `Cmd K` asks for a name and, if there are
-any, for a start and an end.
+completed are right below it. "New project" there or in `Cmd K` asks for a name and, if you like,
+for an icon, a start and an end.
 
 The view of a project has everything about it in one place:
 
@@ -179,8 +179,8 @@ The view of a project has everything about it in one place:
 - **The notes** next to the board are a page like any other, with all of its blocks and pages inside.
   Where the window is too narrow for both, "Notes" switches between them. A task that is written into
   the notes belongs to the project for as long as it is there.
-- **The menu** next to the name changes the name and the dates, completes the project or deletes it.
-  Completing it leaves its tasks as they are.
+- **The menu** next to the name changes the name, the icon and the dates, completes the project or
+  deletes it. Completing it leaves its tasks as they are.
 
 Deleting a project keeps its tasks. Its notes become a page in the sidebar, unless they are empty.
 "Undo" brings everything back together.

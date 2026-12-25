@@ -29,6 +29,54 @@ async function createProject(page: Page, name: string) {
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 }
 
+test("creates and edits a project with an icon and dates", async ({ page }) => {
+  await page.goto("/projects");
+  const created = page.getByRole("dialog", { name: "New project" });
+  await insist(
+    () => page.getByRole("button", { name: "New project" }).click(),
+    () => expect(created).toBeVisible({ timeout: 2000 }),
+  );
+  const name = created.getByRole("textbox", { name: "Name" });
+  await expect(name).toBeFocused();
+  await name.fill("Move house");
+  await created.getByRole("button", { name: "Icon: None" }).click();
+  await page.getByRole("textbox", { name: "Search icons" }).fill("home");
+  await page.keyboard.press("Enter");
+  await expect(
+    created.getByRole("button", { name: "Icon: Home" }),
+  ).toBeFocused();
+  await created.getByRole("button", { name: "Start: None" }).click();
+  await page.keyboard.press("Enter");
+  await expect(
+    created.getByRole("button", { name: "Start: Today" }),
+  ).toBeVisible();
+  await name.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Move house", level: 1 }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: 'Actions for the project "Move house"' })
+    .click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  const edited = page.getByRole("dialog", { name: "Edit project" });
+  await expect(
+    edited.getByRole("button", { name: "Icon: Home" }),
+  ).toBeVisible();
+  await edited.getByRole("button", { name: "Start: Today" }).click();
+  await page.getByRole("button", { name: "No date" }).click();
+  await edited.getByRole("button", { name: "Save" }).click();
+  await expect(edited).toBeHidden();
+  await page.reload();
+  await page
+    .getByRole("button", { name: 'Actions for the project "Move house"' })
+    .click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await expect(
+    edited.getByRole("button", { name: "Start: None" }),
+  ).toBeVisible();
+});
+
 test("brings the board, the notes and the progress of a project together", async ({
   page,
 }) => {

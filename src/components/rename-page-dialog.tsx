@@ -10,7 +10,7 @@ import {
   DialogClose,
   DialogContent,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { TitleInput } from "@/components/ui/input";
 import { describeFailure } from "@/lib/failure";
 import { MAX_PAGE_TITLE_LENGTH } from "@/lib/page-input";
 import { UNTITLED, type PageNode } from "@/lib/page-tree";
@@ -46,14 +46,16 @@ export function RenamePageDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={page.isFolder ? "Rename folder" : "Rename page"}>
+      <DialogContent
+        title={page.isFolder ? "Rename folder" : "Rename page"}
+        titleQuiet
+      >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
+          <TitleInput
             name="title"
             aria-label={page.isFolder ? "Name" : "Title"}
             aria-describedby={errorId}
             placeholder={UNTITLED}
-            autoComplete="off"
             required={page.isFolder}
             maxLength={MAX_PAGE_TITLE_LENGTH}
             defaultValue={page.title}

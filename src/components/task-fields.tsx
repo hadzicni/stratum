@@ -279,7 +279,7 @@ export function TaskFields({
               </Select>
             )}
             <DatePicker
-              asRow
+              withShortcuts
               label="Date"
               value={values.dueDate}
               today={today}
