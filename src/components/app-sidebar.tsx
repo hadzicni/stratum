@@ -33,7 +33,7 @@ export function AppSidebar() {
           <UserLists />
         </Suspense>
       </SidebarContent>
-      <footer className="isolate shrink-0 space-y-px px-2 pt-2 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      <footer className="isolate mx-2 shrink-0 space-y-px border-t border-sidebar-border pt-2 pb-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <Suspense fallback={<UserLinks />}>
           <UserMenu />
         </Suspense>
