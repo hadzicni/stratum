@@ -4,6 +4,7 @@ import {
   useEffect,
   useMemo,
   useOptimistic,
+  useRef,
   useState,
   type CSSProperties,
 } from "react";
@@ -24,6 +25,7 @@ import { useCreatePage } from "@/components/pages/new-page";
 import { PageIcon } from "@/components/pages/page-icon";
 import { PageMenu } from "@/components/pages/page-menu";
 import { usePageDrag } from "@/components/pages/use-page-drag";
+import { Glide } from "@/components/shared/glide";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import {
   SidebarGroupAction,
@@ -46,6 +48,14 @@ import { cn } from "@/lib/utils";
 
 const MAX_INDENT_LEVEL = 7;
 
+/** What the places of the pages depend on, so that nothing else makes them look for it. */
+const getPlaces = (pages: PageSummary[]) =>
+  pages
+    .map(({ id, parentId, favoritedAt }) =>
+      [id, parentId, favoritedAt?.getTime()].join(),
+    )
+    .join("\n");
+
 export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -58,6 +68,9 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
       movePageInList(current, id, target),
   );
   const tree = useMemo(() => buildPageTree(pages), [pages]);
+  const places = useMemo(() => getPlaces(pages), [pages]);
+  // Everything below a page makes room for it, also the lists.
+  const sidebar = useRef<HTMLElement>(null);
   const favorites = pages
     .filter((page) => page.favoritedAt)
     .sort((a, b) => a.favoritedAt!.getTime() - b.favoritedAt!.getTime());
@@ -135,7 +148,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
             key={page.id}
             open={open}
             onOpenChange={(open) => unfold([page.id], open)}
-            render={<SidebarMenuItem />}
+            render={<SidebarMenuItem data-glide={`page-${page.id}`} />}
           >
             <div
               className={cn(
@@ -244,7 +257,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 </SidebarMenuAction>
               </div>
             </div>
-            <Collapsible.Panel className="unfold">
+            <Collapsible.Panel className="unfold" data-glide-clip="">
               {page.children.length > 0 ? (
                 renderPages(page.children, level + 1)
               ) : (
@@ -263,12 +276,16 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   );
 
   return (
-    <>
+    <Glide
+      within={sidebar}
+      on={places}
+      selector="[data-glide^=group-], [data-glide^=favorite-], [data-glide^=page-]"
+    >
       {favorites.length > 0 && (
         <SidebarSection title="Favorites">
           <SidebarMenu>
             {favorites.map((page) => (
-              <SidebarMenuItem key={page.id}>
+              <SidebarMenuItem key={page.id} data-glide={`favorite-${page.id}`}>
                 <SidebarLink
                   href={`/pages/${page.id}`}
                   current={page.id === currentId}
@@ -289,6 +306,11 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
         </SidebarSection>
       )}
       <SidebarSection
+        ref={(section) => {
+          sidebar.current =
+            section?.closest<HTMLElement>("[data-slot=sidebar-content]") ??
+            null;
+        }}
         title="Pages"
         action={
           <div className="flex">
@@ -317,6 +339,6 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
           </p>
         )}
       </SidebarSection>
-    </>
+    </Glide>
   );
 }
