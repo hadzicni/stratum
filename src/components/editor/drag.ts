@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/core";
-import type { Node } from "@tiptap/pm/model";
+import { NodeType, type Node } from "@tiptap/pm/model";
 
 import { toFrame } from "@/components/editor/position";
 import { getBlocks, getMovedBlock, type Block } from "@/lib/editor/move-block";
@@ -27,10 +27,16 @@ export function findBlockNear(editor: Editor, y: number): Block | undefined {
   });
 }
 
-/** Lists the places that the block at a position can be dropped at. */
-export function getDropPlaces(editor: Editor, from: number): DropPlace[] {
+/**
+ * Lists the places that the block at a position can be dropped at, or a new one of a
+ * type.
+ */
+export function getDropPlaces(
+  editor: Editor,
+  from: number | NodeType,
+): DropPlace[] {
   const { doc } = editor.state;
-  const size = doc.nodeAt(from)!.nodeSize;
+  const size = from instanceof NodeType ? 0 : doc.nodeAt(from)!.nodeSize;
   const places: DropPlace[] = [];
 
   function visit(parent: Node, start: number) {
@@ -47,6 +53,13 @@ export function getDropPlaces(editor: Editor, from: number): DropPlace[] {
         element.getBoundingClientRect(),
       );
       const add = (pos: number, top: number) => {
+        if (from instanceof NodeType) {
+          const $pos = doc.resolve(pos);
+          if ($pos.parent.canReplaceWith($pos.index(), $pos.index(), from)) {
+            places.push({ pos, top, left, stays: false });
+          }
+          return;
+        }
         const stays = pos >= from && pos <= from + size;
         if (stays || getMovedBlock(doc, from, pos)) {
           places.push({ pos, top, left, stays });

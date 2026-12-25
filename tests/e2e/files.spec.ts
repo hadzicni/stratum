@@ -1,0 +1,191 @@
+import type { Page } from "@playwright/test";
+
+import {
+  createPage,
+  expect,
+  signUp,
+  test as base,
+  userTest as test,
+  waitForSave,
+} from "./fixtures";
+
+/** Draws an image, since its size matters and no file has to be there for it. */
+const drawImage = async (page: Page, width: number, height: number) =>
+  Buffer.from(
+    await page.evaluate(
+      ([width, height]) => {
+        const canvas = document.createElement("canvas");
+        Object.assign(canvas, { width, height });
+        canvas.getContext("2d")!.fillRect(0, 0, width, height);
+        return canvas.toDataURL("image/png").split(",")[1];
+      },
+      [width, height],
+    ),
+    "base64",
+  );
+
+/** Gives files to the element at a place in the way that the browser does. */
+async function transfer(
+  page: Page,
+  type: "paste" | "drop",
+  name: string,
+  at = { x: 0, y: 0 },
+) {
+  await page.evaluate(
+    ({ type, name, at }) => {
+      const data = new DataTransfer();
+      data.items.add(new File(["Some text"], name, { type: "text/plain" }));
+      const options = { bubbles: true, cancelable: true };
+      if (type === "paste") {
+        document.activeElement!.dispatchEvent(
+          new ClipboardEvent("paste", { ...options, clipboardData: data }),
+        );
+        return;
+      }
+      for (const name of ["dragover", "drop"]) {
+        document.elementFromPoint(at.x, at.y)!.dispatchEvent(
+          new DragEvent(name, {
+            ...options,
+            clientX: at.x,
+            clientY: at.y,
+            dataTransfer: data,
+          }),
+        );
+      }
+    },
+    { type, name, at },
+  );
+}
+
+test("puts images and files into a page", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Trip to Norway");
+  await page.keyboard.type("Before");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/image");
+  await expect(page.getByRole("option", { name: "Image" })).toBeVisible();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.keyboard.press("Enter"),
+  ]);
+  await chooser.setFiles({
+    name: "fjord.png",
+    mimeType: "image/png",
+    buffer: await drawImage(page, 400, 200),
+  });
+  const image = content.getByRole("img");
+  await expect(image).toBeVisible();
+
+  // Goes on below the image, and the file comes after the line.
+  await page.keyboard.type("After");
+  await transfer(page, "paste", "pasted.txt");
+  await expect(content.getByRole("link", { name: "pasted.txt" })).toBeVisible();
+  const line = (await content.getByText("Before").boundingBox())!;
+  await transfer(page, "drop", "dropped.svg", {
+    x: line.x + 5,
+    y: line.y + line.height,
+  });
+  await expect(
+    content.getByRole("link", { name: "dropped.svg" }),
+  ).toBeVisible();
+
+  // By keyboard, from the line above.
+  await content.getByText("After").click();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(
+    content.getByRole("button", { name: "Add description" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("textbox", { name: "Description" }).fill("A fjord");
+  const described = waitForSave(page);
+  await page.keyboard.press("Enter");
+  await expect(content.getByRole("img", { name: "A fjord" })).toBeVisible();
+  await described;
+  await content.getByRole("button", { name: "Width: 100%" }).click();
+  const saved = waitForSave(page);
+  await page.getByRole("menuitemcheckbox", { name: "50%" }).click();
+  await saved;
+
+  await page.reload();
+  await expect(content.locator(":scope > *")).toContainText([
+    "Before",
+    "dropped.svg",
+    "Change description",
+    "After",
+    "pasted.txt",
+  ]);
+  const { width } = (await image.boundingBox())!;
+  const all = (await content.boundingBox())!;
+  expect(width).toBeCloseTo(all.width / 2, 0);
+});
+
+test("says which file is too large", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Notes");
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(10_000_001)], "movie.mp4"));
+    document.activeElement!.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      }),
+    );
+  });
+  await expect(page.getByText('"movie.mp4" is too large.')).toBeVisible();
+  await expect(content.getByText("movie.mp4")).toBeHidden();
+});
+
+base("gives files only to their owner", async ({ browser, baseURL }) => {
+  const [owner, other, nobody] = await Promise.all(
+    [0, 1, 2].map(async () => (await browser.newContext()).newPage()),
+  );
+  await signUp(owner, baseURL!);
+  await signUp(other, baseURL!);
+  await owner.goto("/board");
+  const upload = async (name: string, data: Buffer) => {
+    const response = await owner.request.post("/api/files", {
+      data,
+      headers: {
+        "content-type": "application/octet-stream",
+        "x-file-name": encodeURIComponent(name),
+      },
+    });
+    expect(response.status()).toBe(201);
+    return `/api/files/${(await response.json()).id}`;
+  };
+  const image = await upload("a.png", await drawImage(owner, 4, 4));
+  // Not what its name says.
+  const page = await upload("b.png", Buffer.from("<script>alert(1)</script>"));
+
+  const shown = await owner.request.get(image);
+  expect(shown.headers()).toMatchObject({
+    "content-type": "image/png",
+    "x-content-type-options": "nosniff",
+    "cache-control": "private, no-cache",
+  });
+  expect(shown.headers()["content-disposition"]).toMatch(/^inline/);
+  const saved = await owner.request.get(page);
+  expect(saved.headers()).toMatchObject({
+    "content-type": "application/octet-stream",
+    "x-content-type-options": "nosniff",
+  });
+  expect(saved.headers()["content-disposition"]).toMatch(/^attachment/);
+
+  expect((await other.request.get(image)).status()).toBe(404);
+  const { etag } = shown.headers();
+  const again = { headers: { "if-none-match": etag }, maxRedirects: 0 };
+  expect((await owner.request.get(image, again)).status()).toBe(304);
+  expect((await other.request.get(image, again)).status()).toBe(404);
+  expect((await nobody.request.get(image, again)).ok()).toBe(false);
+  expect(
+    (
+      await owner.request.post("/api/files", {
+        data: Buffer.alloc(10_000_001),
+        headers: { "x-file-name": "large" },
+      })
+    ).status(),
+  ).toBe(413);
+});

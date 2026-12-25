@@ -2,6 +2,13 @@ import { getSchema, type JSONContent } from "@tiptap/core";
 import { Node, type Attrs } from "@tiptap/pm/model";
 
 import {
+  isAlt,
+  isFileName,
+  isFileSize,
+  isImageSide,
+  isImageWidth,
+} from "@/lib/editor/file-blocks";
+import {
   contentExtensions,
   HEADING_LEVELS,
   MAX_LIST_START,
@@ -43,6 +50,14 @@ const CHECKS: Record<string, AttributeCheck> = {
   toggle: ({ open }) => typeof open === "boolean",
   tableCell: isCell,
   tableHeader: isCell,
+  image: ({ id, alt, width, naturalWidth, naturalHeight }) =>
+    isId(id) &&
+    isAlt(alt) &&
+    isImageWidth(width) &&
+    isImageSide(naturalWidth) &&
+    isImageSide(naturalHeight),
+  file: ({ id, name, size }) =>
+    isId(id) && isFileName(name) && isFileSize(size),
   task: ({ id, text }) => (id === null || isId(id)) && isTitle(text),
   pageMention: isMention,
   taskMention: isMention,
@@ -82,6 +97,20 @@ function cleanText(node: JSONContent): JSONContent {
   };
 }
 
+/** What the search finds of something that is not text itself. */
+function getLeafText({ type, attrs }: Node): string {
+  switch (type.name) {
+    case "hardBreak":
+      return "\n";
+    case "image":
+      return attrs.alt;
+    case "file":
+      return attrs.name;
+    default:
+      return "";
+  }
+}
+
 export type PageContent = {
   /** The document, reduced to what the editor knows. */
   content: JSONContent;
@@ -118,11 +147,7 @@ export function parsePageContent(
     });
     return {
       content: cleanText(doc.toJSON()),
-      text: clean(
-        doc.textBetween(0, doc.content.size, "\n", ({ type }) =>
-          type.name === "hardBreak" ? "\n" : "",
-        ),
-      ),
+      text: clean(doc.textBetween(0, doc.content.size, "\n", getLeafText)),
     };
   } catch {
     return { error: "Invalid page content." };

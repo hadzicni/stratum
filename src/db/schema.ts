@@ -22,6 +22,7 @@ import {
 import type { JSONContent } from "@tiptap/core";
 
 import { TIME_PATTERN } from "@/lib/due-date";
+import { IMAGE_TYPES } from "@/lib/files";
 import type { Priority } from "@/lib/priority";
 import { REPEAT_PATTERN, type Repeat } from "@/lib/repeat";
 import type { Step } from "@/lib/task-input";
@@ -34,6 +35,17 @@ const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
   dataType: () => "bytea",
   toDriver: (bytes) => Buffer.from(bytes),
 });
+
+/**
+ * The IDs of the files in the content of a page or template, which the database finds
+ * itself, so that none can be missed.
+ */
+const fileIds = () =>
+  jsonb("file_ids")
+    .$type<string[]>()
+    .generatedAlwaysAs(
+      sql`jsonb_path_query_array(content, 'strict $.** ? (@.type == "image" || @.type == "file").attrs.id')`,
+    );
 
 /** Apart from the user, who is read with every request. */
 export const userPictures = pgTable(
@@ -210,6 +222,7 @@ export const pages = pgTable(
     contentText: text("content_text").notNull().default(""),
     /** The pages that the content links to, to list this page on them. */
     linkedPageIds: uuid("linked_page_ids").array().notNull().default([]),
+    fileIds: fileIds(),
     // Counts the saves of the content, so that no save overwrites a newer one.
     revision: integer("revision").notNull().default(0),
     /** When its title, icon or text last changed. */
@@ -241,6 +254,34 @@ export const pages = pgTable(
 );
 
 export type Page = typeof pages.$inferSelect;
+
+/** The images and files in pages and templates. Several of those can have the same one. */
+export const files = pgTable(
+  "files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Set for an image that browsers can show, by what is in it. */
+    type: text("type", { enum: IMAGE_TYPES }),
+    data: bytea("data").notNull(),
+    /** When it was found that nothing has it anymore. A new one is not in a page yet. */
+    unusedSince: timestamp("unused_since", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [
+    check(
+      "files_name_length",
+      sql`char_length(${table.name}) between 1 and 200`,
+    ),
+    check(
+      "files_size",
+      sql`octet_length(${table.data}) between 1 and 10000000`,
+    ),
+    index("files_user_id_idx").on(table.userId),
+  ],
+);
 
 /** Tasks with a goal and, if the user wants, an end. They can come from any list. */
 export const projects = pgTable(
@@ -301,6 +342,7 @@ export const templates = pgTable(
     icon: text("icon"),
     /** As in a page, but its tasks are only text. */
     content: jsonb("content").$type<JSONContent>().notNull(),
+    fileIds: fileIds(),
     // Kept for a while so that deleting can be undone.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

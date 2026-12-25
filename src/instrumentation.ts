@@ -13,6 +13,8 @@ export async function register() {
       const { runMigrations } = await import("@/db/migrate");
       await runMigrations();
     }
+    const { cleanUpHourly } = await import("@/lib/clean-up");
+    cleanUpHourly();
     // In production, the server does not know the address that leads to it.
     const address =
       process.env.NODE_ENV === "development"

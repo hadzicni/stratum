@@ -13,6 +13,7 @@ import { UserNameField } from "@/components/user-name-field";
 import { ViewSection } from "@/components/view-section";
 import { getBirthDate, listDevices } from "@/db/account";
 import { countExported } from "@/db/export";
+import { getUsedBytes } from "@/db/files";
 import { getPictureId } from "@/db/picture";
 import { describeDevice } from "@/lib/device";
 import { formatDueDate } from "@/lib/due-date";
@@ -23,14 +24,21 @@ import { formatTime, toDateString } from "@/lib/today";
 /** What belongs to the user, on every device. */
 export async function ProfileView(): Promise<ReactNode> {
   const { id, firstName, lastName, email, sessionId } = await requireUser();
-  const [{ today, timeZone }, counts, devices, pictureId, birthDate] =
-    await Promise.all([
-      getToday(),
-      countExported(id),
-      listDevices(id),
-      getPictureId(id),
-      getBirthDate(id),
-    ]);
+  const [
+    { today, timeZone },
+    counts,
+    usedBytes,
+    devices,
+    pictureId,
+    birthDate,
+  ] = await Promise.all([
+    getToday(),
+    countExported(id),
+    getUsedBytes(id),
+    listDevices(id),
+    getPictureId(id),
+    getBirthDate(id),
+  ]);
   const toDay = (instant: Date) => {
     const date = toDateString(instant, timeZone);
     return {
@@ -92,7 +100,7 @@ export async function ProfileView(): Promise<ReactNode> {
             ]}
           />
         </ViewSection>
-        <UserData {...counts} />
+        <UserData {...counts} usedBytes={usedBytes} />
         <ViewSection
           title="Delete account"
           description="With everything in it, for good."

@@ -1,20 +1,31 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
-
 import { Count } from "@/components/count";
 import { Drawing } from "@/components/drawing";
 import { ViewSection } from "@/components/view-section";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EXPORT_HREF } from "@/lib/download";
+import { formatSize, MAX_ACCOUNT_BYTES } from "@/lib/files";
 import { getDropped } from "@/lib/read-files";
+import { useFileDrop } from "@/lib/use-file-drop";
 import { useImport } from "@/lib/use-import";
 import { cn } from "@/lib/utils";
 
 /** Everything the user has written, to take along, and a place for more of it. */
-export function UserData({ pages, tasks }: { pages: number; tasks: number }) {
+export function UserData({
+  pages,
+  tasks,
+  usedBytes,
+}: {
+  pages: number;
+  tasks: number;
+  /** What the images and files in pages take. */
+  usedBytes: number;
+}) {
   const { importFiles, chooseFiles, importing } = useImport();
-  const holdsFiles = useFileDrop(importFiles);
+  const holdsFiles = useFileDrop({
+    onDrop: ({ dataTransfer }) => importFiles(getDropped(dataTransfer!)),
+  });
 
   return (
     <ViewSection
@@ -30,8 +41,10 @@ export function UserData({ pages, tasks }: { pages: number; tasks: number }) {
           <p className="grid max-w-sm text-pretty text-muted-foreground *:col-start-1 *:row-start-1 *:transition-opacity *:duration-calm">
             <span className="group-data-[files=above]/drawing:opacity-0">
               <Count value={pages} /> {pages === 1 ? "page" : "pages"} and{" "}
-              <Count value={tasks} /> {tasks === 1 ? "task" : "tasks"}. Files
-              and folders with Markdown{" "}
+              <Count value={tasks} /> {tasks === 1 ? "task" : "tasks"}.{" "}
+              {usedBytes > 0 &&
+                `Images and files take ${formatSize(usedBytes)} of ${formatSize(MAX_ACCOUNT_BYTES)}. `}
+              Files and folders with Markdown{" "}
               <span className="pointer-coarse:hidden">that you drop here</span>{" "}
               become pages.
             </span>
@@ -63,59 +76,4 @@ export function UserData({ pages, tasks }: { pages: number; tasks: number }) {
       </div>
     </ViewSection>
   );
-}
-
-const hasFiles = ({ dataTransfer }: DragEvent) =>
-  dataTransfer?.types.includes("Files") ?? false;
-
-/**
- * Takes files that are dropped anywhere in the window, since the browser would open
- * those that miss their place. Returns whether some are held above it.
- */
-function useFileDrop(onDrop: (getFiles: () => Promise<File[]>) => void) {
-  const [held, setHeld] = useState(false);
-  const handleDrop = useEffectEvent(onDrop);
-
-  useEffect(() => {
-    const listeners = new AbortController();
-    const { signal } = listeners;
-    window.addEventListener(
-      "dragover",
-      (event) => {
-        if (hasFiles(event)) {
-          event.preventDefault();
-          event.dataTransfer!.dropEffect = "copy";
-          setHeld(true);
-        }
-      },
-      { signal },
-    );
-    window.addEventListener(
-      "dragleave",
-      // Only leaving the window has nothing that comes next.
-      (event) => {
-        if (!event.relatedTarget) {
-          setHeld(false);
-        }
-      },
-      { signal },
-    );
-    window.addEventListener(
-      "drop",
-      (event) => {
-        if (hasFiles(event)) {
-          event.preventDefault();
-          setHeld(false);
-          handleDrop(getDropped(event.dataTransfer!));
-        }
-      },
-      { signal },
-    );
-    return () => {
-      listeners.abort();
-      setHeld(false);
-    };
-  }, []);
-
-  return held;
 }

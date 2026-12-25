@@ -4,8 +4,7 @@ A calm workspace for one person, similar to Notion: nested pages with a block
 editor, a board of tasks that also appear in the week, and projects that bring both together.
 Prefer the simplest solution that works.
 
-Not planned for now: databases with properties, images and files in pages, sharing and
-editing together.
+Not planned for now: databases with properties, sharing and editing together.
 
 @AGENTS.md
 
@@ -253,6 +252,14 @@ month shows the same strips with all of their days, and the year each day as a t
   project always belongs to that: write it with `toOwnProject()`, which sees to it.
 - Deleting a project remembers its tasks for `restoreProject()`, which the next deletion forgets after
   a day.
+- Images and files of pages are in `files`, in the database, so that a backup has them. A block only
+  stores the ID and what it takes to show it. Several pages and templates can have the same file, so
+  never copy or delete one with a page. `file_ids`, which PostgreSQL derives from the content, says
+  which ones are used, and `deleteUnusedFiles()` deletes the others after a week.
+- Whether a file is an image is decided by its bytes (`getImageType()`), never by its name or what the
+  browser says. Only those are shown (`/api/files/[id]`); everything else is only saved.
+- A file is in the document once the server has it. Until then, `UploadPlaces` shows where it will be.
+  Send it with `uploadFile()`, and make its block with `toFileBlock()`.
 - The note of a day is a page with `pages.day`. `openDayNote()` creates it only when it is
   opened, `buildPageTree()` leaves it out, and a small sheet (`DayNoteMark`) marks its day.
 - `src/lib/markdown` writes a page as Markdown and reads it again. A new block or mark needs
