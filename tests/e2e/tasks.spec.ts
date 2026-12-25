@@ -198,6 +198,34 @@ test("adds a task on a day of the month", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("goes through the year by keyboard and opens a day", async ({ page }) => {
+  await page.goto("/week");
+  await addTask(page, "Buy milk");
+  const today = page.getByRole("link", { name: /^Today, .+, 1 open$/ });
+  await insist(
+    async () => {
+      await page.keyboard.press("g");
+      await page.keyboard.press("y");
+    },
+    () => expect(today).toBeVisible({ timeout: 2000 }),
+  );
+
+  await page.getByRole("link", { name: "Next year" }).click();
+  const year = new Date().getFullYear() + 1;
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${year}`);
+  // Only one day can be reached with Tab.
+  const first = page.getByRole("link", { name: /, 1 January$/ });
+  await first.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("link", { name: /, 2 February$/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(`/week?day=${year}-02-02`);
+  await expect(
+    page.getByRole("button", { name: /, 2 February$/, expanded: true }),
+  ).toBeVisible();
+});
+
 test("sorts the tasks of a day by their time", async ({ page }) => {
   await page.goto("/week");
   await addTask(page, "Any time");

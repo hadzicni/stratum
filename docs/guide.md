@@ -7,7 +7,7 @@ What you can do in Stratum, view by view. On Windows and Linux, `Cmd` is `Ctrl`.
 - [Writing](#writing)
 - [Tasks](#tasks)
 - [Board](#board)
-- [Week and month](#week-and-month)
+- [Week, month and year](#week-month-and-year)
 - [Completed](#completed)
 - [Search and commands](#search-and-commands)
 - [Shortcuts](#shortcuts)
@@ -132,7 +132,7 @@ board shows one column at a time.
   is selected, a click on any other card adds it, and a bar at the bottom changes the status, date or
   list of all of them or deletes them. One "Undo" takes it back.
 
-## Week and month
+## Week, month and year
 
 The **week** shows the tasks with a date: seven days, each weekday in its own color, with today in the
 strongest one and the days before it in grey. One day is open and lists its tasks. The others are
@@ -151,6 +151,12 @@ other weeks. Completed tasks stay on the day they were completed.
 The **month** shows the same strips with all of its weeks. A click on a day opens it in the week, its
 "+" adds a task on it, and a task can be dragged to another day. With the keyboard, the arrows go
 from day to day, and `Alt` with an arrow moves the task that has the focus.
+
+The **year** shows every day as a thin layer in the color of its weekday, with only today in the
+strongest one. A layer is filled by its tasks: a full bar for what is done and an outline for what is
+open. It has no titles; resting on a day says how many there are, and a click opens it in the week.
+With the keyboard, `↑/↓` go from day to day and `←/→` to the same day of another month. "Year" in the
+month leads to it, as do `g` `y` and the search.
 
 ## Completed
 
@@ -171,19 +177,19 @@ instead.
 
 `?` shows all shortcuts, those of the current view first. The most useful ones:
 
-| Keys                          | Where      | What they do                    |
-| ----------------------------- | ---------- | ------------------------------- |
-| `Cmd+K` or `/`                | Everywhere | Search and commands             |
-| `n`                           | Everywhere | New task                        |
-| `g` then `b`, `w`, `m` or `p` | Everywhere | Board, week, month or last page |
-| `↑` `↓` `←` `→`               | Board      | Go from card to card            |
-| `1` to `8`                    | Board      | Move the card to that column    |
-| `Alt+↑/↓`                     | Board      | Move the card up or down        |
-| `Enter`, `d` or `x`           | Board      | Open, duplicate or select       |
-| `f`                           | Board      | Filter                          |
-| `/`                           | Page       | Insert a block                  |
-| `[[`                          | Page       | Link to a page or task          |
-| `Alt+Shift+↑/↓`               | Page       | Move the block                  |
+| Keys                               | Where      | What they do                          |
+| ---------------------------------- | ---------- | ------------------------------------- |
+| `Cmd+K` or `/`                     | Everywhere | Search and commands                   |
+| `n`                                | Everywhere | New task                              |
+| `g` then `b`, `w`, `m`, `y` or `p` | Everywhere | Board, week, month, year or last page |
+| `↑` `↓` `←` `→`                    | Board      | Go from card to card                  |
+| `1` to `8`                         | Board      | Move the card to that column          |
+| `Alt+↑/↓`                          | Board      | Move the card up or down              |
+| `Enter`, `d` or `x`                | Board      | Open, duplicate or select             |
+| `f`                                | Board      | Filter                                |
+| `/`                                | Page       | Insert a block                        |
+| `[[`                               | Page       | Link to a page or task                |
+| `Alt+Shift+↑/↓`                    | Page       | Move the block                        |
 
 ## Profile and settings
 

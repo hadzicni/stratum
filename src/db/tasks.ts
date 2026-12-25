@@ -34,6 +34,7 @@ import { getStartAfterMove, nextDueDate } from "@/lib/repeat";
 import { toLikePattern } from "@/lib/search";
 import type { TasksChange, TaskState } from "@/lib/task-changes";
 import type { TaskInput, TaskMove } from "@/lib/task-input";
+import type { DayCounts } from "@/lib/year";
 
 export const isInTrashedPage = sql`exists (
   select 1 from ${pages} as trashed
@@ -152,6 +153,55 @@ export async function listTasksOfDays(
       ),
     )
     .orderBy(sql`${tasks.completedAt} is not null`, ...dueOrder);
+}
+
+/**
+ * Counts the tasks of each day from `from` to `to`, without empty days: the same ones that
+ * `listTasksOfDays()` lists. What is left over from before counts for `today`.
+ */
+export async function countTasksByDay(
+  userId: string,
+  { from, to }: { from: string; to: string },
+  today: string,
+  timeZone: string,
+): Promise<Map<string, DayCounts>> {
+  const includesToday = from <= today && today <= to;
+  const dueDay = sql<string>`case when ${tasks.dueDate} < ${from} then ${today}::date else ${tasks.dueDate} end`;
+  const doneDay = sql<string>`${completionDay(timeZone)}`;
+  const [open, done] = await Promise.all([
+    getDb()
+      .select({ day: dueDay, count: count() })
+      .from(tasks)
+      .where(
+        and(
+          visibleTo(userId),
+          isNull(tasks.completedAt),
+          includesToday ? undefined : gte(tasks.dueDate, from),
+          lte(tasks.dueDate, to),
+        ),
+      )
+      .groupBy(sql`1`),
+    getDb()
+      .select({ day: doneDay, count: count() })
+      .from(tasks)
+      .where(
+        and(
+          visibleTo(userId),
+          isNotNull(tasks.dueDate),
+          completedFrom(from, timeZone),
+          completedUntil(to, timeZone),
+        ),
+      )
+      .groupBy(sql`1`),
+  ]);
+  const counts = new Map<string, DayCounts>();
+  for (const { day, count } of open) {
+    counts.set(day, { open: count, done: 0 });
+  }
+  for (const { day, count } of done) {
+    counts.set(day, { open: counts.get(day)?.open ?? 0, done: count });
+  }
+  return counts;
 }
 
 /** Counts the open tasks due after a date, with the first of their dates. */

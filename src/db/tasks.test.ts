@@ -20,6 +20,7 @@ import {
   changeTasks,
   completeTask,
   countTasksAfter,
+  countTasksByDay,
   countCompletedByDay,
   createTask,
   deleteTasks,
@@ -174,6 +175,70 @@ describe("listTasksOfDays in another week", () => {
       ["last week", null],
       ["done last week", "2026-12-20"],
     ]);
+  });
+});
+
+describe("countTasksByDay", () => {
+  const YEAR = { from: "2026-01-01", to: "2026-12-31" };
+
+  it("counts what is open and done on each day", async () => {
+    await addTask("today", TODAY);
+    await addTask("last week", "2026-12-18");
+    await addTask("also last week", "2026-12-18");
+    await addTask("last year", "2025-12-18");
+    await addTask("next year", "2027-01-01");
+    await addTask("someday", null);
+    await getDb()
+      .insert(tasks)
+      .values([
+        {
+          userId,
+          title: "done after midnight",
+          dueDate: "2026-12-31",
+          completedAt: new Date("2026-12-17T23:30:00Z"),
+        },
+        {
+          userId,
+          title: "done last year",
+          dueDate: TODAY,
+          completedAt: new Date("2025-12-17T12:00:00Z"),
+        },
+        { userId, title: "done without a date", completedAt: new Date() },
+        {
+          userId,
+          title: "in the trash",
+          dueDate: TODAY,
+          deletedAt: new Date(),
+        },
+      ]);
+
+    expect(await countTasksByDay(userId, YEAR, TODAY, ZURICH)).toEqual(
+      new Map([
+        ["2026-12-18", { open: 2, done: 1 }],
+        // With what is left over from last year.
+        [TODAY, { open: 2, done: 0 }],
+      ]),
+    );
+    expect(
+      await countTasksByDay(
+        userId,
+        { from: "2025-01-01", to: "2025-12-31" },
+        TODAY,
+        ZURICH,
+      ),
+    ).toEqual(
+      new Map([
+        ["2025-12-18", { open: 1, done: 0 }],
+        ["2025-12-17", { open: 0, done: 1 }],
+      ]),
+    );
+  });
+
+  it("leaves out the tasks of others", async () => {
+    await createTask(otherUserId, input({}));
+    expect(await countTasksByDay(userId, YEAR, TODAY, ZURICH)).toEqual(
+      new Map(),
+    );
   });
 });
 

@@ -61,16 +61,16 @@ build, before finishing a change. CI runs the same checks.
 The look is modern, calm and its own, neither a copy of Notion nor the default
 shadcn/ui style. Its heart is the board: quiet columns of tasks below the
 date of today. The week shows the tasks with a date, as seven strips, one of them open. The
-month shows the same strips with all of their days.
+month shows the same strips with all of their days, and the year each day as a thin layer.
 
 - Each weekday has its own color, and nothing else is colorful. `data-weekday` on an
   element sets it for everything inside (`text-day`, `bg-day-tint`, `bg-day-line`,
   `bg-day-open`, and checkboxes). It always says which day is meant; do not use it as
   decoration.
 - The full color (`bg-day-solid`) means today and nothing else: the band that hangs from the
-  top edge of the board, the strip of today in the week and its number in the month. On the
-  board, only a task that is due today has a color at all. In the other views, show a date
-  with `DayTag`, and a task's circle in the color of its date.
+  top edge of the board, the strip of today in the week, its number in the month and its layer
+  in the year. On the board, only a task that is due today has a color at all. In the other
+  views, show a date with `DayTag`, and a task's circle in the color of its date.
 - Above the sign-in, the week hangs in as seven strips (`AuthStrips`). The one of today has
   its date, and comes down once the browser knows which day it is.
 - How strong these colors are is set once per theme in `globals.css`
@@ -100,7 +100,7 @@ month shows the same strips with all of their days.
 - Rust (`overdue`) is only for overdue tasks, whose date is plain text instead of a
   `DayTag`. Errors use `destructive`.
 - From `md` on, every view is on one sheet (`rounded-sheet`) that lies on the background of
-  the sidebar, without a shadow. The board, the week and the month use all of its width
+  the sidebar, without a shadow. The board, the week, the month and the year use all of its width
   (`data-wide`; style what is around them with `wide:`).
 - What there is to know about a page is in a column next to its text from `xl` on
   (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
@@ -150,6 +150,8 @@ month shows the same strips with all of their days.
   `getDayHref()`. Weeks start on Monday (`FIRST_DAY_OF_WEEK`).
 - The month is in the address too (`/month?month=2026-12`); link to it with
   `getMonthHref()`.
+- The year is in the address in the same way (`/year?year=2026`); link to it with
+  `getYearHref()`. It only counts tasks (`countTasksByDay()`), the same ones that the week lists.
 - A new task has no due date (`null`) until the user picks one. It is on the board then, but
   never in the week or the month, and cannot repeat. Only in the week and on a board that
   shows what is due today, it starts with a date (`getDefaultDate()`). `openFor()` of

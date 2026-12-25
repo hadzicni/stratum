@@ -111,6 +111,27 @@ export function LoadingMonth() {
   );
 }
 
+/** The outline of the year. */
+export function LoadingYear() {
+  return (
+    <div role="status" className="loading lg:flex lg:flex-1 lg:flex-col">
+      <span className="sr-only">Loading year…</span>
+      <WideHead />
+      <div
+        aria-hidden="true"
+        className="grid grid-cols-6 gap-x-0.75 gap-y-5 pt-7 sm:grid-cols-12 lg:flex-1 lg:gap-x-1.5"
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <div
+            key={index}
+            className="h-193 rounded-lg bg-muted lg:h-auto lg:rounded-xl"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The outline of a page with text. */
 export function LoadingPage() {
   return (
