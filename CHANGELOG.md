@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.13.0](https://github.com/hadzicni/stratum/compare/v0.12.0...v0.13.0) (2026-12-25)
+
+
+### Features
+
+* add the year to the sidebar ([#172](https://github.com/hadzicni/stratum/issues/172)) ([3fc88f0](https://github.com/hadzicni/stratum/commit/3fc88f06cabb9197f8d4c7eece591ea321e418b0))
+* **editor:** add images and files to pages ([#169](https://github.com/hadzicni/stratum/issues/169)) ([42b221b](https://github.com/hadzicni/stratum/commit/42b221bd6533ec270f3cb58bd354dec090facc67))
+* **editor:** export and import images and files ([#170](https://github.com/hadzicni/stratum/issues/170)) ([7938b4d](https://github.com/hadzicni/stratum/commit/7938b4d28e8253b17195136bcaa68dad8d311241))
+* **editor:** import the notes of days to their day ([#174](https://github.com/hadzicni/stratum/issues/174)) ([e95a617](https://github.com/hadzicni/stratum/commit/e95a61757a72c3eb1ee3ad4150ec619a020d38a6))
+* give the end of the week colors without violet ([#164](https://github.com/hadzicni/stratum/issues/164)) ([f8a7933](https://github.com/hadzicni/stratum/commit/f8a79337b183b2fce79cdbfac5e2c2f94e4aa077))
+* give the full color of the day only to today on the board ([#160](https://github.com/hadzicni/stratum/issues/160)) ([d9b7898](https://github.com/hadzicni/stratum/commit/d9b7898b33dcc5f488bf34eafc3364ab80994c2e))
+* give the sidebar a quieter footer ([#159](https://github.com/hadzicni/stratum/issues/159)) ([70f92c6](https://github.com/hadzicni/stratum/commit/70f92c65b1ac88e2147efdc3f26b0780591a29de))
+* put every view on one sheet with clearer surfaces ([#156](https://github.com/hadzicni/stratum/issues/156)) ([7d856d0](https://github.com/hadzicni/stratum/commit/7d856d03b226cdbd4167b2749acdb07aeb0dd7eb))
+* set the name of the app in Newsreader and quieten what is done ([#162](https://github.com/hadzicni/stratum/issues/162)) ([2f03b9d](https://github.com/hadzicni/stratum/commit/2f03b9d6db51e85d5e7968ed15ee159b859062bc))
+* set titles in Newsreader and the rest in Hanken Grotesk ([#157](https://github.com/hadzicni/stratum/issues/157)) ([d9f7573](https://github.com/hadzicni/stratum/commit/d9f757356d702446c581a843d65805ba307789ca))
+* show the titles of tasks in the strips of the week ([#161](https://github.com/hadzicni/stratum/issues/161)) ([ef4810f](https://github.com/hadzicni/stratum/commit/ef4810fe3bd80f550e0d6d89fb097044980cdeec))
+* **tasks:** bring tasks and notes together in projects ([#167](https://github.com/hadzicni/stratum/issues/167)) ([dbc936b](https://github.com/hadzicni/stratum/commit/dbc936bf21881e9344be0d04dc33bd9a1d04b278))
+* **tasks:** give tasks a priority ([#166](https://github.com/hadzicni/stratum/issues/166)) ([5b6642f](https://github.com/hadzicni/stratum/commit/5b6642f0b4a0c03a51206b5fadddac018094d17c))
+* **tasks:** import tasks and projects from an export ([#171](https://github.com/hadzicni/stratum/issues/171)) ([27b3e4b](https://github.com/hadzicni/stratum/commit/27b3e4ba0560586be24e4748a6201057df4599d2))
+* **tasks:** let tasks wait for other tasks ([#168](https://github.com/hadzicni/stratum/issues/168)) ([0793b69](https://github.com/hadzicni/stratum/commit/0793b69e000e5850006e4c3abf2f72ba96f2a3f6))
+* **tasks:** show the days of a year ([#165](https://github.com/hadzicni/stratum/issues/165)) ([442098b](https://github.com/hadzicni/stratum/commit/442098b2b2668229e2af3ad7ce46004b9bce295e))
+
 ## [0.12.0](https://github.com/hadzicni/stratum/compare/v0.11.0...v0.12.0) (2026-12-25)
 
 
