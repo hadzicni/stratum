@@ -514,6 +514,16 @@
       translate: var(--from, 0 100%);
     }
   }
+  /* A layer that falls onto the pile of a priority. */
+  .pile {
+    animation: pile var(--transition-duration-calm) var(--ease-settle) both;
+  }
+  @keyframes pile {
+    from {
+      opacity: 0.25;
+      translate: 0 -4px;
+    }
+  }
   /* The number of a day in the week. It grows when the day opens. */
   .date-number {
     font: 500 1.75rem / 1 var(--font-title);

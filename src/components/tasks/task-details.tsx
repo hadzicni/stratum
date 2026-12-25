@@ -28,6 +28,7 @@ import { getWeekday } from "@/lib/dates/week";
 import type { Column, ColumnId } from "@/lib/tasks/board";
 import { NO_PRIORITY, PRIORITIES, type Priority } from "@/lib/tasks/priority";
 import type { TaskInput } from "@/lib/tasks/task-input";
+import { getTiming } from "@/lib/motion/motion";
 import { cn } from "@/lib/utils";
 
 const COMMON_REPEATS: Repeat[] = [
@@ -124,8 +125,25 @@ export function TaskDetails({
   function showAll() {
     const first =
       details.current!.querySelector<HTMLElement>("[data-rare] button");
+    const rows = [
+      ...details.current!.querySelectorAll<HTMLElement>("[data-rare]"),
+    ];
     flushSync(() => setShowsAll(true));
     first?.focus();
+    const timing = getTiming("calm");
+    if (timing) {
+      const heights = rows.map((row) => `${row.offsetHeight}px`);
+      rows.forEach((row, index) =>
+        row.animate(
+          {
+            height: ["0", heights[index]],
+            opacity: [0, 1],
+            overflow: ["clip", "clip"],
+          },
+          timing,
+        ),
+      );
+    }
   }
 
   const weekday = values.dueDate ? getWeekday(values.dueDate) : null;
@@ -219,7 +237,7 @@ export function TaskDetails({
         }
       >
         <SelectRow
-          icon={<PriorityMark priority={priority} />}
+          icon={<PriorityPile priority={priority} />}
           label="Priority"
           isSet={priority !== NO_PRIORITY}
         />
@@ -299,6 +317,17 @@ export function TaskDetails({
       )}
     </div>
   );
+}
+
+/** The mark of the priority, whose layers pile up when it changes, also from the text. */
+function PriorityPile({ priority }: { priority: Priority }) {
+  const [last, setLast] = useState<{ priority: Priority; from?: Priority }>({
+    priority,
+  });
+  if (last.priority !== priority) {
+    setLast({ priority, from: last.priority });
+  }
+  return <PriorityMark priority={priority} from={last.from} />;
 }
 
 /** A row that a phone leaves out until the user asks for all of them. */

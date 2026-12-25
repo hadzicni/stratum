@@ -10,9 +10,12 @@ const LAYERS = [1, 2, 3] as const;
  */
 export const PriorityMark = ({
   priority,
+  from,
   className,
 }: {
   priority: Priority;
+  /** What it was before the user changed it. The layers above that fall onto the pile. */
+  from?: Priority;
   className?: string;
 }) => (
   <svg
@@ -29,7 +32,15 @@ export const PriorityMark = ({
         width={13}
         height={3.25}
         rx={1.25}
-        className={cn(layer > priority && "opacity-25")}
+        style={
+          from !== undefined
+            ? { animationDelay: `${(layer - from - 1) * 80}ms` }
+            : undefined
+        }
+        className={cn(
+          layer > priority && "opacity-25",
+          from !== undefined && layer > from && layer <= priority && "pile",
+        )}
       />
     ))}
   </svg>

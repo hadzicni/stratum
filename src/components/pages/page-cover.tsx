@@ -9,6 +9,7 @@ import { MenuItem } from "@/components/ui/menu";
 import { useServerChange } from "@/hooks/use-server-change";
 import { getFileHref, getImageType, IMAGE_TYPES } from "@/lib/files/files";
 import { uploadFile, UploadError } from "@/lib/files/upload-file";
+import { getTiming } from "@/lib/motion/motion";
 import { cn } from "@/lib/utils";
 
 /** The cover of a page, with what changes it. */
@@ -98,6 +99,8 @@ export function PageCover({
       aria-busy={pending}
       className={cn(
         "h-36 overflow-hidden rounded-xl bg-muted sm:h-52",
+        // One that the user just chose makes room for itself.
+        "transition-[height,margin] duration-calm ease-settle aria-busy:starting:mb-0 aria-busy:starting:h-0",
         className,
       )}
     >
@@ -109,6 +112,12 @@ export function PageCover({
         decoding="async"
         draggable={false}
         className="size-full object-cover"
+        onLoad={(event) => {
+          const timing = getTiming("travel");
+          if (timing) {
+            event.currentTarget.animate({ opacity: [0, 1] }, timing);
+          }
+        }}
         onError={() => setFailed(src)}
       />
     </div>

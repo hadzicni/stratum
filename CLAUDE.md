@@ -94,7 +94,8 @@ month shows the same strips with all of their days, and the year each day as a t
 - On the board, the tasks of a column lie on each other like layers, without a shadow or a
   surface of the column. A card has its title and below it one line, which starts with the
   date and never wraps. In "Done", each is only a line. A status has no color.
-- A priority shows as a pile of one to three layers (`PriorityMark`), never as a color.
+- A priority shows as a pile of one to three layers (`PriorityMark`), never as a color. In the
+  details of a task, they fall onto the pile when it changes.
 - In the week, the strips of days that are over are grey, and those to come have a pale tint
   (`bg-day-pale`). Where they are wide enough, they show the titles of the tasks. Below `lg`, they
   lie on each other, and those that are over share a row, so that today is close to the top.
