@@ -59,7 +59,10 @@ for (const path of [
 
 test("lists the tasks of a day below the month", async ({ page }) => {
   await page.goto("/week");
-  await expect(page.getByText("Nothing planned.")).toBeVisible();
+  // While it loads, there can be a hidden copy.
+  await expect(
+    page.getByText("Nothing planned.").filter({ visible: true }),
+  ).toBeVisible();
   await addTask(page, "Water the plants");
   await page.goto("/month");
   const task = page.getByRole("button", {

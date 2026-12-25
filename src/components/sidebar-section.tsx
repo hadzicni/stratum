@@ -5,7 +5,7 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronRightIcon } from "lucide-react";
 
 import { SidebarGroup, SidebarGroupLabel } from "@/components/ui/sidebar";
-import { useFoldedGroup } from "@/lib/folded-groups";
+import { useFoldedGroup, type FoldingGroup } from "@/lib/folded-groups";
 
 /** A group of the sidebar that folds, and leaves while only the icons are there. */
 export function SidebarSection({
@@ -13,12 +13,12 @@ export function SidebarSection({
   action,
   children,
 }: {
-  title: string;
+  title: FoldingGroup;
   action?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
-  const [folded, setFolded] = useFoldedGroup(title);
+  const { folded, setFolded, sentGroup } = useFoldedGroup(title);
   // It moves when the user asks for it, not when it is loaded.
   const [unfolds, setUnfolds] = useState(false);
 
@@ -30,7 +30,11 @@ export function SidebarSection({
         setFolded(!open);
       }}
       render={
-        <SidebarGroup aria-labelledby={id} className="collapsed:hidden" />
+        <SidebarGroup
+          aria-labelledby={id}
+          data-group={sentGroup}
+          className="collapsed:hidden"
+        />
       }
     >
       <div className="mb-0.5 flex h-7 items-center justify-between pr-1">
@@ -40,7 +44,7 @@ export function SidebarSection({
             <ChevronRightIcon
               aria-hidden="true"
               // While it is open, only who may fold it sees the arrow.
-              className="size-3.5 transition-[rotate,opacity] duration-calm group-data-panel-open/label:rotate-90 group-data-panel-open/label:not-group-hover/label:not-group-focus-visible/label:opacity-0 pointer-coarse:opacity-100!"
+              className="fold-arrow size-3.5 transition-[rotate,opacity] duration-calm group-data-panel-open/label:rotate-90 group-data-panel-open/label:not-group-hover/label:not-group-focus-visible/label:opacity-0 pointer-coarse:opacity-100!"
             />
           </Collapsible.Trigger>
         </SidebarGroupLabel>

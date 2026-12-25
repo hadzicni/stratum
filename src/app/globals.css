@@ -754,6 +754,22 @@
     }
   }
 
+  /* The server sends every group open. `SETTINGS_SCRIPT` knows which ones are folded, and
+     they look like that until React is there. */
+  :root[data-folded*=",Projects,"] [data-group="Projects"],
+  :root[data-folded*=",Favorites,"] [data-group="Favorites"],
+  :root[data-folded*=",Pages,"] [data-group="Pages"],
+  :root[data-folded*=",Lists,"] [data-group="Lists"],
+  :root[data-folded*=",Completed projects,"] [data-group="Completed projects"] {
+    .unfold {
+      display: none;
+    }
+    .fold-arrow {
+      rotate: none !important;
+      opacity: 1 !important;
+    }
+  }
+
   /*
    * Checking something off: a disc fills the circle, the mark is drawn from left
    * to right, and a line runs through the title, over all of its rows.

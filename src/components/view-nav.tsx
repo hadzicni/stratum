@@ -19,7 +19,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { isCalendar } from "@/lib/calendar";
-import { PROJECTS_GROUP, useFoldedGroup } from "@/lib/folded-groups";
+import { useFoldedGroup } from "@/lib/folded-groups";
 
 const views = [
   { href: "/search", label: "Search", icon: SearchIcon },
@@ -44,7 +44,7 @@ export function ViewLinks({
 }) {
   const openMenu = useOpenOnClick();
   const { open, isMobile } = useSidebar();
-  const [projectsFolded] = useFoldedGroup(PROJECTS_GROUP);
+  const { folded: projectsFolded } = useFoldedGroup("Projects");
   const showsProjects = (open || isMobile) && !projectsFolded;
   const searchProps = {
     className:

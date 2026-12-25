@@ -48,8 +48,15 @@ export function getStartHref(start: unknown): `/${StartView}` {
 const setBeforePaint = (name: string, value: string) =>
   `if(/(^|; )${name}=${value}(;|$)/.test(document.cookie))document.documentElement.dataset.${name}="${value}"`;
 
+/** Where the browser keeps which groups are folded. The server does not know them. */
+export const FOLDED_GROUPS_KEY = "folded-groups";
+
+// It fails where the browser does not allow storage.
+const SET_FOLDED_GROUPS = `try{const folded=localStorage.getItem("${FOLDED_GROUPS_KEY}");if(folded)document.documentElement.dataset.folded=","+folded+","}catch{}`;
+
 /** Runs before the first paint, so that nothing changes its size after it. */
 export const SETTINGS_SCRIPT = [
   setBeforePaint(DENSITY_COOKIE, "compact"),
   setBeforePaint(SIDEBAR_COOKIE, "collapsed"),
+  SET_FOLDED_GROUPS,
 ].join(";");

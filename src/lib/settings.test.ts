@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,6 +8,7 @@ import {
   parseSettings,
   parseSidebar,
 } from "@/lib/settings";
+import { FOLDING_GROUPS } from "@/lib/folded-groups";
 
 describe("parseSettings", () => {
   it("keeps what is known", () => {
@@ -45,14 +48,16 @@ describe("getStartHref", () => {
 });
 
 describe("SETTINGS_SCRIPT", () => {
-  const run = (cookie: string) => {
+  const run = (cookie: string, folded: string | null = null) => {
     const document = {
       cookie,
       documentElement: {
-        dataset: {} as { density?: string; sidebar?: string },
+        dataset: {} as { density?: string; sidebar?: string; folded?: string },
       },
     };
-    new Function("document", SETTINGS_SCRIPT)(document);
+    new Function("document", "localStorage", SETTINGS_SCRIPT)(document, {
+      getItem: (key: string) => (key === "folded-groups" ? folded : null),
+    });
     return document.documentElement.dataset;
   };
 
@@ -69,6 +74,30 @@ describe("SETTINGS_SCRIPT", () => {
       density: "compact",
       sidebar: "collapsed",
     });
+  });
+
+  it("folds groups before the first paint, which each have a style", () => {
+    expect(run("", "Pages,Completed projects")).toEqual({
+      folded: ",Pages,Completed projects,",
+    });
+    expect(run("", "")).toEqual({});
+    const styles = readFileSync("src/app/globals.css", "utf8");
+    for (const group of FOLDING_GROUPS) {
+      expect(styles.replace(/\s+/g, " ")).toContain(
+        `:root[data-folded*=",${group},"] [data-group="${group}"]`,
+      );
+    }
+  });
+
+  it("goes on where the browser allows no storage", () => {
+    const document = { cookie: "", documentElement: { dataset: {} } };
+    const storage = {
+      getItem() {
+        throw new Error("Denied.");
+      },
+    };
+    const start = new Function("document", "localStorage", SETTINGS_SCRIPT);
+    expect(() => start(document, storage)).not.toThrow();
   });
 
   it("leaves everything else as it is", () => {

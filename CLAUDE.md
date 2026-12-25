@@ -112,6 +112,8 @@ month shows the same strips with all of their days, and the year each day as a t
   before the first paint. On a phone, the same content is in a `Sheet` from the left and only there
   while it is open, so nothing in it may be needed elsewhere, such as a shortcut.
   The current view is marked in it at once, without any motion.
+- What the user can fold is one of `FOLDING_GROUPS`, kept in the browser (`useFoldedGroup()`). The server
+  sends it open, and `SETTINGS_SCRIPT` with the styles for `data-group` folds it before the first paint.
 - What there is to know about a page is in a column next to its text from `xl` on
   (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
   page belong there. The editor puts the outline into it through `useOutlineSlot()`.

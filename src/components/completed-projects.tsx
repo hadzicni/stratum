@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronRightIcon } from "lucide-react";
 
-import { COMPLETED_PROJECTS_GROUP, useFoldedGroup } from "@/lib/folded-groups";
+import { useFoldedGroup } from "@/lib/folded-groups";
 
 /** The projects that are over, which fold since there are more and more of them. */
 export function CompletedProjects({
@@ -14,7 +14,7 @@ export function CompletedProjects({
   count: number;
   children: ReactNode;
 }) {
-  const [folded, setFolded] = useFoldedGroup(COMPLETED_PROJECTS_GROUP);
+  const { folded, setFolded, sentGroup } = useFoldedGroup("Completed projects");
   // It moves when the user asks for it, not when it is loaded.
   const [unfolds, setUnfolds] = useState(false);
 
@@ -25,13 +25,14 @@ export function CompletedProjects({
         setUnfolds(true);
         setFolded(!open);
       }}
+      data-group={sentGroup}
       render={<section />}
     >
       <h2 className="text-lg font-semibold tracking-tight">
         <Collapsible.Trigger className="group/label -ml-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-muted">
           <ChevronRightIcon
             aria-hidden="true"
-            className="size-4 text-muted-foreground transition-[rotate] duration-calm group-data-panel-open/label:rotate-90"
+            className="fold-arrow size-4 text-muted-foreground transition-[rotate] duration-calm group-data-panel-open/label:rotate-90"
           />
           Completed
           <span className="font-normal text-muted-foreground">{count}</span>
