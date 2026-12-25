@@ -2,6 +2,8 @@ import { randomInt, randomUUID } from "node:crypto";
 import { test as base, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
 
+import { TIME_ZONE_COOKIE } from "@/lib/dates/today";
+
 export { expect };
 
 /** Every test comes from its own address, since signing up is rate limited. */
@@ -51,6 +53,16 @@ export const userTest = test.extend<{ signedIn: void }>({
   signedIn: [
     async ({ page, baseURL }, provide) => {
       await signUp(page, baseURL!);
+      // As after the first visit. Until then, the server takes the date of UTC for today, and
+      // a task that is added at once would be of another day at some hours.
+      const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+      await page.context().addCookies([
+        {
+          name: TIME_ZONE_COOKIE,
+          value: encodeURIComponent(timeZone),
+          url: baseURL!,
+        },
+      ]);
       await provide();
     },
     { auto: true },
