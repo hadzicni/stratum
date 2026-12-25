@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: It is at the bottom of the sidebar. For a development version, add the commit.
+      description: It is at the bottom of the settings. For a development version, add the commit.
       placeholder: v0.5.0
     validations:
       required: true

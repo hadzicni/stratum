@@ -65,7 +65,7 @@ them, so leave enough room for the database and its backups.
   each release, which CI only publishes once all checks pass. Dokploy builds the
   latest commit on `main`, not the tag, so deploy a release before merging the
   next change. If GitHub cannot reach Dokploy, for example in a home network,
-  deploy by hand. The version at the bottom of the sidebar shows what is
+  deploy by hand. The version at the bottom of the settings shows what is
   running.
 - **Logs:** each line starts with `INFO`, `WARN` or `ERROR`, by which Dokploy colors them.
   An error says which request failed, why and where in the code, but never what someone
