@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { createPageAction } from "@/app/page-actions";
+import { createPageAction } from "@/actions/pages";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import { useServerChange } from "@/hooks/use-server-change";
 

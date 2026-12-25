@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-import { saveSidebarAction } from "@/app/settings-actions";
+import { saveSidebarAction } from "@/actions/settings";
 import { useServerChange } from "@/hooks/use-server-change";
 
 const listeners = new Set<() => void>();

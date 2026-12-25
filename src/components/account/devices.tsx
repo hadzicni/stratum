@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { signOutDeviceAction } from "@/app/account-actions";
+import { signOutDeviceAction } from "@/actions/account";
 import { ProfileRow } from "@/components/account/profile-row";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { DayTag } from "@/components/shared/day-tag";

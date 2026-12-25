@@ -1,4 +1,4 @@
-import { setTaskCompletedAction } from "@/app/actions";
+import { setTaskCompletedAction } from "@/actions/tasks";
 import { useOfferUndo } from "@/components/shared/undo";
 import type { Task } from "@/db/schema";
 import { describeWaiting } from "@/lib/tasks/waiting";

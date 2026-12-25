@@ -26,7 +26,7 @@ import {
   removeAdminAction,
   setBlockedAction,
   signOutAccountAction,
-} from "@/app/admin-actions";
+} from "@/actions/admin";
 import { Avatar } from "@/components/account/avatar";
 import {
   AccountDialog,

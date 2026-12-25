@@ -3,7 +3,7 @@ import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { LayoutTemplateIcon } from "lucide-react";
 
-import { listTemplatesAction } from "@/app/page-actions";
+import { listTemplatesAction } from "@/actions/pages";
 import { focusEditor } from "@/components/editor/position";
 import { TemplateDialog } from "@/components/editor/template-dialog";
 import { Button } from "@/components/ui/button";

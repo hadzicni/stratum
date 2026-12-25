@@ -3,7 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 
-import { saveLegalTextAction } from "@/app/admin-actions";
+import { saveLegalTextAction } from "@/actions/admin";
 import { useOfferUndo } from "@/components/shared/undo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

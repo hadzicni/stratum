@@ -9,7 +9,6 @@ import {
   type FormEvent,
 } from "react";
 
-import type { SaveResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { TitleInput } from "@/components/ui/input";
 import { describeFailure } from "@/lib/failure";
+import type { SaveResult } from "@/lib/save-result";
 
 /** Asks for the name of something new, or another one for what is there. */
 export function NameDialog({

@@ -2,7 +2,7 @@ import {
   deleteTemplateAction,
   restoreTemplateAction,
   saveTemplateAction,
-} from "@/app/page-actions";
+} from "@/actions/pages";
 import { useOfferUndo } from "@/components/shared/undo";
 import type { Page } from "@/db/schema";
 import { getPageTitle } from "@/lib/pages/page-tree";

@@ -19,7 +19,7 @@ import {
   PlusIcon,
 } from "lucide-react";
 
-import { moveOnBoardAction } from "@/app/actions";
+import { moveOnBoardAction } from "@/actions/tasks";
 import { CalendarSwitch } from "@/components/calendar/calendar-switch";
 import { DayNoteMark } from "@/components/calendar/day-note";
 import { Glide } from "@/components/shared/glide";

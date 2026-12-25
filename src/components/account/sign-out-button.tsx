@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LogOutIcon } from "lucide-react";
 
-import { signOutDeviceAction } from "@/app/account-actions";
+import { signOutDeviceAction } from "@/actions/account";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/auth-client";
 

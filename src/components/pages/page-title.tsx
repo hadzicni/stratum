@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { renamePageAction } from "@/app/page-actions";
+import { renamePageAction } from "@/actions/pages";
 import { Button } from "@/components/ui/button";
 import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/pages/page-input";
 import { UNTITLED } from "@/lib/pages/page-tree";

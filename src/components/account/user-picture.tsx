@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { CameraIcon, ImageUpIcon, Trash2Icon } from "lucide-react";
 
-import { savePictureAction } from "@/app/account-actions";
+import { savePictureAction } from "@/actions/account";
 import { Avatar } from "@/components/account/avatar";
 import { PictureCrop } from "@/components/account/picture-crop";
 import { useOfferUndo } from "@/components/shared/undo";

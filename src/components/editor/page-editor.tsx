@@ -14,7 +14,7 @@ import { Transform } from "@tiptap/pm/transform";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 
-import { savePageContentAction } from "@/app/page-actions";
+import { savePageContentAction } from "@/actions/pages";
 import { BlockHandle } from "@/components/editor/block-handle";
 import { BlockMotion } from "@/components/editor/block-motion";
 import { CalloutWithView } from "@/components/editor/callout";

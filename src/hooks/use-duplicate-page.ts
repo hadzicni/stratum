@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 
-import { duplicatePageAction, trashPageAction } from "@/app/page-actions";
+import { duplicatePageAction, trashPageAction } from "@/actions/pages";
 import { useOfferUndo } from "@/components/shared/undo";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import type { Page } from "@/db/schema";

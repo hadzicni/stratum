@@ -12,18 +12,15 @@ import {
 } from "react";
 import { Trash2Icon } from "lucide-react";
 
-import {
-  setStepDoneAction,
-  updateTaskAction,
-  type SaveResult,
-} from "@/app/actions";
+import { setStepDoneAction, updateTaskAction } from "@/actions/tasks";
+import { PageIcon } from "@/components/pages/page-icon";
+import { ProjectIcon } from "@/components/projects/project-icon";
+import { HistoryLines } from "@/components/shared/history-lines";
+import { ViewLink } from "@/components/shared/view-link";
 import {
   DependencyLists,
   WaitsForPicker,
 } from "@/components/tasks/dependencies";
-import { HistoryLines } from "@/components/shared/history-lines";
-import { PageIcon } from "@/components/pages/page-icon";
-import { ProjectIcon } from "@/components/projects/project-icon";
 import { TaskFields } from "@/components/tasks/task-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,18 +29,18 @@ import {
   DialogContent,
   isCasualClose,
 } from "@/components/ui/dialog";
-import { ViewLink } from "@/components/shared/view-link";
 import type { RelatedTask } from "@/db/dependencies";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import { getColumn, type Column, type ColumnId } from "@/lib/tasks/board";
+import { useServerChange } from "@/hooks/use-server-change";
 import { describeFailure } from "@/lib/failure";
 import { growFrom, shrinkInto } from "@/lib/motion/grow";
 import { getPageTitle } from "@/lib/pages/page-tree";
+import type { SaveResult } from "@/lib/save-result";
+import { getColumn, type Column, type ColumnId } from "@/lib/tasks/board";
 import type { Step, TaskInput } from "@/lib/tasks/task-input";
 import { isTouch } from "@/lib/utils";
-import { useServerChange } from "@/hooks/use-server-change";
 
 type TaskDialogProps = {
   task: Task & Partial<Pick<ListedTask, "page" | "waitsFor" | "neededFor">>;

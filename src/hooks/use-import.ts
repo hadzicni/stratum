@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { undoImportAction } from "@/app/page-actions";
+import { undoImportAction } from "@/actions/pages";
 import { useOfferUndo } from "@/components/shared/undo";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import {

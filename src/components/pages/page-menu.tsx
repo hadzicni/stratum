@@ -20,7 +20,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 
-import { setPageFavoriteAction } from "@/app/page-actions";
+import { setPageFavoriteAction } from "@/actions/pages";
 import { MovePageDialog } from "@/components/pages/move-page-dialog";
 import { useNewFolder } from "@/components/pages/new-folder";
 import { useCreatePage } from "@/components/pages/new-page";

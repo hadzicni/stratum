@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { emptyTrashAction } from "@/app/page-actions";
+import { emptyTrashAction } from "@/actions/pages";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 

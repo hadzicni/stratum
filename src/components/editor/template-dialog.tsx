@@ -7,7 +7,7 @@ import {
   applyTemplateAction,
   deleteTemplateAction,
   restoreTemplateAction,
-} from "@/app/page-actions";
+} from "@/actions/pages";
 import { PageContent } from "@/components/editor/page-content";
 import { PageIcon } from "@/components/pages/page-icon";
 import { useOfferUndo } from "@/components/shared/undo";

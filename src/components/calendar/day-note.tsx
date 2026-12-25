@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { NotebookPenIcon } from "lucide-react";
 
-import { openDayNoteAction } from "@/app/page-actions";
+import { openDayNoteAction } from "@/actions/pages";
 import { setCreatedPage } from "@/components/pages/new-page";
 import { Button } from "@/components/ui/button";
 import { VIEW_CHANGE, ViewLink } from "@/components/shared/view-link";

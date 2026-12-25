@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { createFolderAction } from "@/app/page-actions";
+import { createFolderAction } from "@/actions/pages";
 import { NameDialog } from "@/components/shared/name-dialog";
 import { useExpandedPages } from "@/hooks/use-expanded-pages";
 import { MAX_PAGE_TITLE_LENGTH } from "@/lib/pages/page-input";

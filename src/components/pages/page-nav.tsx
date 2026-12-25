@@ -18,7 +18,7 @@ import {
   PlusIcon,
 } from "lucide-react";
 
-import { movePageAction } from "@/app/page-actions";
+import { movePageAction } from "@/actions/pages";
 import { useNewFolder } from "@/components/pages/new-folder";
 import { useCreatePage } from "@/components/pages/new-page";
 import { PageIcon } from "@/components/pages/page-icon";

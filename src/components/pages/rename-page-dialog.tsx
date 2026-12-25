@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 
-import { renamePageAction } from "@/app/page-actions";
+import { renamePageAction } from "@/actions/pages";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

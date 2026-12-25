@@ -17,7 +17,7 @@ import {
   setProjectCompletedAction,
   setProjectIconAction,
   updateProjectAction,
-} from "@/app/project-actions";
+} from "@/actions/projects";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import {

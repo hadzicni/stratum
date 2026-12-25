@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
-import { restoreVersionAction } from "@/app/page-actions";
+import { restoreVersionAction } from "@/actions/pages";
 import { useOfferUndo } from "@/components/shared/undo";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import { Button } from "@/components/ui/button";

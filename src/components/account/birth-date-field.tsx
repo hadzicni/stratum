@@ -2,7 +2,7 @@
 
 import { useOptimistic } from "react";
 
-import { saveBirthDateAction } from "@/app/account-actions";
+import { saveBirthDateAction } from "@/actions/account";
 import { BirthDatePicker } from "@/components/account/birth-date-picker";
 import { useServerChange } from "@/hooks/use-server-change";
 

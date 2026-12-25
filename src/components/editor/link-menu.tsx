@@ -4,8 +4,7 @@ import type { Editor, Range } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { PlusIcon } from "lucide-react";
 
-import type { FoundTask } from "@/app/api/search/route";
-import { createPageAction } from "@/app/page-actions";
+import { createPageAction } from "@/actions/pages";
 import {
   rememberPage,
   rememberTask,
@@ -15,17 +14,18 @@ import {
   SuggestionMenu,
   type Suggestion,
 } from "@/components/editor/suggestion-menu";
-import { DayTag } from "@/components/shared/day-tag";
 import { PageIcon } from "@/components/pages/page-icon";
+import { DayTag } from "@/components/shared/day-tag";
 import { TaskIcon } from "@/components/tasks/task-icon";
 import type { LinkedPage } from "@/db/pages";
+import { useSearch } from "@/hooks/use-search";
+import { useServerChange } from "@/hooks/use-server-change";
 import { formatDue } from "@/lib/dates/due-date";
 import { LINK_OPENING, linkQuery } from "@/lib/editor/link-menu";
 import { getPageTitle } from "@/lib/pages/page-tree";
 import { useRecent } from "@/lib/recent";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
-import { useSearch } from "@/hooks/use-search";
-import { useServerChange } from "@/hooks/use-server-change";
+import type { FoundTask } from "@/lib/tasks/to-found-task";
 
 const MAX_PAGES = 6;
 const MAX_TASKS = 5;

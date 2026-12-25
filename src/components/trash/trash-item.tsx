@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { restorePageAction } from "@/app/page-actions";
+import { restorePageAction } from "@/actions/pages";
 import { PageIcon } from "@/components/pages/page-icon";
 import { ViewLink } from "@/components/shared/view-link";
 import { DeleteForeverDialog } from "@/components/trash/delete-forever-dialog";

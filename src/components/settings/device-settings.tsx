@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useTheme } from "next-themes";
 
-import { saveSettingsAction } from "@/app/settings-actions";
+import { saveSettingsAction } from "@/actions/settings";
 import { Glide } from "@/components/shared/glide";
 import {
   BoardPicture,

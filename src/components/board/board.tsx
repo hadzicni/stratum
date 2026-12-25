@@ -15,7 +15,8 @@ import { useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 import { NotebookTextIcon, PlusIcon } from "lucide-react";
 
-import { moveOnBoardAction, moveStatusAction } from "@/app/actions";
+import { moveStatusAction } from "@/actions/columns";
+import { moveOnBoardAction } from "@/actions/tasks";
 import { FilterButton } from "@/components/board/board-filter";
 import { DueSummary, TodayHead } from "@/components/board/board-head";
 import {
@@ -23,19 +24,29 @@ import {
   type ColumnDialog,
 } from "@/components/board/column-dialogs";
 import { ColumnMenu } from "@/components/board/column-menu";
+import { SelectionBar } from "@/components/board/selection-bar";
+import { ListHeader } from "@/components/lists/list-header";
+import { ProjectHeader } from "@/components/projects/project-header";
 import { Count } from "@/components/shared/count";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Glide } from "@/components/shared/glide";
-import { ListHeader } from "@/components/lists/list-header";
+import { ViewLink } from "@/components/shared/view-link";
 import { useNewTask } from "@/components/tasks/new-task";
-import { ProjectHeader } from "@/components/projects/project-header";
-import { SelectionBar } from "@/components/board/selection-bar";
 import { TaskItem } from "@/components/tasks/task-item";
 import { Button } from "@/components/ui/button";
-import { ViewLink } from "@/components/shared/view-link";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import { useChangeTasks } from "@/hooks/use-change-tasks";
+import { useDuplicateTask } from "@/hooks/use-duplicate-task";
+import { useServerChange } from "@/hooks/use-server-change";
+import { useShortcut } from "@/hooks/use-shortcut";
+import { useWaitingNotice } from "@/hooks/use-waiting-notice";
+import type { DayCounts } from "@/lib/dates/year";
+import { getDropIndex, startDrag, type Point } from "@/lib/motion/drag";
+import type { Box } from "@/lib/motion/glide";
+import { prefersLessMotion } from "@/lib/motion/motion";
+import { isShowingNotes, toggleNotes } from "@/lib/projects/project-notes";
 import {
   applyBoardChange,
   getColumn,
@@ -56,19 +67,9 @@ import {
   toFilterQuery,
   type BoardFilter,
 } from "@/lib/tasks/board-filter";
-import { getDropIndex, startDrag, type Point } from "@/lib/motion/drag";
 import { useFoundTaskId } from "@/lib/tasks/found-task";
-import type { Box } from "@/lib/motion/glide";
-import { prefersLessMotion } from "@/lib/motion/motion";
-import { isShowingNotes, toggleNotes } from "@/lib/projects/project-notes";
 import type { TasksChange } from "@/lib/tasks/task-changes";
-import { useChangeTasks } from "@/hooks/use-change-tasks";
-import { useWaitingNotice } from "@/hooks/use-waiting-notice";
-import { useDuplicateTask } from "@/hooks/use-duplicate-task";
-import { useShortcut } from "@/hooks/use-shortcut";
 import { cn } from "@/lib/utils";
-import type { DayCounts } from "@/lib/dates/year";
-import { useServerChange } from "@/hooks/use-server-change";
 
 type BoardTask = ListedTask & { completedOn: string | null };
 /** Where the card would land. */

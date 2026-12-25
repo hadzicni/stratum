@@ -7,7 +7,7 @@ import {
   deleteListAction,
   renameListAction,
   setListIconAction,
-} from "@/app/actions";
+} from "@/actions/lists";
 import { ListIcon } from "@/components/lists/list-icon";
 import { ListNameForm } from "@/components/lists/list-name-form";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";

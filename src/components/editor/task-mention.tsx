@@ -13,7 +13,7 @@ import {
   type ReactNodeViewProps,
 } from "@tiptap/react";
 
-import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
+import { moveOnBoardAction, setTaskCompletedAction } from "@/actions/tasks";
 import { useLinkedTask, useLinks } from "@/components/editor/links-context";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { Checkbox } from "@/components/ui/checkbox";

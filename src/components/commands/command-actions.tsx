@@ -17,37 +17,37 @@ import {
   Trash2Icon,
 } from "lucide-react";
 
-import type { FoundTask } from "@/app/api/search/route";
-import { movePageAction, setPageFavoriteAction } from "@/app/page-actions";
+import { movePageAction, setPageFavoriteAction } from "@/actions/pages";
 import { CommandList, type Option } from "@/components/commands/command-list";
-import { DayTag } from "@/components/shared/day-tag";
-import { HighlightedText } from "@/components/search/highlighted-text";
 import { PageIcon } from "@/components/pages/page-icon";
+import { HighlightedText } from "@/components/search/highlighted-text";
+import { DayTag } from "@/components/shared/day-tag";
+import { useOfferUndo } from "@/components/shared/undo";
 import { PriorityMark } from "@/components/tasks/priority-mark";
 import { TaskIcon } from "@/components/tasks/task-icon";
-import { useOfferUndo } from "@/components/shared/undo";
 import type { PageSummary } from "@/db/pages";
 import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
-import { getColumn, type Column } from "@/lib/tasks/board";
+import { useChangeTasks } from "@/hooks/use-change-tasks";
+import { useCopyLink } from "@/hooks/use-copy-link";
+import { useDuplicatePage } from "@/hooks/use-duplicate-page";
+import { useServerChange } from "@/hooks/use-server-change";
+import { useTrashPage } from "@/hooks/use-trash-page";
 import { formatDueDate } from "@/lib/dates/due-date";
+import { addDays } from "@/lib/dates/week";
+import { downloadPage } from "@/lib/files/download";
 import {
   getAncestors,
   getPageTitle,
   getSubtreeIds,
   listInTreeOrder,
 } from "@/lib/pages/page-tree";
-import { PRIORITIES } from "@/lib/tasks/priority";
 import { sortByRecent } from "@/lib/recent";
 import { findByName, getSearchWords } from "@/lib/search";
+import { getColumn, type Column } from "@/lib/tasks/board";
+import { PRIORITIES } from "@/lib/tasks/priority";
 import type { TasksChange } from "@/lib/tasks/task-changes";
-import { useChangeTasks } from "@/hooks/use-change-tasks";
-import { downloadPage } from "@/lib/files/download";
-import { useCopyLink } from "@/hooks/use-copy-link";
-import { useDuplicatePage } from "@/hooks/use-duplicate-page";
-import { useServerChange } from "@/hooks/use-server-change";
-import { useTrashPage } from "@/hooks/use-trash-page";
-import { addDays } from "@/lib/dates/week";
+import type { FoundTask } from "@/lib/tasks/to-found-task";
 
 /** An option that is found by its name. */
 type Action = Omit<Option, "label"> & { name: string };

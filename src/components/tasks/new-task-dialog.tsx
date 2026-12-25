@@ -3,11 +3,7 @@
 import { useActionState, useId, useRef, useState, type Ref } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-import {
-  addTaskAction,
-  deleteTaskAction,
-  type SaveResult,
-} from "@/app/actions";
+import { addTaskAction, deleteTaskAction } from "@/actions/tasks";
 import { useOfferUndo } from "@/components/shared/undo";
 import { useNewTask } from "@/components/tasks/new-task";
 import { TaskFields } from "@/components/tasks/task-fields";
@@ -24,6 +20,7 @@ import type { List } from "@/db/schema";
 import { getAddedMessage, parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";
 import { describeFailure } from "@/lib/failure";
+import type { SaveResult } from "@/lib/save-result";
 import { parseFilter } from "@/lib/tasks/board-filter";
 import {
   getPriorityLabel,

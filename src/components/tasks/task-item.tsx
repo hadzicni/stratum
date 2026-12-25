@@ -16,7 +16,7 @@ import {
 } from "react";
 import { RepeatIcon } from "lucide-react";
 
-import { moveOnBoardAction, setTaskCompletedAction } from "@/app/actions";
+import { moveOnBoardAction, setTaskCompletedAction } from "@/actions/tasks";
 import { DayTag } from "@/components/shared/day-tag";
 import { WaitingTag } from "@/components/tasks/dependencies";
 import { PageIcon } from "@/components/pages/page-icon";

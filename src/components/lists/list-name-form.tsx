@@ -2,9 +2,9 @@
 
 import { useActionState, useId } from "react";
 
-import type { SaveResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { describeFailure } from "@/lib/failure";
+import type { SaveResult } from "@/lib/save-result";
 import { MAX_LIST_NAME_LENGTH } from "@/lib/tasks/task-input";
 
 type ListNameFormProps = {

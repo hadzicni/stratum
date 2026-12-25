@@ -1,29 +1,16 @@
 import type { NextRequest } from "next/server";
 
 import { searchPages, type FoundPage } from "@/db/pages";
-import { searchTasks, type ListedTask } from "@/db/tasks";
+import { searchTasks } from "@/db/tasks";
 import { getUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { containsWords, getSearchWords } from "@/lib/search";
-import { toFoundTask } from "@/lib/tasks/to-found-task";
+import { toFoundTask, type FoundTask } from "@/lib/tasks/to-found-task";
 
 const MAX_PAGES = 10;
 const MAX_TASKS = 7;
 // Read first, so that tasks with the words in their title can move to the top.
 const TASK_CANDIDATES = 50;
-
-export type FoundTask = Pick<
-  ListedTask,
-  | "id"
-  | "title"
-  | "dueDate"
-  | "dueTime"
-  | "priority"
-  | "repeat"
-  | "statusId"
-  | "completedAt"
-  | "page"
->;
 
 export type SearchResponse = { pages: FoundPage[]; tasks: FoundTask[] };
 

@@ -32,8 +32,8 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import { addTaskAction, deleteTaskAction } from "@/app/actions";
-import type { FoundTask } from "@/app/api/search/route";
+import { addTaskAction, deleteTaskAction } from "@/actions/tasks";
+import { useOpenDayNote } from "@/components/calendar/day-note";
 import {
   MovePageActions,
   PageActions,
@@ -45,46 +45,46 @@ import {
   type Section,
 } from "@/components/commands/command-list";
 import { useCommandMenu } from "@/components/commands/command-menu";
-import { useOpenDayNote } from "@/components/calendar/day-note";
-import { DayTag } from "@/components/shared/day-tag";
-import { HighlightedText } from "@/components/search/highlighted-text";
-import { ListIcon } from "@/components/lists/list-icon";
-import { useCreatePage } from "@/components/pages/new-page";
-import { useNewFolder } from "@/components/pages/new-folder";
-import { useNewProject } from "@/components/projects/new-project";
-import { useNewTask } from "@/components/tasks/new-task";
-import { PageIcon } from "@/components/pages/page-icon";
-import { ProjectIcon } from "@/components/projects/project-icon";
 import { useShortcuts } from "@/components/commands/shortcuts";
-import { TaskIcon } from "@/components/tasks/task-icon";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useWhatsNew } from "@/components/layout/whats-new";
+import { ListIcon } from "@/components/lists/list-icon";
+import { useNewFolder } from "@/components/pages/new-folder";
+import { useCreatePage } from "@/components/pages/new-page";
+import { PageIcon } from "@/components/pages/page-icon";
+import { useNewProject } from "@/components/projects/new-project";
+import { ProjectIcon } from "@/components/projects/project-icon";
+import { HighlightedText } from "@/components/search/highlighted-text";
+import { DayTag } from "@/components/shared/day-tag";
 import { useOfferUndo } from "@/components/shared/undo";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
+import { useNewTask } from "@/components/tasks/new-task";
+import { TaskIcon } from "@/components/tasks/task-icon";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useSidebar } from "@/components/ui/sidebar";
-import { useWhatsNew } from "@/components/layout/whats-new";
 import type { PageSummary } from "@/db/pages";
 import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
-import { downloadEverything } from "@/lib/files/download";
-import type { Column } from "@/lib/tasks/board";
+import { useImport } from "@/hooks/use-import";
+import { useSearch } from "@/hooks/use-search";
+import { useServerChange } from "@/hooks/use-server-change";
+import { useSetTheme } from "@/hooks/use-set-theme";
+import { useShortcut } from "@/hooks/use-shortcut";
 import { formatDue, getAddedMessage } from "@/lib/dates/due-date";
-import { getTaskHref, setFoundTask } from "@/lib/tasks/found-task";
+import { downloadEverything } from "@/lib/files/download";
 import {
   getAncestors,
   getPageTitle,
   type PageNode,
 } from "@/lib/pages/page-tree";
 import { getVersionsHref } from "@/lib/pages/page-versions";
-import { getPriorityLabel, NO_PRIORITY } from "@/lib/tasks/priority";
 import { rememberRecent, sortByRecent, useRecent } from "@/lib/recent";
 import { containsWords, findByName, getSearchWords } from "@/lib/search";
+import type { Column } from "@/lib/tasks/board";
+import { getTaskHref, setFoundTask } from "@/lib/tasks/found-task";
+import { getPriorityLabel, NO_PRIORITY } from "@/lib/tasks/priority";
 import { parseTaskTags } from "@/lib/tasks/task-tags";
+import type { FoundTask } from "@/lib/tasks/to-found-task";
 import { getToggledTheme } from "@/lib/theme";
-import { useImport } from "@/hooks/use-import";
-import { useSearch } from "@/hooks/use-search";
-import { useServerChange } from "@/hooks/use-server-change";
-import { useSetTheme } from "@/hooks/use-set-theme";
-import { useShortcut } from "@/hooks/use-shortcut";
 import { cn } from "@/lib/utils";
 
 const MAX_RECENT = 5;

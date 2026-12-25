@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { restorePageAction } from "@/app/page-actions";
+import { restorePageAction } from "@/actions/pages";
 import { DeleteForeverDialog } from "@/components/trash/delete-forever-dialog";
 import { Button } from "@/components/ui/button";
 import { useServerChange } from "@/hooks/use-server-change";

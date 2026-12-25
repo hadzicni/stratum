@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { deletePageForeverAction } from "@/app/page-actions";
+import { deletePageForeverAction } from "@/actions/pages";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 
 export function DeleteForeverDialog({

@@ -2,7 +2,6 @@
 
 import { refresh } from "next/cache";
 
-import type { SaveResult } from "@/app/actions";
 import {
   createProject,
   deleteProject,
@@ -14,6 +13,7 @@ import {
 import { requireUser } from "@/lib/auth/session";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { parseProject, type ProjectInput } from "@/lib/projects/project-input";
+import type { SaveResult } from "@/lib/save-result";
 import { isId } from "@/lib/tasks/task-input";
 
 function requireId(id: unknown): asserts id is string {

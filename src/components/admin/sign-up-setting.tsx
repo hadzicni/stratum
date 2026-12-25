@@ -2,7 +2,7 @@
 
 import { useOptimistic } from "react";
 
-import { setSignUpOpenAction } from "@/app/admin-actions";
+import { setSignUpOpenAction } from "@/actions/admin";
 import { Button } from "@/components/ui/button";
 import { useServerChange } from "@/hooks/use-server-change";
 

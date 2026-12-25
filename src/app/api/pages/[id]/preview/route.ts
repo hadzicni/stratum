@@ -1,6 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
 
-import type { FoundTask } from "@/app/api/search/route";
 import { listPageTasks } from "@/db/page-tasks";
 import {
   getPage,
@@ -19,7 +18,7 @@ import {
   getTaskIds,
 } from "@/lib/editor/block-ids";
 import { isId } from "@/lib/tasks/task-input";
-import { toFoundTask } from "@/lib/tasks/to-found-task";
+import { toFoundTask, type FoundTask } from "@/lib/tasks/to-found-task";
 
 /** A task in the text of a preview, found by its block. */
 export type PreviewTask = Pick<

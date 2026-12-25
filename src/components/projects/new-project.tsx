@@ -10,7 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { PlusIcon } from "lucide-react";
 
-import { addProjectAction } from "@/app/project-actions";
+import { addProjectAction } from "@/actions/projects";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import { Button } from "@/components/ui/button";

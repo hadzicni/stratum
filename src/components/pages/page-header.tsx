@@ -7,7 +7,7 @@ import {
   movePageAction,
   setPageFavoriteAction,
   setPageIconAction,
-} from "@/app/page-actions";
+} from "@/actions/pages";
 import { DayTag } from "@/components/shared/day-tag";
 import { IconPicker } from "@/components/shared/icon-picker";
 import { PageCover, usePageCover } from "@/components/pages/page-cover";

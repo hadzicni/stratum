@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ImageIcon, ImageOffIcon } from "lucide-react";
 
-import { setPageCoverAction } from "@/app/page-actions";
+import { setPageCoverAction } from "@/actions/pages";
 import { useOfferUndo } from "@/components/shared/undo";
 import { MenuItem } from "@/components/ui/menu";
 import { useServerChange } from "@/hooks/use-server-change";

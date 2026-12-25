@@ -1,21 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { redirect, RedirectType } from "next/navigation";
 
-import {
-  createList,
-  deleteList,
-  moveList,
-  renameList,
-  setListIcon,
-} from "@/db/lists";
-import { createStatus, moveStatus, renameColumn } from "@/db/statuses";
 import {
   changeTasks,
   completeTask,
   createTask,
-  deleteStatus,
   deleteTasks,
   duplicateTask,
   placeTask,
@@ -28,14 +18,8 @@ import {
 import { deleteTaskForever } from "@/db/trash";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
-import { findPageIcon } from "@/lib/pages/page-icons";
-import {
-  isColumnId,
-  MAX_STATUSES,
-  parseBoardMove,
-  type BoardMove,
-  type ColumnId,
-} from "@/lib/tasks/board";
+import type { SaveResult } from "@/lib/save-result";
+import { parseBoardMove, type BoardMove } from "@/lib/tasks/board";
 import {
   parseTaskIds,
   parseTasksChange,
@@ -43,15 +27,7 @@ import {
   type TasksChange,
   type TaskState,
 } from "@/lib/tasks/task-changes";
-import {
-  isId,
-  parseListName,
-  parseStatusTitle,
-  parseTask,
-  type TaskInput,
-} from "@/lib/tasks/task-input";
-
-export type SaveResult = { error?: string };
+import { isId, parseTask, type TaskInput } from "@/lib/tasks/task-input";
 
 /** Creates a task and returns its ID. */
 export async function addTaskAction(
@@ -127,8 +103,10 @@ export async function restoreTasksAction(states: TaskState[]): Promise<void> {
   refresh();
 }
 
-/** Moves a task on the board. "Done" completes it and has no order. */
-/** Moves a task, and returns what it still waits for if it got done. */
+/**
+ * Moves a task on the board, and returns what it still waits for if it got done. "Done" has
+ * no order.
+ */
 export async function moveOnBoardAction(move: BoardMove): Promise<string[]> {
   const user = await requireUser();
   const result = parseBoardMove(move);
@@ -206,133 +184,4 @@ export async function deleteTaskForeverAction(id: string): Promise<void> {
   }
   await deleteTaskForever(user.id, id);
   refresh();
-}
-
-/** Creates a status before another one or "Done", and returns its ID. */
-export async function addStatusAction(
-  title: string,
-  beforeId: string | null,
-): Promise<SaveResult & { id?: string }> {
-  const user = await requireUser();
-  if (beforeId !== null && !isId(beforeId)) {
-    throw new Error("Invalid status ID.");
-  }
-  const result = parseStatusTitle(title);
-  if ("error" in result) {
-    return result;
-  }
-  const id = await createStatus(user.id, result.text, beforeId);
-  refresh();
-  return id
-    ? { id }
-    : { error: `The board has room for ${MAX_STATUSES + 2} columns.` };
-}
-
-export async function renameColumnAction(
-  column: ColumnId,
-  title: string,
-): Promise<SaveResult> {
-  const user = await requireUser();
-  if (!isColumnId(column)) {
-    throw new Error("Invalid column.");
-  }
-  const result = parseStatusTitle(title);
-  if ("error" in result) {
-    return result;
-  }
-  await renameColumn(user.id, column, result.text);
-  refresh();
-  return {};
-}
-
-export async function moveStatusAction(
-  id: string,
-  beforeId: string | null,
-): Promise<void> {
-  const user = await requireUser();
-  if (!isId(id) || (beforeId !== null && !isId(beforeId))) {
-    throw new Error("Invalid status ID.");
-  }
-  await moveStatus(user.id, id, beforeId);
-  refresh();
-}
-
-/** Deletes a status and leaves its tasks to do. */
-export async function deleteStatusAction(id: string): Promise<void> {
-  const user = await requireUser();
-  if (!isId(id)) {
-    throw new Error("Invalid status ID.");
-  }
-  await deleteStatus(user.id, id);
-  refresh();
-}
-
-/** Creates a list and returns its ID. */
-export async function addListAction(
-  name: string,
-): Promise<SaveResult & { id?: string }> {
-  const user = await requireUser();
-  const result = parseListName(name);
-  if ("error" in result) {
-    return result;
-  }
-  const id = await createList(user.id, result.text);
-  refresh();
-  return { id };
-}
-
-export async function renameListAction(
-  id: string,
-  name: string,
-): Promise<SaveResult> {
-  const user = await requireUser();
-  if (!isId(id)) {
-    throw new Error("Invalid list ID.");
-  }
-  const result = parseListName(name);
-  if ("error" in result) {
-    return result;
-  }
-  await renameList(user.id, id, result.text);
-  refresh();
-  return {};
-}
-
-export async function setListIconAction(
-  id: string,
-  icon: string | null,
-): Promise<void> {
-  const user = await requireUser();
-  if (!isId(id)) {
-    throw new Error("Invalid list ID.");
-  }
-  if (icon !== null && !findPageIcon(icon)) {
-    throw new Error("Invalid icon.");
-  }
-  await setListIcon(user.id, id, icon);
-  refresh();
-}
-
-/** Puts a list before another one, or at the end. */
-export async function moveListAction(
-  id: string,
-  beforeId: string | null,
-): Promise<void> {
-  const user = await requireUser();
-  if (!isId(id) || (beforeId !== null && !isId(beforeId))) {
-    throw new Error("Invalid list ID.");
-  }
-  await moveList(user.id, id, beforeId);
-  refresh();
-}
-
-/** Deletes a list, keeps its tasks and leaves the page of the list. */
-export async function deleteListAction(id: string): Promise<void> {
-  const user = await requireUser();
-  if (!isId(id)) {
-    throw new Error("Invalid list ID.");
-  }
-  await deleteList(user.id, id);
-  refresh();
-  redirect("/board", RedirectType.replace);
 }

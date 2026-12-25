@@ -10,8 +10,8 @@ import {
   type ReactNodeViewProps,
 } from "@tiptap/react";
 
-import { restoreTaskAction } from "@/app/actions";
-import { addPageTaskAction } from "@/app/page-actions";
+import { restoreTaskAction } from "@/actions/tasks";
+import { addPageTaskAction } from "@/actions/pages";
 import { usePageTasks } from "@/components/editor/page-tasks";
 import { focusEditor } from "@/components/editor/position";
 import { PriorityTag } from "@/components/tasks/priority-mark";

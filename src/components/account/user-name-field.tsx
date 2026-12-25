@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 
-import { renameUserAction } from "@/app/account-actions";
+import { renameUserAction } from "@/actions/account";
 import { UserPicture } from "@/components/account/user-picture";
 import { useAutosave } from "@/hooks/use-autosave";
 import { getInitial, MAX_USER_NAME_LENGTH } from "@/lib/account/user-name";

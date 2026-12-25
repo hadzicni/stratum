@@ -2,7 +2,6 @@
 
 import { useActionState, useId, useRef, useState } from "react";
 
-import type { SaveResult } from "@/app/actions";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import { DatePicker } from "@/components/shared/date-picker";
 import { IconPicker } from "@/components/shared/icon-picker";
@@ -31,6 +30,7 @@ import {
   MAX_PROJECT_NAME_LENGTH,
   type ProjectInput,
 } from "@/lib/projects/project-input";
+import type { SaveResult } from "@/lib/save-result";
 
 type FormProps = {
   /** Missing for a new project. */

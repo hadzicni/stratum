@@ -6,7 +6,7 @@ import {
   addStatusAction,
   deleteStatusAction,
   renameColumnAction,
-} from "@/app/actions";
+} from "@/actions/columns";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { NameDialog } from "@/components/shared/name-dialog";
 import {

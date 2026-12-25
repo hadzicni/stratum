@@ -11,7 +11,7 @@ import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { PlusIcon } from "lucide-react";
 
-import { addListAction, moveListAction } from "@/app/actions";
+import { addListAction, moveListAction } from "@/actions/lists";
 import { SidebarLink } from "@/components/layout/sidebar-link";
 import { SidebarSection } from "@/components/layout/sidebar-section";
 import { ListIcon } from "@/components/lists/list-icon";

@@ -1,4 +1,4 @@
-import { changeTasksAction, restoreTasksAction } from "@/app/actions";
+import { changeTasksAction, restoreTasksAction } from "@/actions/tasks";
 import { useOfferUndo } from "@/components/shared/undo";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
