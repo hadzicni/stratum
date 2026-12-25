@@ -4,6 +4,7 @@ import {
   addDays,
   applyMoves,
   getDayHref,
+  getNextMonday,
   getOpenDay,
   getShownWeek,
   getWeek,
@@ -57,6 +58,18 @@ describe("getShownWeek", () => {
     "9999-12-31",
   ])("shows this week for %j", (day) => {
     expect(getShownWeek(day, TODAY)).toEqual(week);
+  });
+});
+
+describe("getNextMonday", () => {
+  it.each([
+    ["2026-12-25", "2026-12-28"],
+    ["2026-12-26", "2026-12-28"],
+    // Tomorrow has a name of its own.
+    ["2026-12-27", "2027-01-04"],
+    ["2026-12-28", "2027-01-04"],
+  ])("comes after %s and the day after it", (today, monday) => {
+    expect(getNextMonday(today)).toBe(monday);
   });
 });
 

@@ -4,6 +4,11 @@ import type { ReactNode } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CheckIcon } from "lucide-react";
 
+import {
+  DetailLabel,
+  detailRowClass,
+  DetailValue,
+} from "@/components/ui/detail-row";
 import { itemClass, popupClass } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +31,32 @@ function SelectTrigger({
     >
       {icon}
       <SelectPrimitive.Value className="truncate" />
+    </SelectPrimitive.Trigger>
+  );
+}
+
+/** The same as a row of the details, with what it is about on the left. */
+function SelectRow({
+  icon,
+  label,
+  isSet,
+  ...props
+}: Omit<SelectPrimitive.Trigger.Props, "children" | "className"> & {
+  icon: ReactNode;
+  label: string;
+  isSet: boolean;
+}) {
+  return (
+    <SelectPrimitive.Trigger
+      data-slot="select-trigger"
+      aria-label={label}
+      className={detailRowClass}
+      {...props}
+    >
+      <DetailLabel icon={icon}>{label}</DetailLabel>
+      <DetailValue isSet={isSet}>
+        <SelectPrimitive.Value />
+      </DetailValue>
     </SelectPrimitive.Trigger>
   );
 }
@@ -84,4 +115,4 @@ function SelectItem({
   );
 }
 
-export { Select, SelectContent, SelectItem, SelectTrigger };
+export { Select, SelectContent, SelectItem, SelectRow, SelectTrigger };

@@ -16,6 +16,12 @@ export function getWeekday(date: string): number {
   return new Date(`${date}T00:00:00Z`).getUTCDay();
 }
 
+/** The first Monday that is neither today nor tomorrow. */
+export function getNextMonday(today: string): string {
+  const days = (FIRST_DAY_OF_WEEK - getWeekday(today) + 7) % 7;
+  return addDays(today, days > 1 ? days : days + 7);
+}
+
 /** Returns the seven days of the week that contains a date. */
 export function getWeek(date: string): string[] {
   const start = addDays(

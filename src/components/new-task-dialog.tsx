@@ -77,7 +77,7 @@ export function NewTaskDialog(props: NewTaskProps) {
         title="New task"
         titleHidden
         initialFocus={titleRef}
-        className="sm:max-w-xl sm:rounded-sheet"
+        className="sm:max-w-180 sm:rounded-sheet"
       >
         <NewTaskForm
           {...props}
@@ -228,7 +228,7 @@ function NewTaskForm({
         errorId={messageId}
         invalid={state.error !== undefined}
       />
-      <div className="flex items-center gap-4 border-t py-3 pr-3 pl-5 max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
+      <div className="sticky bottom-0 z-10 flex items-center gap-4 border-t bg-popover py-3 pr-3 pl-6 max-sm:flex-col max-sm:items-stretch max-sm:pl-3">
         <div
           id={messageId}
           aria-live="polite"

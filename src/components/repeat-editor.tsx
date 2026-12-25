@@ -63,9 +63,9 @@ export function RepeatEditor({
     <div
       role="group"
       aria-label="Repetition"
-      className="flex basis-full animate-in flex-wrap items-center gap-x-1.5 gap-y-2.5 pt-1.5 text-sm duration-calm fade-in-0"
+      className="flex animate-in flex-wrap items-center gap-x-1.5 gap-y-2.5 px-1 pt-1 pb-2.5 text-sm duration-calm fade-in-0"
     >
-      <span aria-hidden="true" className="text-muted-foreground">
+      <span aria-hidden="true" className="ml-1.5 text-muted-foreground">
         Every
       </span>
       <Input

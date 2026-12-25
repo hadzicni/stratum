@@ -145,7 +145,7 @@ test("repeats a task on the last day of every other month", async ({
   await page.getByRole("option", { name: "months" }).click();
   await dialog.getByRole("combobox", { name: "Day of the month" }).click();
   await page.getByRole("option", { name: "on the last day" }).click();
-  await expect(repeat).toHaveText("Every 2 months on the last day");
+  await expect(repeat).toContainText("Every 2 months on the last day");
   await dialog.getByRole("button", { name: "Add task" }).click();
   await expect(dialog).toBeHidden();
 
@@ -194,7 +194,7 @@ test("adds a task on a day of the month", async ({ page }) => {
   // The day is not kept for the next one.
   await openWith(page, "n", "New task");
   await expect(
-    dialog.getByRole("button", { name: "Due date: No date" }),
+    dialog.getByRole("button", { name: "Date: None" }),
   ).toBeVisible();
 });
 
@@ -234,9 +234,9 @@ test("gives tasks a priority and shows only those", async ({ page }) => {
   await title.pressSequentially("Pay the rent !h");
   await title.press("Tab");
   await expect(title).toHaveValue("Pay the rent !high ");
-  await expect(dialog.getByRole("combobox", { name: "Priority" })).toHaveText(
-    "High priority",
-  );
+  await expect(
+    dialog.getByRole("combobox", { name: "Priority" }),
+  ).toContainText("High");
   await dialog.getByRole("button", { name: "Add task" }).click();
   await expect(dialog).toBeHidden();
 
@@ -273,6 +273,33 @@ test("gives tasks a priority and shows only those", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(rent).toContainText("High priority");
   await expect(book).toContainText("Low priority");
+});
+
+test("gives a new task a date with two clicks, or by its time", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  const dialog = await openWith(page, "n", "New task");
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Call Anna");
+  await dialog.getByRole("button", { name: "Date: None" }).click();
+  await page.getByRole("button", { name: /^Tomorrow, / }).click();
+  const tomorrow = dialog.getByRole("button", { name: "Date: Tomorrow" });
+  await expect(tomorrow).toBeFocused();
+  await tomorrow.click();
+  await page.getByRole("button", { name: "No date" }).click();
+
+  // A time is always one of a day.
+  await dialog.getByRole("button", { name: "Time: None" }).click();
+  const picker = page.getByRole("dialog", { name: "Time", exact: true });
+  await picker.getByText("14", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await dialog.getByRole("button", { name: "Date: Today" }).click();
+  await page.getByRole("button", { name: "No date" }).click();
+  await expect(
+    dialog.getByRole("button", { name: "Time: None" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(getColumn(page, "To do").getByText("Call Anna")).toBeVisible();
 });
 
 test("sorts the tasks of a day by their time", async ({ page }) => {
@@ -375,7 +402,7 @@ test("lets a task wait for another one", async ({ page }) => {
   await expect(pack).toBeVisible();
   await todo.getByRole("button", { name: "Pack", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Task" });
-  await dialog.getByRole("button", { name: "Waits for…" }).click();
+  await dialog.getByRole("button", { name: /^Waits for: / }).click();
 
   // By keyboard, and more than one without leaving the search.
   const search = page.getByRole("combobox", { name: "Search tasks" });
@@ -400,7 +427,7 @@ test("lets a task wait for another one", async ({ page }) => {
   await expect(
     dialog.getByRole("region", { name: "Needed for" }).getByText("Pack"),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Waits for…" }).click();
+  await dialog.getByRole("button", { name: /^Waits for: / }).click();
   await expect(options.getByRole("option")).toHaveCount(1);
   await expect(options.getByRole("option", { name: "Sign" })).toBeVisible();
   await search.press("Escape");

@@ -112,7 +112,7 @@ export function TaskDialog({
           return titleRef.current;
         }}
         finalFocus={finalFocus}
-        className="sm:max-w-xl sm:rounded-sheet"
+        className="sm:max-w-180 sm:rounded-sheet"
       >
         <TaskForm
           {...props}
@@ -279,54 +279,59 @@ function TaskForm({
         titleRef={titleRef}
         errorId={messageId}
         invalid={state.error !== undefined}
+        moreDetails={
+          <WaitsForPicker
+            taskId={task.id}
+            waitsFor={waitsFor}
+            onChange={(waitsFor) => change({ waitsFor })}
+            buttonRef={waitsForButton}
+          />
+        }
+        hasMoreSet={waitsFor.length > 0}
+        about={
+          <p className="mt-2 grid gap-1 border-t px-2.5 pt-3 pb-1 text-sm text-muted-foreground">
+            {project && (
+              <PlaceLink
+                href={`/projects/${project.id}`}
+                icon={<ProjectIcon icon={project.icon} />}
+              >
+                {project.name}
+              </PlaceLink>
+            )}
+            {page && (
+              <PlaceLink
+                href={`/pages/${page.id}`}
+                icon={<PageIcon icon={page.icon} />}
+              >
+                {getPageTitle(page)}
+              </PlaceLink>
+            )}
+            <HistoryLines
+              createdAt={task.createdAt}
+              editedAt={task.editedAt}
+              completedAt={task.completedAt}
+              today={today}
+            />
+          </p>
+        }
       >
-        <WaitsForPicker
-          taskId={task.id}
+        <DependencyLists
           waitsFor={waitsFor}
-          onChange={(waitsFor) => change({ waitsFor })}
-          buttonRef={waitsForButton}
+          neededFor={task.neededFor ?? []}
+          onRemove={(id) => {
+            change({ waitsFor: waitsFor.filter((task) => task.id !== id) });
+            waitsForButton.current?.focus();
+          }}
         />
       </TaskFields>
-      <DependencyLists
-        waitsFor={waitsFor}
-        neededFor={task.neededFor ?? []}
-        onRemove={(id) => {
-          waitsForButton.current?.focus();
-          change({ waitsFor: waitsFor.filter((task) => task.id !== id) });
-        }}
-      />
-      <p className="-mt-1 flex flex-wrap gap-x-3 gap-y-1 pr-5 pb-5 pl-5 text-sm text-muted-foreground sm:pl-13">
-        {project && (
-          <PlaceLink
-            href={`/projects/${project.id}`}
-            icon={<ProjectIcon icon={project.icon} />}
-          >
-            {project.name}
-          </PlaceLink>
-        )}
-        {page && (
-          <PlaceLink
-            href={`/pages/${page.id}`}
-            icon={<PageIcon icon={page.icon} />}
-          >
-            {getPageTitle(page)}
-          </PlaceLink>
-        )}
-        <HistoryLines
-          createdAt={task.createdAt}
-          editedAt={task.editedAt}
-          completedAt={task.completedAt}
-          today={today}
-        />
-      </p>
       <p
         id={messageId}
         aria-live="polite"
-        className="px-5 pb-4 text-sm text-destructive empty:hidden sm:pl-13"
+        className="border-t px-6 py-3 text-sm text-destructive empty:hidden"
       >
         {state.error}
       </p>
-      <div className="flex items-center gap-2 border-t p-3">
+      <div className="sticky bottom-0 z-10 flex items-center gap-2 border-t bg-popover p-3">
         <Button
           variant="ghost"
           className="mr-auto text-muted-foreground"
