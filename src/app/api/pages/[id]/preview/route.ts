@@ -17,7 +17,7 @@ import {
   getLinkedTaskIds,
   getTaskIds,
 } from "@/lib/editor/block-ids";
-import { isId } from "@/lib/tasks/task-input";
+import { isId } from "@/lib/id";
 import { toFoundTask, type FoundTask } from "@/lib/tasks/to-found-task";
 
 /** A task in the text of a preview, found by its block. */

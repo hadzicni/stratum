@@ -11,9 +11,10 @@ import {
   setListIcon,
 } from "@/db/lists";
 import { requireUser } from "@/lib/auth/session";
+import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import type { SaveResult } from "@/lib/save-result";
-import { isId, parseListName } from "@/lib/tasks/task-input";
+import { parseListName } from "@/lib/tasks/task-input";
 
 /** Creates a list and returns its ID. */
 export async function addListAction(

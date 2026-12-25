@@ -8,26 +8,26 @@ import {
   setPageFavoriteAction,
   setPageIconAction,
 } from "@/actions/pages";
-import { DayTag } from "@/components/shared/day-tag";
-import { IconPicker } from "@/components/shared/icon-picker";
 import { PageCover, usePageCover } from "@/components/pages/page-cover";
 import { PageIcon } from "@/components/pages/page-icon";
 import { PageMenu } from "@/components/pages/page-menu";
 import { PageTitle } from "@/components/pages/page-title";
+import { DayTag } from "@/components/shared/day-tag";
+import { IconPicker } from "@/components/shared/icon-picker";
+import { ViewLink } from "@/components/shared/view-link";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ViewLink } from "@/components/shared/view-link";
 import type { PageSummary } from "@/db/pages";
 import type { Page } from "@/db/schema";
+import { useServerChange } from "@/hooks/use-server-change";
 import { formatDueDate } from "@/lib/dates/due-date";
+import { getDayHref } from "@/lib/dates/week";
 import { getAncestors, getPageTitle } from "@/lib/pages/page-tree";
 import { cn } from "@/lib/utils";
-import { getDayHref } from "@/lib/dates/week";
-import { useServerChange } from "@/hooks/use-server-change";
 
 // As high as a line of the title.
 const iconClass =

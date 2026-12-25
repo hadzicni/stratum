@@ -7,8 +7,8 @@ import { saveLegalText } from "@/db/legal-texts";
 import { setSignUpOpen } from "@/db/server-settings";
 import { requireAdmin } from "@/lib/auth/session";
 import { parsePageContent } from "@/lib/editor/content";
+import { isId } from "@/lib/id";
 import { hasOpenPoints, isLegalKind } from "@/lib/legal/legal";
-import { isId } from "@/lib/tasks/task-input";
 
 /** Lets anyone who can reach the app create an account, or only the admins. */
 export async function setSignUpOpenAction(open: boolean): Promise<void> {

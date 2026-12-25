@@ -13,17 +13,18 @@ import {
   ChevronRightIcon,
 } from "lucide-react";
 
-import { Count } from "@/components/shared/count";
 import { getDayId } from "@/components/completed/done-strips";
-import { Glide } from "@/components/shared/glide";
 import { DayGroup } from "@/components/completed/task-group";
+import { Count } from "@/components/shared/count";
+import { Glide } from "@/components/shared/glide";
+import { ViewLink } from "@/components/shared/view-link";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ViewLink } from "@/components/shared/view-link";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import type { Column } from "@/lib/tasks/board";
+import { useMoveTasks } from "@/hooks/use-move-tasks";
+import { useServerChange } from "@/hooks/use-server-change";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import {
   getRestDate,
@@ -31,8 +32,6 @@ import {
   groupReview,
   type ReviewDay,
 } from "@/lib/dates/review";
-import { useMoveTasks } from "@/hooks/use-move-tasks";
-import { cn } from "@/lib/utils";
 import {
   addDays,
   applyMoves,
@@ -40,7 +39,8 @@ import {
   getWeekday,
   getWeekTitle,
 } from "@/lib/dates/week";
-import { useServerChange } from "@/hooks/use-server-change";
+import type { Column } from "@/lib/tasks/board";
+import { cn } from "@/lib/utils";
 
 /** As many layers fit into a strip. More of them get thinner. */
 const MAX_LAYERS = 8;

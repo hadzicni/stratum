@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { isId } from "@/lib/tasks/task-input";
+import { isId } from "@/lib/id";
 
 /** Lists the IDs that the nodes of a type have in the content of a page. */
 const getIds = (type: string) => (content: JSONContent | null) => {

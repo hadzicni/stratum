@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { renamePageAction } from "@/actions/pages";
 import { Button } from "@/components/ui/button";
-import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/pages/page-input";
-import { UNTITLED } from "@/lib/pages/page-tree";
+import { useAutosave } from "@/hooks/use-autosave";
 import {
   announcePageChange,
   useRefreshOnPageChange,
 } from "@/lib/pages/page-changes";
-import { useAutosave } from "@/hooks/use-autosave";
+import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/pages/page-input";
+import { UNTITLED } from "@/lib/pages/page-tree";
 
 /** The title of a page, which saves itself while the user types. */
 export function PageTitle({ id, title }: { id: string; title: string }) {

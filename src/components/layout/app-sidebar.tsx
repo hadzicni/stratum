@@ -1,7 +1,14 @@
 import { Suspense } from "react";
 
+import { UserMenu } from "@/components/layout/user-menu";
+import { UserLinks } from "@/components/layout/user-nav";
+import { ViewLinks, ViewNav } from "@/components/layout/view-nav";
+import { UserLists } from "@/components/lists/user-lists";
+import { UserPages } from "@/components/pages/user-pages";
+import { UserProjects } from "@/components/projects/user-projects";
 import { LoadingNav } from "@/components/shared/loading";
 import { Wordmark } from "@/components/shared/logo";
+import { ViewLink } from "@/components/shared/view-link";
 import {
   Sidebar,
   SidebarContent,
@@ -9,13 +16,6 @@ import {
   SidebarHeader,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { UserLists } from "@/components/lists/user-lists";
-import { UserMenu } from "@/components/layout/user-menu";
-import { UserLinks } from "@/components/layout/user-nav";
-import { UserProjects } from "@/components/projects/user-projects";
-import { UserPages } from "@/components/pages/user-pages";
-import { ViewLink } from "@/components/shared/view-link";
-import { ViewLinks, ViewNav } from "@/components/layout/view-nav";
 
 export function AppSidebar() {
   return (

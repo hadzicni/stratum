@@ -1,6 +1,7 @@
 import { parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";
 import { getTaskIds } from "@/lib/editor/block-ids";
+import { isId } from "@/lib/id";
 import {
   MAX_IMPORT_PAGES,
   MAX_IMPORT_TASKS,
@@ -10,7 +11,6 @@ import { findPageIcon } from "@/lib/pages/page-icons";
 import { parseProject } from "@/lib/projects/project-input";
 import type { Priority } from "@/lib/tasks/priority";
 import {
-  isId,
   parseListName,
   parseStatusTitle,
   parseTask,

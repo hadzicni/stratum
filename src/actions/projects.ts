@@ -11,10 +11,10 @@ import {
   updateProject,
 } from "@/db/projects";
 import { requireUser } from "@/lib/auth/session";
+import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { parseProject, type ProjectInput } from "@/lib/projects/project-input";
 import type { SaveResult } from "@/lib/save-result";
-import { isId } from "@/lib/tasks/task-input";
 
 function requireId(id: unknown): asserts id is string {
   if (!isId(id)) {

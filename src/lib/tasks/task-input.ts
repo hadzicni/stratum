@@ -1,6 +1,7 @@
 import { isDueTime, parseDueDate } from "@/lib/dates/due-date";
-import { isPriority, type Priority } from "./priority";
 import { parseRepeat, type Repeat } from "@/lib/dates/repeat";
+import { isId } from "@/lib/id";
+import { isPriority, type Priority } from "@/lib/tasks/priority";
 
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 5000;
@@ -166,10 +167,3 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
 
 /** Null takes the date away. */
 export type TaskMove = { id: string; dueDate: string | null };
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isId(value: unknown): value is string {
-  return typeof value === "string" && UUID_PATTERN.test(value);
-}

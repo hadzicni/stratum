@@ -7,7 +7,7 @@ import {
   MAX_FILE_NAME_LENGTH,
   toStoredName,
 } from "@/lib/files/files";
-import { isId } from "@/lib/tasks/task-input";
+import { isId } from "@/lib/id";
 
 /** How much of the width of the text an image can take, in percent. */
 export const IMAGE_WIDTHS = [25, 50, 75, 100] as const;

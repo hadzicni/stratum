@@ -5,6 +5,7 @@ import {
   isTomorrow,
   parseDueDate,
 } from "@/lib/dates/due-date";
+import { isId } from "@/lib/id";
 import { isColumnId, type Column, type ColumnId } from "@/lib/tasks/board";
 import {
   getPriorityLabel,
@@ -12,7 +13,6 @@ import {
   NO_PRIORITY,
   type Priority,
 } from "@/lib/tasks/priority";
-import { isId } from "@/lib/tasks/task-input";
 
 /** What can be changed in several tasks at once. */
 export type TasksChange =

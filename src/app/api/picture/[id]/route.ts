@@ -1,6 +1,6 @@
 import { getPicture } from "@/db/picture";
 import { getUser } from "@/lib/auth/session";
-import { isId } from "@/lib/tasks/task-input";
+import { isId } from "@/lib/id";
 
 /** The picture of the user. Another one has another address. */
 export async function GET(

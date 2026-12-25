@@ -1,11 +1,12 @@
 import type { JSONContent } from "@tiptap/core";
 
+import { isId } from "@/lib/id";
+import type { PlannedPage } from "@/lib/markdown/import";
 import {
   MAX_IMPORT_SIZE,
   MAX_IMPORT_TASKS,
   type Attachment,
 } from "@/lib/markdown/import-limits";
-import type { PlannedPage } from "@/lib/markdown/import";
 import {
   hasCircle,
   parseNewList,
@@ -18,7 +19,7 @@ import { toTaskLine, toTaskText } from "@/lib/markdown/task-text";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { normalizeTitle } from "@/lib/pages/page-input";
 import { readPriorityId } from "@/lib/tasks/priority";
-import { isId, parseStatusTitle } from "@/lib/tasks/task-input";
+import { parseStatusTitle } from "@/lib/tasks/task-input";
 
 export type PlannedData = Omit<NewImport, "pages"> & {
   /** What could not be read. */

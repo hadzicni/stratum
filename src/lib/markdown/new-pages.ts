@@ -2,11 +2,11 @@ import type { JSONContent } from "@tiptap/core";
 
 import { parseDueDate } from "@/lib/dates/due-date";
 import { parsePageContent } from "@/lib/editor/content";
-import { MAX_IMPORT_PAGES } from "@/lib/markdown/import-limits";
+import { isId } from "@/lib/id";
 import type { PlannedPage } from "@/lib/markdown/import";
+import { MAX_IMPORT_PAGES } from "@/lib/markdown/import-limits";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { parsePageTitle } from "@/lib/pages/page-input";
-import { isId } from "@/lib/tasks/task-input";
 
 export type NewPage = {
   id: string;

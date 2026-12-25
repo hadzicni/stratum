@@ -9,7 +9,6 @@ import {
 import { useTheme } from "next-themes";
 
 import { saveSettingsAction } from "@/actions/settings";
-import { Glide } from "@/components/shared/glide";
 import {
   BoardPicture,
   CardsPicture,
@@ -17,10 +16,11 @@ import {
   ThemePicture,
   WeekPicture,
 } from "@/components/settings/settings-pictures";
+import { Glide } from "@/components/shared/glide";
 import { ViewSection } from "@/components/shared/view-section";
-import type { Settings } from "@/lib/settings";
-import { useSetTheme } from "@/hooks/use-set-theme";
 import { useServerChange } from "@/hooks/use-server-change";
+import { useSetTheme } from "@/hooks/use-set-theme";
+import type { Settings } from "@/lib/settings";
 
 type Option<T extends string> = { value: T; label: string; picture: ReactNode };
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ListFilterIcon, TargetIcon, XIcon } from "lucide-react";
 
 import { Count } from "@/components/shared/count";
+import { PriorityMark } from "@/components/tasks/priority-mark";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -13,9 +14,9 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
-import { PriorityMark } from "@/components/tasks/priority-mark";
 import type { ProjectSummary } from "@/db/projects";
 import type { List } from "@/db/schema";
+import { useShortcut } from "@/hooks/use-shortcut";
 import {
   isFiltering,
   NO_FILTER,
@@ -25,7 +26,6 @@ import {
   type Due,
 } from "@/lib/tasks/board-filter";
 import { getPriorityLabel, PRIORITIES } from "@/lib/tasks/priority";
-import { useShortcut } from "@/hooks/use-shortcut";
 import { cn } from "@/lib/utils";
 
 const DUE_LABELS: Record<Due, string> = {

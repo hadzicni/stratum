@@ -23,21 +23,23 @@ import { moveOnBoardAction } from "@/actions/tasks";
 import { CalendarSwitch } from "@/components/calendar/calendar-switch";
 import { DayNoteMark } from "@/components/calendar/day-note";
 import { Glide } from "@/components/shared/glide";
-import { useNewTask } from "@/components/tasks/new-task";
-import { TaskDialog } from "@/components/tasks/task-dialog";
-import { TaskList } from "@/components/tasks/task-list";
-import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DaysSummary,
   viewHeadClass,
   ViewTools,
 } from "@/components/shared/view-head";
 import { ViewLink } from "@/components/shared/view-link";
+import { useNewTask } from "@/components/tasks/new-task";
+import { TaskDialog } from "@/components/tasks/task-dialog";
+import { TaskList } from "@/components/tasks/task-list";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import type { Column } from "@/lib/tasks/board";
-import { startDrag } from "@/lib/motion/drag";
+import { useDeleteTask } from "@/hooks/use-delete-task";
+import { useMoveTasks } from "@/hooks/use-move-tasks";
+import { useServerChange } from "@/hooks/use-server-change";
+import { useWaitingNotice } from "@/hooks/use-waiting-notice";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import {
   addMonths,
@@ -45,10 +47,6 @@ import {
   getMonthTitle,
   toColumns,
 } from "@/lib/dates/month";
-import { useDeleteTask } from "@/hooks/use-delete-task";
-import { useWaitingNotice } from "@/hooks/use-waiting-notice";
-import { useMoveTasks } from "@/hooks/use-move-tasks";
-import { cn } from "@/lib/utils";
 import {
   addDays,
   applyMoves,
@@ -57,7 +55,9 @@ import {
   groupByDay,
   type Day,
 } from "@/lib/dates/week";
-import { useServerChange } from "@/hooks/use-server-change";
+import { startDrag } from "@/lib/motion/drag";
+import type { Column } from "@/lib/tasks/board";
+import { cn } from "@/lib/utils";
 
 const EARLIER_MONTH = "earlier-month";
 const LATER_MONTH = "later-month";

@@ -1,9 +1,9 @@
 import type { JSONContent } from "@tiptap/core";
 
 import { mapContent } from "@/lib/editor/copy-content";
-import type { Attachment } from "@/lib/markdown/import-limits";
-import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
 import { toFileBlock, uploadFile, UploadError } from "@/lib/files/upload-file";
+import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
+import type { Attachment } from "@/lib/markdown/import-limits";
 
 /** Null for what the browser cannot show. */
 const getImageId = (block: JSONContent | undefined): string | null =>

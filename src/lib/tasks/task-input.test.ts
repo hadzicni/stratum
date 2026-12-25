@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  isId,
   MAX_LIST_NAME_LENGTH,
   MAX_NOTES_LENGTH,
   MAX_STEPS,
@@ -135,14 +134,6 @@ describe("notes", () => {
     expect(parseNotes("a".repeat(MAX_NOTES_LENGTH + 1))).toHaveProperty(
       "error",
     );
-  });
-});
-
-describe("isId", () => {
-  it("accepts UUIDs only", () => {
-    expect(isId("3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b")).toBe(true);
-    expect(isId("1")).toBe(false);
-    expect(isId(null)).toBe(false);
   });
 });
 

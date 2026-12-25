@@ -1,28 +1,28 @@
 import type { ReactNode } from "react";
 
 import { AdminLog } from "@/components/admin/admin-log";
+import { SignUpSetting } from "@/components/admin/sign-up-setting";
+import { WeekBars } from "@/components/admin/week-bars";
 import { DateSync } from "@/components/shared/date-sync";
 import { DayTag } from "@/components/shared/day-tag";
-import { SignUpSetting } from "@/components/admin/sign-up-setting";
-import { ViewSection } from "@/components/shared/view-section";
-import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/shared/view-link";
+import { ViewSection } from "@/components/shared/view-section";
 import { ViewTitle } from "@/components/shared/view-title";
-import { WeekBars } from "@/components/admin/week-bars";
+import { buttonVariants } from "@/components/ui/button";
 import { countAccounts } from "@/db/accounts";
 import { listAdminLog } from "@/db/admin-log";
 import { listLegalTexts } from "@/db/legal-texts";
 import { isSignUpOpen } from "@/db/server-settings";
 import { listWeeks } from "@/db/weekly-numbers";
 import { getAccountsHref } from "@/lib/admin/account-query";
+import { requireAdmin } from "@/lib/auth/session";
 import { formatDueDate, formatMoment } from "@/lib/dates/due-date";
+import { getToday } from "@/lib/dates/request-date";
+import { formatTime, toDateString } from "@/lib/dates/today";
 import { formatCount } from "@/lib/format-count";
 import { LEGAL_KINDS, LEGAL_TEXTS } from "@/lib/legal/legal";
 import { version } from "@/lib/repository";
-import { getToday } from "@/lib/dates/request-date";
-import { requireAdmin } from "@/lib/auth/session";
 import { getDatabaseInfo, getRuntimeInfo } from "@/lib/server/start-info";
-import { formatTime, toDateString } from "@/lib/dates/today";
 import { cn } from "@/lib/utils";
 
 /** What concerns everyone on this server. Never shows what someone wrote. */

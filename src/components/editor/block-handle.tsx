@@ -32,6 +32,7 @@ import {
   type DropPlace,
 } from "@/components/editor/drag";
 import { DropLine } from "@/components/editor/drop-line";
+import { LanguageItems } from "@/components/editor/language-items";
 import {
   getFrame,
   toFrame,
@@ -54,7 +55,6 @@ import {
   moveBlock,
   moveBlockByStep,
 } from "@/lib/editor/move-block";
-import { LanguageItems } from "@/components/editor/language-items";
 import { cn, isTouch } from "@/lib/utils";
 
 /** Where the handle is, and the block it belongs to. */

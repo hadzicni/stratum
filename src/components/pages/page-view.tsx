@@ -1,10 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 
 import { SaveStatus } from "@/components/editor/save-status";
-import { PageHistoryLines } from "@/components/shared/history-lines";
 import { PageHeader } from "@/components/pages/page-header";
 import { PageLayout } from "@/components/pages/page-layout";
-import { DateSync } from "@/components/shared/date-sync";
 import { PageTasksSummary } from "@/components/pages/page-tasks-summary";
 import { PageText } from "@/components/pages/page-text";
 import {
@@ -12,18 +10,20 @@ import {
   LinkedFrom,
   PagesInside,
 } from "@/components/pages/pages-inside";
+import { DateSync } from "@/components/shared/date-sync";
+import { PageHistoryLines } from "@/components/shared/history-lines";
 import { TrashedPageNotice } from "@/components/trash/trashed-page-notice";
 import { listLists } from "@/db/lists";
-import { listProjects } from "@/db/projects";
 import { listPageTasks } from "@/db/page-tasks";
 import { listBacklinks, listEditsInside } from "@/db/pages";
-import { getTaskIds } from "@/lib/editor/block-ids";
+import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
+import { requireUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
+import { getTaskIds } from "@/lib/editor/block-ids";
+import { isId } from "@/lib/id";
 import { getUserPage, getUserPages } from "@/lib/pages/pages";
 import { SHOW_NOTES } from "@/lib/projects/project-notes";
-import { getToday } from "@/lib/dates/request-date";
-import { requireUser } from "@/lib/auth/session";
-import { isId } from "@/lib/tasks/task-input";
 
 export async function PageView({ id }: { id: string }) {
   const user = await requireUser();

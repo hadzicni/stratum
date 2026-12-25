@@ -19,21 +19,22 @@ import {
 } from "lucide-react";
 
 import { movePageAction } from "@/actions/pages";
+import { SidebarFolder, SidebarLink } from "@/components/layout/sidebar-link";
+import { SidebarSection } from "@/components/layout/sidebar-section";
 import { useNewFolder } from "@/components/pages/new-folder";
 import { useCreatePage } from "@/components/pages/new-page";
 import { PageIcon } from "@/components/pages/page-icon";
 import { PageMenu } from "@/components/pages/page-menu";
-import { SidebarFolder, SidebarLink } from "@/components/layout/sidebar-link";
-import { SidebarSection } from "@/components/layout/sidebar-section";
+import { VIEW_CHANGE } from "@/components/shared/view-link";
 import {
   SidebarGroupAction,
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { VIEW_CHANGE } from "@/components/shared/view-link";
 import type { PageSummary } from "@/db/pages";
 import { useExpandedPages } from "@/hooks/use-expanded-pages";
+import { useServerChange } from "@/hooks/use-server-change";
 import {
   buildPageTree,
   getAncestors,
@@ -44,7 +45,6 @@ import {
   type PageTree,
 } from "@/lib/pages/page-tree";
 import { cn } from "@/lib/utils";
-import { useServerChange } from "@/hooks/use-server-change";
 
 const MAX_INDENT_LEVEL = 7;
 const EXPAND_AFTER_MS = 600;

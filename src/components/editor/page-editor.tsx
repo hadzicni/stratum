@@ -19,6 +19,8 @@ import { BlockHandle } from "@/components/editor/block-handle";
 import { BlockMotion } from "@/components/editor/block-motion";
 import { CalloutWithView } from "@/components/editor/callout";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
+import { CodeColors } from "@/components/editor/code-colors";
+import { CodeControls } from "@/components/editor/code-controls";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
 import { FileBlockWithView } from "@/components/editor/file-block";
@@ -27,15 +29,13 @@ import { FormatToolbar } from "@/components/editor/format-toolbar";
 import { ImageBlockWithView } from "@/components/editor/image-block";
 import { LinkMenu } from "@/components/editor/link-menu";
 import { PageMentionWithView } from "@/components/editor/page-mention";
+import { PageOutline } from "@/components/editor/page-outline";
 import {
   PageTasksProvider,
   type PageTasks,
 } from "@/components/editor/page-tasks";
-import { PageOutline } from "@/components/editor/page-outline";
 import { SaveStatus } from "@/components/editor/save-status";
 import { SlashMenu } from "@/components/editor/slash-menu";
-import { CodeColors } from "@/components/editor/code-colors";
-import { CodeControls } from "@/components/editor/code-controls";
 import { TableControls } from "@/components/editor/table-controls";
 import {
   applyTableChange,
@@ -50,16 +50,16 @@ import {
 } from "@/components/editor/upload-places";
 import { takeCreatedPage } from "@/components/pages/new-page";
 import { Button } from "@/components/ui/button";
+import { useAutosave } from "@/hooks/use-autosave";
+import { CodeKeys } from "@/lib/editor/code-keys";
 import { contentExtensions } from "@/lib/editor/extensions";
 import { findBlockPlace } from "@/lib/editor/file-blocks";
 import { linkQuery } from "@/lib/editor/link-menu";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
 import { replaceContent } from "@/lib/editor/replace-content";
 import { slashQuery } from "@/lib/editor/slash-menu";
-import { CodeKeys } from "@/lib/editor/code-keys";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
 import { announcePageChange } from "@/lib/pages/page-changes";
-import { useAutosave } from "@/hooks/use-autosave";
 
 type Version = { revision: number; content: JSONContent | null };
 

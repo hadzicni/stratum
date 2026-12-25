@@ -15,8 +15,8 @@ import { isPicture, MAX_PICTURE_BYTES } from "@/lib/account/picture";
 import { parseUserName } from "@/lib/account/user-name";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
+import { isId } from "@/lib/id";
 import { version } from "@/lib/repository";
-import { isId } from "@/lib/tasks/task-input";
 
 export async function renameUserAction(
   first: string,

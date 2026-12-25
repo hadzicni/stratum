@@ -21,15 +21,14 @@ import {
 
 import type { JSONContent } from "@tiptap/core";
 
+import { user } from "@/db/auth-schema";
 import { TIME_PATTERN } from "@/lib/dates/due-date";
 import { REPEAT_PATTERN, type Repeat } from "@/lib/dates/repeat";
 import { IMAGE_TYPES } from "@/lib/files/files";
 import type { Priority } from "@/lib/tasks/priority";
 import type { Step } from "@/lib/tasks/task-input";
 
-import { user } from "./auth-schema";
-
-export * from "./auth-schema";
+export * from "@/db/auth-schema";
 
 const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
   dataType: () => "bytea",

@@ -18,6 +18,7 @@ import {
 import { deleteTaskForever } from "@/db/trash";
 import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
+import { isId } from "@/lib/id";
 import type { SaveResult } from "@/lib/save-result";
 import { parseBoardMove, type BoardMove } from "@/lib/tasks/board";
 import {
@@ -27,7 +28,7 @@ import {
   type TasksChange,
   type TaskState,
 } from "@/lib/tasks/task-changes";
-import { isId, parseTask, type TaskInput } from "@/lib/tasks/task-input";
+import { parseTask, type TaskInput } from "@/lib/tasks/task-input";
 
 /** Creates a task and returns its ID. */
 export async function addTaskAction(

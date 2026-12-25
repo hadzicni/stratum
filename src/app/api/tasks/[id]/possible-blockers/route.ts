@@ -2,8 +2,8 @@ import type { NextRequest } from "next/server";
 
 import { findPossibleBlockers } from "@/db/dependencies";
 import { getUser } from "@/lib/auth/session";
+import { isId } from "@/lib/id";
 import { getSearchWords } from "@/lib/search";
-import { isId } from "@/lib/tasks/task-input";
 
 export type PossibleBlocker = Awaited<
   ReturnType<typeof findPossibleBlockers>

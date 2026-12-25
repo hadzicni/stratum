@@ -5,9 +5,10 @@ import { refresh } from "next/cache";
 import { createStatus, moveStatus, renameColumn } from "@/db/statuses";
 import { deleteStatus } from "@/db/tasks";
 import { requireUser } from "@/lib/auth/session";
+import { isId } from "@/lib/id";
 import type { SaveResult } from "@/lib/save-result";
 import { isColumnId, MAX_STATUSES, type ColumnId } from "@/lib/tasks/board";
-import { isId, parseStatusTitle } from "@/lib/tasks/task-input";
+import { parseStatusTitle } from "@/lib/tasks/task-input";
 
 /** Creates a status before another one or "Done", and returns its ID. */
 export async function addStatusAction(

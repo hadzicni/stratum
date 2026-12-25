@@ -11,6 +11,7 @@ import {
   getTaskIds,
 } from "@/lib/editor/block-ids";
 import { toArchiveResponse } from "@/lib/files/archive-response";
+import { isId } from "@/lib/id";
 import {
   createFilePaths,
   getRelativeLink,
@@ -20,7 +21,6 @@ import {
 import { toTaskText } from "@/lib/markdown/task-text";
 import { pageToMarkdown } from "@/lib/markdown/to-markdown";
 import { getPageTitle } from "@/lib/pages/page-tree";
-import { isId } from "@/lib/tasks/task-input";
 
 /** One page as a file of Markdown, or as an archive if it has images or files. */
 export async function GET(

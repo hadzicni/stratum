@@ -5,11 +5,11 @@ import { NotebookPenIcon } from "lucide-react";
 
 import { openDayNoteAction } from "@/actions/pages";
 import { setCreatedPage } from "@/components/pages/new-page";
-import { Button } from "@/components/ui/button";
 import { VIEW_CHANGE, ViewLink } from "@/components/shared/view-link";
+import { Button } from "@/components/ui/button";
+import { useServerChange } from "@/hooks/use-server-change";
 import { getDayNoteLabel, type DayNote } from "@/lib/pages/day-note";
 import { cn } from "@/lib/utils";
-import { useServerChange } from "@/hooks/use-server-change";
 
 /** Returns a function that opens the page of a day, and creates it if needed. */
 export function useOpenDayNote() {

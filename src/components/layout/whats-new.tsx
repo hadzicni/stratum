@@ -11,8 +11,8 @@ import {
 } from "react";
 import { XIcon } from "lucide-react";
 
-import type { SeenReleaseResponse } from "@/app/api/release/seen/route";
 import { saveSeenReleaseAction } from "@/actions/account";
+import type { SeenReleaseResponse } from "@/app/api/release/seen/route";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";

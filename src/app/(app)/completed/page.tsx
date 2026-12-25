@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { LoadingTasks } from "@/components/shared/loading";
 import { CompletedFilter } from "@/components/completed/completed-filter";
 import { CompletedView } from "@/components/completed/completed-view";
+import { LoadingTasks } from "@/components/shared/loading";
 import { ViewTitle } from "@/components/shared/view-title";
 
 export const metadata: Metadata = { title: "Completed · Stratum" };

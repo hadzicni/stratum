@@ -1,4 +1,4 @@
-import { addDays, FIRST_DAY_OF_WEEK, getWeekday } from "./week";
+import { addDays, FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/dates/week";
 
 export const REPEAT_UNITS = ["daily", "weekly", "monthly", "yearly"] as const;
 

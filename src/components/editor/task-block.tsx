@@ -10,21 +10,21 @@ import {
   type ReactNodeViewProps,
 } from "@tiptap/react";
 
-import { restoreTaskAction } from "@/actions/tasks";
 import { addPageTaskAction } from "@/actions/pages";
+import { restoreTaskAction } from "@/actions/tasks";
 import { usePageTasks } from "@/components/editor/page-tasks";
 import { focusEditor } from "@/components/editor/position";
+import { useOfferUndo } from "@/components/shared/undo";
 import { PriorityTag } from "@/components/tasks/priority-mark";
 import { TaskItem } from "@/components/tasks/task-item";
-import { useOfferUndo } from "@/components/shared/undo";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
-import { TaskBlock } from "@/lib/editor/extensions";
+import { useServerChange } from "@/hooks/use-server-change";
 import { getTaskIds } from "@/lib/editor/block-ids";
+import { TaskBlock } from "@/lib/editor/extensions";
 import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
 import { parseTaskTags } from "@/lib/tasks/task-tags";
 import { isTouch } from "@/lib/utils";
-import { useServerChange } from "@/hooks/use-server-change";
 
 /**
  * The tasks seen in this tab, by block. A block that was just added or pasted

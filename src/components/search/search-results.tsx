@@ -1,20 +1,20 @@
 import { TargetIcon } from "lucide-react";
 
+import { PageIcon } from "@/components/pages/page-icon";
+import { HighlightedText } from "@/components/search/highlighted-text";
 import { DateSync } from "@/components/shared/date-sync";
 import { EmptyState } from "@/components/shared/empty-state";
-import { HighlightedText } from "@/components/search/highlighted-text";
-import { PageIcon } from "@/components/pages/page-icon";
-import { TaskList } from "@/components/tasks/task-list";
 import { ViewLink } from "@/components/shared/view-link";
+import { TaskList } from "@/components/tasks/task-list";
 import { listLists } from "@/db/lists";
+import { searchPages, type FoundPage } from "@/db/pages";
 import { listProjects } from "@/db/projects";
 import { listColumns } from "@/db/statuses";
-import { searchPages, type FoundPage } from "@/db/pages";
 import { searchTasks } from "@/db/tasks";
-import { getPageTitle } from "@/lib/pages/page-tree";
-import { getToday } from "@/lib/dates/request-date";
-import { getSearchWords } from "@/lib/search";
 import { requireUser } from "@/lib/auth/session";
+import { getToday } from "@/lib/dates/request-date";
+import { getPageTitle } from "@/lib/pages/page-tree";
+import { getSearchWords } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 const MAX_RESULTS = 100;

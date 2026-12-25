@@ -1,5 +1,5 @@
+import { isId } from "@/lib/id";
 import type { TasksChange } from "@/lib/tasks/task-changes";
-import { isId } from "@/lib/tasks/task-input";
 
 /** "todo", "done" or the ID of a status. */
 export type ColumnId = string;

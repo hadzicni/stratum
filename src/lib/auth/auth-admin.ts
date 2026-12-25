@@ -6,16 +6,16 @@ import {
 } from "better-auth/api";
 
 import { getDb } from "@/db";
-import { logAdminAction } from "@/db/admin-log";
 import { deleteAccount, makeAdmin, setPasswordHash } from "@/db/accounts";
+import { logAdminAction } from "@/db/admin-log";
+import { parseUserName } from "@/lib/account/user-name";
 import {
   checkPassword,
   refuseEmail,
   refusePassword,
   type AuthContext,
 } from "@/lib/auth/auth-checks";
-import { isId } from "@/lib/tasks/task-input";
-import { parseUserName } from "@/lib/account/user-name";
+import { isId } from "@/lib/id";
 
 /** What Better Auth takes when someone signs in, so that everyone added here can. */
 const EMAIL_PATTERN =

@@ -23,28 +23,25 @@ import {
   NewDayNoteButton,
 } from "@/components/calendar/day-note";
 import { Glide } from "@/components/shared/glide";
-import { TaskList } from "@/components/tasks/task-list";
-import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DaysSummary,
   viewHeadClass,
   ViewTools,
 } from "@/components/shared/view-head";
 import { ViewLink } from "@/components/shared/view-link";
+import { TaskList } from "@/components/tasks/task-list";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
-import type { Column } from "@/lib/tasks/board";
-import type { DayNote } from "@/lib/pages/day-note";
-import { startDrag } from "@/lib/motion/drag";
+import { useMoveTasks } from "@/hooks/use-move-tasks";
+import { useServerChange } from "@/hooks/use-server-change";
 import {
   formatDueDate,
   formatLongDate,
   getDayParts,
 } from "@/lib/dates/due-date";
 import { getReviewHref } from "@/lib/dates/review";
-import { useMoveTasks } from "@/hooks/use-move-tasks";
-import { cn } from "@/lib/utils";
 import {
   addDays,
   applyMoves,
@@ -55,7 +52,10 @@ import {
   groupByDay,
   type Day,
 } from "@/lib/dates/week";
-import { useServerChange } from "@/hooks/use-server-change";
+import { startDrag } from "@/lib/motion/drag";
+import type { DayNote } from "@/lib/pages/day-note";
+import type { Column } from "@/lib/tasks/board";
+import { cn } from "@/lib/utils";
 
 const MAX_SHOWN = 6;
 

@@ -20,13 +20,13 @@ import { formatDueDate, formatMoment } from "@/lib/dates/due-date";
 import { getToday } from "@/lib/dates/request-date";
 import { formatTime } from "@/lib/dates/today";
 import { getTaskIds } from "@/lib/editor/block-ids";
+import { isId } from "@/lib/id";
 import {
   describeWords,
   getVersionsHref,
   groupVersions,
 } from "@/lib/pages/page-versions";
 import { getUserPage, getUserPages } from "@/lib/pages/pages";
-import { isId } from "@/lib/tasks/task-input";
 import { cn } from "@/lib/utils";
 
 /** How the text of a page was before, to read and to bring back. */

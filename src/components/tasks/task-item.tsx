@@ -17,39 +17,39 @@ import {
 import { RepeatIcon } from "lucide-react";
 
 import { moveOnBoardAction, setTaskCompletedAction } from "@/actions/tasks";
-import { DayTag } from "@/components/shared/day-tag";
-import { WaitingTag } from "@/components/tasks/dependencies";
 import { PageIcon } from "@/components/pages/page-icon";
-import { PriorityTag } from "@/components/tasks/priority-mark";
 import { ProjectIcon } from "@/components/projects/project-icon";
+import { DayTag } from "@/components/shared/day-tag";
+import { ViewLink } from "@/components/shared/view-link";
+import { WaitingTag } from "@/components/tasks/dependencies";
+import { PriorityTag } from "@/components/tasks/priority-mark";
 import { StepCount } from "@/components/tasks/step-count";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { TaskMenu, type BoardActions } from "@/components/tasks/task-menu";
 import { TaskNotes } from "@/components/tasks/task-notes";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ViewLink } from "@/components/shared/view-link";
 import type { ProjectSummary } from "@/db/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks";
+import { useChangeTasks } from "@/hooks/use-change-tasks";
+import { useDeleteTask } from "@/hooks/use-delete-task";
+import { useDuplicateTask } from "@/hooks/use-duplicate-task";
+import { useServerChange } from "@/hooks/use-server-change";
+import { useWaitingNotice } from "@/hooks/use-waiting-notice";
+import { formatDueDate, formatShortDate } from "@/lib/dates/due-date";
+import { getRepeatLabel } from "@/lib/dates/repeat";
+import { getWeekday } from "@/lib/dates/week";
+import { pause } from "@/lib/motion/motion";
+import { getPageTitle } from "@/lib/pages/page-tree";
 import {
   getColumn,
   isInProgress,
   type Column,
   type ColumnId,
 } from "@/lib/tasks/board";
-import { formatDueDate, formatShortDate } from "@/lib/dates/due-date";
 import { useIsFoundTask } from "@/lib/tasks/found-task";
-import { getPageTitle } from "@/lib/pages/page-tree";
-import { pause } from "@/lib/motion/motion";
 import type { Priority } from "@/lib/tasks/priority";
-import { getRepeatLabel } from "@/lib/dates/repeat";
-import { useChangeTasks } from "@/hooks/use-change-tasks";
-import { useDeleteTask } from "@/hooks/use-delete-task";
-import { useDuplicateTask } from "@/hooks/use-duplicate-task";
-import { useWaitingNotice } from "@/hooks/use-waiting-notice";
 import { cn } from "@/lib/utils";
-import { getWeekday } from "@/lib/dates/week";
-import { useServerChange } from "@/hooks/use-server-change";
 
 export type TaskItemProps = {
   /** With the completion day, completed tasks show it instead of the due date. */
