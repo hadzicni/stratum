@@ -23,9 +23,14 @@ import { useNewFolder } from "@/components/new-folder";
 import { useCreatePage } from "@/components/new-page";
 import { PageIcon } from "@/components/page-icon";
 import { PageMenu } from "@/components/page-menu";
-import { SidebarLink, SidebarTrigger } from "@/components/sidebar-link";
+import { SidebarFolder, SidebarLink } from "@/components/sidebar-link";
 import { SidebarSection } from "@/components/sidebar-section";
-import { Button } from "@/components/ui/button";
+import {
+  SidebarGroupAction,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
 import { VIEW_CHANGE } from "@/components/view-link";
 import type { PageSummary } from "@/db/pages";
 import { useExpandedPages } from "@/lib/expanded-pages";
@@ -102,10 +107,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
   });
 
   const renderPages = (nodes: PageTree<PageSummary>[], level: number) => (
-    <ul
-      data-unfolds={level === 0 && unfolds ? "" : undefined}
-      className="space-y-px"
-    >
+    <SidebarMenu data-unfolds={level === 0 && unfolds ? "" : undefined}>
       {nodes.map((page) => {
         const title = getPageTitle(page);
         // A folder also opens when it is empty.
@@ -137,7 +139,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
             key={page.id}
             open={open}
             onOpenChange={(open) => unfold([page.id], open)}
-            render={<li />}
+            render={<SidebarMenuItem />}
           >
             <div
               className={cn(
@@ -167,21 +169,20 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                 </span>
               ) : (
                 folds && (
-                  <button
-                    type="button"
+                  <SidebarMenuAction
                     aria-label={
                       open ? `Collapse "${title}"` : `Expand "${title}"`
                     }
                     aria-expanded={open}
-                    className="absolute right-1 z-10 grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-sidebar-accent-foreground pointer-coarse:size-8"
+                    className="absolute right-1 z-10 aria-expanded:not-hover:bg-transparent aria-expanded:not-hover:text-muted-foreground"
                     onClick={() => unfold([page.id], !open)}
                   >
                     {chevron}
-                  </button>
+                  </SidebarMenuAction>
                 )
               )}
               {page.isFolder ? (
-                <SidebarTrigger
+                <SidebarFolder
                   current={page.id === currentId}
                   icon={
                     <PageIcon
@@ -194,7 +195,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   className={itemClass}
                 >
                   {title}
-                </SidebarTrigger>
+                </SidebarFolder>
               ) : (
                 <SidebarLink
                   href={`/pages/${page.id}`}
@@ -226,22 +227,15 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                       : undefined
                   }
                   trigger={
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={`Actions for "${title}"`}
-                      className="hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] pointer-coarse:size-8"
-                    >
+                    <SidebarMenuAction aria-label={`Actions for "${title}"`}>
                       <EllipsisIcon />
-                    </Button>
+                    </SidebarMenuAction>
                   }
                 />
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
+                <SidebarMenuAction
                   aria-label={`Add page inside "${title}"`}
                   title="Add page inside"
-                  className="hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)] pointer-coarse:hidden"
+                  className="pointer-coarse:hidden"
                   disabled={creating}
                   onClick={() => {
                     unfold([page.id], true);
@@ -249,7 +243,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   }}
                 >
                   <PlusIcon />
-                </Button>
+                </SidebarMenuAction>
               </div>
             </div>
             <Collapsible.Panel className="unfold">
@@ -267,56 +261,53 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
           </Collapsible.Root>
         );
       })}
-    </ul>
+    </SidebarMenu>
   );
 
   return (
     <>
       {favorites.length > 0 && (
         <SidebarSection title="Favorites">
-          {favorites.map((page) => (
-            <SidebarLink
-              key={page.id}
-              href={`/pages/${page.id}`}
-              current={page.id === currentId}
-              mark="current-favorite"
-              icon={
-                <PageIcon
-                  icon={page.icon}
-                  isFolder={page.isFolder}
-                  className="-ml-0.5"
-                />
-              }
-              className="gap-2"
-            >
-              {getPageTitle(page)}
-            </SidebarLink>
-          ))}
+          <SidebarMenu>
+            {favorites.map((page) => (
+              <SidebarMenuItem key={page.id}>
+                <SidebarLink
+                  href={`/pages/${page.id}`}
+                  current={page.id === currentId}
+                  mark="current-favorite"
+                  icon={
+                    <PageIcon
+                      icon={page.icon}
+                      isFolder={page.isFolder}
+                      className="-ml-0.5"
+                    />
+                  }
+                  className="gap-2"
+                >
+                  {getPageTitle(page)}
+                </SidebarLink>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
         </SidebarSection>
       )}
       <SidebarSection
         title="Pages"
         action={
           <div className="flex">
-            <Button
-              variant="ghost"
-              size="icon-xs"
+            <SidebarGroupAction
               aria-label="New folder"
-              title="New folder"
               onClick={() => newFolder(null)}
             >
               <FolderPlusIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
+            </SidebarGroupAction>
+            <SidebarGroupAction
               aria-label="New page"
-              title="New page"
               disabled={creating}
               onClick={() => createPage(null)}
             >
               <PlusIcon />
-            </Button>
+            </SidebarGroupAction>
           </div>
         }
       >

@@ -102,6 +102,11 @@ month shows the same strips with all of their days, and the year each day as a t
 - From `md` on, every view is on one sheet (`rounded-sheet`) that lies on the background of
   the sidebar, without a shadow. The board, the week, the month and the year use all of its width
   (`data-wide`; style what is around them with `wide:`).
+- The sidebar is the one of shadcn/ui (`src/components/ui/sidebar.tsx`) with `SidebarInset` as the
+  sheet. Collapsed, it only has its icons: what stays has a `tooltip`, and everything else is
+  `collapsed:hidden`. Whether it is comes from a cookie, which `SETTINGS_SCRIPT` puts on `<html>`
+  before the first paint. On a phone, the same content is in a `Sheet` from the left and only there
+  while it is open, so nothing in it may be needed elsewhere, such as a shortcut.
 - What there is to know about a page is in a column next to its text from `xl` on
   (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
   page belong there. The editor puts the outline into it through `useOutlineSlot()`.

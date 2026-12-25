@@ -1,14 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 
+import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { ViewLink } from "@/components/view-link";
 import { cn } from "@/lib/utils";
-
-export const sidebarItemClass =
-  "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground pointer-coarse:h-10 pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
-
-const currentClass =
-  "relative aria-[current=page]:bg-transparent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-primary aria-[current=page]:[&_svg]:text-sidebar-primary";
 
 const CurrentMark = ({ name }: { name: string }) => (
   <span
@@ -19,7 +14,7 @@ const CurrentMark = ({ name }: { name: string }) => (
 );
 
 /** Looks like a link next to it, but folds what is below it. */
-export const SidebarTrigger = ({
+export const SidebarFolder = ({
   current,
   icon,
   className,
@@ -30,17 +25,16 @@ export const SidebarTrigger = ({
   className?: string;
   children: ReactNode;
 }) => (
-  <Collapsible.Trigger
+  <SidebarMenuButton
     // Firefox does not let a button start dragging what is around it.
-    nativeButton={false}
-    render={<div />}
-    aria-current={current ? "page" : undefined}
-    className={cn(sidebarItemClass, currentClass, "select-none", className)}
+    render={<Collapsible.Trigger nativeButton={false} render={<div />} />}
+    isActive={current}
+    className={cn("select-none", className)}
   >
     {current && <CurrentMark name="current" />}
     {icon}
     <span className="truncate">{children}</span>
-  </Collapsible.Trigger>
+  </SidebarMenuButton>
 );
 
 /** A link in the sidebar that is marked while its page is open. */
@@ -49,27 +43,32 @@ export function SidebarLink({
   icon,
   hint,
   mark = "current",
+  tooltip,
   className,
   children,
   ...props
-}: Omit<ComponentProps<typeof ViewLink>, "children"> & {
+}: Omit<ComponentProps<typeof ViewLink>, "children" | "className"> & {
   current: boolean;
   icon?: ReactNode;
   hint?: ReactNode;
   /** The name of the mark that glides here. Two at once need different ones. */
   mark?: string;
+  /** For what stays in the sidebar while it is collapsed. */
+  tooltip?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <ViewLink
-      aria-current={current ? "page" : undefined}
-      className={cn(sidebarItemClass, currentClass, className)}
-      {...props}
+    <SidebarMenuButton
+      render={<ViewLink {...props} />}
+      isActive={current}
+      tooltip={tooltip}
+      className={className}
     >
       {current && <CurrentMark name={mark} />}
       {icon}
       <span className="truncate">{children}</span>
       {hint}
-    </ViewLink>
+    </SidebarMenuButton>
   );
 }
