@@ -202,7 +202,8 @@ first account is one. It lists all accounts, with when each was last used and ho
 tasks it has, but never what is in them. An admin can
 
 - add an account, also while registration is closed,
-- set a new password for someone who forgot theirs, which signs them out everywhere,
+- set a new password for someone who forgot theirs, which signs them out everywhere. Here and for a
+  new account, a random one can be generated and copied to pass it on,
 - sign someone out everywhere, or block them, so that they cannot sign in until they are unblocked,
 - make others admins, or remove them as one, and
 - delete an account with everything in it.

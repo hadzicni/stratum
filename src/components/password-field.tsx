@@ -7,11 +7,20 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 
 /** A password, with a button that shows what was typed. */
-export function PasswordField(
-  props: Omit<ComponentProps<typeof FormField>, "type" | "action">,
-) {
+export function PasswordField({
+  generated,
+  ...props
+}: Omit<ComponentProps<typeof FormField>, "type" | "action"> & {
+  /** What was filled in for the user, who sees each new one at once. */
+  generated?: string;
+}) {
   const button = useRef<HTMLButtonElement>(null);
   const [shown, setShown] = useState(false);
+  const [seen, setSeen] = useState(generated);
+  if (seen !== generated) {
+    setSeen(generated);
+    setShown(generated !== undefined);
+  }
 
   useEffect(() => {
     const hide = () => setShown(false);

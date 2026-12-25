@@ -201,6 +201,7 @@ export function AccountDialog({
             <NewPasswordField
               label={kind === "new" ? "Password" : "New password"}
               name="new-password"
+              canGenerate
             />
           )}
           {kind !== "new" && (

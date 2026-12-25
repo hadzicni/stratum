@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomInt } from "node:crypto";
 
 import {
   createUser,
@@ -95,8 +95,12 @@ test("adds an account, blocks it, and deletes it", async ({
 
   await choose("Set new password");
   const password = page.getByRole("dialog", { name: /^Set a new password/ });
-  const newPassword = randomUUID();
-  await password.getByLabel("New password").fill(newPassword);
+  await password.getByRole("button", { name: "Generate password" }).click();
+  // It can be seen, to pass it on.
+  const field = password.getByRole("textbox", { name: "New password" });
+  await expect(field).toHaveAttribute("type", "text");
+  const newPassword = await field.inputValue();
+  expect(newPassword).toMatch(/^\S{19}$/);
   await password.getByLabel("Your password").fill("a-wrong-password");
   await password.getByRole("button", { name: "Set password" }).click();
   await expect(password.getByText("Your password is incorrect.")).toBeVisible();
