@@ -13,6 +13,11 @@ import { CommandList } from "@/components/command-list";
 import { TaskIcon } from "@/components/task-icon";
 import { Button } from "@/components/ui/button";
 import {
+  DetailLabel,
+  detailRowClass,
+  DetailValue,
+} from "@/components/ui/detail-row";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -84,7 +89,7 @@ function usePossibleBlockers(taskId: string, query: string) {
   return { ...found, searching: found.query !== query };
 }
 
-/** The button that opens the search for what a task waits for. */
+/** The row that opens the search for what a task waits for. */
 export function WaitsForPicker({
   taskId,
   waitsFor,
@@ -97,15 +102,18 @@ export function WaitsForPicker({
   buttonRef: RefObject<HTMLButtonElement | null>;
 }) {
   const [open, setOpen] = useState(false);
+  const count = waitsFor.length;
+  const text =
+    count === 0 ? "None" : `${count} ${count === 1 ? "task" : "tasks"}`;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         ref={buttonRef}
-        type="button"
-        className="flex h-8 items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground transition-colors select-none hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_25%)] [&_svg]:size-3.5"
+        aria-label={`Waits for: ${text}`}
+        className={detailRowClass}
       >
-        <HourglassIcon />
-        Waits for…
+        <DetailLabel icon={<HourglassIcon />}>Waits for</DetailLabel>
+        <DetailValue isSet={count > 0}>{text}</DetailValue>
       </PopoverTrigger>
       <PopoverContent
         label="Tasks to wait for"
@@ -194,7 +202,7 @@ export function DependencyLists({
   onRemove: (id: string) => void;
 }) {
   return waitsFor.length + neededFor.length === 0 ? null : (
-    <div className="grid gap-3 px-5 pb-5 text-sm sm:pl-13">
+    <div className="grid gap-3 pt-3 pr-3 pl-(--start) text-sm">
       <RelatedTasks title="Waits for" tasks={waitsFor} onRemove={onRemove} />
       <RelatedTasks title="Needed for" tasks={neededFor} />
     </div>

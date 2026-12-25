@@ -6,18 +6,29 @@ import { enGB } from "react-day-picker/locale/en-GB";
 
 import { Button } from "@/components/ui/button";
 import {
+  DetailLabel,
+  detailRowClass,
+  DetailValue,
+} from "@/components/ui/detail-row";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
   formatDueDate,
+  formatLongDate,
   fromLocalDate,
   isTomorrow,
   toLocalDate,
 } from "@/lib/due-date";
 import { cn } from "@/lib/utils";
-import { FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/week";
+import {
+  addDays,
+  FIRST_DAY_OF_WEEK,
+  getNextMonday,
+  getWeekday,
+} from "@/lib/week";
 
 // The dates that parseDueDate() accepts.
 const FIRST_DAY = new Date(2000, 0, 1);
@@ -64,17 +75,22 @@ export function DatePicker({
   label,
   value,
   today,
+  asRow = false,
   onChange,
 }: {
   label: string;
   value: string | null;
   today: string;
+  /** A row of the details, which also offers the days that are picked the most. */
+  asRow?: boolean;
   onChange: (date: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const text =
     value === null
-      ? "No date"
+      ? asRow
+        ? "None"
+        : "No date"
       : value === today
         ? "Today"
         : isTomorrow(value, today)
@@ -86,25 +102,46 @@ export function DatePicker({
       <PopoverTrigger
         aria-label={`${label}: ${text}`}
         data-weekday={value && getWeekday(value)}
-        render={
-          <Button
-            variant={value ? "ghost" : "outline"}
-            size="sm"
-            className={cn(
-              value
-                ? "bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
-                : "font-normal text-muted-foreground",
-            )}
-          />
-        }
+        {...(asRow
+          ? { className: detailRowClass }
+          : {
+              render: (
+                <Button
+                  variant={value ? "ghost" : "outline"}
+                  size="sm"
+                  className={cn(
+                    value
+                      ? "bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
+                      : "font-normal text-muted-foreground",
+                  )}
+                />
+              ),
+            })}
       >
-        <CalendarIcon />
-        {text}
+        {asRow ? (
+          <>
+            <DetailLabel icon={<CalendarIcon />}>{label}</DetailLabel>
+            <DetailValue
+              isSet={value !== null}
+              className={cn(
+                value && "-mr-1 rounded-sm bg-day-tint px-1.5 py-0.5 text-day",
+              )}
+            >
+              {text}
+            </DetailValue>
+          </>
+        ) : (
+          <>
+            <CalendarIcon />
+            {text}
+          </>
+        )}
       </PopoverTrigger>
       <DatePopoverContent
         label={label}
         value={value}
         today={today}
+        withShortcuts={asRow}
         onChange={(date) => {
           onChange(date);
           setOpen(false);
@@ -124,6 +161,7 @@ export function DatePopoverContent({
   value,
   today,
   range,
+  withShortcuts = false,
   onChange,
   onClear,
   ...props
@@ -131,6 +169,8 @@ export function DatePopoverContent({
   Pick<ComponentProps<typeof PopoverContent>, "anchor" | "finalFocus"> & {
     /** The first and last date there is, with menus to go far back in it. */
     range?: { from: string; until: string };
+    /** Offers the days that are picked the most above the calendar. */
+    withShortcuts?: boolean;
     onChange: (date: string) => void;
     /** Offers to have no date. */
     onClear?: () => void;
@@ -155,6 +195,27 @@ export function DatePopoverContent({
       className="p-2"
       {...props}
     >
+      {withShortcuts && (
+        <div className="mb-2 flex gap-1 border-b pb-2">
+          {[
+            { label: "Today", date: today },
+            { label: "Tomorrow", date: addDays(today, 1) },
+            { label: "Monday", date: getNextMonday(today) },
+          ].map(({ label, date }) => (
+            <Button
+              key={date}
+              variant="ghost"
+              size="sm"
+              data-weekday={getWeekday(date)}
+              aria-label={`${label}, ${formatLongDate(date)}`}
+              className="flex-1 bg-day-tint px-1 text-day hover:bg-day-line hover:text-day pointer-coarse:h-10"
+              onClick={() => onChange(date)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div ref={calendar}>
         <LazyCalendar
           mode="single"

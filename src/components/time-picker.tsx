@@ -5,11 +5,15 @@ import { ClockIcon, TimerOffIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
+  DetailLabel,
+  detailRowClass,
+  DetailValue,
+} from "@/components/ui/detail-row";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
 
 const toOptions = (count: number, step = 1) =>
   Array.from({ length: count }, (_, index) =>
@@ -39,21 +43,10 @@ export function TimePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={`Time: ${value ?? "None"}`}
-        data-weekday={value ? weekday : undefined}
-        render={
-          <Button
-            variant={value ? "ghost" : "outline"}
-            size="sm"
-            className={cn(
-              value
-                ? "bg-day-tint text-day hover:bg-day-line hover:text-day aria-expanded:bg-day-line aria-expanded:text-day"
-                : "font-normal text-muted-foreground",
-            )}
-          />
-        }
+        className={detailRowClass}
       >
-        <ClockIcon />
-        {value ?? "Time"}
+        <DetailLabel icon={<ClockIcon />}>Time</DetailLabel>
+        <DetailValue isSet={value !== null}>{value ?? "None"}</DetailValue>
       </PopoverTrigger>
       <PopoverContent
         label="Time"

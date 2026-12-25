@@ -7,7 +7,6 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
   type PointerEvent,
-  type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
 import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
@@ -35,14 +34,11 @@ export function StepsField({
   onChange,
   onCheck,
   weekday,
-  startRef,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
   onCheck: (step: Step, done: boolean) => void;
   weekday: number | null;
-  /** The button that adds the first step, shown while there is none. */
-  startRef: RefObject<HTMLButtonElement | null>;
 }) {
   const list = useRef<HTMLUListElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -65,12 +61,9 @@ export function StepsField({
   useEffect(() => {
     const before = lastCount.current;
     lastCount.current = steps.length;
-    const to =
-      focus.current ?? (before === 0 && steps[0] && { id: steps[0].id, at: 0 });
+    const to = focus.current;
     focus.current = undefined;
-    if (before > 0 && steps.length === 0) {
-      startRef.current?.focus();
-    } else if (to === "add") {
+    if (to === "add" || (before > 0 && steps.length === 0)) {
       addButton.current?.focus();
     } else if (to) {
       const field = getField(to.id);
@@ -78,7 +71,7 @@ export function StepsField({
       field?.setSelectionRange(to.at, to.at);
       field?.scrollIntoView({ block: "nearest" });
     }
-  }, [steps, startRef]);
+  }, [steps]);
 
   function add() {
     const step = createStep();
@@ -201,10 +194,6 @@ export function StepsField({
     });
   }
 
-  if (steps.length === 0) {
-    return null;
-  }
-
   return (
     <div className="pb-3">
       <p role="status" className="sr-only">
@@ -219,7 +208,7 @@ export function StepsField({
                 key={id}
                 data-step-id={id}
                 data-glide={`step-${id}`}
-                className="group/step relative flex items-start pr-3 pl-13"
+                className="group/step relative flex items-start pr-3 pl-(--start)"
               >
                 <span
                   className={cn("contents", drag?.id === id && "*:invisible")}
@@ -227,7 +216,7 @@ export function StepsField({
                   <span
                     aria-hidden="true"
                     data-base-ui-swipe-ignore=""
-                    className="absolute top-0 left-6 grid h-8 w-6 cursor-grab touch-none place-items-center text-muted-foreground opacity-0 transition-opacity group-focus-within/step:opacity-60 group-hover/step:opacity-60 hover:opacity-100 pointer-coarse:opacity-60"
+                    className="absolute top-0 left-[calc(var(--start)-1.75rem)] grid h-8 w-6 cursor-grab touch-none place-items-center text-muted-foreground opacity-0 transition-opacity group-focus-within/step:opacity-60 group-hover/step:opacity-60 hover:opacity-100 pointer-coarse:opacity-60"
                     onPointerDown={(event) => handlePointerDown(event, step)}
                   >
                     <GripVerticalIcon className="size-4" />
@@ -282,7 +271,7 @@ export function StepsField({
         <button
           ref={addButton}
           type="button"
-          className="ml-13 flex h-8 items-center gap-2.5 rounded-sm pr-2 text-muted-foreground transition-colors hover:text-foreground"
+          className="ml-(--start) flex h-8 items-center gap-2.5 rounded-sm pr-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:h-10"
           onClick={add}
         >
           <PlusIcon className="size-4.5" />

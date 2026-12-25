@@ -15,6 +15,25 @@ test("adds a task from the bar at the bottom", async ({ page }) => {
   await expect(page.getByText("Call Anna", { exact: true })).toBeVisible();
 });
 
+test("shows all details of a new task on request", async ({ page }) => {
+  await page.goto("/board");
+  const bar = page.getByRole("navigation", { name: "Quick access" });
+  const dialog = page.getByRole("dialog", { name: "New task" });
+  await insist(
+    () => bar.getByRole("button", { name: "New task" }).tap({ timeout: 1000 }),
+    () => expect(dialog).toBeVisible({ timeout: 2000 }),
+  );
+  const time = dialog.getByRole("button", { name: "Time: None" });
+  const repeat = dialog.getByRole("combobox", { name: "Repeat" });
+  await expect(time).toBeHidden();
+  await dialog.getByRole("button", { name: "More details" }).tap();
+  await expect(time).toBeFocused();
+  await expect(repeat).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Add task" }),
+  ).toBeInViewport();
+});
+
 for (const path of [
   "/board",
   "/week",

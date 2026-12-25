@@ -82,20 +82,22 @@ Press `n` to start typing a new task. `#` and the name of a list puts the task t
 "Call Anna #Work", and `!high`, `!medium` or `!low` gives it a priority. `Tab` completes what was
 started. This works wherever a task can be typed.
 
-A click on a task opens it in a dialog with its notes, status, date, repetition, priority, list and
-project.
-Notes can have links. Changes apply with "Save", and `Esc` discards them. Below, it says when the task was
-created, last edited and completed.
+A click on a task opens it in a dialog, which looks like the one for a new task: its title, notes and
+steps are on the left, and its status, date, time, repetition, priority, list and project on the
+right, each at a place of its own. On a phone they are below each other, and "More details" shows
+those that are needed less often. Notes can have links. Changes apply with "Save", and `Esc` discards
+them. Below the details, it says when the task was created, last edited and completed.
 
 ### Dates and times
 
-A task needs no date, and starts without one until you pick it from the calendar. Only in the week,
-a new task is for the open day. "No date" in the dialog or menu takes the date away again. Such a
-task is on the board, in lists, in its page and in the search, but not in the week or the month.
+A task needs no date, and starts without one until you pick it from the calendar. "Today",
+"Tomorrow" and "Monday" above it are one click. Only in the week, a new task is for the open day.
+"No date" in the dialog or menu takes the date away again. Such a task is on the board, in lists, in
+its page and in the search, but not in the week or the month.
 
-A task with a date can have a time, such as 14:30, which is picked next to the date. It then comes
-before the others of its day, in the order of the clock, and keeps the time when it moves to
-another day or repeats. It is not overdue before the day is over.
+A task with a date can have a time, such as 14:30. Without a date, picking a time makes it one of
+today. It then comes before the others of its day, in the order of the clock, and keeps the time
+when it moves to another day or repeats. It is not overdue before the day is over.
 
 ### Repeating tasks
 
@@ -121,7 +123,7 @@ starts with all steps open.
 
 ### Waiting for other tasks
 
-"Waits for…" in the dialog of a task finds the tasks that have to be done first. The dialog lists
+"Waits for" in the dialog of a task finds the tasks that have to be done first. The dialog lists
 them, and on the other side what the task is needed for. A task that still waits has an hourglass on
 the board, in the week and in its project.
 

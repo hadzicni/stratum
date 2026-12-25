@@ -5,11 +5,17 @@ export const NO_PRIORITY = 0;
 
 /** In the order in which they are offered. */
 export const PRIORITIES = [
-  { priority: 3, id: "high", label: "High priority" },
-  { priority: 2, id: "medium", label: "Medium priority" },
-  { priority: 1, id: "low", label: "Low priority" },
-  { priority: 0, id: "none", label: "No priority" },
-] as const satisfies { priority: Priority; id: string; label: string }[];
+  { priority: 3, id: "high", label: "High priority", short: "High" },
+  { priority: 2, id: "medium", label: "Medium priority", short: "Medium" },
+  { priority: 1, id: "low", label: "Low priority", short: "Low" },
+  { priority: 0, id: "none", label: "No priority", short: "None" },
+] as const satisfies {
+  priority: Priority;
+  id: string;
+  label: string;
+  /** Next to the word "Priority". */
+  short: string;
+}[];
 
 /** How a priority is written in an address, in an export and after "!". */
 export type PriorityId = (typeof PRIORITIES)[number]["id"];
