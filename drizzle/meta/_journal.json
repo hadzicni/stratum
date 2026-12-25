@@ -260,6 +260,13 @@
       "when": 1798209681732,
       "tag": "0036_add_task_dependencies",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798210566230,
+      "tag": "0037_add_files",
+      "breakpoints": true
     }
   ]
 }

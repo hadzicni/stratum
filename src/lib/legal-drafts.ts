@@ -13,7 +13,7 @@ TODO: name, address and email of who runs this server.
 ## What is stored
 
 - **Your account:** your name, your email, your password in a form that cannot be read back, and, if you add them, your date of birth and a picture.
-- **What you write:** your pages, tasks, lists, projects and settings.
+- **What you write:** your pages with the images and files in them, tasks, lists, projects and settings. Files are stored as you add them, with everything that is in them, such as where a photo was taken.
 - **What you opened last:** so that you find it again on all of your devices.
 - **Your devices:** for each device you are signed in on, its IP address, its browser and when it was last used.
 
@@ -34,6 +34,7 @@ The server is hosted by TODO: name and country of the hosting provider. Nothing 
 ## How long it is kept
 
 - What you write stays until you delete it for good, and everything in your account until you delete the account.
+- An image or file that you take out of your pages is deleted about a week later.
 - You are signed out on a device that you have not used for ${SESSION_DAYS} days.
 - What admins did with accounts is kept for a year. If an admin deletes an account, that includes its email.
 - How many people use Stratum in each week is kept as a number. To count you once, your account has the last week in which you were here.

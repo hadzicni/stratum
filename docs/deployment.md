@@ -56,6 +56,9 @@ legal advice. Everyone can read them at `/privacy` and `/terms`.
 Add an S3 destination in Dokploy and a schedule in the **Backups** tab of the
 database. Run a manual backup and restore it once to make sure it works.
 
+A backup has everything, also the images and files in pages. Each account can store up to 500 MB of
+them, so leave enough room for the database and its backups.
+
 ## Good to know
 
 - **Automatic deployments:** with the **On Tag** trigger, Dokploy deploys after

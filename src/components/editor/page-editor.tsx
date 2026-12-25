@@ -21,7 +21,10 @@ import { CalloutWithView } from "@/components/editor/callout";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
+import { FileBlockWithView } from "@/components/editor/file-block";
+import { FileUploads } from "@/components/editor/file-uploads";
 import { FormatToolbar } from "@/components/editor/format-toolbar";
+import { ImageBlockWithView } from "@/components/editor/image-block";
 import { LinkMenu } from "@/components/editor/link-menu";
 import { PageMentionWithView } from "@/components/editor/page-mention";
 import {
@@ -40,9 +43,15 @@ import {
 } from "@/components/editor/table-motion";
 import { TaskBlockWithView } from "@/components/editor/task-block";
 import { TaskMentionWithView } from "@/components/editor/task-mention";
+import {
+  endUpload,
+  getUploadPlace,
+  UploadPlaces,
+} from "@/components/editor/upload-places";
 import { takeCreatedPage } from "@/components/new-page";
 import { Button } from "@/components/ui/button";
 import { contentExtensions } from "@/lib/editor/extensions";
+import { findBlockPlace } from "@/lib/editor/file-blocks";
 import { linkQuery } from "@/lib/editor/link-menu";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/move-block";
 import { replaceContent } from "@/lib/editor/replace-content";
@@ -75,6 +84,8 @@ const extensions = [
     (extension) =>
       [
         CalloutWithView,
+        ImageBlockWithView,
+        FileBlockWithView,
         TaskBlockWithView,
         PageMentionWithView,
         TaskMentionWithView,
@@ -89,6 +100,7 @@ const extensions = [
   CodeColors,
   CodeKeys,
   CrossedOut,
+  UploadPlaces,
   Selection,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),
   Placeholder.configure({
@@ -227,6 +239,37 @@ export function PageEditor({
     }
   }
 
+  function handleUploaded(id: string, block: JSONContent, from: Editor) {
+    const live = shown.current?.isDestroyed ? undefined : shown.current;
+    const current = latest.current;
+    const doc =
+      live?.state.doc ??
+      (current && "toJSON" in current
+        ? (current as Node)
+        : current
+          ? // An editor that is gone still has its last state, but nothing else.
+            from.state.schema.nodeFromJSON(current)
+          : from.state.doc);
+    // Each editor has a schema of its own.
+    const node = doc.type.schema.nodeFromJSON(block);
+    const pos = findBlockPlace(
+      doc,
+      getUploadPlace((live ?? from).state, id) ??
+        getUploadPlace(from.state, id) ??
+        doc.content.size,
+      node.type,
+    );
+    if (live) {
+      live.view.dispatch(endUpload(live.state.tr.insert(pos, node), id));
+    } else {
+      // The user left the page before the file was sent.
+      const changed = new Transform(doc).insert(pos, node).doc;
+      latest.current = changed;
+      autosave.push(changed);
+      autosave.flush();
+    }
+  }
+
   function show(version: Version) {
     base.current = version.revision;
     latest.current = version.content;
@@ -318,6 +361,7 @@ export function PageEditor({
             <CodeControls editor={editor} />
             <TableControls editor={editor} />
             <CalloutIconPicker editor={editor} />
+            <FileUploads editor={editor} onUploaded={handleUploaded} />
           </Fragment>
         ) : (
           children

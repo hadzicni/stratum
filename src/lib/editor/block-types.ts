@@ -7,18 +7,21 @@ import {
   Heading1Icon,
   Heading2Icon,
   Heading3Icon,
+  ImageIcon,
   LightbulbIcon,
   ListChecksIcon,
   ListCollapseIcon,
   ListIcon,
   ListOrderedIcon,
   MinusIcon,
+  PaperclipIcon,
   PilcrowIcon,
   TableIcon,
   TextQuoteIcon,
   type LucideIcon,
 } from "lucide-react";
 
+import { chooseFiles } from "@/lib/editor/file-blocks";
 import { LINK_OPENING } from "@/lib/editor/link-menu";
 import { TOGGLE_SHORTCUT } from "@/lib/editor/toggle";
 import { MAX_TITLE_LENGTH } from "@/lib/task-input";
@@ -210,6 +213,22 @@ export const BLOCK_TYPES: BlockType[] = [
     keywords: "note info hint box warning tip",
     isActive: (editor) => editor.isActive("callout"),
     apply: (chain) => chain.command(leaveTitle).setCallout(),
+  },
+  {
+    id: "image",
+    name: "Image",
+    group: "Blocks",
+    icon: ImageIcon,
+    keywords: "picture photo screenshot upload",
+    apply: (chain) => chain.command(chooseFiles("image")),
+  },
+  {
+    id: "file",
+    name: "File",
+    group: "Blocks",
+    icon: PaperclipIcon,
+    keywords: "attachment document pdf upload",
+    apply: (chain) => chain.command(chooseFiles("file")),
   },
   {
     id: "table",

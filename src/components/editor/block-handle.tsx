@@ -31,6 +31,7 @@ import {
   pickDropPlace,
   type DropPlace,
 } from "@/components/editor/drag";
+import { DropLine } from "@/components/editor/drop-line";
 import {
   getFrame,
   toFrame,
@@ -378,13 +379,7 @@ export function BlockHandle({ editor }: { editor: Editor }) {
           style={dragged}
         />
       )}
-      {drop && !drop.stays && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 z-20 h-0.5 -translate-y-1/2 rounded-full bg-primary"
-          style={{ top: drop.top, left: drop.left }}
-        />
-      )}
+      {drop && !drop.stays && <DropLine place={drop} />}
       {handle && (
         <div
           className="absolute right-full z-20 flex -translate-y-1/2 items-center pr-1.5 pointer-coarse:pr-0"
@@ -430,7 +425,9 @@ export function BlockHandle({ editor }: { editor: Editor }) {
           }}
         >
           {node &&
-            !["horizontalRule", "table", "task"].includes(node.type.name) && (
+            !["horizontalRule", "table", "task", "image", "file"].includes(
+              node.type.name,
+            ) && (
               <>
                 <Submenu
                   finalFocus={() => getNewTaskField(editor) ?? true}

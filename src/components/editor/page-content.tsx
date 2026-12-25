@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { JSONContent } from "@tiptap/core";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
+import { FileCard } from "@/components/editor/file-block";
+import { ImageFigure } from "@/components/editor/image-block";
 import { PageMentionLink } from "@/components/editor/page-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
 import { StaticCode } from "@/components/editor/static-code";
@@ -87,6 +89,8 @@ export function PageContent({
                   </div>
                 );
               },
+              image: ({ node }) => <ImageFigure {...node.attrs} />,
+              file: ({ node }) => <FileCard {...node.attrs} />,
               pageMention: ({ node: { attrs } }) => (
                 <PageMentionLink id={attrs.id} title={attrs.title} />
               ),

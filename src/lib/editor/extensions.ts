@@ -12,6 +12,7 @@ import { OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
+import { FileBlock, ImageBlock } from "@/lib/editor/file-blocks";
 import { getLanguageName } from "@/lib/editor/languages";
 import { isSafeLink, parseLink } from "@/lib/editor/links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
@@ -345,6 +346,8 @@ export const contentExtensions: Extensions = [
   Callout,
   Toggle,
   ...tableExtensions,
+  ImageBlock,
+  FileBlock,
   TaskBlock,
   PageMention,
   TaskMention,

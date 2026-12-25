@@ -38,7 +38,8 @@ keyboard and on a phone.
 - **Favorites:** pages marked with the star also appear under "Favorites".
 - **Templates:** an empty page can start from one of three that are there, or from any page that was
   saved with "Save as template" in its menu.
-- **Duplicate** copies a page with the pages inside it. Its tasks become new, open tasks.
+- **Duplicate** copies a page with the pages inside it. Its tasks become new, open tasks, and its
+  images and files take no more room than before.
 - **Copy link** copies the address of a page.
 - **Trash:** deleted pages and tasks stay there, at the bottom of the sidebar, until they are restored or deleted for good, one by
   one or all at once with "Empty trash".
@@ -46,7 +47,7 @@ keyboard and on a phone.
 ## Writing
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles, tables, quotes,
-callouts, code and dividers. Press `/` for the list of blocks, or type the usual Markdown, such as
+callouts, images, files, code and dividers. Press `/` for the list of blocks, or type the usual Markdown, such as
 `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
 
 The handle next to a block drags it to another place, and a click on it opens a menu. By keyboard,
@@ -56,6 +57,10 @@ The handle next to a block drags it to another place, and a click on it opens a 
 - **Tables:** `Tab` leads to the next cell and adds a row after the last one. The handles at the edge
   move a row or column and open a menu for it, and the "+" next to it adds one. By keyboard,
   `Alt+Shift` with an arrow and `Cmd+/` do the same.
+- **Images and files:** choose them with `/image` or `/file`, drop them on the page, or paste them. An
+  image has a description for those who cannot see it, and takes 25, 50, 75 or 100 % of the width. By
+  keyboard, `Enter` on a selected image leads to both, and saves a selected file. JPEG, PNG, WebP and
+  GIF are shown as images. Anything else, also SVG, is a file to save, with its name and size.
 - **Code** is shown in the colors of its language, which is chosen at its corner or typed as in
   ` ```ts `. `Tab` indents it.
 
@@ -63,6 +68,10 @@ The handle next to a block drags it to another place, and a click on it opens a 
 always shows the current title, and that of a task also completes and opens it. While the pointer
 rests on a link to a page, or the link is selected, the beginning of the page appears next to it. A
 page also lists which pages link to it.
+
+A file can take up to 10 MB, and all files of an account up to 500 MB. The profile shows how much that
+is. A file that is not in any page anymore, not even in one in the trash, is deleted after a week, so
+that "Undo" can bring it back until then.
 
 **Saving:** changes save themselves, and the corner says when that was. If a page was changed
 somewhere else in the meantime, Stratum asks which version to keep.
