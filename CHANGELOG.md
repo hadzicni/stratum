@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.15.0](https://github.com/hadzicni/stratum/compare/v0.14.0...v0.15.0) (2026-12-26)
+
+
+### Features
+
+* bring the week, the month and the year into one calendar ([#188](https://github.com/hadzicni/stratum/issues/188)) ([6bbf6d0](https://github.com/hadzicni/stratum/commit/6bbf6d0ed6fcb667165ab6495024c4ea23a44eef))
+* fold the projects in the sidebar ([#190](https://github.com/hadzicni/stratum/issues/190)) ([fea7aba](https://github.com/hadzicni/stratum/commit/fea7aba0d43be33b62596dd58cee5773af01efb6))
+* give the notes of a release a clearer dialog ([#204](https://github.com/hadzicni/stratum/issues/204)) ([68471d5](https://github.com/hadzicni/stratum/commit/68471d54c7f066e540c7a9d466aa3f165b5af1a1))
+* let pages, the calendar switch and months glide ([#202](https://github.com/hadzicni/stratum/issues/202)) ([5dbd6c4](https://github.com/hadzicni/stratum/commit/5dbd6c4fd9cd1fff911f29cd1c7fc749d2ddab24))
+* let priorities pile up and covers fade in ([#203](https://github.com/hadzicni/stratum/issues/203)) ([798b1af](https://github.com/hadzicni/stratum/commit/798b1afe22f41314ecbcdb380421b746b6e5877a))
+* let progress fill up and lists close with motion ([#201](https://github.com/hadzicni/stratum/issues/201)) ([bca5741](https://github.com/hadzicni/stratum/commit/bca574110f7c8b35e9aa7c5f61ae49f543ae16fe))
+* **month:** list the tasks of a day below the month on a phone ([#185](https://github.com/hadzicni/stratum/issues/185)) ([684a143](https://github.com/hadzicni/stratum/commit/684a1436e7231df75f0bd683c6208499ab412055))
+* **pages:** give a page a cover ([#189](https://github.com/hadzicni/stratum/issues/189)) ([97054d8](https://github.com/hadzicni/stratum/commit/97054d88eef57e23fa9fa80b7ffb5e2acff61e92))
+* **pages:** keep earlier versions of a page and restore them ([#179](https://github.com/hadzicni/stratum/issues/179)) ([3463014](https://github.com/hadzicni/stratum/commit/3463014b3d80cd7a5f563212b851c938ea236ecd))
+* **projects:** fold the completed projects ([#191](https://github.com/hadzicni/stratum/issues/191)) ([816830e](https://github.com/hadzicni/stratum/commit/816830e28997e47e55b1a3ab2f8725c62c2d21ee))
+* replace the sidebar with the collapsible one of shadcn/ui ([#182](https://github.com/hadzicni/stratum/issues/182)) ([d1dd261](https://github.com/hadzicni/stratum/commit/d1dd261214d4af9e2b5f2a7942907dd34a81ba3d))
+* **week:** put the days that are over side by side on a phone ([#184](https://github.com/hadzicni/stratum/issues/184)) ([2bce773](https://github.com/hadzicni/stratum/commit/2bce7732b2ca7cd64f3a07acab0af2507df10779))
+
+
+### Bug Fixes
+
+* keep folded groups closed while the page loads ([#192](https://github.com/hadzicni/stratum/issues/192)) ([0bb6f5d](https://github.com/hadzicni/stratum/commit/0bb6f5dca1101f880fbeda87afa0a40464dba0af))
+* keep list names, progress bars and the mark of favorites in place ([#187](https://github.com/hadzicni/stratum/issues/187)) ([316f90e](https://github.com/hadzicni/stratum/commit/316f90ebc91306b176f3ea52e5ab14854b483764))
+
 ## [0.14.0](https://github.com/hadzicni/stratum/compare/v0.13.0...v0.14.0) (2026-12-25)
 
 
