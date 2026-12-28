@@ -230,6 +230,7 @@
   --primary-foreground: #ffffff;
   --secondary: oklch(0.945 0.004 260);
   --muted: oklch(0.962 0.003 260);
+  --marker: oklch(0.9 0.008 260);
   --muted-foreground: oklch(0.48 0.012 260);
   --accent: oklch(0.935 0.005 260);
   --accent-foreground: var(--foreground);
@@ -275,6 +276,7 @@
   --primary-foreground: oklch(0.2 0.008 260);
   --secondary: oklch(0.315 0.009 260);
   --muted: oklch(0.262 0.007 260);
+  --marker: oklch(0.42 0.012 260);
   --muted-foreground: oklch(0.73 0.01 260);
   --accent: oklch(0.335 0.01 260);
   --destructive: #f58ba6;
@@ -1190,6 +1192,21 @@
       min-width: 0;
     }
 
+    & u {
+      @apply decoration-foreground/80 underline-offset-3;
+    }
+    /* A marker leaves a little of the line above and below. */
+    & mark {
+      padding-inline: 0.125em;
+      border-radius: 0.2em;
+      color: inherit;
+      background: linear-gradient(
+        transparent 8%,
+        var(--marker) 8% 94%,
+        transparent 94%
+      );
+      box-decoration-break: clone;
+    }
     & code {
       @apply rounded-sm bg-secondary px-1 py-0.5 font-mono text-[0.875em];
     }
@@ -1246,6 +1263,17 @@
         color-mix(in oklab, var(--foreground) 10%, transparent);
       & table {
         @apply w-full border-separate border-spacing-0;
+      }
+      /* The user has said how wide the columns are. */
+      &[data-fixed] {
+        width: fit-content;
+        max-width: 100%;
+        & table {
+          table-layout: fixed;
+        }
+        & :is(td, th) {
+          @apply max-w-none min-w-0;
+        }
       }
       & :is(td, th) {
         @apply max-w-80 min-w-28 px-3 py-2 text-left align-top text-[0.9375rem] leading-[1.55] font-normal;

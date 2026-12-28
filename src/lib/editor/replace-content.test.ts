@@ -38,11 +38,12 @@ describe("replaceContent", () => {
       content: [
         {
           type: "table",
+          attrs: { widths: null },
           content: rows.map((cells) => ({
             type: "tableRow",
             content: cells.map((text) => ({
               type: "tableCell",
-              attrs: { colspan: 1, rowspan: 1, colwidth: null },
+              attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null },
               content: page(text).content,
             })),
           })),

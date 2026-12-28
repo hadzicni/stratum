@@ -4,7 +4,7 @@ import type { Image, Nodes, PhrasingContent } from "mdast";
 import { schema } from "@/lib/editor/content";
 import { isSafeLink } from "@/lib/editor/links";
 import type { State } from "@/lib/markdown/from-markdown";
-import { readImageTag } from "@/lib/markdown/html";
+import { HTML_ONLY_MARKS, readImageTag } from "@/lib/markdown/html";
 import { MAX_PAGE_TITLE_LENGTH } from "@/lib/pages/page-input";
 
 export const truncate = (title: string) =>
@@ -130,8 +130,11 @@ export function toInline(
     }
   }
 
-  function visit(nodes: PhrasingContent[], marks: Mark[]) {
+  function visit(nodes: PhrasingContent[], outside: Mark[]) {
+    /** What was opened by HTML, which goes on until it is closed. */
+    let open: Mark[] = [];
     for (const node of nodes) {
+      const marks = [...outside, ...open];
       switch (node.type) {
         case "text":
           addText(joinLines(node.value), marks);
@@ -152,6 +155,15 @@ export function toInline(
           const image = readImageTag(node.value);
           if (image) {
             addImage(image, marks);
+            break;
+          }
+          const [, end, tag = ""] = /^<(\/?)(\w+)/.exec(node.value) ?? [];
+          const type = HTML_ONLY_MARKS[tag.toLowerCase()];
+          if (type) {
+            open = open.filter((mark) => mark.type !== type);
+            if (!end) {
+              open.push({ type });
+            }
           } else if (/^<br\s*\/?>$/i.test(node.value)) {
             result.push({ type: "hardBreak" });
           }

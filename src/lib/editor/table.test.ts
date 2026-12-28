@@ -6,11 +6,14 @@ import { BLOCK_TYPES } from "@/lib/editor/blocks/block-types";
 import { parsePageContent } from "@/lib/editor/content";
 import { contentExtensions } from "@/lib/editor/extensions";
 import {
+  alignColumn,
   deleteFromTable,
+  getColumnWidths,
   getTablePlace,
   insertInTable,
   isInTable,
   moveInTable,
+  setColumnWidths,
   toCellText,
   toggleTableHeader,
   type TableChange,
@@ -167,6 +170,90 @@ describe("toggleTableHeader", () => {
       apply(editor, toggleTableHeader(editor.state, getPlace(editor)));
     expect(toggle()).toEqual(["a b", "c|d e", "f g"]);
     expect(toggle()).toEqual(["*a *b", "c|d e", "f g"]);
+  });
+});
+
+describe("columns", () => {
+  const getWidths = (editor: Editor) =>
+    getColumnWidths(editor.state.doc.nodeAt(getPlace(editor).pos)!);
+  const getAlignments = (editor: Editor) => {
+    const rows: unknown[][] = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === "tableRow") {
+        rows.push(node.children.map(({ attrs }) => attrs.align));
+      }
+    });
+    return rows;
+  };
+  const withWidths = () => {
+    const editor = small();
+    const { pos } = getPlace(editor);
+    editor.view.dispatch(setColumnWidths(editor.state, pos, [100.4, 5000]));
+    return editor;
+  };
+
+  it("have a width once one of them was changed", () => {
+    expect(getWidths(small())).toBeNull();
+    const editor = withWidths();
+    expect(getWidths(editor)).toEqual([100, 1200]);
+    expect(show(editor)).toEqual(["*a *b", "c|d e", "f g"]);
+    editor.view.dispatch(
+      setColumnWidths(editor.state, getPlace(editor).pos, null),
+    );
+    expect(getWidths(editor)).toBeNull();
+  });
+
+  it("keep their widths when others are added, moved or deleted", () => {
+    const editor = withWidths();
+    apply(editor, insertInTable(editor.state, getPlace(editor), "column", 1));
+    expect(getWidths(editor)).toEqual([100, 160, 1200]);
+    apply(editor, moveInTable(editor.state, getPlace(editor), "column", 2));
+    expect(getWidths(editor)).toEqual([100, 1200, 160]);
+    apply(editor, deleteFromTable(editor.state, getPlace(editor), "column"));
+    expect(getWidths(editor)).toEqual([100, 1200]);
+    apply(editor, insertInTable(editor.state, getPlace(editor), "row", 0));
+    expect(getWidths(editor)).toEqual([100, 1200]);
+  });
+
+  it("have their text on one side, also in new rows and the header", () => {
+    const editor = small();
+    const place = { ...getPlace(editor), column: 1 };
+    editor.view.dispatch(alignColumn(editor.state, place, "right"));
+    expect(show(editor)).toEqual(["*a *b", "c|d e", "f g"]);
+    apply(editor, insertInTable(editor.state, getPlace(editor), "row", 0));
+    apply(editor, insertInTable(editor.state, getPlace(editor), "column", 0));
+    expect(getAlignments(editor)).toEqual(
+      Array.from({ length: 4 }, () => [null, null, "right"]),
+    );
+  });
+
+  it("only have what the server takes", () => {
+    const check = (widths: unknown, align: unknown) =>
+      parsePageContent(
+        JSON.stringify({
+          type: "doc",
+          content: [
+            {
+              type: "table",
+              attrs: { widths },
+              content: [
+                {
+                  type: "tableRow",
+                  content: [
+                    { type: "tableCell", attrs: { align }, content: [p()] },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+    expect(check([64, 1200], "center")).not.toHaveProperty("error");
+    expect(check(null, null)).not.toHaveProperty("error");
+    for (const widths of [[63], [100.5], ["100"], "100", {}]) {
+      expect(check(widths, null)).toHaveProperty("error");
+    }
+    expect(check(null, "left; color: red")).toHaveProperty("error");
   });
 });
 

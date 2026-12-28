@@ -5,7 +5,13 @@ import {
   TableHeader,
   TableRow,
 } from "@tiptap/extension-table";
-import { Fragment, Slice, type Node, type ResolvedPos } from "@tiptap/pm/model";
+import {
+  Fragment,
+  Slice,
+  type Attrs,
+  type Node,
+  type ResolvedPos,
+} from "@tiptap/pm/model";
 import {
   Plugin,
   Selection,
@@ -44,6 +50,23 @@ function getCellLines(cell: HTMLElement): HTMLElement {
   return lines;
 }
 
+/** Where the text of a cell is. Null stands for the left. */
+export const ALIGNMENTS = [null, "center", "right"] as const;
+export type Alignment = (typeof ALIGNMENTS)[number];
+
+const parseAlignment = (element: HTMLElement): Alignment => {
+  const value = element.style.textAlign || element.getAttribute("align");
+  return ALIGNMENTS.find((alignment) => alignment === value) ?? null;
+};
+
+/** The widths of columns in pixels, which also fit on a phone. */
+export const COLUMN_WIDTH = { min: 64, max: 1200, initial: 160 };
+export const toColumnWidth = (width: number): number =>
+  Math.round(Math.min(Math.max(width, COLUMN_WIDTH.min), COLUMN_WIDTH.max));
+
+const range = (length: number): number[] =>
+  Array.from({ length }, (_, index) => index);
+
 /** Cells only have text and are never joined, which keeps tables simple. */
 const getCell = (tag: "td" | "th") => ({
   content: "paragraph+",
@@ -54,14 +77,59 @@ const getCell = (tag: "td" | "th") => ({
       parseHTML: () => value,
       rendered: false,
     });
-    return { colspan: fixed(1), rowspan: fixed(1), colwidth: fixed(null) };
+    return {
+      colspan: fixed(1),
+      rowspan: fixed(1),
+      colwidth: fixed(null),
+      align: {
+        default: null,
+        parseHTML: parseAlignment,
+        renderHTML: ({ align }: Attrs) =>
+          align ? { style: `text-align: ${align}` } : {},
+      },
+    };
   },
 });
 
 /** The box around the table lets a wide one scroll. */
 const PageTable = Table.extend({
-  renderHTML() {
-    return ["div", { "data-table": "" }, ["table", {}, ["tbody", {}, 0]]];
+  addAttributes() {
+    return {
+      /** One for each column once the user has changed one of them. */
+      widths: {
+        default: null,
+        parseHTML: (element) => {
+          const value = element.getAttribute("data-widths");
+          return value && /^\d{1,4}(,\d{1,4}){0,99}$/.test(value)
+            ? value.split(",").map((width) => toColumnWidth(Number(width)))
+            : null;
+        },
+        rendered: false,
+      },
+    };
+  },
+  renderHTML({ node }) {
+    const widths = getColumnWidths(node);
+    if (!widths) {
+      return ["div", { "data-table": "" }, ["table", {}, ["tbody", {}, 0]]];
+    }
+    return [
+      "div",
+      { "data-table": "", "data-fixed": "" },
+      [
+        "table",
+        {
+          "data-widths": widths.join(","),
+          style: `width: ${getSum(widths)}px`,
+        },
+        [
+          "colgroup",
+          {},
+          ...widths.map((width) => ["col", { style: `width: ${width}px` }]),
+        ],
+        ["tbody", {}, 0],
+      ],
+    ];
   },
 }).configure({ View: null });
 
@@ -120,6 +188,21 @@ export const getTableSize = (table: Node) => ({
   column: table.firstChild?.childCount ?? 0,
 });
 
+export const getSum = (widths: number[]): number =>
+  widths.reduce((sum, width) => sum + width, 0);
+
+/** The width of each column, or null as long as they fit the page by themselves. */
+export function getColumnWidths(table: Node): number[] | null {
+  const { widths } = table.attrs;
+  // Cells that were pasted may have added a column.
+  return (
+    widths &&
+    range(getTableSize(table).column).map(
+      (column) => widths[column] ?? COLUMN_WIDTH.initial,
+    )
+  );
+}
+
 /** Whether the first row names the columns. */
 export function hasHeader(table: Node): boolean {
   let header = true;
@@ -156,20 +239,30 @@ function rebuild(
       row === null || column === null ? null : { row, column },
     ),
   );
+  const widths = getColumnWidths(table);
   const changed = table.type.create(
-    table.attrs,
+    {
+      widths:
+        widths &&
+        columns.map((column) =>
+          column === null ? COLUMN_WIDTH.initial : widths[column],
+        ),
+    },
     origins.map((places, index) => {
       // The header stays the first row, no matter which one that is.
       const type =
         withHeader && index === 0 ? nodes.tableHeader : nodes.tableCell;
       return nodes.tableRow.create(
         null,
-        places.map((origin) => {
+        places.map((origin, index) => {
           const old =
             origin && table.child(origin.row).maybeChild(origin.column);
           return old?.type === type
             ? old
-            : type.create(null, old?.content ?? nodes.paragraph.create());
+            : type.create(
+                { align: getAlignment(table, columns[index]) },
+                old?.content ?? nodes.paragraph.create(),
+              );
         }),
       );
     }),
@@ -192,9 +285,6 @@ function rebuild(
   );
   return { tr, origins };
 }
-
-const range = (length: number): number[] =>
-  Array.from({ length }, (_, index) => index);
 
 /** The orders of a table that stays as it is. */
 const getOrders = (table: Node): Record<Axis, (number | null)[]> => {
@@ -283,6 +373,35 @@ export function toggleTableHeader(
   );
 }
 
+/** Where the text of a column is, which its first cell says. */
+export const getAlignment = (table: Node, column: number | null): Alignment =>
+  (column !== null && table.firstChild?.maybeChild(column)?.attrs.align) ||
+  null;
+
+/** Puts the text of a column to one side of it, or into the middle. */
+export function alignColumn(
+  state: EditorState,
+  { pos, column }: TablePlace,
+  align: Alignment,
+): Transaction {
+  const { tr } = state;
+  for (let row = 0; ; row += 1) {
+    const cell = getCellPos(state.doc, { pos, row, column });
+    if (cell === null) {
+      return tr;
+    }
+    tr.setNodeAttribute(cell, "align", align);
+  }
+}
+
+/** Gives the columns a width, or lets them fit the page by themselves with null. */
+export const setColumnWidths = (
+  state: EditorState,
+  pos: number,
+  widths: number[] | null,
+): Transaction =>
+  state.tr.setNodeAttribute(pos, "widths", widths && widths.map(toColumnWidth));
+
 /** Moves the row or column with the cursor. */
 export const TableKeys = Extension.create<{
   /** Applies a change, for example with motion. */
@@ -305,6 +424,26 @@ export const TableKeys = Extension.create<{
       return !!change || (!!place && axis === "column");
     };
     return {
+      // Behind the last cell, there is a new row that looks like the others.
+      Tab: () => {
+        const { state, view } = this.editor;
+        const place = getTablePlace(state.selection.$from);
+        const table = place && state.doc.nodeAt(place.pos);
+        const size = table && getTableSize(table);
+        if (
+          !size ||
+          place.row < size.row - 1 ||
+          place.column < size.column - 1
+        ) {
+          return false;
+        }
+        const start = { ...place, column: 0 };
+        const change = insertInTable(state, start, "row", size.row);
+        if (change) {
+          this.options.apply(view, place.pos, change);
+        }
+        return true;
+      },
       "Alt-Shift-ArrowUp": move("row", -1),
       "Alt-Shift-ArrowDown": move("row", 1),
       "Alt-Shift-ArrowLeft": move("column", -1),

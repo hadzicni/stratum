@@ -327,7 +327,13 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
     case "horizontalRule":
       return [{ type: "thematicBreak" }];
     case "table":
-      return [toTable(content, context)];
+      return [
+        // Markdown has no widths for columns.
+        ...(attrs.widths
+          ? [html(`<!-- widths: ${attrs.widths.join(" ")} -->`)]
+          : []),
+        toTable(content, context),
+      ];
     default:
       return inside();
   }
@@ -368,5 +374,9 @@ function toTable(rows: JSONContent[], context: MarkdownContext): Block {
       children: cells.map(() => ({ type: "tableCell", children: [] })),
     });
   }
-  return { type: "table", children };
+  return {
+    type: "table",
+    align: rows[0]?.content?.map(({ attrs }) => attrs?.align ?? null),
+    children,
+  };
 }

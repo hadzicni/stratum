@@ -13,6 +13,7 @@ import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 
 import { HEADING_LEVELS } from "@/lib/editor/extensions";
+import { ALIGNMENTS, toColumnWidth } from "@/lib/editor/table";
 import { fromAlert } from "@/lib/markdown/alerts";
 import {
   parseHtml,
@@ -123,6 +124,9 @@ const paragraph = (content: JSONContent[] = []): JSONContent =>
 const DETAILS =
   /^\s*<details(\s[^>]*)?>\s*(?:<summary[^>]*>([^]*?)<\/summary>)?/i;
 
+/** What an export says about the columns of the table below it. */
+const WIDTHS = /^<!-- widths:((?: \d{1,4}){1,100}) -->$/;
+
 const html = (value: string): Html => ({ type: "html", value });
 
 function toBlocks(source: RootContent[], state: State): JSONContent[] {
@@ -131,6 +135,22 @@ function toBlocks(source: RootContent[], state: State): JSONContent[] {
   for (let index = 0; index < nodes.length; index += 1) {
     const node = nodes[index];
     const details = node.type === "html" ? DETAILS.exec(node.value) : null;
+    const widths = node.type === "html" && WIDTHS.exec(node.value)?.[1];
+    const next = nodes[index + 1];
+    if (widths && next?.type === "table") {
+      const [table, ...files] = toBlock(next, state);
+      blocks.push(
+        {
+          ...table,
+          attrs: {
+            widths: widths.trim().split(/\s+/).map(Number).map(toColumnWidth),
+          },
+        },
+        ...files,
+      );
+      index += 1;
+      continue;
+    }
     if (!details) {
       blocks.push(...toBlock(node, state));
       continue;
@@ -389,7 +409,7 @@ function toQuote([first, ...rest]: JSONContent[]): JSONContent {
   };
 }
 
-function toTable({ children }: Table, state: State): JSONContent {
+function toTable({ children, align }: Table, state: State): JSONContent {
   const columns = Math.max(1, ...children.map((row) => row.children.length));
   const rows = children.map((row) =>
     Array.from({ length: columns }, (_, column) =>
@@ -399,11 +419,19 @@ function toTable({ children }: Table, state: State): JSONContent {
   const hasHeader = rows[0].some((cell) => cell.length > 0) || !rows[1];
   return {
     type: "table",
+    attrs: { widths: null },
     content: (hasHeader ? rows : rows.slice(1)).map((cells, row) => ({
       type: "tableRow",
-      content: cells.map((cell) => ({
+      content: cells.map((cell, column) => ({
         type: hasHeader && row === 0 ? "tableHeader" : "tableCell",
-        attrs: { colspan: 1, rowspan: 1, colwidth: null },
+        attrs: {
+          colspan: 1,
+          rowspan: 1,
+          colwidth: null,
+          align:
+            ALIGNMENTS.find((alignment) => alignment === align?.[column]) ??
+            null,
+        },
         content: [paragraph(cell)],
       })),
     })),

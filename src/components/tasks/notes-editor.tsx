@@ -9,6 +9,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { FormatToolbar } from "@/components/editor/menus/format-toolbar";
 import { TEXT_BLOCK_TYPES } from "@/lib/editor/blocks/block-types";
 import { NumberedList, SafeLink } from "@/lib/editor/lists-and-links";
+import { Typography } from "@/lib/editor/typography";
 import type { Notes } from "@/lib/tasks/notes";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ const extensions = [
   ListItem.extend({ content: "paragraph" }),
   NumberedList,
   SafeLink,
+  Typography,
   Placeholder.configure({ placeholder: "Notes" }),
 ];
 
