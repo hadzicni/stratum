@@ -37,6 +37,32 @@
     }
   }
 }
+/*
+ * What there is to know about a page is in a column next to its text. A wide page only has it
+ * where the text is wide next to it too.
+ */
+@custom-variant aside {
+  @media (width >= 80rem) {
+    &:not([data-info="wide"], [data-info="wide"] *) {
+      @slot;
+    }
+  }
+  @media (width >= 96rem) {
+    &:is([data-info="wide"], [data-info="wide"] *) {
+      @slot;
+    }
+  }
+}
+@custom-variant max-aside {
+  @media (width < 80rem) {
+    @slot;
+  }
+  @media (width < 96rem) {
+    &:is([data-info="wide"], [data-info="wide"] *) {
+      @slot;
+    }
+  }
+}
 /* The user wants more tasks on the screen. */
 @custom-variant compact (&:is([data-density="compact"] *));
 /* The sidebar only has its icons. On a phone, it is a sheet with everything. */
@@ -54,6 +80,8 @@
 @custom-variant wide (&:has([data-wide]:not([style*="display: none"])));
 /* Around a page that has a column next to its text, in the same way. */
 @custom-variant with-info (&:has([data-info]:not([style*="display: none"])));
+/* Around a page whose text is as wide as it can be. */
+@custom-variant wide-text (&:has([data-info="wide"]:not([style*="display: none"])));
 /* While tasks are selected in the view. */
 @custom-variant selecting (&:is(:root:has([data-selection]:not([style*="display: none"] *)) *));
 
@@ -1132,6 +1160,14 @@
       }
     }
 
+    & [data-found] {
+      border-radius: 2px;
+      background: color-mix(in oklab, var(--foreground) 14%, transparent);
+      &[data-found="current"] {
+        background: var(--foreground);
+        color: var(--background);
+      }
+    }
     & [data-contents] ul {
       padding-left: 0;
       list-style: none;

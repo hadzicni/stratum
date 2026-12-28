@@ -139,7 +139,7 @@ export async function PageVersionsView({
 }
 
 const rowClass =
-  "flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted aria-[current=true]:bg-muted aria-[current=true]:font-medium xl:rounded-md xl:py-1 xl:text-sm";
+  "flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted aria-[current=true]:bg-muted aria-[current=true]:font-medium aside:rounded-md aside:py-1 aside:text-sm";
 
 /** The versions of a page by their day, below the page as it is now. */
 const VersionList = ({
@@ -159,9 +159,9 @@ const VersionList = ({
 }) => (
   <nav
     aria-label="Versions"
-    className="mt-10 border-t pt-6 xl:mt-0 xl:border-t-0 xl:pt-0"
+    className="mt-10 border-t pt-6 aside:mt-0 aside:border-t-0 aside:pt-0"
   >
-    <h2 className="mb-1.5 text-lg font-semibold tracking-tight xl:mb-1 xl:text-sm xl:font-medium xl:tracking-normal">
+    <h2 className="mb-1.5 text-lg font-semibold tracking-tight aside:mb-1 aside:text-sm aside:font-medium aside:tracking-normal">
       Versions
     </h2>
     <ViewLink href={`/pages/${pageId}`} className={cn(rowClass, "-mx-2")}>
@@ -184,7 +184,7 @@ const VersionList = ({
                 className={rowClass}
               >
                 {formatTime(editedAt, timeZone, clock)}
-                <span className="text-sm font-normal text-muted-foreground xl:text-xs">
+                <span className="text-sm font-normal text-muted-foreground aside:text-xs">
                   {describeWords(words)}
                 </span>
               </Link>

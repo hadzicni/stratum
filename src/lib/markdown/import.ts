@@ -22,6 +22,8 @@ export type PlannedPage = {
   icon: string | null;
   /** The ID of a planned file, and of the image itself once it is sent. */
   coverId: string | null;
+  isWide: boolean;
+  isLocked: boolean;
   content: JSONContent | null;
   /** The date that the page is the note of. Most have none. */
   day?: string;
@@ -280,7 +282,7 @@ function withoutSharedFolder(files: ImportFile[]): {
   }
 }
 
-type ReadPage = Pick<PlannedPage, "title" | "icon" | "coverId" | "content">;
+type ReadPage = ReturnType<typeof pageFromMarkdown>;
 
 function readPage(
   { name, file }: Entry,

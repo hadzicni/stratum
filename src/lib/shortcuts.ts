@@ -113,6 +113,7 @@ const GROUPS: ShortcutGroup[] = [
     view: /^\/pages\b/,
     shortcuts: [
       { does: "Insert a block", keys: ["/"] },
+      { does: "Find and replace", keys: ["Mod+F"] },
       { does: "Link to a page or task", keys: ["[ ["] },
       { does: "Menu of the block", keys: ["Mod+/"] },
       { does: "Move the block", keys: ["Alt+Shift+↑", "Alt+Shift+↓"] },

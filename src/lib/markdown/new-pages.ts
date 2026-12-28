@@ -17,6 +17,8 @@ export type NewPage = {
   title: string;
   icon: string | null;
   coverId: string | null;
+  isWide: boolean;
+  isLocked: boolean;
   content: JSONContent | null;
   text: string;
   /** The date that the page is the note of. */
@@ -35,11 +37,18 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
   for (const page of value) {
     // Others are answered in between.
     await new Promise((resolve) => setImmediate(resolve));
-    const { id, parentId, isFolder, icon, content, day, ...rest } = Object(
-      page,
-    ) as Partial<PlannedPage>;
-    // A tab from before an update does not send it.
-    const { coverId = null } = rest;
+    const {
+      id,
+      parentId,
+      isFolder,
+      icon,
+      coverId,
+      isWide,
+      isLocked,
+      content,
+      day,
+      ...rest
+    } = Object(page) as Partial<PlannedPage>;
     const title = parsePageTitle(rest.title);
     const notedDay = day === undefined ? null : parseDueDate(day);
     const position = parentId === undefined ? undefined : counts.get(parentId);
@@ -50,7 +59,9 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
       position === undefined ||
       "error" in title ||
       typeof isFolder !== "boolean" ||
-      (isFolder && content !== null) ||
+      typeof isWide !== "boolean" ||
+      typeof isLocked !== "boolean" ||
+      (isFolder && (content !== null || isWide || isLocked)) ||
       (day !== undefined &&
         (!notedDay || days.has(notedDay) || parentId !== null || isFolder)) ||
       (icon !== null && !findPageIcon(icon)) ||
@@ -77,7 +88,9 @@ export async function parseNewPages(value: unknown): Promise<NewPage[] | null> {
       position,
       title: title.text,
       icon: icon as string | null,
-      coverId,
+      coverId: coverId as string | null,
+      isWide,
+      isLocked,
       day: notedDay,
       ...parsed,
     });

@@ -31,11 +31,14 @@ export function PageContent({
   today,
   className,
   renderTask,
+  canDoTasks = false,
 }: Omit<PageTasks, "pageId"> & {
   content: JSONContent | null;
   className?: string;
   /** Shows the task of a block in another way. */
   renderTask?: (blockId: string | null, text: string) => ReactNode;
+  /** Whether its tasks can be changed, although the text cannot. */
+  canDoTasks?: boolean;
 }) {
   return (
     <div className={cn("page-content", className)}>
@@ -83,7 +86,7 @@ export function PageContent({
                         projects={projects}
                         columns={columns}
                         today={today}
-                        readOnly
+                        readOnly={!canDoTasks}
                       />
                     ) : (
                       <div className="min-h-9 px-2 py-1.5 text-muted-foreground">
@@ -107,7 +110,11 @@ export function PageContent({
                 <PageMentionLink id={attrs.id} title={attrs.title} />
               ),
               taskMention: ({ node: { attrs } }) => (
-                <TaskMentionLink id={attrs.id} title={attrs.title} readOnly />
+                <TaskMentionLink
+                  id={attrs.id}
+                  title={attrs.title}
+                  readOnly={!canDoTasks}
+                />
               ),
               codeBlock: ({ node }) => (
                 <StaticCode

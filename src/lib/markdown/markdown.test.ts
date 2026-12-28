@@ -269,6 +269,8 @@ describe("a page as Markdown and back", () => {
       title: "Trip to *Norway*",
       icon: "luggage",
       coverId: null,
+      isWide: false,
+      isLocked: false,
       content: null,
     };
     const markdown = pageToMarkdown(page, nothing);
@@ -279,8 +281,29 @@ describe("a page as Markdown and back", () => {
     expect(pageFromMarkdown(markdown, "file")).toEqual(page);
   });
 
+  it("keeps how it is shown", () => {
+    const page = {
+      title: "Trip",
+      icon: null,
+      coverId: null,
+      isWide: true,
+      isLocked: true,
+      content: null,
+    };
+    const markdown = pageToMarkdown(page, nothing);
+    expect(markdown).toBe("---\nwide: true\nlocked: true\n---\n\n# Trip\n");
+    expect(pageFromMarkdown(markdown, "file")).toEqual(page);
+  });
+
   it("keeps the cover, unless it is not there", () => {
-    const page = { title: "Trip", icon: null, coverId: "a", content: null };
+    const page = {
+      title: "Trip",
+      icon: null,
+      coverId: "a",
+      isWide: false,
+      isLocked: false,
+      content: null,
+    };
     const url = "../files/A%20fjord.jpg";
     const markdown = pageToMarkdown(page, { ...nothing, getFile: () => url });
 
@@ -638,6 +661,8 @@ describe("pageFromMarkdown", () => {
       title: "Trip",
       icon: null,
       coverId: null,
+      isWide: false,
+      isLocked: false,
       content: doc(node("heading", [t("Packing")], { level: 2 }), p("Boots")),
     });
     expect(pageFromMarkdown("", "Empty").content).toBeNull();
@@ -655,7 +680,14 @@ describe("pageFromMarkdown", () => {
   it("leaves out the values of other apps at the start", () => {
     expect(
       pageFromMarkdown("---\ntags: [a]\ntitle: x\n---\n# Real\n", "file"),
-    ).toEqual({ title: "Real", icon: null, coverId: null, content: null });
+    ).toEqual({
+      title: "Real",
+      icon: null,
+      coverId: null,
+      isWide: false,
+      isLocked: false,
+      content: null,
+    });
     expect(pageFromMarkdown("---\n\nText", "file").content?.content).toEqual([
       node("horizontalRule"),
       p("Text"),

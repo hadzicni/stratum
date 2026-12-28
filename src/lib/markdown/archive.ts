@@ -28,6 +28,8 @@ export type ExportedPage = Pick<
   | "title"
   | "icon"
   | "coverId"
+  | "isWide"
+  | "isLocked"
   | "content"
   | "day"
 > & {

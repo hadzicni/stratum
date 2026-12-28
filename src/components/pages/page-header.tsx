@@ -1,7 +1,13 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { EllipsisIcon, ImageIcon, ShapesIcon, StarIcon } from "lucide-react";
+import {
+  EllipsisIcon,
+  ImageIcon,
+  LockIcon,
+  ShapesIcon,
+  StarIcon,
+} from "lucide-react";
 
 import {
   movePageAction,
@@ -23,6 +29,7 @@ import {
 } from "@/components/ui/popover";
 import type { PageSummary } from "@/db/pages/page-queries";
 import type { Page } from "@/db/schema";
+import { usePageLock } from "@/hooks/use-page-lock";
 import { useServerChange } from "@/hooks/use-server-change";
 import { formatDueDate } from "@/lib/dates/due-date";
 import { getDayHref } from "@/lib/dates/week";
@@ -37,11 +44,13 @@ export function PageHeader({
   page,
   pages,
   today,
+  words = 0,
   readOnly,
 }: {
   page: Page & Pick<PageSummary, "projectId">;
   pages: PageSummary[];
   today: string;
+  words?: number;
   readOnly: boolean;
 }) {
   const { id, isFolder, title, icon, day } = page;
@@ -52,6 +61,9 @@ export function PageHeader({
   const [pickingIcon, setPickingIcon] = useState(false);
   const [, startChange] = useServerChange();
   const cover = usePageCover(page);
+  const toggleLock = usePageLock(page);
+  /** Whether nothing in the page itself can be changed. */
+  const fixed = readOnly || page.isLocked;
 
   // Next.js keeps hidden pages, so close the picker when leaving.
   useEffect(() => () => setPickingIcon(false), []);
@@ -93,6 +105,18 @@ export function PageHeader({
         </nav>
         {!readOnly && (
           <>
+            {page.isLocked && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="Unlock"
+                title="Unlock, to change this page"
+                onClick={toggleLock}
+              >
+                <LockIcon />
+                Locked
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon-sm"
@@ -110,7 +134,8 @@ export function PageHeader({
             <PageMenu
               page={page}
               pages={pages}
-              cover={cover}
+              cover={page.isLocked ? undefined : cover}
+              open={{ page, words }}
               history={{
                 createdAt: page.createdAt,
                 editedAt: page.editedAt,
@@ -144,7 +169,7 @@ export function PageHeader({
           hasIcon ? "gap-2.5 md:gap-3 min-[84rem]:-ml-13" : "flex-col",
         )}
       >
-        {readOnly ? (
+        {fixed ? (
           hasIcon && (
             <PageIcon icon={icon} isFolder={isFolder} className={iconClass} />
           )
@@ -193,7 +218,7 @@ export function PageHeader({
             </PopoverContent>
           </Popover>
         )}
-        {!readOnly && !cover.src && (
+        {!fixed && !cover.src && (
           // On a touch screen, it is only in the menu.
           <Button
             variant="ghost"
@@ -209,7 +234,7 @@ export function PageHeader({
           </Button>
         )}
         <div className="w-full min-w-0 grow">
-          {readOnly ? (
+          {fixed ? (
             <h1 className="font-title text-title wrap-anywhere">
               {getPageTitle(page)}
             </h1>

@@ -36,12 +36,16 @@ keyboard and on a phone.
 - **Folders** keep pages together. A folder has a name but no text, and can contain pages and other
   folders. A click on it in the sidebar folds it, and "Open" in its menu shows what is inside, with
   the last edit next to each page.
-- **About a page:** the menu at the top says when it was created and last edited. In a wide window,
-  that is in a column next to the text, together with the open tasks, the headings, the pages
+- **About a page:** the menu at the top says when it was created and last edited, how many words it
+  has and how long it takes to read. In a wide window, that is in a column next to the text, together with the open tasks, the headings, the pages
   inside and the pages that link to it.
 - **Cover:** "Add cover" above the title, or in the menu at the top, puts an image above a page or
   folder: a JPEG, PNG, WebP or GIF. It shows its middle. The menu also changes or removes it. A copy of
   a page has it too, a template does not.
+- **Width and lock:** "Full width" in the menu at the top lets the text take all of the window. The
+  column next to it only stays where there is room for both. "Lock"
+  keeps a page from being changed by accident, until "Unlock" there or next to the star. The tasks in it
+  can still be done.
 - **Favorites:** pages marked with the star also appear under "Favorites".
 - **Templates:** an empty page can start from one of three that are there, or from any page that was
   saved with "Save as template" in its menu.
@@ -86,6 +90,11 @@ The handle next to a block drags it to another place, and a click on it opens a 
   GIF are shown as images. Anything else, also SVG, is a file to save, with its name and size.
 - **Code** is shown in the colors of its language, which is chosen at its corner or typed as in
   ` ```ts `. `Tab` indents it.
+
+**Find and replace:** `Cmd+F` in the text, or the menu of the page, looks for words in it. `Enter` goes
+to the next match and `Shift+Enter` to the one before, also where a toggle hides it. "Replace" changes
+one and "All" every one, which `Cmd+Z` undoes. The titles of tasks are not searched. Pressing `Cmd+F`
+once more opens the search of the browser.
 
 **Links:** type `[[` and a name to link to a task or another page, or to create the page. The link
 always shows the current title, and that of a task also completes and opens it. While the pointer
@@ -354,8 +363,8 @@ what is new. A tab that was open during the update offers to reload.
   projects in one of their own, the templates, the projects, lists and columns as JSON, and the tasks
   as Markdown and JSON, together with your picture and date of birth. Earlier versions
   and what is in the trash are not in it. The images and files
-  of pages and tasks are in the folder `files`, and the pages link to them. In Markdown, the icon and
-  the cover of a page are values above its title, which an import reads again.
+  of pages and tasks are in the folder `files`, and the pages link to them. In Markdown, the icon,
+  the cover, the width and the lock of a page are values above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile. Images and files that the pages link to come
   along if they are in the same folder or archive. If one cannot be added, its name stays in the page.

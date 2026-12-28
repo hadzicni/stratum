@@ -4,7 +4,12 @@ import { getDb } from "@/db";
 import { getPage } from "@/db/pages/page-queries";
 import { savePageContent } from "@/db/pages/page-text";
 import { trashPage } from "@/db/pages/page-trash";
-import { createPage } from "@/db/pages/pages";
+import {
+  createPage,
+  LOCKED,
+  renamePage,
+  setPageDisplay,
+} from "@/db/pages/pages";
 import { user } from "@/db/schema";
 
 let userId: string;
@@ -78,6 +83,23 @@ describe("savePageContent", () => {
     expect(
       await savePageContent(userId, id, { baseRevision: 0, ...write("one") }),
     ).toEqual({ status: "saved", revision: 1 });
+  });
+
+  it("does not change a page that is locked", async () => {
+    const id = await add("a");
+    await setPageDisplay(otherUserId, id, { isLocked: true });
+    expect(await getPage(userId, id)).toMatchObject({ isLocked: false });
+    await setPageDisplay(userId, id, { isLocked: true });
+    const change = { baseRevision: 0, ...write("one") };
+    expect(await savePageContent(userId, id, change)).toEqual(LOCKED);
+    // From the field above the text. In a menu, the user wants to rename it.
+    expect(await renamePage(userId, id, "b", "a")).toEqual(LOCKED);
+    expect(await renamePage(userId, id, "b")).toEqual({ status: "saved" });
+
+    await setPageDisplay(userId, id, { isLocked: false });
+    expect(await savePageContent(userId, id, change)).toMatchObject({
+      status: "saved",
+    });
   });
 
   it("does not change pages in the trash or of another user", async () => {

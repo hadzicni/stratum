@@ -219,6 +219,10 @@ export const pages = pgTable(
     coverId: uuid("cover_id").references((): AnyPgColumn => files.id, {
       onDelete: "set null",
     }),
+    /** Whether its text takes all of the width that a window has. */
+    isWide: boolean("is_wide").notNull().default(false),
+    /** Whether its text is only to read until the user unlocks it. */
+    isLocked: boolean("is_locked").notNull().default(false),
     // The order among the pages with the same parent.
     position: integer("position").notNull().default(0),
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),

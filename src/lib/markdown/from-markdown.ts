@@ -41,6 +41,8 @@ export type ImportedPage = {
   icon: string | null;
   /** The ID of the file that is its cover, if that is imported as well. */
   coverId: string | null;
+  isWide: boolean;
+  isLocked: boolean;
   /** Null if there is nothing below the title. */
   content: JSONContent | null;
 };
@@ -77,7 +79,7 @@ export function pageFromMarkdown(
   name: string,
   context: Context = {},
 ): ImportedPage {
-  const { icon, cover, text } = splitFrontMatter(source);
+  const { icon, cover, isWide, isLocked, text } = splitFrontMatter(source);
   const { children } = readMarkdown(text, {
     extensions: [gfm()],
     mdastExtensions: [gfmFromMarkdown()],
@@ -101,14 +103,18 @@ export function pageFromMarkdown(
       ? (context.getFile?.(cover, { text: "", isImage: true })?.attrs?.id ??
         null)
       : null,
+    isWide,
+    isLocked,
     content: content.length > 0 ? { type: "doc", content } : null,
   };
 }
 
-/** Takes off the values between two lines of dashes at the start, and finds the icon and cover there. */
+/** Takes off the values between two lines of dashes at the start, and finds what an export has there. */
 function splitFrontMatter(source: string): {
   icon: string | null;
   cover?: string;
+  isWide: boolean;
+  isLocked: boolean;
   text: string;
 } {
   const text = source.replace(/^\uFEFF/, "");
@@ -118,6 +124,8 @@ function splitFrontMatter(source: string): {
   const cover = /^cover:[ \t]*(\S+)[ \t]*\r?$/m.exec(values)?.[1];
   return {
     cover,
+    isWide: /^wide:[ \t]*true[ \t]*\r?$/m.test(values),
+    isLocked: /^locked:[ \t]*true[ \t]*\r?$/m.test(values),
     // Other apps have icons of their own.
     icon: findPageIcon(icon)?.id ?? null,
     text: text.slice(values.length),

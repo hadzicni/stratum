@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { useEditorState, type Editor } from "@tiptap/react";
 
@@ -9,6 +15,7 @@ import {
   getCurrentHeading,
   getOutline,
   MIN_HEADINGS,
+  type OutlineEntry,
 } from "@/lib/editor/outline";
 import { prefersLessMotion } from "@/lib/motion/motion";
 import { cn } from "@/lib/utils";
@@ -17,14 +24,14 @@ import { cn } from "@/lib/utils";
 const READING_LINE_PX = 140;
 
 /** The headings that a toggle does not hide. */
-const getHeadings = (editor: Editor) =>
-  [...editor.view.dom.querySelectorAll<HTMLElement>("[data-heading]")].filter(
-    (heading) => heading.checkVisibility(),
+const getHeadings = (text: Element) =>
+  [...text.querySelectorAll<HTMLElement>("[data-heading]")].filter((heading) =>
+    heading.checkVisibility(),
   );
 
 /** Scrolls to a heading, counted like the entries of the outline. */
-export const scrollToHeading = (editor: Editor, index: number) =>
-  getHeadings(editor)[index]?.scrollIntoView({
+export const scrollToHeading = (text: Element, index: number) =>
+  getHeadings(text)[index]?.scrollIntoView({
     behavior: prefersLessMotion() ? "auto" : "smooth",
     block: "start",
   });
@@ -50,12 +57,46 @@ export const HeadingStrip = ({
   </span>
 );
 
-/** The headings of a long page, in the column next to it. Each has a strip. */
-export function PageOutline({ editor }: { editor: Editor }) {
+/** The outline of what is in the editor. */
+export function EditorOutline({ editor }: { editor: Editor }) {
   const entries = useEditorState({
     editor,
     selector: ({ editor }) => getOutline(editor.state.doc),
   });
+  return (
+    <PageOutline
+      entries={entries}
+      getText={() => (editor.isDestroyed ? null : editor.view.dom)}
+    />
+  );
+}
+
+/** A text that is only to read, with its outline. */
+export function TextWithOutline({
+  entries,
+  children,
+}: {
+  entries: OutlineEntry[];
+  children: ReactNode;
+}) {
+  const text = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={text}>
+      {children}
+      <PageOutline entries={entries} getText={() => text.current} />
+    </div>
+  );
+}
+
+/** The headings of a long page, in the column next to it. Each has a strip. */
+function PageOutline({
+  entries,
+  getText,
+}: {
+  entries: OutlineEntry[];
+  /** The element with the headings, or null once it is gone. */
+  getText: () => Element | null;
+}) {
   const [current, setCurrent] = useState(-1);
   // The heading that was clicked stays current until the user scrolls on, also if
   // the page is too short to bring it up.
@@ -63,6 +104,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
   const slot = useOutlineSlot();
   const shown = entries.length >= MIN_HEADINGS;
 
+  const findText = useEffectEvent(getText);
   useEffect(() => {
     if (!shown) {
       return;
@@ -70,7 +112,8 @@ export function PageOutline({ editor }: { editor: Editor }) {
     let frame = 0;
     function update() {
       frame = 0;
-      if (editor.isDestroyed) {
+      const text = findText();
+      if (!text) {
         return;
       }
       const { scrollHeight, clientHeight, scrollTop } =
@@ -78,7 +121,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
       setCurrent(
         picked.current ??
           getCurrentHeading(
-            getHeadings(editor).map(
+            getHeadings(text).map(
               (heading) => heading.getBoundingClientRect().top,
             ),
             READING_LINE_PX,
@@ -100,7 +143,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
       controller.abort();
       cancelAnimationFrame(frame);
     };
-  }, [editor, shown, entries]);
+  }, [shown, entries]);
 
   if (!shown || !slot) {
     return null;
@@ -118,7 +161,7 @@ export function PageOutline({ editor }: { editor: Editor }) {
               onClick={() => {
                 picked.current = index;
                 setCurrent(index);
-                scrollToHeading(editor, index);
+                scrollToHeading(getText()!, index);
               }}
             >
               <HeadingStrip

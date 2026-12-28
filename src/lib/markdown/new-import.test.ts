@@ -11,6 +11,9 @@ const page = {
   isFolder: false,
   title: "Move house",
   icon: null,
+  coverId: null,
+  isWide: false,
+  isLocked: false,
   content: { type: "doc", content: [block] },
 };
 const project = {

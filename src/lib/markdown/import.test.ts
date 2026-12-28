@@ -129,6 +129,8 @@ describe("planImport", () => {
       isFolder: false,
       icon: null,
       coverId: null,
+      isWide: false,
+      isLocked: false,
       content: null,
       day: null,
       projectId: null,

@@ -9,6 +9,9 @@ const page = {
   isFolder: false,
   title: "Trip",
   icon: null,
+  coverId: null,
+  isWide: false,
+  isLocked: false,
   content: null,
 };
 const text = (value: string) => ({
@@ -56,6 +59,19 @@ describe("parseNewPages", () => {
     [
       "a folder with text",
       [{ ...page, id: id(1), isFolder: true, content: text("x") }],
+    ],
+    ["an unknown width", [{ ...page, id: id(1), isWide: "yes" }]],
+    [
+      "a locked folder",
+      [
+        {
+          ...page,
+          id: id(1),
+          isFolder: true,
+          isLocked: true,
+          content: null,
+        },
+      ],
     ],
     ["an unknown kind", [{ ...page, id: id(1), isFolder: "yes" }]],
     ["an invalid day", [{ ...page, id: id(1), day: "2026-02-30" }]],
