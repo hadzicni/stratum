@@ -19,10 +19,11 @@ describe("parseFilter", () => {
   it("reads what is known", () => {
     expect(
       parse(
-        "due=overdue,today,later&list=none,work,gone&priority=low,high,top&project=gone,trip",
+        "due=overdue,today,later&is=waiting,gone&list=none,work,gone&priority=low,high,top&project=gone,trip",
       ),
     ).toEqual({
       due: ["today", "overdue"],
+      is: ["waiting"],
       lists: ["work", "none"],
       projects: ["trip"],
       priorities: [3, 1],
@@ -33,10 +34,10 @@ describe("parseFilter", () => {
 
   it("reads what toFilterQuery wrote", () => {
     const filter = parse(
-      "due=today&list=home,none&priority=none,medium&project=move,none",
+      "due=none,today&is=waiting&list=home,none&priority=none,medium&project=move,none",
     );
     expect(toFilterQuery(filter)).toBe(
-      "?due=today&priority=medium,none&list=home,none&project=move,none",
+      "?due=today,none&is=waiting&priority=medium,none&list=home,none&project=move,none",
     );
     expect(parse(toFilterQuery(filter))).toEqual(filter);
     expect(toFilterQuery(parse(""))).toBe("");
@@ -57,7 +58,16 @@ describe("matchesFilter", () => {
     completedAt: Date | null = null,
     priority: Priority = 0,
     projectId: string | null = null,
-  ) => ({ dueDate, listId, projectId, completedAt, priority });
+    /** Whether each task that comes first is done. */
+    before: boolean[] = [],
+  ) => ({
+    dueDate,
+    listId,
+    projectId,
+    completedAt,
+    priority,
+    waitsFor: before.map((done) => ({ id: "other", title: "Other", done })),
+  });
   const matches = (query: string, ...args: Parameters<typeof task>) =>
     matchesFilter(task(...args), parse(query), TODAY);
 
@@ -75,6 +85,28 @@ describe("matchesFilter", () => {
     expect(matches("due=overdue", TODAY)).toBe(false);
     expect(matches("due=today,overdue", TODAY)).toBe(true);
     expect(matches("due=today", TODAY, null, new Date())).toBe(false);
+  });
+
+  it("filters by this week, and by having no date", () => {
+    // It starts on Monday, the 21st.
+    expect(matches("due=week", "2026-12-20")).toBe(false);
+    expect(matches("due=week", "2026-12-21")).toBe(true);
+    expect(matches("due=week", "2026-12-27")).toBe(true);
+    expect(matches("due=week", "2026-12-28")).toBe(false);
+    expect(matches("due=week", null)).toBe(false);
+    expect(matches("due=none", null)).toBe(true);
+    expect(matches("due=none", TODAY)).toBe(false);
+    expect(matches("due=none,week", TODAY)).toBe(true);
+    expect(matches("due=none", null, null, new Date())).toBe(false);
+  });
+
+  it("filters by what waits for something that is not done", () => {
+    const waiting = (before: boolean[], completedAt: Date | null = null) =>
+      matches("is=waiting", null, null, completedAt, 0, null, before);
+    expect(waiting([true, false])).toBe(true);
+    expect(waiting([true])).toBe(false);
+    expect(waiting([])).toBe(false);
+    expect(waiting([false], new Date())).toBe(false);
   });
 
   it("filters by list, and by both", () => {

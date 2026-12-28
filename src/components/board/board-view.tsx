@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
 import { addDays } from "@/lib/dates/week";
 import { DONE_DAYS } from "@/lib/tasks/board";
+import { getArrangement } from "@/lib/tasks/request-arrangement";
 
 /** The board with the tasks of one list, or with all of them. */
 export async function BoardView({ listId }: { listId?: string }) {
@@ -40,6 +41,7 @@ export async function BoardView({ listId }: { listId?: string }) {
         projects={projects}
         columns={columns}
         list={list}
+        arrangement={await getArrangement()}
         today={today}
       />
     </>

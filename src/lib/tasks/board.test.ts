@@ -65,7 +65,7 @@ describe("getColumns", () => {
 describe("own columns", () => {
   const columns = getColumns(
     ["a", "b", "c"].map((id) => ({ id, title: id })),
-    { todo: "Backlog", done: null },
+    { todo: { title: "Backlog" }, done: { title: null } },
   );
   const move = (id: string, beforeId: string | null) =>
     moveColumn(columns, { id, beforeId })

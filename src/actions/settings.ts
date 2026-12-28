@@ -5,14 +5,18 @@ import { cookies } from "next/headers";
 import { requireUser } from "@/lib/auth/session";
 import {
   DENSITY_COOKIE,
+  GROUP_COOKIE,
+  parseArrangement,
   parseSettings,
   parseSidebar,
   SETTINGS_MAX_AGE,
   SIDEBAR_COOKIE,
+  SORT_COOKIE,
   START_COOKIE,
   type Settings,
   type SidebarWidth,
 } from "@/lib/settings";
+import type { Arrangement } from "@/lib/tasks/arrangement";
 
 const cookieOptions = {
   maxAge: SETTINGS_MAX_AGE,
@@ -28,6 +32,15 @@ export async function saveSettingsAction(input: Settings): Promise<void> {
   // Set by the server, because Safari deletes those of scripts after a week.
   cookieStore.set(DENSITY_COOKIE, density, cookieOptions);
   cookieStore.set(START_COOKIE, start, cookieOptions);
+}
+
+/** Remembers on this device how the cards of a board are arranged. */
+export async function saveArrangementAction(input: Arrangement): Promise<void> {
+  await requireUser();
+  const { sort, group } = parseArrangement(Object(input));
+  const cookieStore = await cookies();
+  cookieStore.set(SORT_COOKIE, sort, cookieOptions);
+  cookieStore.set(GROUP_COOKIE, group, cookieOptions);
 }
 
 /** Remembers on this device whether the sidebar is collapsed. */

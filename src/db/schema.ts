@@ -186,6 +186,10 @@ export const statuses = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     position: integer("position").notNull(),
+    /** How many tasks should be in it at once. More are still possible. */
+    limit: smallint("task_limit"),
+    /** Whether the board only shows it as a strip. */
+    folded: boolean("folded").notNull().default(false),
   },
   (table) => [
     check(

@@ -3,6 +3,7 @@ import {
   date,
   index,
   pgTable,
+  smallint,
   text,
   timestamp,
   uuid,
@@ -35,6 +36,10 @@ export const user = pgTable("user", {
   // Not from Better Auth: what the user calls "To do" and "Done", unless it is that.
   todoTitle: text("todo_title"),
   doneTitle: text("done_title"),
+  // Not from Better Auth: the same as in `statuses`, for these two columns.
+  todoLimit: smallint("todo_limit"),
+  todoFolded: boolean("todo_folded").notNull().default(false),
+  doneFolded: boolean("done_folded").notNull().default(false),
   // Not from Better Auth, and only there if the user wants to say it.
   birthDate: date("birth_date"),
   // Not from Better Auth: whether the user may see the admin view.

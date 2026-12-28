@@ -204,7 +204,9 @@ export function createArchive({
           }),
       })),
     );
-    texts["columns.json"] = toJson(columns.map(({ title }) => ({ title })));
+    texts["columns.json"] = toJson(
+      columns.map(({ title, limit = null }) => ({ title, limit })),
+    );
     texts["tasks.json"] = toJson(
       tasks.map((task) => ({
         id: task.id,

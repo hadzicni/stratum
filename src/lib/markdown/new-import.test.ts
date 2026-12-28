@@ -43,7 +43,7 @@ const all = {
   pages: [page],
   projects: [project],
   lists: [{ name: "Home", icon: "home" }],
-  statuses: ["Doing"],
+  statuses: [{ title: "Doing", limit: 3 }],
   tasks: [task],
 };
 const nothing = {
@@ -97,7 +97,8 @@ describe("parseNewImport", () => {
     ],
     ["an unknown icon", { ...all, lists: [{ name: "Home", icon: "x" }] }],
     ["a list without a name", { ...all, lists: [{ name: " ", icon: null }] }],
-    ["a long status", { ...all, statuses: ["x".repeat(31)] }],
+    ["a long status", { ...all, statuses: [{ title: "x".repeat(31) }] }],
+    ["a limit of zero", { ...all, statuses: [{ title: "Doing", limit: 0 }] }],
     ["too many tasks", { ...all, tasks: Array(20_001).fill(task) }],
     ["the same task twice", { ...all, tasks: [other, other] }],
   ])("refuses %s", async (_, value) => {

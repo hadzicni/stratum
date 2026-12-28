@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Collapsible } from "@base-ui/react/collapsible";
@@ -34,6 +35,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import type { PageSummary } from "@/db/pages/page-queries";
+import { useContextMenu } from "@/hooks/use-context-menu";
 import { useExpandedPages } from "@/hooks/use-expanded-pages";
 import { useServerChange } from "@/hooks/use-server-change";
 import {
@@ -107,6 +109,19 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
     });
   }
 
+  // One for all of them, since there can be very many.
+  const contextMenu = useContextMenu();
+  const [menuId, setMenuId] = useState<string>();
+  const menuPage = pages.find(({ id }) => id === menuId);
+  const isInMenu = (id: string) => contextMenu.menu.open && id === menuId;
+  const openFolder = (id: string) =>
+    router.push(`/pages/${id}`, { transitionTypes: [VIEW_CHANGE] });
+
+  function handleContextMenu(event: MouseEvent<HTMLElement>, id: string) {
+    setMenuId(id);
+    contextMenu.onContextMenu(event);
+  }
+
   const drag = usePageDrag({
     pages,
     onMove: handleMove,
@@ -154,9 +169,10 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
               className={cn(
                 "group/page relative flex items-center rounded-md",
                 drag.draggedId === page.id && "opacity-40",
-                drop === "inside" && "bg-accent",
+                (drop === "inside" || isInMenu(page.id)) && "bg-accent",
               )}
               style={indent(level)}
+              onContextMenu={(event) => handleContextMenu(event, page.id)}
               {...drag.getRowProps(page.id)}
             >
               {drop && drop !== "inside" && (
@@ -229,14 +245,7 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
                   pages={pages}
                   onMove={handleMove}
                   onAddInside={() => unfold([page.id], true)}
-                  onOpen={
-                    page.isFolder
-                      ? () =>
-                          router.push(`/pages/${page.id}`, {
-                            transitionTypes: [VIEW_CHANGE],
-                          })
-                      : undefined
-                  }
+                  onOpen={page.isFolder ? () => openFolder(page.id) : undefined}
                   trigger={
                     <SidebarMenuAction aria-label={`Actions for "${title}"`}>
                       <EllipsisIcon />
@@ -285,7 +294,12 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
         <SidebarSection title="Favorites">
           <SidebarMenu>
             {favorites.map((page) => (
-              <SidebarMenuItem key={page.id} data-glide={`favorite-${page.id}`}>
+              <SidebarMenuItem
+                key={page.id}
+                data-glide={`favorite-${page.id}`}
+                className={cn("rounded-md", isInMenu(page.id) && "bg-accent")}
+                onContextMenu={(event) => handleContextMenu(event, page.id)}
+              >
                 <SidebarLink
                   href={`/pages/${page.id}`}
                   current={page.id === currentId}
@@ -339,6 +353,16 @@ export function PageNav({ pages: savedPages }: { pages: PageSummary[] }) {
           </p>
         )}
       </SidebarSection>
+      {menuPage && (
+        <PageMenu
+          page={menuPage}
+          pages={pages}
+          contextMenu={contextMenu}
+          onMove={handleMove}
+          onAddInside={() => unfold([menuPage.id], true)}
+          onOpen={menuPage.isFolder ? () => openFolder(menuPage.id) : undefined}
+        />
+      )}
     </Glide>
   );
 }

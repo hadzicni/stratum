@@ -4,7 +4,23 @@ import type { TasksChange } from "@/lib/tasks/task-changes";
 /** "todo", "done" or the ID of a status. */
 export type ColumnId = string;
 
-export type Column = { id: ColumnId; title: string };
+export type Column = {
+  id: ColumnId;
+  title: string;
+  /** How many tasks should be in it at once. More are still possible. */
+  limit?: number | null;
+  /** Whether it is only a strip. */
+  folded?: boolean;
+};
+
+export const MAX_COLUMN_LIMIT = 99;
+
+/** "Done" has no limit, since it only goes back a few days. */
+export const isColumnLimit = (value: unknown): value is number | null =>
+  value === null ||
+  (Number.isInteger(value) &&
+    Number(value) >= 1 &&
+    Number(value) <= MAX_COLUMN_LIMIT);
 
 /** How many statuses fit between "To do" and "Done", so that a key moves to each. */
 export const MAX_STATUSES = 6;
@@ -12,11 +28,19 @@ export const MAX_STATUSES = 6;
 /** The columns of the board, from left to right. The ends are always there. */
 export const getColumns = (
   statuses: Column[],
-  { todo, done }: { todo?: string | null; done?: string | null } = {},
+  {
+    todo,
+    done,
+  }: Partial<
+    Record<
+      "todo" | "done",
+      Omit<Column, "id" | "title"> & { title: string | null }
+    >
+  > = {},
 ): Column[] => [
-  { id: "todo", title: todo ?? "To do" },
+  { ...todo, id: "todo", title: todo?.title ?? "To do" },
   ...statuses,
-  { id: "done", title: done ?? "Done" },
+  { ...done, id: "done", title: done?.title ?? "Done" },
 ];
 
 /** Whether a task in this column has been started and is not done yet. */
@@ -46,6 +70,21 @@ export function moveColumn(
     byId.get(id)!,
   );
 }
+
+/** What the board shows of its columns before the server has answered. */
+export type ColumnChange =
+  | { id: string; beforeId: string | null }
+  | ({ id: ColumnId } & Partial<Pick<Column, "limit" | "folded">>);
+
+export const applyColumnChange = (
+  columns: Column[],
+  change: ColumnChange,
+): Column[] =>
+  "beforeId" in change
+    ? moveColumn(columns, change)
+    : columns.map((column) =>
+        column.id === change.id ? { ...column, ...change } : column,
+      );
 
 /** How many days "Done" goes back, including today. */
 export const DONE_DAYS = 7;

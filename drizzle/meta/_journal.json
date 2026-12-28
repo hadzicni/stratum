@@ -281,6 +281,13 @@
       "when": 1798236190684,
       "tag": "0039_add_page_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798498148447,
+      "tag": "0040_greedy_black_panther",
+      "breakpoints": true
     }
   ]
 }

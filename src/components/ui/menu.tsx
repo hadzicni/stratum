@@ -84,6 +84,45 @@ function MenuCheckboxItem({
   );
 }
 
+/** One of several values. The menu stays open, like with a checkbox. */
+function MenuRadioGroup<T extends string | number>({
+  label,
+  labelHidden,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  labelHidden?: boolean;
+  value: T;
+  options: { value: T; label: ReactNode }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <MenuPrimitive.RadioGroup value={value} onValueChange={onChange}>
+      <MenuPrimitive.GroupLabel
+        className={
+          labelHidden
+            ? "sr-only"
+            : "px-2 pt-1.5 pb-1 text-sm font-medium text-muted-foreground"
+        }
+      >
+        {label}
+      </MenuPrimitive.GroupLabel>
+      {options.map(({ value, label }) => (
+        <MenuPrimitive.RadioItem
+          key={value}
+          value={value}
+          className={cn(itemClass, "group/item")}
+        >
+          <CheckIcon className="scale-60 text-foreground! opacity-0 transition-[scale,opacity] duration-quick group-data-checked/item:scale-100 group-data-checked/item:opacity-100" />
+          {label}
+        </MenuPrimitive.RadioItem>
+      ))}
+    </MenuPrimitive.RadioGroup>
+  );
+}
+
 /** A menu inside a menu. */
 function Submenu({
   label,
@@ -117,6 +156,7 @@ export {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
+  MenuRadioGroup,
   MenuSeparator,
   MenuTrigger,
   Submenu,

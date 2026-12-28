@@ -20,6 +20,9 @@ const isArrow = (key: string) =>
   key === "ArrowLeft" ||
   key === "ArrowRight";
 
+const isFolded = (column: Element) =>
+  !!column.querySelector("[data-unfold]")?.checkVisibility();
+
 /** What the keyboard does with the cards: go through them, move, select and copy them. */
 export function useBoardKeys({
   board,
@@ -27,6 +30,7 @@ export function useBoardKeys({
   shown,
   focus: { follow, focusCard },
   selection,
+  arranged,
   onShow,
   onMove,
   onMoveSelected,
@@ -39,6 +43,8 @@ export function useBoardKeys({
   shown: ColumnId;
   focus: ReturnType<typeof useCardFocus>;
   selection: ReturnType<typeof useCardSelection>;
+  /** Whether the cards have an order of their own. */
+  arranged: boolean;
   onShow: (column: ColumnId) => void;
   onMove: (id: string, column: ColumnId, beforeId?: string | null) => void;
   onMoveSelected: (column: ColumnId) => void;
@@ -95,7 +101,7 @@ export function useBoardKeys({
             )
           : undefined;
       // Tasks in "Done" have the order in which they were completed.
-      if (step && from.id !== "done") {
+      if (step && from.id !== "done" && !arranged) {
         follow({ id, on: "card" });
         onMove(id, from.id, step.beforeId);
         const index = from.tasks.findIndex((task) => task.id === id);
@@ -105,14 +111,17 @@ export function useBoardKeys({
       }
     } else {
       const next = getNextCard(
-        [...board.current!.querySelectorAll("section")].map((column) =>
-          [...column.querySelectorAll<HTMLElement>("[data-task-id]")].map(
-            (card) => {
-              const { top, height } = card.getBoundingClientRect();
-              return { id: card.dataset.taskId!, middle: top + height / 2 };
-            },
+        [...board.current!.querySelectorAll("section")]
+          // The arrows go past a folded column.
+          .filter((column) => !isFolded(column))
+          .map((column) =>
+            [...column.querySelectorAll<HTMLElement>("[data-task-id]")].map(
+              (card) => {
+                const { top, height } = card.getBoundingClientRect();
+                return { id: card.dataset.taskId!, middle: top + height / 2 };
+              },
+            ),
           ),
-        ),
         id,
         key,
       );
@@ -132,7 +141,11 @@ export function useBoardKeys({
     const first = [
       ...columns.filter(({ id }) => id === shown),
       ...columns,
-    ].find(({ tasks }) => tasks.length > 0)?.tasks[0];
+    ].find(
+      ({ id, tasks }) =>
+        tasks.length > 0 &&
+        !isFolded(board.current!.querySelector(`[data-column="${id}"]`)!),
+    )?.tasks[0];
     if (
       document.activeElement !== document.body ||
       !first ||

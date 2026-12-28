@@ -14,6 +14,7 @@ import { PlusIcon } from "lucide-react";
 import { addListAction, moveListAction } from "@/actions/lists";
 import { SidebarLink } from "@/components/layout/sidebar-link";
 import { SidebarSection } from "@/components/layout/sidebar-section";
+import { ListContextMenu } from "@/components/lists/list-context-menu";
 import { ListIcon } from "@/components/lists/list-icon";
 import { Glide } from "@/components/shared/glide";
 import { NameDialog } from "@/components/shared/name-dialog";
@@ -24,6 +25,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import type { List } from "@/db/schema";
+import { useContextMenu } from "@/hooks/use-context-menu";
 import { useServerChange } from "@/hooks/use-server-change";
 import { getDropIndex, startDrag } from "@/lib/motion/drag";
 import { moveBefore } from "@/lib/tasks/board";
@@ -90,13 +92,24 @@ export function ListNav({ lists: savedLists }: { lists: List[] }) {
       return;
     }
     event.preventDefault();
-    const index = lists.findIndex((list) => list.id === id);
-    const place = index + step;
-    if (lists[place]) {
-      handleMove(id, lists[step < 0 ? place : place + 1]?.id ?? null);
-      setMoved(`Moved to ${place + 1} of ${lists.length}`);
-    }
+    getMove(id, step)?.();
   }
+
+  /** Moves a list by one place, or nothing at the end. */
+  function getMove(id: string, step: number) {
+    const place = lists.findIndex((list) => list.id === id) + step;
+    return (
+      lists[place] &&
+      (() => {
+        handleMove(id, lists[step < 0 ? place : place + 1]?.id ?? null);
+        setMoved(`Moved to ${place + 1} of ${lists.length}`);
+      })
+    );
+  }
+
+  const contextMenu = useContextMenu();
+  const [menuId, setMenuId] = useState<string>();
+  const menuList = lists.find(({ id }) => id === menuId);
 
   return (
     <>
@@ -127,7 +140,14 @@ export function ListNav({ lists: savedLists }: { lists: List[] }) {
                 data-list-id={id}
                 data-glide={`list-${id}`}
                 // The copy that is dragged is outside of the list.
-                className="list-none rounded-lg"
+                className={cn(
+                  "list-none rounded-lg",
+                  contextMenu.menu.open && id === menuId && "bg-accent",
+                )}
+                onContextMenu={(event) => {
+                  setMenuId(id);
+                  contextMenu.onContextMenu(event);
+                }}
                 onPointerDown={(event) => handlePointerDown(event, id)}
                 onKeyDown={(event) => handleKeyDown(event, id)}
               >
@@ -154,6 +174,14 @@ export function ListNav({ lists: savedLists }: { lists: List[] }) {
           </p>
         )}
       </SidebarSection>
+      {menuList && (
+        <ListContextMenu
+          list={menuList}
+          contextMenu={contextMenu}
+          onUp={getMove(menuList.id, -1)}
+          onDown={getMove(menuList.id, 1)}
+        />
+      )}
       <NameDialog
         open={adding}
         onOpenChange={setAdding}

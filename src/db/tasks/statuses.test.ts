@@ -3,11 +3,11 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "@/db/index";
 import { statuses, tasks, user } from "@/db/schema";
 import {
+  changeColumn,
   createFirstStatus,
   createStatus,
   listColumns,
   moveStatus,
-  renameColumn,
   deleteStatus,
 } from "@/db/tasks/statuses";
 import { listBoardTasks } from "@/db/tasks/task-queries";
@@ -99,16 +99,30 @@ describe("own statuses", () => {
 
   it("renames them, and the ends", async () => {
     const id = await add("Doing");
-    await renameColumn(userId, id, "In progress");
-    await renameColumn(userId, "todo", "Backlog");
-    await renameColumn(userId, "done", "Shipped");
-    await renameColumn(otherUserId, id, "Mine");
+    await changeColumn(userId, id, { title: "In progress" });
+    await changeColumn(userId, "todo", { title: "Backlog" });
+    await changeColumn(userId, "done", { title: "Shipped" });
+    await changeColumn(otherUserId, id, { title: "Mine" });
     expect(await listTitles(userId)).toEqual([
       "Backlog",
       "In progress",
       "Shipped",
     ]);
     expect(await listTitles(otherUserId)).toEqual(["To do", "Done"]);
+  });
+
+  it("can have a limit and be folded, also the ends", async () => {
+    const id = await add("Doing");
+    await changeColumn(userId, id, { limit: 3 });
+    await changeColumn(userId, id, { folded: true });
+    await changeColumn(userId, "todo", { limit: 9, folded: true });
+    await changeColumn(userId, "done", { folded: true });
+    await changeColumn(otherUserId, id, { limit: 1 });
+    expect(await listColumns(userId)).toEqual([
+      { id: "todo", title: "To do", limit: 9, folded: true },
+      { id, title: "Doing", limit: 3, folded: true },
+      { id: "done", title: "Done", folded: true },
+    ]);
   });
 
   it("puts the tasks of a deleted one on top of what is to do", async () => {

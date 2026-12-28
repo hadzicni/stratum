@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ListFilterIcon, TargetIcon, XIcon } from "lucide-react";
+import { HourglassIcon, ListFilterIcon, TargetIcon, XIcon } from "lucide-react";
 
 import { Count } from "@/components/shared/count";
 import { PriorityMark } from "@/components/tasks/priority-mark";
@@ -31,8 +31,11 @@ import { cn } from "@/lib/utils";
 const DUE_LABELS: Record<Due, string> = {
   today: "Due today",
   overdue: "Overdue",
+  week: "Due this week",
+  none: "No date",
 };
-const DUES: Due[] = ["today", "overdue"];
+const DUES: Due[] = ["today", "overdue", "week", "none"];
+const WAITING = "Waiting for another task";
 
 const withNone = (items: { id: string; name: string }[], none: string) =>
   items.length > 0 ? [...items, { id: NONE, name: none }] : [];
@@ -69,6 +72,7 @@ export function FilterButton({
   const clear = () => onChange(NO_FILTER);
   const names = [
     ...filter.due.map((due) => DUE_LABELS[due]),
+    ...filter.is.map(() => WAITING),
     ...filter.priorities.map(getPriorityLabel),
     ...listItems
       .filter(({ id }) => filter.lists.includes(id))
@@ -130,6 +134,15 @@ export function FilterButton({
                   {DUE_LABELS[due]}
                 </MenuCheckboxItem>
               ))}
+              <MenuCheckboxItem
+                checked={filter.is.includes("waiting")}
+                onCheckedChange={() =>
+                  onChange({ ...filter, is: toggle(filter.is, "waiting") })
+                }
+              >
+                {WAITING}
+                <HourglassIcon className="ml-auto" />
+              </MenuCheckboxItem>
               <MenuSeparator />
               {PRIORITIES.map(({ priority, label }) => (
                 <MenuCheckboxItem

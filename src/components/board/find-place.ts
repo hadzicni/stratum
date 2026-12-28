@@ -2,8 +2,8 @@ import { getDropIndex, type Point } from "@/lib/motion/drag";
 import type { Box } from "@/lib/motion/glide";
 import type { ColumnId } from "@/lib/tasks/board";
 
-/** Where a card would land. */
-export type Place = { column: ColumnId; beforeId: string | null };
+/** Where a card would land. Without a place in the column, it is at the top. */
+export type Place = { column: ColumnId; beforeId?: string | null };
 
 /** How far next to the board a card is let go to stay where it was. */
 const LEAVE_PX = 40;
@@ -14,7 +14,14 @@ export function findPlace(
   id: string,
   pointer: Point,
   box: Box,
-  showColumn: (column: ColumnId) => void,
+  {
+    showColumn,
+    arranged,
+  }: {
+    showColumn: (column: ColumnId) => void;
+    /** Whether the cards have an order of their own. */
+    arranged: boolean;
+  },
 ): Place | undefined {
   const { left, right, top } = board.getBoundingClientRect();
   if (
@@ -43,6 +50,9 @@ export function findPlace(
     return { column, beforeId: null };
   }
   const list = section.querySelector("ul")!;
+  if (arranged || !list.checkVisibility()) {
+    return { column };
+  }
   const cards = [
     ...list.querySelectorAll<HTMLElement>("[data-task-id]"),
   ].filter((card) => card.dataset.taskId !== id);
