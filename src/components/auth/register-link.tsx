@@ -1,23 +1,27 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { isSignUpOpen } from "@/db/admin/server-settings";
+import { hasAccounts, isSignUpOpen } from "@/db/admin/server-settings";
 
 export async function RegisterLink() {
   // Reads the setting when the page is requested, not when it is built.
   await connection();
-  if (!(await isSignUpOpen())) {
+  const [isOpen, isNew] = await Promise.all([
+    isSignUpOpen(),
+    hasAccounts().then((found) => !found),
+  ]);
+  if (!isOpen) {
     return null;
   }
 
   return (
     <p className="text-muted-foreground">
-      No account yet?{" "}
+      {isNew ? "Nobody has an account here yet." : "No account yet?"}{" "}
       <Link
         href="/register"
         className="rounded-sm font-medium text-primary underline underline-offset-4"
       >
-        Create one
+        {isNew ? "Create the first one" : "Create one"}
       </Link>
     </p>
   );

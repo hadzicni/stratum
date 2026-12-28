@@ -46,6 +46,7 @@ export function CommandList({
   onText,
   sections: allSections,
   empty,
+  note,
   searching = false,
   /** Whether an option may already be run while the search goes on. */
   isCertain = () => true,
@@ -61,6 +62,8 @@ export function CommandList({
   sections: Section[];
   /** Shown when there are no options. */
   empty?: string;
+  /** Always shown below them. */
+  note?: string;
   searching?: boolean;
   isCertain?: (option: Option) => boolean;
   autoFocus?: boolean;
@@ -282,6 +285,12 @@ export function CommandList({
           {empty}
         </p>
       )}
+      <p
+        role="status"
+        className="shrink-0 border-t px-4 py-2.5 text-sm text-muted-foreground empty:hidden"
+      >
+        {note}
+      </p>
       <p
         id={`${id}-keys`}
         className="flex shrink-0 gap-4 border-t px-4 py-2 text-xs text-muted-foreground pointer-coarse:hidden"

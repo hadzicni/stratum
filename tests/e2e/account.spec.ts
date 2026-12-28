@@ -64,6 +64,52 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/board");
 });
 
+test("knows the day of the user from the first view on", async ({
+  browser,
+  baseURL,
+}) => {
+  // Half a day ahead of UTC, and then half a day behind.
+  const context = await browser.newContext({
+    timezoneId: "Pacific/Kiritimati",
+    extraHTTPHeaders: { "x-forwarded-for": "10.200.0.1" },
+  });
+  const page = await context.newPage();
+  const user = createUser();
+  await signUp(page, baseURL!, user);
+  await context.clearCookies();
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  const first = page.waitForRequest((request) =>
+    new URL(request.url()).pathname.startsWith("/board"),
+  );
+  await page.getByRole("button", { name: "Sign in" }).click();
+  expect((await (await first).allHeaders()).cookie).toContain(
+    "time-zone=Pacific%2FKiritimati",
+  );
+  const getHeading = (timeZone: string) =>
+    page.getByRole("heading", {
+      level: 1,
+      name: new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        weekday: "long",
+      }).format(),
+    });
+  await expect(getHeading("Pacific/Kiritimati")).toBeVisible();
+
+  // The computer is somewhere else now, with the tab still open.
+  await page.evaluate(() => {
+    const { resolvedOptions } = Intl.DateTimeFormat.prototype;
+    Intl.DateTimeFormat.prototype.resolvedOptions = function () {
+      return { ...resolvedOptions.call(this), timeZone: "Pacific/Pago_Pago" };
+    };
+    window.dispatchEvent(new Event("focus"));
+  });
+  await expect(getHeading("Pacific/Pago_Pago")).toBeVisible();
+  await context.close();
+});
+
 test("stays out of search engines and frames", async ({ request }) => {
   for (const path of ["/login", "/icon.svg", "/api/health"]) {
     const headers = (await request.get(path)).headers();
@@ -141,7 +187,13 @@ test("says when a new password is long enough", async ({ page }) => {
   await expect(enough).not.toBeAttached();
 });
 
-test("shows nothing to someone who is not signed in", async ({ page }) => {
+test("shows nothing to someone who is not signed in", async ({
+  page,
+  baseURL,
+}) => {
+  // Without any account, there would be nothing to sign in to.
+  await signUp(page, baseURL!);
+  await page.context().clearCookies();
   for (const path of ["/board", "/week", "/profile"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/login");

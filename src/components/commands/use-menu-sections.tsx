@@ -326,5 +326,9 @@ export function useMenuSections({
     },
   });
 
-  return { getSections, searching };
+  return {
+    getSections,
+    searching,
+    searchFailed: found.failed && query !== "" && !searching,
+  };
 }

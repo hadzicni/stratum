@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-import { isSignUpOpen } from "@/db/admin/server-settings";
+import { hasAccounts, isSignUpOpen } from "@/db/admin/server-settings";
 import { getStartHref, START_COOKIE } from "@/lib/settings";
 
 /**
@@ -15,7 +15,9 @@ export async function proxy(request: NextRequest) {
       ? await isSignUpOpen()
       : getSessionCookie(request) !== null;
   if (!allowed) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    // Nobody can sign in on a new server.
+    const path = (await hasAccounts()) ? "/login" : "/register";
+    return NextResponse.redirect(new URL(path, request.url));
   }
   if (request.nextUrl.pathname === "/") {
     const start = request.cookies.get(START_COOKIE)?.value;

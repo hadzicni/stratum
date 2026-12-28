@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckIcon } from "lucide-react";
 
-import { getBrowserTimeZone } from "@/hooks/use-browser-today";
+import { getBrowserTimeZone } from "@/lib/dates/browser-time-zone";
 import type { AutosaveStatus } from "@/lib/autosave";
 import { formatTime } from "@/lib/dates/today";
 import { useLastSave } from "@/lib/pages/page-changes";

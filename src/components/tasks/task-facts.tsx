@@ -35,7 +35,7 @@ const PlaceLink = ({
       "relative flex items-center gap-1 rounded-sm transition-colors after:absolute after:-inset-1 hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
       // There, the icon is enough.
       // It also makes room for the name of the list first.
-      onBoard ? "min-w-4.5 shrink-99" : "min-w-10",
+      onBoard ? "max-w-2/5 @md/task:max-w-32" : "min-w-10",
     )}
   >
     {icon}
@@ -90,7 +90,9 @@ export function TaskFacts({
         "flex min-w-0 gap-x-2.5 text-sm whitespace-nowrap text-muted-foreground empty:hidden",
         onBoard
           ? // In one line with the title, it leaves room for the actions.
-            "mt-0.5 overflow-x-clip in-data-[column=done]:mr-1 in-data-[column=done]:shrink-0 in-data-[column=done]:*:not-first:hidden @md/task:mr-8 pointer-coarse:in-data-[column=done]:mr-8 pointer-fine:in-data-[column=done]:group-focus-within/task:invisible pointer-fine:in-data-[column=done]:group-hover/task:invisible compact:mt-0"
+            // What has no room goes to a second line that is not there, so that nothing is cut
+            // in the middle. With the focus on a link, it is.
+            "mt-0.5 h-[1lh] flex-wrap overflow-clip focus-within:h-auto in-data-[column=done]:mr-1 in-data-[column=done]:shrink-0 in-data-[column=done]:*:not-first:hidden @md/task:mr-8 @md/task:h-auto @md/task:max-w-3/5 @md/task:shrink-0 @md/task:flex-nowrap pointer-coarse:in-data-[column=done]:mr-8 pointer-fine:in-data-[column=done]:group-focus-within/task:invisible pointer-fine:in-data-[column=done]:group-hover/task:invisible compact:mt-0"
           : "flex-wrap @md/task:max-w-3/5 @md/task:shrink-0 @md/task:flex-nowrap @md/task:justify-end",
       )}
     >

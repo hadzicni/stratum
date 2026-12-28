@@ -212,7 +212,7 @@ export function BoardHead({
           }
         >
           <NotebookTextIcon />
-          <span className="max-md:sr-only">Notes</span>
+          <span className="@max-2xl/head:sr-only">Notes</span>
         </Button>
         <span className={cn("contents", showsNotes && "max-beside:hidden")}>
           {filterButton}

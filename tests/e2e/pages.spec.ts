@@ -294,3 +294,22 @@ test("says that a page is too long, and saves it once it is not", async ({
   await saved;
   await expect(page.getByText("This page is too long.")).toBeHidden();
 });
+
+test("says when the search could not ask the server", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/board");
+  await createPage(page, "Recipes");
+  await page.waitForLoadState("networkidle");
+  await context.route("**/api/search*", (route) => route.abort());
+  const menu = await openWith(page, "ControlOrMeta+k", "Search and commands");
+  await menu.getByRole("combobox").fill("rec");
+  // The names are known without it.
+  await expect(menu.getByRole("option", { name: "Recipes" })).toBeVisible();
+  await expect(menu.getByText("Only names were searched.")).toBeVisible();
+
+  await context.unroute("**/api/search*");
+  await menu.getByRole("combobox").fill("reci");
+  await expect(menu.getByText("Only names were searched.")).toBeHidden();
+});

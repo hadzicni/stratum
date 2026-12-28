@@ -10,6 +10,7 @@ import { ProfileRow } from "@/components/account/profile-row";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { UserData } from "@/components/account/user-data";
 import { UserNameField } from "@/components/account/user-name-field";
+import { DateSync } from "@/components/shared/date-sync";
 import { ViewSection } from "@/components/shared/view-section";
 import { getBirthDate, listDevices } from "@/db/account/account";
 import { getPictureId } from "@/db/account/picture";
@@ -25,7 +26,7 @@ import { formatTime, toDateString } from "@/lib/dates/today";
 export async function ProfileView(): Promise<ReactNode> {
   const { id, firstName, lastName, email, sessionId } = await requireUser();
   const [
-    { today, timeZone },
+    { today, timeZone, storedTimeZone },
     counts,
     usedBytes,
     devices,
@@ -59,6 +60,7 @@ export async function ProfileView(): Promise<ReactNode> {
 
   return (
     <>
+      <DateSync today={today} timeZone={storedTimeZone} />
       <header className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 md:mb-12">
         <UserNameField
           firstName={firstName}

@@ -29,7 +29,6 @@ import { useCardSelection } from "@/components/board/use-card-selection";
 import { Glide } from "@/components/shared/glide";
 import { useNewTask } from "@/components/tasks/new-task";
 import { TaskItem } from "@/components/tasks/task-item";
-import { Button } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import type { BoardTask } from "@/db/tasks/task-queries";
@@ -61,6 +60,10 @@ import {
 import { useFoundTaskId } from "@/lib/tasks/found-task";
 import type { TasksChange } from "@/lib/tasks/task-changes";
 import { cn } from "@/lib/utils";
+
+/** See `beside` in `globals.css`. */
+const getCrowded = (columns: number) =>
+  columns > 3 ? Math.min(columns, 5) : undefined;
 
 /** The tasks in columns. Small screens show one column at a time. */
 export function Board({
@@ -332,9 +335,15 @@ export function Board({
   }
 
   const showsNotes = inProject && isShowingNotes(searchParams);
+  // The board of a project says next to it how many are done altogether.
+  const doneBefore =
+    project && !isFiltering(filter)
+      ? project.counts.done -
+        savedTasks.filter(({ completedAt }) => completedAt).length
+      : 0;
 
   return (
-    <>
+    <div className="contents" data-crowded={getCrowded(allColumns.length)}>
       <BoardHead
         list={list}
         project={project}
@@ -377,6 +386,7 @@ export function Board({
                   isNew={!knownIds.includes(column.id)}
                   isBoardEmpty={allTasks.length === 0}
                   isFiltered={isFiltering(filter)}
+                  doneBefore={column.id === "done" ? doneBefore : 0}
                   onAppeared={() => setKnownIds((ids) => [...ids, column.id])}
                   onAdd={() => setNewTaskOpen(true)}
                 >
@@ -427,17 +437,16 @@ export function Board({
               );
             })}
             {canAdd && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="New status"
-                title="New status"
+              // As narrow as a strip, so that it is not taken for the next column.
+              <button
+                type="button"
                 aria-haspopup="dialog"
-                className="-mt-0.5 -ml-3 text-muted-foreground @max-2xl/board:hidden"
+                className="-ml-3 flex w-8 shrink-0 items-center gap-2 self-start rounded-lg py-2 text-sm text-muted-foreground transition-colors [writing-mode:vertical-rl] hover:bg-layer hover:text-foreground @max-2xl/board:hidden [&_svg]:size-4"
                 onClick={() => openDialog("new", allColumns.at(-1)!)}
               >
-                <PlusIcon />
-              </Button>
+                <PlusIcon aria-hidden="true" />
+                New status
+              </button>
             )}
           </div>
           <Glide
@@ -481,6 +490,6 @@ export function Board({
         onChange={changeSelected}
         onClear={clearSelection}
       />
-    </>
+    </div>
   );
 }

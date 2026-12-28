@@ -24,6 +24,7 @@ export function BoardColumn({
   isNew,
   isBoardEmpty,
   isFiltered,
+  doneBefore = 0,
   onAppeared,
   onAdd,
   children,
@@ -37,6 +38,8 @@ export function BoardColumn({
   isNew: boolean;
   isBoardEmpty: boolean;
   isFiltered: boolean;
+  /** How many tasks were completed too long ago to be in it. */
+  doneBefore?: number;
   onAppeared: () => void;
   onAdd: () => void;
   children: ReactNode;
@@ -91,12 +94,21 @@ export function BoardColumn({
         ) : (
           count === 0 && (
             <li className="py-1 text-sm text-muted-foreground">
-              {isFiltered ? "Nothing here with this filter." : getEmptyText(id)}
+              {isFiltered
+                ? "Nothing here with this filter."
+                : id === "done" && doneBefore > 0
+                  ? "Nothing in the last seven days."
+                  : getEmptyText(id)}
             </li>
           )
         )}
         {id === "done" && (
           <li className="pt-3 text-sm">
+            {doneBefore > 0 && (
+              <p className="mb-1.5 text-muted-foreground">
+                {doneBefore} {count > 0 && "more "}done earlier.
+              </p>
+            )}
             <ViewLink
               href="/completed"
               className="rounded-sm text-muted-foreground underline decoration-foreground/30 underline-offset-3 hover:text-foreground"

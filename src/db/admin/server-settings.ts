@@ -16,6 +16,14 @@ export async function isSignUpOpen(): Promise<boolean> {
   return rows[0].open;
 }
 
+/** Whether someone uses this server already. The first account becomes the admin. */
+export async function hasAccounts(): Promise<boolean> {
+  const { rows } = await getDb().execute<{ found: boolean }>(
+    sql`select exists (select from ${user}) as found`,
+  );
+  return rows[0].found;
+}
+
 export async function setSignUpOpen(
   adminId: string | null,
   signUpOpen: boolean,

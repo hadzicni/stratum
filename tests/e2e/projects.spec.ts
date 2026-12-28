@@ -352,3 +352,35 @@ test("folds the completed projects", async ({ page }) => {
   await fold.press("Enter");
   await expect(project).toBeVisible();
 });
+
+test("shows its last column whole, however many there are", async ({
+  page,
+}) => {
+  await createProject(page, "Move house");
+  const done = getColumn(page, "Done");
+  const notes = page.getByRole("complementary", { name: "Notes" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(notes).toBeVisible();
+  await expect(done).toBeInViewport({ ratio: 1 });
+
+  // With another one, the notes make room for it.
+  await page.getByRole("button", { name: "New status" }).click();
+  const dialog = page.getByRole("dialog", { name: "New status" });
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Waiting");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(getColumn(page, "Waiting")).toBeVisible();
+  await expect(notes).toBeHidden();
+  await expect(done).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Notes" }).click();
+  await expect(notes).toBeVisible();
+});
+
+test("is offered as a project when linking to it", async ({ page }) => {
+  await createProject(page, "Move house");
+  await createPage(page, "Ideas");
+  await page.keyboard.type("[[move");
+  const projects = page.getByRole("group", { name: "Projects" });
+  await expect(
+    projects.getByRole("option", { name: "Move house" }),
+  ).toBeVisible();
+});

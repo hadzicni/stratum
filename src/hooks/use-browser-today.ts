@@ -1,11 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-import { resolveTimeZone, toDateString } from "@/lib/dates/today";
+import { getBrowserTimeZone } from "@/lib/dates/browser-time-zone";
+import { toDateString } from "@/lib/dates/today";
 
 const nothingToSubscribe = () => () => {};
-
-export const getBrowserTimeZone = (): string =>
-  resolveTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 const readToday = () => toDateString(new Date(), getBrowserTimeZone());
 
