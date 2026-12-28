@@ -902,7 +902,10 @@
     white-space: break-spaces;
 
     & > * + *,
-    & :is([data-callout-content], [data-toggle-content]) > * + *,
+    &
+      :is([data-callout-content], [data-toggle-content], [data-text-column])
+      > *
+      + *,
     & blockquote > * + * {
       margin-top: 0.75rem;
     }
@@ -1129,15 +1132,13 @@
       }
     }
 
-    & img {
+    & [data-contents] ul {
+      padding-left: 0;
+      list-style: none;
+    }
+    & figure {
       /* A small one stays large enough on a phone. Never larger than it is. */
       width: max(100%, 7rem);
-      height: auto;
-      border-radius: var(--radius-lg);
-      background: var(--muted);
-      /* On top of it, so that a white one has an edge too. */
-      outline: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
-      outline-offset: -1px;
       &[data-width="75"] {
         width: max(75%, 7rem);
       }
@@ -1146,6 +1147,19 @@
       }
       &[data-width="25"] {
         width: max(25%, 7rem);
+      }
+      & img {
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius-lg);
+        background: var(--muted);
+        /* On top of it, so that a white one has an edge too. */
+        outline: 1px solid
+          color-mix(in oklab, var(--foreground) 10%, transparent);
+        outline-offset: -1px;
+      }
+      & figcaption {
+        @apply px-0.5 pt-2 text-sm text-muted-foreground;
       }
     }
     /* A file, also while it is sent, lies on the page like a small sheet. */
@@ -1169,6 +1183,23 @@
         box-shadow: inset 0 0 0 1px
           color-mix(in oklab, var(--foreground) 8%, transparent);
       }
+    }
+
+    /* Next to each other, or below each other where they would be too narrow. */
+    & [data-text-columns] {
+      @apply flex flex-wrap gap-x-8 gap-y-3;
+    }
+    & [data-text-column] {
+      flex: 1 1 calc((28rem - 100%) * 999);
+      max-width: 100%;
+      min-width: 0;
+    }
+    /* Shows where an empty one is while the page is written. */
+    &.ProseMirror
+      [data-text-column]:has(
+        > p:only-child > br.ProseMirror-trailingBreak:only-child
+      ) {
+      @apply rounded-md bg-muted;
     }
 
     /* A note that lies on the page. */

@@ -12,6 +12,7 @@ import { fromMarkdown as readMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 
+import { MAX_COLUMNS } from "@/lib/editor/columns";
 import { HEADING_LEVELS } from "@/lib/editor/extensions";
 import { ALIGNMENTS, toColumnWidth } from "@/lib/editor/table";
 import { fromAlert } from "@/lib/markdown/alerts";
@@ -29,6 +30,7 @@ import {
   trimBreaks,
   toInline,
 } from "@/lib/markdown/inline-from-markdown";
+import { COLUMNS, CONTENTS } from "@/lib/markdown/to-markdown";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { normalizeTitle } from "@/lib/pages/page-input";
 
@@ -45,6 +47,8 @@ export type ImportedPage = {
 export type FileUse = {
   /** The description of an image, or what the link to a file says. */
   text: string;
+  /** What is below an image. */
+  caption?: string;
   isImage: boolean;
   /** Undefined if the text says nothing about it. */
   width?: number;
@@ -78,7 +82,7 @@ export function pageFromMarkdown(
   }) satisfies Root;
   const [first] = children;
   const hasTitle = first?.type === "heading" && first.depth === 1;
-  const content = toBlocks(hasTitle ? children.slice(1) : children, {
+  const content = toPage(hasTitle ? children.slice(1) : children, {
     ...context,
     definitions: new Map(
       children.flatMap((node) =>
@@ -123,6 +127,43 @@ const paragraph = (content: JSONContent[] = []): JSONContent =>
 
 const DETAILS =
   /^\s*<details(\s[^>]*)?>\s*(?:<summary[^>]*>([^]*?)<\/summary>)?/i;
+
+const isHtml = (value: string) => (node: RootContent) =>
+  node.type === "html" && node.value === value;
+
+/** Makes the blocks of a page, where columns can be next to each other. */
+function toPage(nodes: RootContent[], state: State): JSONContent[] {
+  const start = nodes.findIndex(isHtml(COLUMNS.start));
+  const end = nodes.findIndex(
+    (node, index) => index > start && isHtml(COLUMNS.end)(node),
+  );
+  if (start < 0 || end < 0) {
+    return toBlocks(nodes, state);
+  }
+  const columns: RootContent[][] = [[]];
+  for (const node of nodes.slice(start + 1, end)) {
+    if (isHtml(COLUMNS.next)(node)) {
+      columns.push([]);
+    } else {
+      columns.at(-1)!.push(node);
+    }
+  }
+  const inside = columns.slice(0, MAX_COLUMNS).map((nodes) => {
+    const content = toBlocks(nodes, state);
+    return {
+      type: "column",
+      content: content.length > 0 ? content : [paragraph()],
+    };
+  });
+  // More than there can be are below them.
+  const rest = columns.slice(MAX_COLUMNS).flat();
+  return [
+    ...toBlocks(nodes.slice(0, start), state),
+    { type: "columns", content: inside },
+    ...toBlocks(rest, state),
+    ...toPage(nodes.slice(end + 1), state),
+  ];
+}
 
 /** What an export says about the columns of the table below it. */
 const WIDTHS = /^<!-- widths:((?: \d{1,4}){1,100}) -->$/;
@@ -345,6 +386,9 @@ function toBlock(node: RootContent, state: State): JSONContent[] {
       return [toTable(node, { ...state, files }), ...files];
     }
     case "html":
+      if (node.value === CONTENTS) {
+        return [{ type: "contents" }];
+      }
       return withoutComments(node.value)
         .split(IMAGE_TAG)
         .flatMap((part) => {

@@ -22,7 +22,33 @@ const getHeadings = (editor: Editor) =>
     (heading) => heading.checkVisibility(),
   );
 
+/** Scrolls to a heading, counted like the entries of the outline. */
+export const scrollToHeading = (editor: Editor, index: number) =>
+  getHeadings(editor)[index]?.scrollIntoView({
+    behavior: prefersLessMotion() ? "auto" : "smooth",
+    block: "start",
+  });
+
 const STRIPS = ["w-4", "w-2.5", "w-1.5"];
+
+/** The strip of a heading, which is shorter for one of a lower level. */
+export const HeadingStrip = ({
+  level,
+  className,
+}: {
+  level: number;
+  className?: string;
+}) => (
+  <span aria-hidden="true" className="flex h-[1lh] w-4 shrink-0 items-center">
+    <span
+      className={cn(
+        "h-0.5 rounded-full bg-foreground/25 transition-[width,background-color] duration-calm ease-settle group-hover/entry:bg-foreground/60",
+        STRIPS[level - 1],
+        className,
+      )}
+    />
+  </span>
+);
 
 /** The headings of a long page, in the column next to it. Each has a strip. */
 export function PageOutline({ editor }: { editor: Editor }) {
@@ -92,23 +118,13 @@ export function PageOutline({ editor }: { editor: Editor }) {
               onClick={() => {
                 picked.current = index;
                 setCurrent(index);
-                getHeadings(editor)[index]?.scrollIntoView({
-                  behavior: prefersLessMotion() ? "auto" : "smooth",
-                  block: "start",
-                });
+                scrollToHeading(editor, index);
               }}
             >
-              <span
-                aria-hidden="true"
-                className="flex h-[1lh] w-4 shrink-0 items-center"
-              >
-                <span
-                  className={cn(
-                    "h-0.5 rounded-full bg-foreground/25 transition-[width,background-color] duration-calm ease-settle group-hover/entry:bg-foreground/60 group-aria-[current]/entry:w-4 group-aria-[current]/entry:bg-foreground",
-                    STRIPS[level - 1],
-                  )}
-                />
-              </span>
+              <HeadingStrip
+                level={level}
+                className="group-aria-[current]/entry:w-4 group-aria-[current]/entry:bg-foreground"
+              />
               <span className="line-clamp-2 min-w-0 wrap-anywhere">
                 {text || "Heading"}
               </span>

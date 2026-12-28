@@ -7,7 +7,14 @@ import { parsePageContent, schema } from "@/lib/editor/content";
 const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const image = {
   type: "image",
-  attrs: { id, alt: "A cat", width: 50, naturalWidth: 800, naturalHeight: 600 },
+  attrs: {
+    id,
+    alt: "A cat",
+    caption: "Asleep",
+    width: 50,
+    naturalWidth: 800,
+    naturalHeight: 600,
+  },
 };
 const file = { type: "file", attrs: { id, name: "Lease.pdf", size: 1200 } };
 const line = (text = ""): JSONContent => ({
@@ -25,7 +32,7 @@ it("takes images and files, which the search finds by their words", () => {
       type: "doc",
       content: [line("Before"), image, file, line("After")],
     },
-    text: "Before\nA cat\nLease.pdf\nAfter",
+    text: "Before\nA cat\nAsleep\nLease.pdf\nAfter",
   });
 });
 

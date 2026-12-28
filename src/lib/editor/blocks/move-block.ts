@@ -17,10 +17,11 @@ const ITEMS = new Set(Object.values(ITEM_OF_LIST));
 const isList = (node: Node) => node.type.name in ITEM_OF_LIST;
 
 const isToggle = (node: Node) => node.type.name === "toggle";
+const isColumn = (node: Node) => node.type.name === "column";
 
 /**
- * A block that can be moved as a whole: at the top level, in a toggle, or a list
- * item.
+ * A block that can be moved as a whole: at the top level, in a toggle or a column, or a
+ * list item.
  */
 export type Block = { pos: number; node: Node };
 
@@ -40,6 +41,9 @@ export function getBlocks(doc: Node): Block[] {
         !(isToggle(parent) && index === 0)
       ) {
         blocks.push({ pos, node });
+        if (node.type.name === "columns") {
+          node.forEach((column, offset) => visit(column, pos + offset + 2));
+        }
         if (ITEMS.has(node.type.name) || (isToggle(node) && node.attrs.open)) {
           visit(node, pos + 1);
         }
@@ -121,7 +125,7 @@ export function moveBlock(
   return tr.setSelection(selection).scrollIntoView();
 }
 
-/** Deletes the block at a position, with the lists that it leaves empty. */
+/** Deletes the block at a position, with the lists or the column that it leaves empty. */
 export function deleteBlock(tr: Transaction, pos: number): Transaction {
   const source = tr.doc.resolve(pos);
   let start = pos;
@@ -130,7 +134,7 @@ export function deleteBlock(tr: Transaction, pos: number): Transaction {
     let depth = source.depth;
     depth > 0 &&
     source.node(depth).childCount === 1 &&
-    isList(source.node(depth));
+    (isList(source.node(depth)) || isColumn(source.node(depth)));
     depth -= 1
   ) {
     start = source.before(depth);
@@ -152,7 +156,12 @@ export function moveBlockByStep(
     if (sibling && !(isToggle(from.parent) && index === 0)) {
       return step === "up" ? start - sibling.nodeSize : end + sibling.nodeSize;
     }
-    return isToggle(from.parent) ? outOf(from) : null;
+    return isToggle(from.parent)
+      ? outOf(from)
+      : isColumn(from.parent)
+        ? // Above or below all of the columns.
+          outOf(state.doc.resolve(from.before()))
+        : null;
   };
   const outOf = (inside: ResolvedPos) =>
     step === "up" ? inside.before() : inside.after();

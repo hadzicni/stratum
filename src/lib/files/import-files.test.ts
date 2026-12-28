@@ -75,8 +75,14 @@ it("puts what was sent into the pages, and names what was not", async () => {
   ]);
   expect(pages.map(({ content }) => content?.content)).toEqual([
     [
-      { type: "image", attrs: { id: "stored a.jpg", alt: "A", width: 25 } },
-      { type: "image", attrs: { id: "stored a.jpg", alt: "B", width: 50 } },
+      {
+        type: "image",
+        attrs: { id: "stored a.jpg", alt: "A", caption: "", width: 25 },
+      },
+      {
+        type: "image",
+        attrs: { id: "stored a.jpg", alt: "B", caption: "", width: 50 },
+      },
     ],
     [{ type: "paragraph", content: [{ type: "text", text: "b.zip" }] }],
     undefined,

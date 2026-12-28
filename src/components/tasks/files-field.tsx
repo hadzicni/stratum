@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { FileIcon, PaperclipIcon, XIcon } from "lucide-react";
 
+import { ImageViewer } from "@/components/shared/image-viewer";
 import { useOfferUndo } from "@/components/shared/undo";
 import { Button } from "@/components/ui/button";
 import { useFileDrop } from "@/hooks/use-file-drop";
@@ -26,6 +27,9 @@ export function FilesField({
   const notify = useOfferUndo();
   /** The files on their way to the server. */
   const [waiting, setWaiting] = useState<{ id: string; name: string }[]>([]);
+
+  /** The image that is shown large. */
+  const [enlarged, setEnlarged] = useState<string>();
 
   // They may have changed until a file has arrived.
   const latest = useRef({ files, onChange });
@@ -125,6 +129,16 @@ export function FilesField({
                 {...(type
                   ? { target: "_blank", rel: "noopener" }
                   : { download: name })}
+                onClick={(event) => {
+                  // With a key, it still opens in a new tab.
+                  if (
+                    type &&
+                    !(event.metaKey || event.ctrlKey || event.shiftKey)
+                  ) {
+                    event.preventDefault();
+                    setEnlarged(id);
+                  }
+                }}
                 className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md"
               >
                 <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-layer text-muted-foreground [&_svg]:size-4">
@@ -158,6 +172,15 @@ export function FilesField({
               >
                 <XIcon />
               </Button>
+              {type && (
+                <ImageViewer
+                  open={enlarged === id}
+                  onOpenChange={(open) => setEnlarged(open ? id : undefined)}
+                  src={getFileHref(id)}
+                  href={getFileHref(id)}
+                  name={name}
+                />
+              )}
             </li>
           ))}
           {waiting.map(({ id, name }) => (

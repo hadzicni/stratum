@@ -2,6 +2,7 @@ import { Extension, type Editor } from "@tiptap/core";
 import { Mapping } from "@tiptap/pm/transform";
 import type { Transaction } from "@tiptap/pm/state";
 
+import { getColumnElement } from "@/components/editor/blocks/drag";
 import { getBlocks, type Block } from "@/lib/editor/blocks/move-block";
 import { pairBlocks } from "@/lib/editor/blocks/pair-blocks";
 import { getTiming } from "@/lib/motion/motion";
@@ -200,7 +201,10 @@ export function liftBlock(element: HTMLElement): HTMLElement {
   copy.inert = true;
   copy.ariaHidden = "true";
   copy.dataset.lifted = "";
-  const { left, width } = around.getBoundingClientRect();
+  // Alone in its copy, a column would take all of the width.
+  const { left, width } = (
+    getColumnElement(element) ?? around
+  ).getBoundingClientRect();
   Object.assign(copy.style, {
     position: "fixed",
     zIndex: "45",

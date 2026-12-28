@@ -91,7 +91,8 @@ export function FileUploads({
   function findPlace({ clientX, clientY }: DragEvent) {
     places.current ??= getDropPlaces(editor, editor.schema.nodes.file);
     const { top, left } = getFrame(editor).getBoundingClientRect();
-    return pickDropPlace(places.current, clientY - top, clientX - left);
+    const x = clientX - left;
+    return pickDropPlace(places.current, clientY - top, x, x);
   }
 
   const held = useFileDrop({

@@ -4,14 +4,17 @@ import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
 import { CalloutIcon } from "@/components/editor/callout";
 import { StaticCode } from "@/components/editor/code/static-code";
+import { ContentsList } from "@/components/editor/contents-block";
 import { FileCard } from "@/components/editor/files/file-block";
-import { ImageFigure } from "@/components/editor/files/image-block";
+import { StaticImage } from "@/components/editor/files/image-block";
 import { PageMentionLink } from "@/components/editor/mentions/page-mention";
 import { TaskMentionLink } from "@/components/editor/mentions/task-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
 import { StaticToggle } from "@/components/editor/static-toggle";
 import { TaskItem } from "@/components/tasks/task-item";
+import { schema } from "@/lib/editor/content";
 import { contentExtensions } from "@/lib/editor/extensions";
+import { getOutline } from "@/lib/editor/outline";
 import { cn } from "@/lib/utils";
 
 /**
@@ -89,7 +92,14 @@ export function PageContent({
                   </div>
                 );
               },
-              image: ({ node }) => <ImageFigure {...node.attrs} />,
+              contents: () => (
+                <nav aria-label="Contents" data-contents="">
+                  <ContentsList
+                    entries={getOutline(schema.nodeFromJSON(content))}
+                  />
+                </nav>
+              ),
+              image: ({ node }) => <StaticImage {...node.attrs} />,
               file: ({ node }) => <FileCard {...node.attrs} />,
               pageMention: ({ node: { attrs } }) => (
                 <PageMentionLink id={attrs.id} title={attrs.title} />

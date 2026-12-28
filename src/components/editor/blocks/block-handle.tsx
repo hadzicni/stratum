@@ -5,7 +5,10 @@ import type { Editor } from "@tiptap/core";
 import { GripVerticalIcon, PlusIcon } from "lucide-react";
 
 import { BlockMenu } from "@/components/editor/blocks/block-menu";
-import { findBlockNear } from "@/components/editor/blocks/drag";
+import {
+  findBlockNear,
+  getColumnElement,
+} from "@/components/editor/blocks/drag";
 import { DropLine } from "@/components/editor/blocks/drop-line";
 import { useBlockDrag } from "@/components/editor/blocks/use-block-drag";
 import { getFrame, toFrame } from "@/components/editor/position";
@@ -14,7 +17,12 @@ import { getBlockAt } from "@/lib/editor/blocks/move-block";
 import { cn, isTouch } from "@/lib/utils";
 
 /** Where the handle is, and the block it belongs to. */
-type Handle = { pos: number; middle: number };
+type Handle = {
+  pos: number;
+  middle: number;
+  /** Where the column of the block starts, unless that is at the start of the page. */
+  left: number;
+};
 
 /**
  * The handle next to the block under the pointer, or at the cursor on touch
@@ -53,12 +61,17 @@ export function BlockHandle({ editor }: { editor: Editor }) {
     const { top } = toFrame(editor, box);
     // On a phone, the handles of the rows take the place next to a table.
     const isAbove = isTouch() && node.type.name === "table";
-    setHandle({ pos, middle: isAbove ? top - 14 : top + middle });
+    const column = getColumnElement(element)?.getBoundingClientRect();
+    setHandle({
+      pos,
+      middle: isAbove ? top - 14 : top + middle,
+      left: column ? Math.round(toFrame(editor, column).left) : 0,
+    });
   }
 
   const handlePointerMove = useEffectEvent((event: globalThis.PointerEvent) => {
     if (event.pointerType !== "touch" && !menuOpen && !isDragging()) {
-      const block = findBlockNear(editor, event.clientY);
+      const block = findBlockNear(editor, event);
       if (block?.pos !== handle?.pos) {
         if (block) {
           showAt(block.pos);
@@ -166,28 +179,34 @@ export function BlockHandle({ editor }: { editor: Editor }) {
       {dragged && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-1 z-10 rounded-md bg-background/65"
+          className="pointer-events-none absolute z-10 -mx-1 rounded-md bg-background/65"
           style={dragged}
         />
       )}
       {drop && !drop.stays && <DropLine place={drop} />}
       {handle && (
         <div
-          className="absolute right-full z-20 flex -translate-y-1/2 items-center pr-1.5 pointer-coarse:pr-0"
-          style={{ top: handle.middle }}
+          className="absolute z-20 flex -translate-y-1/2 items-center pr-1.5 pointer-coarse:pr-0"
+          style={{
+            top: handle.middle,
+            right: `calc(100% - ${handle.left}px)`,
+          }}
         >
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            tabIndex={-1}
-            aria-label="Add block below"
-            title="Add block below"
-            className="pointer-coarse:hidden"
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={addBelow}
-          >
-            <PlusIcon />
-          </Button>
+          {/* Between two columns, there is only room for the other one. */}
+          {handle.left === 0 && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              tabIndex={-1}
+              aria-label="Add block below"
+              title="Add block below"
+              className="pointer-coarse:hidden"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={addBelow}
+            >
+              <PlusIcon />
+            </Button>
+          )}
           <button
             ref={grip}
             type="button"

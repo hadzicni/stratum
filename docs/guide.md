@@ -54,8 +54,8 @@ keyboard and on a phone.
 ## Writing
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles, tables, quotes,
-callouts, images, files, code and dividers. Press `/` for the list of blocks, or type the usual Markdown, such as
-`#`, `-`, `[ ]` or `>`. Selecting text shows the formatting, which also underlines and highlights.
+callouts, columns, images, files, code, dividers and the contents of the page. Press `/` for the list
+of blocks, or type the usual Markdown, such as `#`, `-`, `[ ]` or `>`. Selecting text shows the formatting, which also underlines and highlights.
 `==text==` highlights as well.
 
 While you type, `->` becomes →, `<-` ←, `<->` ↔, `...` … and `--` between two words –, but not in
@@ -70,9 +70,15 @@ The handle next to a block drags it to another place, and a click on it opens a 
   `Alt+Shift` with an arrow and `Cmd+/` do the same. Dragging the line at the end of a column changes
   its width. The menu does that too, puts the text of a column to the left, the center or the right,
   and lets all columns fit the page again.
+- **Columns:** `/2 columns` puts what follows next to the current line. Drag blocks from one into
+  another. The menu of a block in them adds a column, up to four, or puts everything below each other
+  again. `Backspace` in an empty column removes it. Where there is little room, such as on a phone, the
+  columns are below each other.
+- **Contents:** `/contents` lists the headings of the page, and each of them leads there.
 - **Images and files:** choose them with `/image` or `/file`, drop them on the page, or paste them. An
-  image has a description for those who cannot see it, and takes 25, 50, 75 or 100 % of the width. By
-  keyboard, `Enter` on a selected image leads to both, and saves a selected file. JPEG, PNG, WebP and
+  image has a description for those who cannot see it, a caption below it, and takes 25, 50, 75 or
+  100 % of the width. A double click shows it as large as the window allows. By keyboard, `Enter` on a
+  selected image leads to all of this and `Space` enlarges it, while `Enter` saves a selected file. JPEG, PNG, WebP and
   GIF are shown as images. Anything else, also SVG, is a file to save, with its name and size.
 - **Code** is shown in the colors of its language, which is chosen at its corner or typed as in
   ` ```ts `. `Tab` indents it.
@@ -119,7 +125,7 @@ says so first. Below the details, it says when the task was created, last edited
 - **Notes** can have bold, italic and crossed out text, code, links and lists. Select the text for the
   buttons, or type the usual Markdown, such as `**bold**` or `- ` at the start of a line.
 - **Files:** "Add a file" takes up to 20 images and files, which can also be dropped on the dialog or
-  pasted. An image opens in a new tab, and everything else is saved. A paper clip on the card says how
+  pasted. An image opens in full size, and everything else is saved. A paper clip on the card says how
   many there are. The search finds them by their name, and copies of the task have them too.
 
 ### Dates and times

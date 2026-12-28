@@ -13,6 +13,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 
 import { FileBlock, ImageBlock } from "@/lib/editor/blocks/file-blocks";
 import { getLanguageName } from "@/lib/editor/code/languages";
+import { Column, Columns, PageDocument } from "@/lib/editor/columns";
 import { NumberedList, SafeLink } from "@/lib/editor/lists-and-links";
 import { Highlight, Underline } from "@/lib/editor/marks";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
@@ -215,6 +216,15 @@ export const TaskBlock = Node.create({
   },
 });
 
+/** A list of the headings of the page, which is only made where it is shown. */
+export const ContentsBlock = Node.create({
+  name: "contents",
+  group: "block",
+  atom: true,
+  parseHTML: () => [{ tag: "nav[data-contents]" }],
+  renderHTML: () => ["nav", { "data-contents": "" }],
+});
+
 /**
  * A link within a text to something with a name of its own. It keeps the name it
  * had, which is only shown when what it links to is gone.
@@ -271,6 +281,7 @@ export const TaskMention = createMention("taskMention", "data-linked-task");
  */
 export const contentExtensions: Extensions = [
   StarterKit.configure({
+    document: false,
     codeBlock: false,
     heading: false,
     horizontalRule: false,
@@ -279,6 +290,9 @@ export const contentExtensions: Extensions = [
     underline: false,
     dropcursor: false,
   }),
+  PageDocument,
+  Columns,
+  Column,
   PageHeading.configure({ levels: [...HEADING_LEVELS] }),
   NumberedList,
   Code,
@@ -294,6 +308,7 @@ export const contentExtensions: Extensions = [
   ImageBlock,
   FileBlock,
   TaskBlock,
+  ContentsBlock,
   PageMention,
   TaskMention,
 ];

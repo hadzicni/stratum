@@ -27,6 +27,7 @@ export const isImageSide = (value: unknown) =>
   Number(value) >= 1 &&
   Number(value) <= MAX_IMAGE_SIDE;
 
+/** Whether it can be the description or the caption of an image. */
 export const isAlt = (value: unknown) =>
   typeof value === "string" && [...value].length <= MAX_ALT_LENGTH;
 
@@ -61,6 +62,14 @@ export const ImageBlock = Node.create({
       alt: {
         default: "",
         parseHTML: (element) => toAlt(element.getAttribute("alt") ?? ""),
+      },
+      /** What is below it, for everyone to read. */
+      caption: {
+        default: "",
+        parseHTML: (element) =>
+          toAlt(element.getAttribute("data-caption") ?? ""),
+        renderHTML: ({ caption }) =>
+          caption ? { "data-caption": caption } : {},
       },
       width: {
         default: 100,

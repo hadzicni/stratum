@@ -73,6 +73,16 @@ function toFrontMatter(values: Record<string, string | null | undefined>) {
   return lines.length > 0 ? `---\n${lines.join("")}---\n\n` : "";
 }
 
+/** Stands for the headings of a page, which Markdown cannot list by itself. */
+export const CONTENTS = "<!-- contents -->";
+
+/** Are around columns and between them, which are below each other in Markdown. */
+export const COLUMNS = {
+  start: "<!-- columns -->",
+  next: "<!-- next column -->",
+  end: "<!-- end of columns -->",
+};
+
 /** Writes groups of tasks as lists below headings. */
 export const tasksToMarkdown = (
   title: string,
@@ -294,23 +304,23 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
       ];
     case "image": {
       const url = context.getFile(attrs.id);
+      const { alt, caption } = attrs;
       if (!url) {
-        return attrs.alt
-          ? [{ type: "paragraph", children: [text(attrs.alt)] }]
-          : [];
+        const words = caption || alt;
+        return words ? [{ type: "paragraph", children: [text(words)] }] : [];
       }
       return attrs.width ===
         getDefaultWidth(attrs.naturalWidth, attrs.naturalHeight)
         ? [
             {
               type: "paragraph",
-              children: [{ type: "image", url, alt: attrs.alt }],
+              children: [{ type: "image", url, alt, title: caption || null }],
             },
           ]
         : // Markdown has no width.
           [
             html(
-              `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(attrs.alt)}" width="${attrs.width}%">`,
+              `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(alt)}"${caption ? ` title="${escapeAttribute(caption)}"` : ""} width="${attrs.width}%">`,
             ),
           ];
     }
@@ -324,6 +334,17 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
         },
       ];
     }
+    case "columns":
+      return [
+        html(COLUMNS.start),
+        ...content.flatMap((column, index) => [
+          ...(index > 0 ? [html(COLUMNS.next)] : []),
+          ...toBlocks(column.content ?? [], context),
+        ]),
+        html(COLUMNS.end),
+      ];
+    case "contents":
+      return [html(CONTENTS)];
     case "horizontalRule":
       return [{ type: "thematicBreak" }];
     case "table":

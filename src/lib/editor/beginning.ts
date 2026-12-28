@@ -12,6 +12,10 @@ export function getBeginning(content: JSONContent | null): JSONContent | null {
     if (blocks.length === 0 && block.type === "paragraph" && !block.content) {
       continue;
     }
+    // Would only list the headings of the beginning.
+    if (block.type === "contents") {
+      continue;
+    }
     if (blocks.length === MAX_BLOCKS || length >= ENOUGH_TEXT) {
       break;
     }

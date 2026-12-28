@@ -128,6 +128,44 @@ test("puts images and files into a page", async ({ page }) => {
   expect(width).toBeCloseTo(all.width / 2, 0);
 });
 
+test("writes below an image, and enlarges it", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Trip to Norway");
+  await page.keyboard.type("/image");
+  await expect(page.getByRole("option", { name: "Image" })).toBeVisible();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.keyboard.press("Enter"),
+  ]);
+  await chooser.setFiles({
+    name: "fjord.png",
+    mimeType: "image/png",
+    buffer: await drawImage(page, 400, 200),
+  });
+  await content.getByRole("img").click();
+  await content.getByRole("button", { name: "Caption" }).click();
+  const caption = content.getByRole("textbox", { name: "Caption" });
+  await expect(caption).toBeFocused();
+  // Nothing typed right after Enter may end up in it.
+  await page.keyboard.type("Early in the morning");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("After");
+  await expect(caption).toHaveValue("Early in the morning");
+  await expect(content.getByText("After", { exact: true })).toBeVisible();
+  await waitForSave(page);
+
+  await page.reload();
+  await expect(caption).toHaveValue("Early in the morning");
+  await content.getByRole("img").click();
+  await page.keyboard.press("Space");
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.getByRole("img")).toBeVisible();
+  await expect(viewer).toContainText("Early in the morning");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(content).toBeFocused();
+});
+
 test("takes images and files along, and brings them back", async ({ page }) => {
   await page.goto("/board");
   const content = await createPage(page, "Trip to Norway");

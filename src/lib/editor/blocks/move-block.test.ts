@@ -34,13 +34,14 @@ const SHORT: Record<string, string> = {
   taskList: "tasks",
   heading: "h",
   toggle: "toggle",
+  columns: "columns",
 };
 
 /** Writes a document as text, such as "a ul(b c)". */
 const print = (node: Node): string =>
   node.isTextblock
     ? (node.type.name === "heading" ? "#" : "") + node.textContent
-    : ["doc", "listItem", "taskItem"].includes(node.type.name)
+    : ["doc", "listItem", "taskItem", "column"].includes(node.type.name)
       ? node.children.map(print).join(node.type.name === "doc" ? " " : "/")
       : `${SHORT[node.type.name]}(${node.children.map(print).join(" ")})`;
 
@@ -83,6 +84,38 @@ describe("getBlocks", () => {
       "d",
       "e",
     ]);
+  });
+});
+
+describe("blocks in columns", () => {
+  const columns = (...inside: Node[][]) =>
+    nodes.columns.create(
+      null,
+      inside.map((blocks) => nodes.column.create(null, blocks)),
+    );
+  const state = stateOf(p("a"), columns([p("b"), p("c")], [p("d")]), p("e"));
+
+  it("are blocks next to the columns themselves", () => {
+    expect(getBlocks(state.doc)).toHaveLength(6);
+    const d = find(state, "d");
+    expect(getBlockAt(state.doc, d.pos + 1)).toEqual(d);
+  });
+
+  it("move within a column, into another one and out of it", () => {
+    expect(step(state, "c", "up")).toBe("a columns(c/b d) e");
+    expect(move(state, "c", "d", "after")).toBe("a columns(b d/c) e");
+    expect(move(state, "a", "d", "before")).toBe("columns(b/c a/d) e");
+    expect(step(state, "b", "up")).toBe("a b columns(c d) e");
+    expect(step(state, "c", "down")).toBe("a columns(b d) c e");
+  });
+
+  it("take an empty column along", () => {
+    expect(step(state, "d", "down")).toBe("a columns(b/c) d e");
+  });
+
+  it("are passed by others as a whole", () => {
+    expect(step(state, "a", "down")).toBe("columns(b/c d) a e");
+    expect(step(state, "e", "up")).toBe("a e columns(b/c d)");
   });
 });
 

@@ -3,6 +3,7 @@ import {
   useEffectEvent,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
 } from "react";
 import type { Editor } from "@tiptap/core";
@@ -13,6 +14,7 @@ import {
   setDroppedAt,
 } from "@/components/editor/blocks/block-motion";
 import {
+  getColumnElement,
   getDropPlaces,
   pickDropPlace,
   type DropPlace,
@@ -44,7 +46,7 @@ export function useBlockDrag(
   { onClick, onDrop }: { onClick: () => void; onDrop: () => void },
 ) {
   const [drop, setDrop] = useState<DropPlace>();
-  const [dragged, setDragged] = useState<{ top: number; height: number }>();
+  const [dragged, setDragged] = useState<CSSProperties>();
   const drag = useRef<Drag>(undefined);
 
   function updateDrop({
@@ -59,12 +61,13 @@ export function useBlockDrag(
       return;
     }
     current.copy!.style.transform = `translate(${clientX - current.startX}px, ${clientY - current.startY}px)`;
-    const { top } = getFrame(editor).getBoundingClientRect();
+    const { top, left } = getFrame(editor).getBoundingClientRect();
     setDrop(
       pickDropPlace(
         current.places,
         clientY - top,
         current.left + clientX - current.startX,
+        clientX - left,
       ),
     );
     if (clientY < SCROLL_ZONE_PX) {
@@ -148,7 +151,14 @@ export function useBlockDrag(
         current.places = getDropPlaces(editor, current.pos);
         current.copy = liftBlock(element);
         document.documentElement.dataset.dragging = "";
-        setDragged({ top, height: bottom - top });
+        const column = getColumnElement(element);
+        const box = column && toFrame(editor, column.getBoundingClientRect());
+        setDragged({
+          top,
+          height: bottom - top,
+          left: box?.left ?? 0,
+          right: box ? `calc(100% - ${box.right}px)` : 0,
+        });
       }
       updateDrop(event);
     },

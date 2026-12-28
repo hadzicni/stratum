@@ -39,7 +39,7 @@ export async function addPlannedFiles(
     try {
       const file = await attachment.read();
       const stored = await upload(name, file);
-      for (const { id, alt, width, isImage } of uses) {
+      for (const { id, alt, caption = "", width, isImage } of uses) {
         added.set(id, stored);
         const block = await toBlock(stored, file, {
           asFile: !isImage,
@@ -50,7 +50,12 @@ export async function addPlannedFiles(
           block.type === "image"
             ? {
                 ...block,
-                attrs: { ...block.attrs, alt, ...(width && { width }) },
+                attrs: {
+                  ...block.attrs,
+                  alt,
+                  caption,
+                  ...(width && { width }),
+                },
               }
             : block,
         );

@@ -3,6 +3,8 @@ import { NodeSelection } from "@tiptap/pm/state";
 import {
   CalendarCheckIcon,
   CodeIcon,
+  Columns2Icon,
+  Columns3Icon,
   FileSymlinkIcon,
   Heading1Icon,
   Heading2Icon,
@@ -17,11 +19,13 @@ import {
   PaperclipIcon,
   PilcrowIcon,
   TableIcon,
+  TableOfContentsIcon,
   TextQuoteIcon,
   type LucideIcon,
 } from "lucide-react";
 
 import { chooseFiles } from "@/lib/editor/blocks/file-blocks";
+import { setColumns } from "@/lib/editor/columns";
 import { LINK_OPENING } from "@/lib/editor/menus/link-menu";
 import { TOGGLE_SHORTCUT } from "@/lib/editor/toggle";
 import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
@@ -126,6 +130,15 @@ const heading = (
   shortcut: "#".repeat(level),
   isActive: (editor) => editor.isActive("heading", { level }),
   apply: (chain) => chain.command(leaveBlock).setHeading({ level }),
+});
+
+const columns = (count: number, icon: LucideIcon): BlockType => ({
+  id: `columns${count}`,
+  name: `${count} columns`,
+  group: "Blocks",
+  icon,
+  keywords: "side by side next to layout split",
+  apply: (chain) => chain.command(leaveTitle).command(setColumns(count)),
 });
 
 /** The blocks to choose from, group by group, as the menus show them. */
@@ -240,6 +253,20 @@ export const BLOCK_TYPES: BlockType[] = [
       chain
         .command(leaveTitle)
         .insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+  },
+  columns(2, Columns2Icon),
+  columns(3, Columns3Icon),
+  {
+    id: "contents",
+    name: "Contents",
+    group: "Blocks",
+    icon: TableOfContentsIcon,
+    keywords: "table of contents toc outline headings",
+    apply: (chain) =>
+      chain
+        .command(leaveTitle)
+        // With a line to go on in.
+        .insertContent([{ type: "contents" }, { type: "paragraph" }]),
   },
   {
     id: "pageLink",

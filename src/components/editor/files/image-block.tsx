@@ -1,14 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
+import type { Editor } from "@tiptap/core";
+import { Selection } from "@tiptap/pm/state";
 import {
   NodeViewWrapper,
   ReactNodeViewRenderer,
   type ReactNodeViewProps,
 } from "@tiptap/react";
-import { ExternalLinkIcon, ImageOffIcon } from "lucide-react";
+import { ImageOffIcon, Maximize2Icon } from "lucide-react";
 
 import { focusEditor } from "@/components/editor/position";
+import { ImageViewer } from "@/components/shared/image-viewer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,23 +42,36 @@ import {
 import { getFileHref } from "@/lib/files/files";
 import { getAddedImage } from "@/lib/files/upload-file";
 
+/** Sent to the block of an image to enlarge it. */
+const ENLARGE = "enlarge";
+
 type ImageAttributes = {
   id?: string;
   alt?: string;
+  caption?: string;
   /** In percent of the text. It is never larger than it is. */
   width?: number;
   naturalWidth?: number;
   naturalHeight?: number;
 };
 
+const getSource = (id: string) => getAddedImage(id) ?? getFileHref(id);
+
 /** An image in a page, which has its place before it is loaded. */
-export function ImageFigure({
+function ImageFigure({
   id,
   alt,
   width,
   naturalWidth,
   naturalHeight,
-}: ImageAttributes) {
+  onEnlarge,
+  children,
+}: ImageAttributes & {
+  /** What a click does. In the editor, that selects the image instead. */
+  onEnlarge?: () => void;
+  /** What is below it. */
+  children: ReactNode;
+}) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
@@ -58,21 +82,111 @@ export function ImageFigure({
       </div>
     );
   }
-  return (
+  const image = (
     // It is private, so next/image could not get it.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={getAddedImage(id!) ?? getFileHref(id!)}
+      src={getSource(id!)}
       alt={alt || "Image without a description"}
       width={naturalWidth}
       height={naturalHeight}
-      data-width={width}
-      style={{ maxWidth: `min(100%, ${naturalWidth}px)` }}
       loading="lazy"
       decoding="async"
       draggable={false}
       onError={() => setFailed(true)}
     />
+  );
+  return (
+    <figure
+      data-width={width}
+      style={{ maxWidth: `min(100%, ${naturalWidth}px)` }}
+    >
+      {onEnlarge ? (
+        <button
+          type="button"
+          aria-label={`Enlarge ${alt ? `"${alt}"` : "image"}`}
+          className="block w-full cursor-zoom-in rounded-lg"
+          onClick={onEnlarge}
+        >
+          {image}
+        </button>
+      ) : (
+        image
+      )}
+      {children}
+    </figure>
+  );
+}
+
+/** The image as it is read. A click enlarges it. */
+export function StaticImage(attributes: ImageAttributes) {
+  const [enlarged, setEnlarged] = useState(false);
+  const { id, alt, caption } = attributes;
+  return (
+    <>
+      <ImageFigure {...attributes} onEnlarge={() => setEnlarged(true)}>
+        {caption && <figcaption>{caption}</figcaption>}
+      </ImageFigure>
+      <ImageViewer
+        open={enlarged}
+        onOpenChange={setEnlarged}
+        src={getSource(id!)}
+        href={getFileHref(id!)}
+        name={alt || "Image"}
+        caption={caption}
+      />
+    </>
+  );
+}
+
+/** Writes what is below an image. It grows with the text. */
+function CaptionField({
+  value,
+  onChange,
+  onLeave,
+  onEnd,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onLeave: () => void;
+  /** Goes on in the text. */
+  onEnd: () => void;
+}) {
+  // The document only has it with tidy spaces.
+  const [text, setText] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (value !== toAlt(text)) {
+      setText(value);
+    }
+  }
+  return (
+    <figcaption>
+      <textarea
+        aria-label="Caption"
+        placeholder="Caption"
+        rows={1}
+        maxLength={MAX_ALT_LENGTH}
+        value={text}
+        className="block field-sizing-content w-full resize-none outline-none placeholder:text-muted-foreground"
+        onChange={(event) => {
+          setText(event.target.value);
+          onChange(toAlt(event.target.value));
+        }}
+        onBlur={() => {
+          setText(toAlt(text));
+          onLeave();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onEnd();
+          }
+        }}
+      />
+    </figcaption>
   );
 }
 
@@ -82,18 +196,67 @@ const controlClass =
 function ImageBlockView({
   node,
   editor,
+  getPos,
   updateAttributes,
 }: ReactNodeViewProps) {
-  const { id, alt, width }: ImageAttributes = node.attrs;
+  const { id, alt, caption, width }: ImageAttributes = node.attrs;
   const [describing, setDescribing] = useState(false);
+  const [captioning, setCaptioning] = useState(false);
+  const [enlarged, setEnlarged] = useState(false);
+  const block = useRef<HTMLDivElement>(null);
   const backToText = () => {
     focusEditor(editor);
     return false;
   };
 
+  const enlarge = useEffectEvent(() => setEnlarged(true));
+  useEffect(() => {
+    const element = block.current;
+    const onEnlarge = () => enlarge();
+    element?.addEventListener(ENLARGE, onEnlarge);
+    return () => element?.removeEventListener(ENLARGE, onEnlarge);
+  }, []);
+
+  /** Puts the cursor below the image, at once, so that nothing typed is lost. */
+  function goOn() {
+    const pos = getPos();
+    if (pos !== undefined) {
+      const { state, view } = editor;
+      const below = state.doc.resolve(pos + node.nodeSize);
+      view.dispatch(state.tr.setSelection(Selection.near(below)));
+      view.focus();
+    }
+  }
+
   return (
-    <NodeViewWrapper className="group/image relative">
-      <ImageFigure {...node.attrs} />
+    <NodeViewWrapper
+      ref={block}
+      className="group/image relative"
+      onDoubleClick={(event: MouseEvent) => {
+        if (event.target instanceof HTMLImageElement) {
+          setEnlarged(true);
+        }
+      }}
+    >
+      <ImageFigure {...node.attrs}>
+        {(caption || captioning) && (
+          <CaptionField
+            value={caption ?? ""}
+            onChange={(caption) => updateAttributes({ caption })}
+            onLeave={() => setCaptioning(false)}
+            onEnd={goOn}
+          />
+        )}
+      </ImageFigure>
+      <ImageViewer
+        open={enlarged}
+        onOpenChange={setEnlarged}
+        src={getSource(id!)}
+        href={getFileHref(id!)}
+        name={alt || "Image"}
+        caption={caption}
+        finalFocus={backToText}
+      />
       <div
         role="toolbar"
         aria-label="Image"
@@ -144,6 +307,17 @@ function ImageBlockView({
             </form>
           </PopoverContent>
         </Popover>
+        <button
+          type="button"
+          className={controlClass}
+          onClick={() => {
+            // The field has to be there before it can have the focus.
+            flushSync(() => setCaptioning(true));
+            block.current?.querySelector("textarea")?.focus();
+          }}
+        >
+          Caption
+        </button>
         <Menu>
           <MenuTrigger
             type="button"
@@ -165,38 +339,49 @@ function ImageBlockView({
             ))}
           </MenuContent>
         </Menu>
-        <a
-          href={getFileHref(id!)}
-          target="_blank"
-          rel="noopener"
-          aria-label="Open image"
-          title="Open image"
+        <button
+          type="button"
+          aria-label="Enlarge image"
+          title="Enlarge image (space)"
           className={controlClass}
+          onClick={() => setEnlarged(true)}
         >
-          <ExternalLinkIcon />
-        </a>
+          <Maximize2Icon />
+        </button>
       </div>
     </NodeViewWrapper>
   );
 }
 
-/** The image for the editor, where Enter leads to what can be changed about it. */
+/** The image for the editor. Enter leads to what can be changed about it, and space enlarges it. */
 export const ImageBlockWithView = ImageBlock.extend({
   addNodeView() {
     return ReactNodeViewRenderer(ImageBlockView);
   },
   addKeyboardShortcuts() {
-    return {
-      Enter: ({ editor }) => {
+    const { name } = this;
+    /** Does something with the selected image. */
+    const withImage =
+      (action: (block: HTMLElement) => void) =>
+      ({ editor }: { editor: Editor }) => {
         const block =
-          editor.isActive(this.name) &&
+          editor.isActive(name) &&
           editor.view.nodeDOM(editor.state.selection.from);
         if (!(block instanceof HTMLElement)) {
           return false;
         }
-        block.querySelector<HTMLElement>("[role=toolbar] button")?.focus();
+        action(block);
         return true;
-      },
+      };
+    return {
+      Enter: withImage((block) =>
+        block.querySelector<HTMLElement>("[role=toolbar] button")?.focus(),
+      ),
+      Space: withImage((block) =>
+        block
+          .querySelector("[data-node-view-wrapper]")!
+          .dispatchEvent(new Event(ENLARGE)),
+      ),
     };
   },
 });

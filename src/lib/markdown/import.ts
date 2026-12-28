@@ -33,6 +33,7 @@ export type PlannedFile = {
   attachment: Attachment;
   name: string;
   alt: string;
+  caption?: string;
   width?: number;
   /** Otherwise it stays a file, even if it is an image. */
   isImage: boolean;
@@ -300,7 +301,7 @@ function readPage(
           ? (idsByPath.get(target) ?? idsByPath.get(`${target}.md`))
           : undefined;
       },
-      getFile(url, { text, isImage, width }) {
+      getFile(url, { text, caption, isImage, width }) {
         const target = file && resolve(file.source, url);
         const attachment = target && file.attachments?.get(target);
         if (!attachment) {
@@ -313,7 +314,15 @@ function readPage(
             : attachment.name,
         );
         const alt = isImage ? toAlt(text) : "";
-        files.push({ id, attachment, name, alt, width, isImage });
+        files.push({
+          id,
+          attachment,
+          name,
+          alt,
+          ...(caption && { caption: toAlt(caption) }),
+          width,
+          isImage,
+        });
         // Whether it can be stored at all is only known later.
         const size = Math.min(Math.max(attachment.size, 1), MAX_FILE_BYTES);
         return { type: "file", attrs: { id, name, size } };

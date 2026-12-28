@@ -74,7 +74,7 @@ const MARKS: Record<string, string> = {
   delete: "strike",
 };
 
-type ImageLike = Pick<Image, "url" | "alt"> & { width?: number };
+type ImageLike = Pick<Image, "url" | "alt" | "title"> & { width?: number };
 
 export function toInline(
   children: PhrasingContent[],
@@ -119,8 +119,13 @@ export function toInline(
     }
   }
 
-  function addImage({ url, alt, width }: ImageLike, marks: Mark[]) {
-    const use = { text: alt ?? "", isImage: true, width };
+  function addImage({ url, alt, title, width }: ImageLike, marks: Mark[]) {
+    const use = {
+      text: alt ?? "",
+      caption: title ?? "",
+      isImage: true,
+      width,
+    };
     const file = state.getFile?.(url, use);
     if (file) {
       state.files.push(file);
@@ -193,6 +198,7 @@ export function toInline(
           addImage(
             {
               url: state.definitions.get(node.identifier)?.url ?? "",
+              title: state.definitions.get(node.identifier)?.title,
               alt: node.alt,
             },
             marks,
