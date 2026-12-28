@@ -274,8 +274,9 @@ month shows the same strips with all of their days, and the year each day as a t
   hourglass (`WaitingTag`) is its only mark.
 - A task has at most one project (`tasks.projectId`), whatever its list is. One in the notes of a
   project always belongs to that: write it with `toOwnProject()`, which sees to it.
-- Deleting a project remembers its tasks for `restoreProject()`, which the next deletion forgets after
-  a day.
+- Deleting a project remembers its tasks for `restoreProject()`, for a day.
+- What is only kept for a while is deleted by `cleanUpAll()`, every hour, never by the next action of a
+  user. Insert rows without a limit with `inParts()`.
 - Images and files of pages are in `files`, in the database, so that a backup has them. A block only
   stores the ID and what it takes to show it. Several pages, versions and templates can have the same file, so
   never copy or delete one with a page. `file_ids`, which PostgreSQL derives from the content, says

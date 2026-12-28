@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
@@ -7,12 +8,13 @@ import { savePageContent } from "@/db/pages/page-text";
 import { createPage, setPageIcon } from "@/db/pages/pages";
 import {
   applyTemplate,
+  deleteOldTemplates,
   getTemplate,
   listTemplates,
   saveTemplate,
   setTemplateDeleted,
 } from "@/db/pages/templates";
-import { user } from "@/db/schema";
+import { templates, user } from "@/db/schema";
 import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { BUILT_IN_TEMPLATES } from "@/lib/pages/templates";
 
@@ -108,6 +110,22 @@ describe("saveTemplate", () => {
     const { id } = (await saveTemplate(userId, await addWritten("Trip")))!;
     await setTemplateDeleted(otherUserId, id, true);
     expect(await listTitles()).toEqual(["Trip"]);
+  });
+
+  it("is gone for good a day after it was deleted", async () => {
+    const ids = [];
+    for (const title of ["Trip", "Meeting"]) {
+      const { id } = (await saveTemplate(userId, await addWritten(title)))!;
+      await setTemplateDeleted(userId, id, true);
+      ids.push(id);
+    }
+    await getDb()
+      .update(templates)
+      .set({ deletedAt: new Date(Date.now() - 2 * 86_400_000) })
+      .where(eq(templates.id, ids[0]));
+    expect(await deleteOldTemplates()).toBe(1);
+    await setTemplateDeleted(userId, ids[1], false);
+    expect(await listTitles()).toEqual(["Meeting"]);
   });
 });
 

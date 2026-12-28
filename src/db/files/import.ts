@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { inParts } from "@/db/in-parts";
 import { findDayNotes } from "@/db/pages/day-notes";
 import { trashPage } from "@/db/pages/page-trash";
 import { changeTree, getNextPosition } from "@/db/pages/page-tree";
@@ -21,14 +22,6 @@ import type { ImportedIds, NewImport } from "@/lib/markdown/new-import";
 import { MAX_STATUSES } from "@/lib/tasks/board";
 
 type Tx = Parameters<Parameters<typeof changeTree>[1]>[0];
-
-/** A statement takes 65,535 values at most. */
-const ROWS_AT_ONCE = 1000;
-
-const inParts = <T>(rows: T[]) =>
-  Array.from({ length: Math.ceil(rows.length / ROWS_AT_ONCE) }, (_, index) =>
-    rows.slice(index * ROWS_AT_ONCE, (index + 1) * ROWS_AT_ONCE),
-  );
 
 /**
  * Adds what is in an import after what the user has. A list or status with the name of
@@ -225,23 +218,27 @@ async function addMissing<T extends { name: string }>(
   };
 }
 
-/** Undoes an import. Its pages and tasks go to the trash. */
+/** Undoes an import, all of it or nothing. Its pages and tasks go to the trash. */
 export async function undoImport(
   userId: string,
   { pageIds, projectIds, taskIds, listIds, statusIds }: ImportedIds,
 ): Promise<void> {
-  // Without them, their notes are ordinary pages.
-  await getDb()
-    .delete(projects)
-    .where(and(eq(projects.userId, userId), inArray(projects.id, projectIds)));
-  for (const id of pageIds) {
-    await trashPage(userId, id);
-  }
-  await deleteTasks(userId, taskIds);
-  for (const id of listIds) {
-    await deleteList(userId, id);
-  }
-  for (const id of statusIds) {
-    await deleteStatus(userId, id);
-  }
+  await changeTree(userId, async (tx) => {
+    // Without them, their notes are ordinary pages.
+    await tx
+      .delete(projects)
+      .where(
+        and(eq(projects.userId, userId), inArray(projects.id, projectIds)),
+      );
+    for (const id of pageIds) {
+      await trashPage(userId, id, tx);
+    }
+    await deleteTasks(userId, taskIds, tx);
+    for (const id of listIds) {
+      await deleteList(userId, id, tx);
+    }
+    for (const id of statusIds) {
+      await deleteStatus(userId, id, tx);
+    }
+  });
 }

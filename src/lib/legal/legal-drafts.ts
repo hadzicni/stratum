@@ -37,7 +37,7 @@ The server is hosted by TODO: name and country of the hosting provider. Nothing 
 - What you write stays until you delete it for good, and everything in your account until you delete the account.
 - How the text of a page was before is kept for up to ${KEEP_DAYS} days, to bring it back.
 - An image or file is deleted about a week after neither a page nor an earlier version has it anymore.
-- You are signed out on a device that you have not used for ${SESSION_DAYS} days.
+- You are signed out on a device that you have not used for ${SESSION_DAYS} days. What is stored about a device is deleted when you sign out on it, or within an hour after you were signed out.
 - What admins did with accounts is kept for a year. If an admin deletes an account, that includes its email.
 - How many people use Stratum in each week is kept as a number. To count you once, your account has the last week in which you were here.
 - Backups and the logs of the server are kept for TODO: how long.

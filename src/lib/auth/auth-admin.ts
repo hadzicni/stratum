@@ -14,6 +14,7 @@ import {
   refuseEmail,
   refusePassword,
   type AuthContext,
+  refuseName,
 } from "@/lib/auth/auth-checks";
 import { isId } from "@/lib/id";
 
@@ -111,10 +112,7 @@ export const adminRoutes = () =>
           const firstName = parseUserName(body.firstName);
           const lastName = parseUserName(body.lastName);
           if (!firstName || !lastName) {
-            throw APIError.from("BAD_REQUEST", {
-              code: "INVALID_NAME",
-              message: "Invalid name",
-            });
+            throw refuseName();
           }
           if (
             typeof body.email !== "string" ||

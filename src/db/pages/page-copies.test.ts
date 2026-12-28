@@ -1,14 +1,16 @@
 import type { JSONContent } from "@tiptap/core";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
+import { inParts } from "@/db/in-parts";
 import { duplicatePage } from "@/db/pages/page-copies";
 import { getPage, listBacklinks, listPages } from "@/db/pages/page-queries";
 import { createPageTask, listPageTasks } from "@/db/pages/page-tasks";
 import { savePageContent } from "@/db/pages/page-text";
 import { trashPage } from "@/db/pages/page-trash";
 import { createPage, setPageFavorite } from "@/db/pages/pages";
-import { user } from "@/db/schema";
+import { tasks, user } from "@/db/schema";
 import { deleteTasks } from "@/db/tasks/tasks";
 import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import type { TaskInput } from "@/lib/tasks/task-input";
@@ -79,6 +81,22 @@ afterAll(async () => {
 });
 
 describe("duplicatePage", () => {
+  it("copies more tasks than fit into one statement", async () => {
+    const id = await add("Moving");
+    const rows = Array.from({ length: 5500 }, (_, index) => ({
+      userId,
+      pageId: id,
+      blockId: crypto.randomUUID() as string,
+      title: `Box ${index}`,
+    }));
+    for (const part of inParts(rows)) {
+      await getDb().insert(tasks).values(part);
+    }
+    await write(id, ...rows.map(({ blockId }) => block(blockId)));
+    const copy = (await duplicatePage(userId, id, TODAY))!;
+    expect(await getDb().$count(tasks, eq(tasks.pageId, copy))).toBe(5500);
+  });
+
   it("copies the pages inside and lies after the original", async () => {
     const trip = await add("trip");
     await add("last");

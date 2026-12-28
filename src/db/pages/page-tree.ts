@@ -15,10 +15,15 @@ export type Tx = Parameters<
 
 /**
  * Runs changes to the page tree of a user one after the other, so that two moves
- * at the same time cannot put two pages inside each other.
+ * at the same time cannot put two pages inside each other. Given a transaction, they are
+ * a part of that.
  */
-export function changeTree<T>(userId: string, change: (tx: Tx) => Promise<T>) {
-  return getDb().transaction(async (tx) => {
+export function changeTree<T>(
+  userId: string,
+  change: (tx: Tx) => Promise<T>,
+  db: Pick<ReturnType<typeof getDb>, "transaction"> = getDb(),
+) {
+  return db.transaction(async (tx) => {
     await tx
       .select({ id: user.id })
       .from(user)

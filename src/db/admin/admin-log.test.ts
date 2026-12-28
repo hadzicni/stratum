@@ -7,7 +7,7 @@ import {
   removeAdmin,
   setBlocked,
 } from "@/db/admin/accounts";
-import { listAdminLog, logAdminAction } from "@/db/admin/admin-log";
+import { deleteOldLog, listAdminLog } from "@/db/admin/admin-log";
 import { setSignUpOpen } from "@/db/admin/server-settings";
 import { getDb } from "@/db/index";
 import { adminLog, user } from "@/db/schema";
@@ -87,8 +87,8 @@ it("forgets what is older than a year", async () => {
         at: new Date(Date.now() - days * day),
       })),
     );
-  await logAdminAction(getDb(), { action: "sign-up-closed", adminId: admin });
-  expect((await listAdminLog()).total).toBe(2);
+  expect(await deleteOldLog()).toBe(1);
+  expect((await listAdminLog()).total).toBe(1);
 });
 
 it("has pages", async () => {

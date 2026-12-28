@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { changeTree, subtree, isVisible } from "@/db/pages/page-tree";
+import { changeTree, subtree, isVisible, type Tx } from "@/db/pages/page-tree";
 import { freePage, ownPage } from "@/db/pages/visible-pages";
 import { pages, type Page } from "@/db/schema";
 
@@ -9,17 +9,25 @@ const deletedTogetherWith = (id: string) =>
   sql`pages.deleted_at = (select deleted_at from pages where id = ${id})`;
 
 /** Moves a page and the pages inside it to the trash. */
-export async function trashPage(userId: string, id: string): Promise<void> {
-  await changeTree(userId, async (tx) => {
-    if ((await tx.$count(pages, freePage(userId, id))) > 0) {
-      await tx
-        .update(pages)
-        .set({ deletedAt: sql`now()` })
-        .where(
-          sql`${pages.id} in ${subtree(userId, id, sql`pages.deleted_at is null`)}`,
-        );
-    }
-  });
+export async function trashPage(
+  userId: string,
+  id: string,
+  db?: Tx,
+): Promise<void> {
+  await changeTree(
+    userId,
+    async (tx) => {
+      if ((await tx.$count(pages, freePage(userId, id))) > 0) {
+        await tx
+          .update(pages)
+          .set({ deletedAt: sql`now()` })
+          .where(
+            sql`${pages.id} in ${subtree(userId, id, sql`pages.deleted_at is null`)}`,
+          );
+      }
+    },
+    db,
+  );
 }
 
 /**

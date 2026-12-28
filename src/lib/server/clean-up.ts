@@ -1,5 +1,9 @@
+import { deleteExpiredSessions } from "@/db/account/account";
+import { deleteOldLog } from "@/db/admin/admin-log";
 import { deleteUnusedFiles } from "@/db/files/files";
 import { deleteOldVersions } from "@/db/pages/page-versions";
+import { deleteOldTemplates } from "@/db/pages/templates";
+import { deleteOldProjects } from "@/db/projects/projects";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -17,19 +21,36 @@ async function cleanUp(
   }
 }
 
-/**
- * Deletes old versions of pages, and files that nothing has had for some days, for as long
- * as the server runs.
- */
+/** Deletes everything that nobody needs anymore. */
+export async function cleanUpAll() {
+  await cleanUp(
+    { one: "old version of a page", many: "old versions of pages" },
+    deleteOldVersions,
+  );
+  await cleanUp(
+    { one: "deleted template", many: "deleted templates" },
+    deleteOldTemplates,
+  );
+  await cleanUp(
+    { one: "deleted project", many: "deleted projects" },
+    deleteOldProjects,
+  );
+  await cleanUp(
+    { one: "expired session", many: "expired sessions" },
+    deleteExpiredSessions,
+  );
+  await cleanUp(
+    { one: "old entry of the admin log", many: "old entries of the admin log" },
+    deleteOldLog,
+  );
+  // Last, for the files of what is gone now.
+  await cleanUp(
+    { one: "unused file", many: "unused files" },
+    deleteUnusedFiles,
+  );
+}
+
+/** Does so for as long as the server runs. */
 export function cleanUpHourly() {
-  setInterval(async () => {
-    await cleanUp(
-      { one: "old version of a page", many: "old versions of pages" },
-      deleteOldVersions,
-    );
-    await cleanUp(
-      { one: "unused file", many: "unused files" },
-      deleteUnusedFiles,
-    );
-  }, HOUR_MS).unref();
+  setInterval(cleanUpAll, HOUR_MS).unref();
 }

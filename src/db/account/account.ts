@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { session, user } from "@/db/schema";
@@ -115,4 +115,12 @@ export async function signOutOtherDevices(
   await getDb()
     .delete(session)
     .where(and(eq(session.userId, userId), ne(session.id, currentId)));
+}
+
+/** Deletes what is left of sessions that have ended. Returns how many there were. */
+export async function deleteExpiredSessions(): Promise<number> {
+  const { rowCount } = await getDb()
+    .delete(session)
+    .where(lt(session.expiresAt, sql`now()`));
+  return rowCount ?? 0;
 }

@@ -89,14 +89,6 @@ export async function saveTemplate(
         .filter(({ deletedAt }) => deletedAt === null)
         .map(({ blockId, title }) => [blockId!, title]),
     );
-    await tx
-      .delete(templates)
-      .where(
-        and(
-          eq(templates.userId, userId),
-          lt(templates.deletedAt, sql`now() - interval '1 day'`),
-        ),
-      );
     const [replaced] = await tx
       .update(templates)
       .set({ deletedAt: new Date() })
@@ -112,6 +104,14 @@ export async function saveTemplate(
       .returning({ id: templates.id });
     return { id, replacedId: replaced?.id ?? null };
   });
+}
+
+/** Forgets templates that were deleted, once that cannot be undone anymore. */
+export async function deleteOldTemplates(): Promise<number> {
+  const { rowCount } = await getDb()
+    .delete(templates)
+    .where(lt(templates.deletedAt, sql`now() - interval '1 day'`));
+  return rowCount ?? 0;
 }
 
 /** Hides a template or shows it again. */
