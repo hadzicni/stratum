@@ -15,13 +15,12 @@ async function put<T>(
   text: string,
   headers?: Record<string, string>,
 ): Promise<T | NotSaved> {
-  const body = new Blob([text], { type: "application/json" });
   const response = await fetch(path, {
     method: "PUT",
-    body,
+    body: text,
     headers: { "Content-Type": "application/json", ...headers },
     // Still arrives if the user leaves right after typing.
-    keepalive: body.size <= MAX_KEPT_ALIVE_BYTES,
+    keepalive: new Blob([text]).size <= MAX_KEPT_ALIVE_BYTES,
     // To the sign-in, for someone who has signed out in another tab.
     redirect: "manual",
   });
