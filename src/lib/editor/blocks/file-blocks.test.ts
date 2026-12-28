@@ -100,7 +100,7 @@ it("puts a block after a line, and before an empty one", () => {
 it("puts a block next to what it cannot be in", () => {
   const cell = (text: string) => ({
     type: "tableCell",
-    attrs: { colspan: 1, rowspan: 1, colwidth: null },
+    attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null },
     content: [line(text)],
   });
   const table = {

@@ -11,6 +11,7 @@ import {
 import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
 import { MAX_LIST_START } from "@/lib/editor/lists-and-links";
+import { ALIGNMENTS, COLUMN_WIDTH } from "@/lib/editor/table";
 import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
@@ -32,8 +33,19 @@ const isTitle = (value: unknown) =>
 
 const isMention: AttributeCheck = ({ id, title }) => isId(id) && isTitle(title);
 
-const isCell: AttributeCheck = ({ colspan, rowspan, colwidth }) =>
-  colspan === 1 && rowspan === 1 && colwidth === null;
+const isCell: AttributeCheck = ({ colspan, rowspan, colwidth, align }) =>
+  colspan === 1 &&
+  rowspan === 1 &&
+  colwidth === null &&
+  ALIGNMENTS.includes(align);
+
+const isWidths = (widths: unknown) =>
+  widths === null ||
+  (Array.isArray(widths) &&
+    widths.length <= 100 &&
+    widths.every((width) =>
+      isIntegerBetween(width, COLUMN_WIDTH.min, COLUMN_WIDTH.max),
+    ));
 
 const CHECKS: Record<string, AttributeCheck> = {
   heading: ({ level }) => HEADING_LEVELS.includes(level),
@@ -46,6 +58,7 @@ const CHECKS: Record<string, AttributeCheck> = {
   taskItem: ({ checked }) => typeof checked === "boolean",
   callout: ({ icon }) => findPageIcon(icon) !== undefined,
   toggle: ({ open }) => typeof open === "boolean",
+  table: ({ widths }) => isWidths(widths),
   tableCell: isCell,
   tableHeader: isCell,
   image: ({ id, alt, width, naturalWidth, naturalHeight }) =>

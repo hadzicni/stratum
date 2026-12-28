@@ -11,6 +11,12 @@ const HTML_MARKS: Record<string, "strong" | "emphasis" | "delete"> = {
   s: "delete",
 };
 
+/** The formats that Markdown has no signs for. */
+export const HTML_ONLY_MARKS: Record<string, string> = {
+  u: "underline",
+  mark: "highlight",
+};
+
 /** Reads formatted text from HTML, which Markdown leaves as it is. */
 export function parseHtml(value: string): PhrasingContent[] {
   const result: PhrasingContent[] = [];
@@ -29,8 +35,15 @@ export function parseHtml(value: string): PhrasingContent[] {
       const at = open.findLastIndex((element) => element.name === name);
       if (at > 0) {
         open.length = at;
+        if (HTML_ONLY_MARKS[name]) {
+          open.at(-1)!.children.push({ type: "html", value: `</${name}>` });
+        }
         continue;
       }
+    } else if (HTML_ONLY_MARKS[name]) {
+      children.push({ type: "html", value: `<${name}>` });
+      open.push({ name, children });
+      continue;
     } else if (HTML_MARKS[name] || name === "a" || name === "code") {
       const inside: PhrasingContent[] = [];
       if (HTML_MARKS[name]) {

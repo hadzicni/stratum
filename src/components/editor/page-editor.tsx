@@ -59,6 +59,7 @@ import { linkQuery } from "@/lib/editor/menus/link-menu";
 import { slashQuery } from "@/lib/editor/menus/slash-menu";
 import { replaceContent } from "@/lib/editor/replace-content";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
+import { Typography } from "@/lib/editor/typography";
 import { announcePageChange } from "@/lib/pages/page-changes";
 import { savePageText } from "@/lib/pages/save-page";
 
@@ -101,6 +102,7 @@ const extensions = [
   CodeColors,
   CodeKeys,
   CrossedOut,
+  Typography,
   UploadPlaces,
   Selection,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),

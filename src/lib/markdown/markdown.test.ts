@@ -47,7 +47,17 @@ const p = (...content: (string | JSONContent)[]) =>
   );
 const doc = (...content: JSONContent[]) => node("doc", content);
 const cell = (type: "tableHeader" | "tableCell", ...lines: JSONContent[]) =>
-  node(type, lines, { colspan: 1, rowspan: 1, colwidth: null });
+  node(type, lines, { colspan: 1, rowspan: 1, colwidth: null, align: null });
+const table = (widths: number[] | null, ...rows: JSONContent[][]) =>
+  node(
+    "table",
+    rows.map((cells) => node("tableRow", cells)),
+    { widths },
+  );
+const align = (alignment: string, { attrs, ...cell }: JSONContent) => ({
+  ...cell,
+  attrs: { ...attrs, align: alignment },
+});
 
 const write = (content: JSONContent, context: Partial<MarkdownContext> = {}) =>
   pageToMarkdown(
@@ -175,24 +185,51 @@ describe("a page as Markdown and back", () => {
     ],
     divider: [p("Above"), node("horizontalRule"), p("Below")],
     table: [
-      node("table", [
-        node("tableRow", [
-          cell("tableHeader", p("Name")),
-          cell("tableHeader", p("Price")),
-        ]),
-        node("tableRow", [
+      table(
+        null,
+        [cell("tableHeader", p("Name")), cell("tableHeader", p("Price"))],
+        [
           cell("tableCell", p("a | b")),
           cell("tableCell", p("One", node("hardBreak"), "two")),
-        ]),
-      ]),
+        ],
+      ),
     ],
     "table without a header": [
-      node("table", [
-        node("tableRow", [
-          cell("tableCell", p("1")),
-          cell("tableCell", p("2")),
-        ]),
-      ]),
+      table(null, [cell("tableCell", p("1")), cell("tableCell", p("2"))]),
+    ],
+    "table with widths and text that is not on the left": [
+      p("Above"),
+      table(
+        [120, 300, 64],
+        [
+          cell("tableHeader", p("Name")),
+          align("center", cell("tableHeader", p("Size"))),
+          align("right", cell("tableHeader", p("Price"))),
+        ],
+        [
+          cell("tableCell", p("a")),
+          align("center", cell("tableCell", p("b"))),
+          align("right", cell("tableCell", p("c"))),
+        ],
+      ),
+    ],
+    "what Markdown has no signs for": [
+      p(
+        "Go",
+        t("ne o", "underline"),
+        "ver ",
+        t("with ", "highlight"),
+        t("a marker", "bold", "highlight"),
+        t(" and", "underline", "highlight"),
+        t("a link", link, "highlight"),
+      ),
+      node(
+        "toggle",
+        [p(t("Title", "highlight"), " and ", t("more", "underline"))],
+        {
+          open: true,
+        },
+      ),
     ],
   };
 
@@ -358,7 +395,7 @@ describe("a page as Markdown and back", () => {
       ).toEqual([
         node("heading", [t("Plan ")], { level: 1 }),
         file("files/1.png true "),
-        node("table", [node("tableRow", [cell("tableHeader", p())])]),
+        table(null, [cell("tableHeader", p())]),
         file("files/2.png true "),
       ]);
       expect(
@@ -600,7 +637,7 @@ describe("pageFromMarkdown", () => {
           "",
           "<div>A <b>box</b><!-- hidden --></div>",
           "",
-          "Note[^1] [bad](javascript:alert(1)) <u>under</u>",
+          "Note[^1] [bad](javascript:alert(1)) <small>under</small>",
           "",
           "[^1]: The note",
         ].join("\n"),
@@ -617,6 +654,24 @@ describe("pageFromMarkdown", () => {
       p("A box"),
       p("Note[1] bad under"),
       p("[1] The note"),
+    ]);
+  });
+
+  it("reads formats that are HTML, also when they are not closed", () => {
+    expect(
+      read("a <u>b **c** <MARK class='x'>d</u> e</mark> f\n\n<u>g\n\nh"),
+    ).toEqual([
+      p(
+        "a ",
+        t("b ", "underline"),
+        t("c", "bold", "underline"),
+        t(" ", "underline"),
+        t("d", "underline", "highlight"),
+        t(" e", "highlight"),
+        " f",
+      ),
+      p(t("g", "underline")),
+      p("h"),
     ]);
   });
 

@@ -317,7 +317,9 @@ month shows the same strips with all of their days, and the year each day as a t
   template (`src/lib/pages/templates.ts`) has tasks without an ID, which are only text.
 - A table is changed only by the pure functions in `src/lib/editor/table.ts`, which say
   where each cell came from, so that `applyTableChange()` can let it slide. A cell only
-  has text: an input rule that adds a block must check `isInTable()`.
+  has text: an input rule that adds a block must check `isInTable()`. The table has the widths of its
+  columns (`widths`, null until the user changes one), and each cell where its text is (`align`),
+  which is always the same in a column (`alignColumn()`).
 - The colors of code are decorations (`CodeColors`, `StaticCode`) and never stored. A
   language is loaded when a page has it. Add one in `LANGUAGES` and `LOADERS`.
 - The editor is destroyed while Next.js hides the page. What reads its view checks

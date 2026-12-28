@@ -5,6 +5,7 @@ import type { Editor } from "@tiptap/core";
 import { PlusIcon } from "lucide-react";
 
 import { focusEditor, getFrame, toFrame } from "@/components/editor/position";
+import { ColumnEdge } from "@/components/editor/table/column-edge";
 import { TableGrip, type Spot } from "@/components/editor/table/table-grip";
 import { TableMenuItems } from "@/components/editor/table/table-menu";
 import {
@@ -38,6 +39,7 @@ export function TableControls({ editor }: { editor: Editor }) {
   const [spot, setSpot] = useState<Spot>();
   const [menu, setMenu] = useState<Axis | "cell">();
   const [dragging, setDragging] = useState<Axis>();
+  const [resizing, setResizing] = useState(false);
   const rowGrip = useRef<HTMLButtonElement>(null);
   const columnGrip = useRef<HTMLButtonElement>(null);
 
@@ -61,7 +63,7 @@ export function TableControls({ editor }: { editor: Editor }) {
   const getPlaceAtCursor = () =>
     getTablePlace(editor.state.selection.$from) ?? undefined;
 
-  const isBusy = () => menu !== undefined || dragging !== undefined;
+  const isBusy = () => menu !== undefined || dragging !== undefined || resizing;
 
   const handlePointerMove = useEffectEvent((event: globalThis.PointerEvent) => {
     if (event.pointerType === "touch" || isBusy()) {
@@ -184,7 +186,28 @@ export function TableControls({ editor }: { editor: Editor }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20">
-      {!dragging && (
+      {!dragging &&
+        [spot.column - 1, spot.column].map((column) => {
+          const { left } =
+            column < spot.column ? spot.cell : { left: spot.cell.right };
+          const isInSight =
+            left > spot.table.left && left < spot.table.right + 2;
+          return (
+            column >= 0 &&
+            isInSight && (
+              <ColumnEdge
+                key={column}
+                editor={editor}
+                spot={spot}
+                column={column}
+                left={left}
+                onDrag={setResizing}
+                onMove={() => showAt(spot)}
+              />
+            )
+          );
+        })}
+      {!dragging && !resizing && (
         <>
           <button
             type="button"
@@ -220,7 +243,7 @@ export function TableControls({ editor }: { editor: Editor }) {
           </button>
         </>
       )}
-      {isColumnInSight && (
+      {isColumnInSight && !resizing && (
         <TableGrip
           ref={columnGrip}
           axis="column"
@@ -264,6 +287,7 @@ export function TableControls({ editor }: { editor: Editor }) {
             table={table}
             menu={menu}
             onChange={apply}
+            onAdjust={() => showAt(spot)}
           />
         </MenuContent>
       </Menu>

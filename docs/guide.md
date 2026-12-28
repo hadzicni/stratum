@@ -55,7 +55,11 @@ keyboard and on a phone.
 
 The text of a page consists of blocks: headings, lists, checklists, tasks, toggles, tables, quotes,
 callouts, images, files, code and dividers. Press `/` for the list of blocks, or type the usual Markdown, such as
-`#`, `-`, `[ ]` or `>`. Selecting text shows the formatting.
+`#`, `-`, `[ ]` or `>`. Selecting text shows the formatting, which also underlines and highlights.
+`==text==` highlights as well.
+
+While you type, `->` becomes →, `<-` ←, `<->` ↔, `...` … and `--` between two words –, but not in
+code. `Backspace` right after it brings back what you typed.
 
 The handle next to a block drags it to another place, and a click on it opens a menu. By keyboard,
 `Alt+Shift+↑/↓` moves the block, `Cmd+/` opens its menu and `Alt+F10` leads to the formatting.
@@ -63,7 +67,9 @@ The handle next to a block drags it to another place, and a click on it opens a 
 - **Toggles:** `Cmd+Enter` folds or unfolds one, and `Tab` moves the line below one into it.
 - **Tables:** `Tab` leads to the next cell and adds a row after the last one. The handles at the edge
   move a row or column and open a menu for it, and the "+" next to it adds one. By keyboard,
-  `Alt+Shift` with an arrow and `Cmd+/` do the same.
+  `Alt+Shift` with an arrow and `Cmd+/` do the same. Dragging the line at the end of a column changes
+  its width. The menu does that too, puts the text of a column to the left, the center or the right,
+  and lets all columns fit the page again.
 - **Images and files:** choose them with `/image` or `/file`, drop them on the page, or paste them. An
   image has a description for those who cannot see it, and takes 25, 50, 75 or 100 % of the width. By
   keyboard, `Enter` on a selected image leads to both, and saves a selected file. JPEG, PNG, WebP and

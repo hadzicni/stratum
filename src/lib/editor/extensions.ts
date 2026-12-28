@@ -14,6 +14,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { FileBlock, ImageBlock } from "@/lib/editor/blocks/file-blocks";
 import { getLanguageName } from "@/lib/editor/code/languages";
 import { NumberedList, SafeLink } from "@/lib/editor/lists-and-links";
+import { Highlight, Underline } from "@/lib/editor/marks";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
 import { isId } from "@/lib/id";
@@ -275,7 +276,6 @@ export const contentExtensions: Extensions = [
     horizontalRule: false,
     link: false,
     orderedList: false,
-    // Looks like a link, which it is not.
     underline: false,
     dropcursor: false,
   }),
@@ -284,6 +284,8 @@ export const contentExtensions: Extensions = [
   Code,
   Divider,
   SafeLink,
+  Underline,
+  Highlight,
   TaskList,
   TaskItem.configure({ nested: true }),
   Callout,

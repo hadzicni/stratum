@@ -47,6 +47,8 @@ export const TEXT_SHORTCUTS: ShortcutGroup = {
   shortcuts: [
     { does: "Bold", keys: ["Mod+B"] },
     { does: "Italic", keys: ["Mod+I"] },
+    { does: "Underline", keys: ["Mod+U"] },
+    { does: "Highlight", keys: ["Mod+Shift+H"] },
     { does: "Strikethrough", keys: ["Mod+Shift+S"] },
     { does: "Code", keys: ["Mod+E"] },
     { does: "Headings", keys: ["Mod+Alt+1", "2", "3"] },

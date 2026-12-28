@@ -8,7 +8,15 @@ export const text = (value: string): PhrasingContent => ({
   value,
 });
 
-const MARKS = ["link", "bold", "italic", "strike"] as const;
+// Those that Markdown does not have are around the others, whose signs then lie next to text.
+const MARKS = [
+  "underline",
+  "highlight",
+  "link",
+  "bold",
+  "italic",
+  "strike",
+] as const;
 
 const getMark = (node: JSONContent, type: string) =>
   node.marks?.find((mark) => mark.type === type);
@@ -56,6 +64,14 @@ function wrap(
           child.type === "link" ? child.children : [child],
         ),
       },
+    ];
+  }
+  if (type === "underline" || type === "highlight") {
+    const tag = type === "underline" ? "u" : "mark";
+    return [
+      { type: "html", value: `<${tag}>` },
+      ...children,
+      { type: "html", value: `</${tag}>` },
     ];
   }
   // "** bold**" would only show the asterisks, so spaces go outside.
@@ -133,6 +149,8 @@ export const toHtml = (nodes: PhrasingContent[]): string =>
       switch (node.type) {
         case "text":
           return escapeHtml(node.value);
+        case "html":
+          return node.value;
         case "inlineCode":
           return `<code>${escapeHtml(node.value)}</code>`;
         case "link": {

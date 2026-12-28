@@ -9,10 +9,12 @@ import {
   ChevronDownIcon,
   CodeIcon,
   ExternalLinkIcon,
+  HighlighterIcon,
   ItalicIcon,
   LinkIcon,
   PencilIcon,
   StrikethroughIcon,
+  UnderlineIcon,
   UnlinkIcon,
 } from "lucide-react";
 
@@ -38,11 +40,21 @@ import { cn, isTouch } from "@/lib/utils";
 const MARKS = [
   { name: "bold", label: "Bold", icon: BoldIcon, key: "B" },
   { name: "italic", label: "Italic", icon: ItalicIcon, key: "I" },
+  { name: "underline", label: "Underline", icon: UnderlineIcon, key: "U" },
   { name: "strike", label: "Strikethrough", icon: StrikethroughIcon },
+  {
+    name: "highlight",
+    label: "Highlight",
+    icon: HighlighterIcon,
+    key: "Shift H",
+  },
   { name: "code", label: "Code", icon: CodeIcon, key: "E" },
 ] as const;
 
-const WIDTH = { format: 344, link: 304 };
+const LINK_WIDTH = 304;
+/** What the menu for the block and the link take, and each format. */
+const BLOCK_WIDTH = 208;
+const MARK_WIDTH = 34;
 const HEIGHT = 44;
 /** The height of the header on small screens, which covers the page. */
 const HEADER_HEIGHT = 56;
@@ -183,7 +195,11 @@ export function FormatToolbar({
   }
 
   const showsLink = linking || state.empty;
-  const width = showsLink ? WIDTH.link : WIDTH.format;
+  // The notes of a task have fewer.
+  const marks = MARKS.filter(({ name }) => name in editor.schema.marks);
+  const width = showsLink
+    ? LINK_WIDTH
+    : BLOCK_WIDTH + marks.length * MARK_WIDTH;
   const current = blockTypes.find(({ id }) => id === state.block);
 
   return (
@@ -194,6 +210,9 @@ export function FormatToolbar({
       className={cn(
         popupClass,
         "absolute z-30 flex max-w-full items-center gap-0.5 p-1",
+        // All of it fits on the narrowest phone.
+        !showsLink &&
+          "max-[22.5rem]:gap-0 max-[22.5rem]:[&>button[aria-pressed]]:w-7",
         state.above && "-translate-y-full",
       )}
       style={{
@@ -303,7 +322,7 @@ export function FormatToolbar({
               <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
             </>
           )}
-          {MARKS.map(({ name, label, icon: Icon, ...mark }) => (
+          {marks.map(({ name, label, icon: Icon, ...mark }) => (
             <Button
               key={name}
               variant="ghost"

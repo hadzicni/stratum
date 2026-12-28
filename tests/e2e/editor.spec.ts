@@ -1,0 +1,81 @@
+import { createPage, expect, userTest as test, waitForSave } from "./fixtures";
+
+test("underlines and highlights a text", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Formats");
+  await page.keyboard.type("Some ==really good== text");
+  await expect(content.locator("mark")).toHaveText("really good");
+  await page.keyboard.press("ControlOrMeta+a");
+  const toolbar = page.getByRole("toolbar", { name: "Format" });
+  await toolbar.getByRole("button", { name: "Underline" }).click();
+  await waitForSave(page);
+
+  await page.reload();
+  await expect(content.locator("u").first()).toHaveText(/^Some/);
+  await expect(content.locator("mark")).toHaveText("really good");
+});
+
+test("turns what is typed into real signs, except in code", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Signs");
+  await page.keyboard.type("A -> B <-> C <- D -- E...");
+  await expect(content).toHaveText("A → B ↔ C ← D – E…");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("->");
+  await page.keyboard.press("Backspace");
+  await expect(content.locator("p").nth(1)).toHaveText("->");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("---");
+  await expect(content.getByRole("separator")).toBeVisible();
+  await page.keyboard.type("``` ");
+  await page.keyboard.type("a -> b...");
+  await expect(content.locator("pre")).toContainText("a -> b...");
+});
+
+test("changes the width and the side of a column", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Prices");
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Name");
+  const first = content.locator("th").first();
+  const before = (await first.boundingBox())!;
+
+  const edge = page.getByRole("button", {
+    name: "Change the width of column 1",
+  });
+  await first.hover();
+  const { x, y, width } = (await edge.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + 10);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2 - 40, y + 14, { steps: 4 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Math.round((await first.boundingBox())!.width))
+    .toBe(Math.round(before.width) - 40);
+
+  await page.keyboard.press("ControlOrMeta+/");
+  await page.getByRole("menuitem", { name: "Align column" }).click();
+  await page.getByRole("menuitemradio", { name: "Right" }).click();
+  await expect(first).toHaveCSS("text-align", "right");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  // A new row behind the last cell looks like the others.
+  await content.locator("td").last().click();
+  await page.keyboard.press("Tab");
+  await expect(content.locator("tr")).toHaveCount(4);
+  await expect(content.locator("tr").last().locator("td").first()).toHaveCSS(
+    "text-align",
+    "right",
+  );
+  await waitForSave(page);
+
+  await page.reload();
+  await expect(first).toHaveCSS("text-align", "right");
+  await expect
+    .poll(async () => Math.round((await first.boundingBox())!.width))
+    .toBe(Math.round(before.width) - 40);
+});

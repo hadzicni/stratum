@@ -4,7 +4,10 @@ import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 
 import {
   getCellPos,
+  getSum,
   getTablePlace,
+  setColumnWidths,
+  toColumnWidth,
   type Axis,
   type TableChange,
 } from "@/lib/editor/table";
@@ -178,6 +181,65 @@ export function liftInTable(
       await Promise.allSettled(
         [...animations].map((animation) => animation.finished),
       );
+      animations.forEach((animation) => animation.cancel());
+    },
+  };
+}
+
+/** The widths that the columns are seen with. */
+export const measureColumns = (view: EditorView, pos: number): number[] =>
+  (getCells(view, pos)[0] ?? []).map((cell) =>
+    toColumnWidth(cell.getBoundingClientRect().width),
+  );
+
+/** Gives the columns their widths, and stays where the table was scrolled to. */
+export function applyColumnWidths(
+  view: EditorView,
+  pos: number,
+  widths: number[] | null,
+) {
+  const scrolled = getTableElement(view, pos)?.scrollLeft ?? 0;
+  view.dispatch(setColumnWidths(view.state, pos, widths));
+  getTableElement(view, pos)?.scrollTo({ left: scrolled, behavior: "instant" });
+}
+
+/** Lets the end of a column follow the pointer. The others keep their widths. */
+export function resizeInTable(view: EditorView, pos: number, column: number) {
+  const box = getTableElement(view, pos)!;
+  const table = box.querySelector("table")!;
+  const columns = table.querySelectorAll("col");
+  const before = measureColumns(view, pos);
+  // The first row says how wide the columns are as long as nothing else does.
+  const targets = columns.length > 0 ? [...columns] : getCells(view, pos)[0];
+  const room = box.parentElement!.clientWidth;
+  let widths = before;
+  let animations: Animation[] = [];
+
+  return {
+    move(x: number) {
+      widths = before.with(column, toColumnWidth(before[column] + x));
+      const width = getSum(widths);
+      const show = (element: Element, frame: Keyframe) =>
+        // Styles on the elements would look like changes of the text to the editor.
+        element.animate([frame], { duration: 0, fill: "forwards" });
+      const next = [
+        show(box, { width: `${Math.min(width, room)}px` }),
+        show(table, { tableLayout: "fixed", width: `${width}px` }),
+        ...targets.map((target, index) =>
+          show(target, {
+            width: `${widths[index]}px`,
+            minWidth: 0,
+            maxWidth: "none",
+          }),
+        ),
+      ];
+      animations.forEach((animation) => animation.cancel());
+      animations = next;
+    },
+    end(keeps: boolean) {
+      if (keeps && widths !== before) {
+        applyColumnWidths(view, pos, widths);
+      }
       animations.forEach((animation) => animation.cancel());
     },
   };
