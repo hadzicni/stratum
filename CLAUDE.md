@@ -122,8 +122,8 @@ month shows the same strips with all of their days, and the year each day as a t
   or gone lets the others glide.
 - What the user can fold is one of `FOLDING_GROUPS`, kept in the browser (`useFoldedGroup()`). The server
   sends it open, and `SETTINGS_SCRIPT` with the styles for `data-group` folds it before the first paint.
-- What there is to know about a page is in a column next to its text from `xl` on
-  (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
+- What there is to know about a page is in a column next to its text from `aside` on, which is later
+  for a wide page (`PageLayout`), and on narrower screens in its menu and below the text. New facts about a
   page belong there. The editor puts the outline into it through `useOutlineSlot()`.
 - Below `md`, there is no head: `PhoneBar` at the bottom leads to everything, and leaves
   while the user types. Below `sm`, every dialog is a sheet from the bottom that closes
@@ -289,6 +289,11 @@ month shows the same strips with all of their days, and the year each day as a t
 - The cover of a page (`pages.coverId`) is one of its `files` too, always an image of the same user.
   `usePageCover()` changes it, and `PageHeader` shows it. In Markdown, it is `cover` above the title.
   The notes of a project have none.
+- How a page is shown (`isWide`, `isLocked`) is no edit of it, and in Markdown above its title too. A
+  locked page is `PageContent` instead of the editor, and the server refuses its text from tabs that
+  are still open (`LOCKED`). Whatever takes the editor away waits for `settleSaves()` first.
+- What is found in a page is marked by decorations (`Find`, `src/lib/editor/find.ts`), and `FindBar` only
+  sends it transactions. How long a page is comes from the editor while it is open (`useWordCount()`).
 - How the text of a page was before is in `page_versions`. `savePageContent()` keeps it now and then
   (`isWorthKeeping()`), and `deleteOldVersions()` thins it out. Whatever else replaces the text of a
   page that has one calls `keepVersion()` first. A version is shown by `PageText` with `readOnly`.

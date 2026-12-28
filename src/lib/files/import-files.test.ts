@@ -21,6 +21,8 @@ const page = (...ids: string[]): PlannedPage => ({
   title: "Page",
   icon: null,
   coverId: null,
+  isWide: false,
+  isLocked: false,
   content: {
     type: "doc",
     content: ids.map((id) => ({ type: "file", attrs: { id } })),

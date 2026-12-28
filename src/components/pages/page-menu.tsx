@@ -1,6 +1,12 @@
 "use client";
 
-import { useId, useState, type ComponentProps, type ReactElement } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactElement,
+} from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownIcon,
@@ -8,25 +14,33 @@ import {
   CopyPlusIcon,
   CornerUpRightIcon,
   FileDownIcon,
+  FoldHorizontalIcon,
   FolderOpenIcon,
   FolderPlusIcon,
   HistoryIcon,
   LayoutTemplateIcon,
   LinkIcon,
+  LockIcon,
+  LockOpenIcon,
   PencilIcon,
   PlusIcon,
   StarIcon,
   StarOffIcon,
+  TextSearchIcon,
   Trash2Icon,
+  UnfoldHorizontalIcon,
 } from "lucide-react";
 
-import { setPageFavoriteAction } from "@/actions/pages";
+import { setPageFavoriteAction, setPageWideAction } from "@/actions/pages";
 import { MovePageDialog } from "@/components/pages/move-page-dialog";
 import { useNewFolder } from "@/components/pages/new-folder";
 import { useCreatePage } from "@/components/pages/new-page";
 import { PageCoverItems } from "@/components/pages/page-cover";
 import { RenamePageDialog } from "@/components/pages/rename-page-dialog";
-import { PageHistoryLines } from "@/components/shared/history-lines";
+import {
+  PageHistoryLines,
+  PageLengthLine,
+} from "@/components/shared/history-lines";
 import { NewTabItem } from "@/components/shared/new-tab-item";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import {
@@ -37,13 +51,16 @@ import {
   MenuTrigger,
 } from "@/components/ui/menu";
 import type { PageSummary } from "@/db/pages/page-queries";
+import type { Page } from "@/db/schema";
 import type { useContextMenu } from "@/hooks/use-context-menu";
 import { useCopyLink } from "@/hooks/use-copy-link";
 import { useDuplicatePage } from "@/hooks/use-duplicate-page";
+import { usePageLock } from "@/hooks/use-page-lock";
 import { useSaveTemplate } from "@/hooks/use-save-template";
 import { useServerChange } from "@/hooks/use-server-change";
 import { useTrashPage } from "@/hooks/use-trash-page";
 import { downloadPage } from "@/lib/files/download";
+import { openFind } from "@/lib/pages/open-find";
 import { getStepTarget, type MoveTarget } from "@/lib/pages/page-tree";
 import { getVersionsHref } from "@/lib/pages/page-versions";
 
@@ -57,6 +74,7 @@ export function PageMenu({
   onAddInside,
   onOpen,
   cover,
+  open,
   history,
 }: {
   page: PageSummary;
@@ -71,6 +89,8 @@ export function PageMenu({
   onOpen?: () => void;
   /** Where the cover is shown, what can be done with it. */
   cover?: ComponentProps<typeof PageCoverItems>["cover"];
+  /** The page itself, if it is the one that is open. */
+  open?: { page: Page; words: number };
   /** Says when the page was created and last edited. */
   history?: Omit<ComponentProps<typeof PageHistoryLines>, "id">;
 }) {
@@ -85,6 +105,7 @@ export function PageMenu({
   const trashPage = useTrashPage();
   const [, startChange] = useServerChange();
   const favorite = page.favoritedAt !== null;
+  const finding = useRef(false);
 
   return (
     <>
@@ -92,6 +113,12 @@ export function PageMenu({
         {trigger && <MenuTrigger render={trigger} />}
         <MenuContent
           anchor={contextMenu?.anchor}
+          finalFocus={() => {
+            // The search in the page has the focus by then.
+            const isFinding = finding.current;
+            finding.current = false;
+            return !isFinding;
+          }}
           aria-describedby={history && historyId}
         >
           {onOpen && (
@@ -123,6 +150,15 @@ export function PageMenu({
             Rename
           </MenuItem>
           {cover && <PageCoverItems cover={cover} />}
+          {open && !page.isFolder && (
+            <OpenPageItems
+              page={open.page}
+              onFind={() => {
+                finding.current = true;
+                openFind();
+              }}
+            />
+          )}
           <MenuItem
             onClick={() =>
               startChange(() => setPageFavoriteAction(page.id, !favorite))
@@ -185,6 +221,7 @@ export function PageMenu({
                 className="grid px-2 py-1.5 text-sm text-muted-foreground"
               >
                 <PageHistoryLines id={page.id} {...history} />
+                {open && <PageLengthLine id={page.id} words={open.words} />}
               </p>
             </>
           )}
@@ -202,6 +239,34 @@ export function PageMenu({
         open={dialog === "rename"}
         onOpenChange={() => setDialog(undefined)}
       />
+    </>
+  );
+}
+
+/** What only makes sense for the page in front of the user. */
+function OpenPageItems({ page, onFind }: { page: Page; onFind: () => void }) {
+  const toggleLock = usePageLock(page);
+  const [, startChange] = useServerChange();
+  const { id, isWide, isLocked } = page;
+  return (
+    <>
+      {!isLocked && (
+        <MenuItem onClick={onFind}>
+          <TextSearchIcon />
+          Find and replace
+        </MenuItem>
+      )}
+      <MenuItem
+        className="max-md:hidden"
+        onClick={() => startChange(() => setPageWideAction(id, !isWide))}
+      >
+        {isWide ? <FoldHorizontalIcon /> : <UnfoldHorizontalIcon />}
+        {isWide ? "Narrow text" : "Full width"}
+      </MenuItem>
+      <MenuItem onClick={toggleLock}>
+        {isLocked ? <LockOpenIcon /> : <LockIcon />}
+        {isLocked ? "Unlock" : "Lock"}
+      </MenuItem>
     </>
   );
 }

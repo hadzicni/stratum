@@ -10,7 +10,26 @@ const MAX_KEPT_ALIVE_BYTES = 60_000;
 type NotSaved =
   { status: "signed-out" } | { status: "refused"; reason: string };
 
-async function put<T>(
+/** What is on its way to the server. */
+const running = new Set<Promise<{ status: string }>>();
+
+/** Waits until everything that was sent is saved. False if something is not. */
+export async function settleSaves(): Promise<boolean> {
+  const results = await Promise.all(running);
+  return results.every(({ status }) => status === "saved");
+}
+
+function put<T extends { status: string }>(
+  ...request: Parameters<typeof send>
+): Promise<T | NotSaved> {
+  const saving = send<T>(...request);
+  running.add(saving);
+  const end = () => running.delete(saving);
+  saving.then(end, end);
+  return saving;
+}
+
+async function send<T>(
   path: string,
   text: string,
   headers?: Record<string, string>,

@@ -3,4 +3,4 @@
  * menu of a task, which is outside of the text.
  */
 export const pageGridClass =
-  "xl:grid xl:grid-cols-[minmax(0,42rem)_12rem] xl:gap-12 2xl:grid-cols-[minmax(0,42rem)_15rem] 2xl:gap-16";
+  "aside:grid aside:grid-cols-[minmax(0,42rem)_12rem] aside:gap-12 aside:2xl:grid-cols-[minmax(0,42rem)_15rem] aside:2xl:gap-16";

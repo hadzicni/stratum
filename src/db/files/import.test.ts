@@ -16,7 +16,7 @@ import {
 import { createPageTask } from "@/db/pages/page-tasks";
 import { savePageContent } from "@/db/pages/page-text";
 import { listTrash, trashPage } from "@/db/pages/page-trash";
-import { createPage, setPageCover } from "@/db/pages/pages";
+import { createPage, setPageCover, setPageDisplay } from "@/db/pages/pages";
 import {
   createProject,
   listProjects,
@@ -220,6 +220,7 @@ async function fill(id: string) {
   await write(trip, [taskBlock(2, "Water")]);
   const cover = (await addFile(id, { name: "A fjord.png", data: PNG }))!;
   await setPageCover(id, trip, cover.id);
+  await setPageDisplay(id, trip, { isWide: true, isLocked: true });
   await completeTask(id, water, "2026-02-01");
 
   const { id: note } = await openDayNote(id, DAY);
@@ -263,6 +264,7 @@ it("brings back everything that an export has", async () => {
   const exported = await exportAll(otherUserId);
   expect(exported).toEqual(await exportAll(userId));
   expect(exported["pages/Trip.md"]).toContain("cover: ../files/A%20fjord.png");
+  expect(exported["pages/Trip.md"]).toContain("wide: true\nlocked: true");
   const week = { from: "2026-12-21", to: "2026-12-27" };
   expect(await listDayNotes(otherUserId, week)).toHaveLength(1);
   const tasks = await listAllTasks(otherUserId);
@@ -333,6 +335,8 @@ it("leaves out a cover that is no image of the user", async () => {
     title: "Trip",
     icon: null,
     coverId: id,
+    isWide: false,
+    isLocked: false,
     content: null,
     text: "",
     day: null,

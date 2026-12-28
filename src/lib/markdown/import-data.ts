@@ -106,6 +106,9 @@ export async function planData(
         icon: findPageIcon(values.icon) ? (values.icon as string) : null,
         // The notes of a project have no title to put it above.
         coverId: null,
+        // They are next to its board, where neither can be changed.
+        isWide: false,
+        isLocked: false,
       };
       const project = parseNewProject(
         { ...values, id: crypto.randomUUID(), pageId: page.id },

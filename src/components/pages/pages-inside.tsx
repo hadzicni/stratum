@@ -17,9 +17,10 @@ import { getPageTitle } from "@/lib/pages/page-tree";
 import { cn } from "@/lib/utils";
 
 // In the column next to a page, everything is smaller than below its text.
-const sectionClass = "mt-4 border-t pt-4 xl:mt-0 xl:border-t-0 xl:pt-0";
+const sectionClass =
+  "mt-4 border-t pt-4 aside:mt-0 aside:border-t-0 aside:pt-0";
 const headingClass =
-  "text-lg font-semibold tracking-tight xl:text-sm xl:font-medium xl:tracking-normal";
+  "text-lg font-semibold tracking-tight aside:text-sm aside:font-medium aside:tracking-normal";
 
 /** The pages that are inside another one. Without any, there is only room for it in the column. */
 export function PagesInside({
@@ -34,20 +35,20 @@ export function PagesInside({
   return (
     <nav
       aria-label="Pages inside"
-      className={cn(sectionClass, pages.length === 0 && "max-xl:hidden")}
+      className={cn(sectionClass, pages.length === 0 && "max-aside:hidden")}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-3 xl:mb-0.5">
+      <div className="mb-1.5 flex items-center justify-between gap-3 aside:mb-0.5">
         <h2 className={headingClass}>Pages inside</h2>
         <Button
           variant="ghost"
           size="sm"
-          className="-mr-2.5 xl:-mr-1.5 xl:size-6 xl:rounded-sm xl:p-0"
+          className="-mr-2.5 aside:-mr-1.5 aside:size-6 aside:rounded-sm aside:p-0"
           title="Add page"
           disabled={creating}
           onClick={() => createPage(id)}
         >
           <PlusIcon />
-          <span className="xl:sr-only">Add page</span>
+          <span className="aside:sr-only">Add page</span>
         </Button>
       </div>
       {pages.length > 0 ? (
@@ -105,7 +106,7 @@ export function FolderContents({
 /** The pages that link to this one. */
 export const LinkedFrom = ({ pages }: { pages: PageSummary[] }) => (
   <nav aria-label="Linked from" className={sectionClass}>
-    <h2 className={cn(headingClass, "mb-1.5 xl:mb-1")}>Linked from</h2>
+    <h2 className={cn(headingClass, "mb-1.5 aside:mb-1")}>Linked from</h2>
     <PageLinks pages={pages} beside />
   </nav>
 );
@@ -132,7 +133,7 @@ const PageLinks = ({
             className={cn(
               "flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground",
               beside &&
-                "xl:gap-2 xl:rounded-md xl:py-1 xl:text-sm xl:[&_svg]:size-3.5",
+                "aside:gap-2 aside:rounded-md aside:py-1 aside:text-sm aside:[&_svg]:size-3.5",
             )}
           >
             <PageIcon icon={page.icon} isFolder={page.isFolder} />

@@ -14,14 +14,8 @@ import {
 import { ContentsBlock } from "@/lib/editor/extensions";
 import { getOutline, type OutlineEntry } from "@/lib/editor/outline";
 
-/** The headings of the page as a block of it. Without `onOpen`, they lead nowhere. */
-export function ContentsList({
-  entries,
-  onOpen,
-}: {
-  entries: OutlineEntry[];
-  onOpen?: (index: number) => void;
-}) {
+/** The headings of the page as a block of it. */
+export function ContentsList({ entries }: { entries: OutlineEntry[] }) {
   if (entries.length === 0) {
     return (
       <p className="text-muted-foreground">
@@ -29,35 +23,27 @@ export function ContentsList({
       </p>
     );
   }
-  const className =
-    "group/entry flex w-full items-start gap-3 rounded-sm py-0.5 text-left";
   return (
     <ul>
-      {entries.map(({ level, text }, index) => {
-        const entry = (
-          <>
+      {entries.map(({ level, text }, index) => (
+        <li key={index}>
+          <button
+            type="button"
+            className="group/entry flex w-full items-start gap-3 rounded-sm py-0.5 text-left"
+            onClick={(event) =>
+              scrollToHeading(
+                event.currentTarget.closest(".page-content")!,
+                index,
+              )
+            }
+          >
             <HeadingStrip level={level} />
-            <span className="min-w-0 decoration-foreground/40 underline-offset-3 group-[button]/entry:group-hover/entry:underline">
+            <span className="min-w-0 decoration-foreground/40 underline-offset-3 group-hover/entry:underline">
               {text || "Heading"}
             </span>
-          </>
-        );
-        return (
-          <li key={index}>
-            {onOpen ? (
-              <button
-                type="button"
-                className={className}
-                onClick={() => onOpen(index)}
-              >
-                {entry}
-              </button>
-            ) : (
-              <span className={className}>{entry}</span>
-            )}
-          </li>
-        );
-      })}
+          </button>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -69,10 +55,7 @@ function ContentsBlockView({ editor }: ReactNodeViewProps) {
   });
   return (
     <NodeViewWrapper as="nav" aria-label="Contents" data-contents="">
-      <ContentsList
-        entries={entries}
-        onOpen={(index) => scrollToHeading(editor, index)}
-      />
+      <ContentsList entries={entries} />
     </NodeViewWrapper>
   );
 }

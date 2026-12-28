@@ -180,3 +180,73 @@ test("does not ask the network of the server for a card", async ({ page }) => {
   });
   expect(await response.json()).toEqual({ title: "", description: "" });
 });
+
+test("finds and replaces words", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Boats");
+  await page.keyboard.type("The boat and the other Boat");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type(">> More");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("A hidden boat");
+  await content.getByRole("button", { name: "Fold", exact: true }).click();
+  await expect(content.getByText("A hidden boat")).toBeHidden();
+  await content.getByText("The boat").click({ position: { x: 1, y: 5 } });
+
+  await page.keyboard.press("ControlOrMeta+f");
+  const bar = page.getByRole("search", { name: "Find in this page" });
+  await expect(bar.getByRole("textbox", { name: "Find" })).toBeFocused();
+  await page.keyboard.type("boat");
+  await expect(bar.getByRole("status")).toHaveText("1 of 3");
+  await page.keyboard.press("Shift+Enter");
+  await expect(bar.getByRole("status")).toHaveText("3 of 3");
+  await expect(content.getByText("A hidden boat")).toBeVisible();
+
+  await bar.getByRole("textbox", { name: "Replace with" }).fill("ship");
+  await page.keyboard.press("Enter");
+  await expect(content).toContainText("A hidden ship");
+  await expect(content).toContainText("The boat");
+  await bar.getByRole("button", { name: "All" }).click();
+  await expect(bar.getByRole("status")).toHaveText("2 replaced");
+  await expect(content).toContainText("The ship and the other ship");
+
+  await page.keyboard.press("Escape");
+  await expect(bar).toBeHidden();
+  await expect(content).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(content).toContainText("The boat and the other Boat");
+});
+
+test("locks a page, shows it wide and counts its words", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Rules");
+  await page.keyboard.type("Nobody changes this");
+  const about = page.getByRole("complementary", { name: "About this page" });
+  await expect(about).toContainText("3 words, 1 min to read");
+
+  const menu = page.getByRole("button", { name: "Page actions" });
+  const narrow = (await content.boundingBox())!.width;
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Full width" }).click();
+  await expect
+    .poll(async () => (await content.boundingBox())!.width)
+    .toBeGreaterThan(narrow);
+
+  // Right after typing, before it saves itself.
+  await content.click();
+  await page.keyboard.press("ControlOrMeta+ArrowDown");
+  await page.keyboard.press("End");
+  await page.keyboard.type(" again");
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Lock", exact: true }).click();
+  const unlock = page.getByRole("button", { name: "Unlock" });
+  await expect(unlock).toBeVisible();
+  await expect(content).toBeHidden();
+  await expect(page.getByText("Nobody changes this again")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Title" })).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByText("Nobody changes this again")).toBeVisible();
+  await unlock.click();
+  await expect(content).toBeVisible();
+});

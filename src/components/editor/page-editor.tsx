@@ -25,6 +25,7 @@ import { ContentsBlockWithView } from "@/components/editor/contents-block";
 import { LinkCardWithView } from "@/components/editor/link-card";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
+import { FindBar } from "@/components/editor/find-bar";
 import { FileBlockWithView } from "@/components/editor/files/file-block";
 import { FileUploads } from "@/components/editor/files/file-uploads";
 import { ImageBlockWithView } from "@/components/editor/files/image-block";
@@ -38,7 +39,7 @@ import { TaskMentionWithView } from "@/components/editor/mentions/task-mention";
 import { FormatToolbar } from "@/components/editor/menus/format-toolbar";
 import { LinkMenu } from "@/components/editor/menus/link-menu";
 import { SlashMenu } from "@/components/editor/menus/slash-menu";
-import { PageOutline } from "@/components/editor/page-outline";
+import { EditorOutline } from "@/components/editor/page-outline";
 import {
   PageTasksProvider,
   type PageTasks,
@@ -53,16 +54,19 @@ import { TaskBlockWithView } from "@/components/editor/task-block";
 import { takeCreatedPage } from "@/components/pages/new-page";
 import { Button } from "@/components/ui/button";
 import { useAutosave } from "@/hooks/use-autosave";
+import { announceLength } from "@/hooks/use-word-count";
 import { findBlockPlace } from "@/lib/editor/blocks/file-blocks";
 import { getBlockAt, moveBlockByStep } from "@/lib/editor/blocks/move-block";
 import { CodeKeys } from "@/lib/editor/code/code-keys";
 import { contentExtensions } from "@/lib/editor/extensions";
+import { Find } from "@/lib/editor/find";
 import { linkQuery } from "@/lib/editor/menus/link-menu";
 import { slashQuery } from "@/lib/editor/menus/slash-menu";
 import { replaceContent } from "@/lib/editor/replace-content";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
 import { Typography } from "@/lib/editor/typography";
 import { announcePageChange } from "@/lib/pages/page-changes";
+import { countWords } from "@/lib/pages/page-length";
 import { savePageText } from "@/lib/pages/save-page";
 
 type Version = { revision: number; content: JSONContent | null };
@@ -109,6 +113,7 @@ const extensions = [
   Typography,
   UploadPlaces,
   Selection,
+  Find,
   Dropcursor.configure({ color: "var(--primary)", width: 2 }),
   Placeholder.configure({
     placeholder: ({ node, pos, editor }) =>
@@ -128,6 +133,28 @@ const extensions = [
     }),
   }),
 ];
+
+const COUNT_AFTER_MS = 400;
+
+/** Counts the words while the user writes, for what is around the text. */
+function WordCounter({ editor, pageId }: { editor: Editor; pageId: string }) {
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const count = () => announceLength(pageId, countWords(editor.state.doc));
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(count, COUNT_AFTER_MS);
+    }
+    count();
+    editor.on("update", schedule);
+    return () => {
+      clearTimeout(timer);
+      editor.off("update", schedule);
+      announceLength(pageId, undefined);
+    };
+  }, [editor, pageId]);
+  return null;
+}
 
 export function PageEditor({
   id,
@@ -365,13 +392,15 @@ export function PageEditor({
             <TableControls editor={editor} />
             <CalloutIconPicker editor={editor} />
             <FileUploads editor={editor} onUploaded={handleUploaded} />
+            <FindBar editor={editor} />
+            <WordCounter editor={editor} pageId={id} />
           </Fragment>
         ) : (
           children
         )}
         <SaveStatus id={id} status={status} problem={problem} />
       </div>
-      {editor && <PageOutline key={editor.instanceId} editor={editor} />}
+      {editor && <EditorOutline key={editor.instanceId} editor={editor} />}
     </div>
   );
 }

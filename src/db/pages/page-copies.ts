@@ -63,6 +63,7 @@ export async function duplicatePage(
         title: page === root ? getCopyTitle(page.title) : page.title,
         icon: page.icon,
         coverId: page.coverId,
+        isWide: page.isWide,
         position: page.position,
         content,
         contentText: page.contentText,

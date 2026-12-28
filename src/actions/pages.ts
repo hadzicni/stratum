@@ -17,6 +17,7 @@ import {
   createPage,
   renamePage,
   setPageCover,
+  setPageDisplay,
   setPageFavorite,
   setPageIcon,
   type RenameResult,
@@ -193,6 +194,33 @@ export async function setPageIconAction(
     throw new Error("Invalid icon.");
   }
   await setPageIcon(user.id, id, icon);
+  refresh();
+}
+
+export async function setPageWideAction(
+  id: string,
+  isWide: boolean,
+): Promise<void> {
+  const user = await requireUser();
+  requireId(id);
+  if (typeof isWide !== "boolean") {
+    throw new Error("Invalid page update.");
+  }
+  await setPageDisplay(user.id, id, { isWide });
+  refresh();
+}
+
+/** Keeps the text of a page from being changed by accident, or allows it again. */
+export async function setPageLockedAction(
+  id: string,
+  isLocked: boolean,
+): Promise<void> {
+  const user = await requireUser();
+  requireId(id);
+  if (typeof isLocked !== "boolean") {
+    throw new Error("Invalid page update.");
+  }
+  await setPageDisplay(user.id, id, { isLocked });
   refresh();
 }
 

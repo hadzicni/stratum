@@ -9,6 +9,7 @@ import {
   isWorthKeeping,
   keepVersion,
 } from "@/db/pages/page-versions";
+import { LOCKED } from "@/db/pages/pages";
 import { visiblePage, ownPage } from "@/db/pages/visible-pages";
 import { pages } from "@/db/schema";
 import {
@@ -26,6 +27,7 @@ export type SaveResult =
       tasksChanged?: boolean;
     }
   | { status: "conflict"; revision: number; content: JSONContent | null }
+  | { status: "refused"; reason: string }
   | { status: "missing" };
 
 /**
@@ -47,6 +49,7 @@ async function lockText(
       contentText: pages.contentText,
       editedAt: pages.editedAt,
       createdAt: pages.createdAt,
+      isLocked: pages.isLocked,
       same: sql<boolean>`${pages.content} is not distinct from ${next && JSON.stringify(next)}::jsonb`,
     })
     .from(pages)
@@ -98,6 +101,9 @@ export async function savePageContent(
     // The answer to an earlier attempt may have been lost on the way.
     if (page.same) {
       return { status: "saved", revision: page.revision };
+    }
+    if (page.isLocked) {
+      return LOCKED;
     }
     if (page.revision !== baseRevision) {
       const { revision, content } = page;

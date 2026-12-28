@@ -5,7 +5,7 @@ import { findFile } from "@/db/files/files";
 import { getPage } from "@/db/pages/page-queries";
 import { changeTree, getNextPosition, isVisible } from "@/db/pages/page-tree";
 import { freePage, visiblePage } from "@/db/pages/visible-pages";
-import { pages } from "@/db/schema";
+import { pages, type Page } from "@/db/schema";
 
 /** The time of an edit, unless the value is the same as before. */
 const editedUnless = (same: SQL) =>
@@ -36,11 +36,19 @@ export async function createPage(
 export type RenameResult =
   | { status: "saved" }
   | { status: "conflict"; title: string }
+  | { status: "refused"; reason: string }
   | { status: "missing" };
+
+/** What a tab gets to know that still has the page open to write. */
+export const LOCKED = {
+  status: "refused",
+  reason: "This page was locked. Unlock it to go on writing.",
+} as const;
 
 /**
  * Renames a page. With `expected`, it only replaces that title, so that a tab
- * with an outdated title does not overwrite a newer one unnoticed.
+ * with an outdated title does not overwrite a newer one unnoticed. The title in the page
+ * itself is locked together with its text.
  */
 export async function renamePage(
   userId: string,
@@ -54,7 +62,9 @@ export async function renamePage(
     .where(
       and(
         freePage(userId, id),
-        expected === undefined ? undefined : eq(pages.title, expected),
+        expected === undefined
+          ? undefined
+          : and(eq(pages.title, expected), eq(pages.isLocked, false)),
       ),
     )
     .returning({ id: pages.id });
@@ -65,8 +75,11 @@ export async function renamePage(
   if (!page || page.deletedAt) {
     return { status: "missing" };
   }
-  return page.title === title
-    ? { status: "saved" }
+  if (page.title === title) {
+    return { status: "saved" };
+  }
+  return page.isLocked && page.title === expected
+    ? LOCKED
     : { status: "conflict", title: page.title };
 }
 
@@ -96,6 +109,18 @@ export async function setPageCover(
     .update(pages)
     .set({ coverId, editedAt: editedUnless(same) })
     .where(freePage(userId, id));
+}
+
+/** Changes how a page is shown, which is no edit of what is in it. */
+export async function setPageDisplay(
+  userId: string,
+  id: string,
+  display: Partial<Pick<Page, "isWide" | "isLocked">>,
+): Promise<void> {
+  await getDb()
+    .update(pages)
+    .set(display)
+    .where(and(freePage(userId, id), eq(pages.isFolder, false)));
 }
 
 export async function setPageFavorite(
