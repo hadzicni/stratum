@@ -145,3 +145,38 @@ test("lists the headings of the page", async ({ page }) => {
     content.getByRole("heading", { name: "Second" }),
   ).toBeInViewport();
 });
+
+test("shows a link as a card", async ({ page }) => {
+  // A test does not ask a site on the internet.
+  await page.route("/api/link-preview", (route) =>
+    route.fulfill({
+      json: { title: "Fjords of Norway", description: "Where to go" },
+    }),
+  );
+  await page.goto("/board");
+  const content = await createPage(page, "Trip to Norway");
+  await page.keyboard.type("https://www.example.com/fjords ");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Show as card" }).click();
+  const card = content.getByRole("link", { name: "Fjords of Norway" });
+  await expect(card).toContainText("Where to go");
+  await expect(card).toContainText("example.com/fjords");
+  await expect(card).toHaveAttribute("href", "https://www.example.com/fjords");
+  await waitForSave(page);
+
+  await page.reload();
+  await expect(card).toContainText("Where to go");
+  await card.hover();
+  await page.getByRole("button", { name: "Move or change block" }).click();
+  await page.getByRole("menuitem", { name: "Show as link" }).click();
+  await expect(content.locator("p a")).toHaveText("Fjords of Norway");
+});
+
+test("does not ask the network of the server for a card", async ({ page }) => {
+  await page.goto("/board");
+  const response = await page.request.post("/api/link-preview", {
+    data: { href: page.url() },
+  });
+  expect(await response.json()).toEqual({ title: "", description: "" });
+});

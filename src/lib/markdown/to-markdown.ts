@@ -76,6 +76,9 @@ function toFrontMatter(values: Record<string, string | null | undefined>) {
 /** Stands for the headings of a page, which Markdown cannot list by itself. */
 export const CONTENTS = "<!-- contents -->";
 
+/** Is above a link that is shown as a card. */
+export const LINK_CARD = "<!-- card -->";
+
 /** Are around columns and between them, which are below each other in Markdown. */
 export const COLUMNS = {
   start: "<!-- columns -->",
@@ -331,6 +334,23 @@ function toBlock(node: JSONContent, context: MarkdownContext): Block[] {
         {
           type: "paragraph",
           children: [url ? { type: "link", url, children: [name] } : name],
+        },
+      ];
+    }
+    case "linkCard": {
+      const { href, title, description } = attrs;
+      return [
+        html(LINK_CARD),
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "link",
+              url: href,
+              title: description || null,
+              children: [text(title || href)],
+            },
+          ],
         },
       ];
     }

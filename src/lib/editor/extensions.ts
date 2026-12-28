@@ -13,6 +13,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 
 import { FileBlock, ImageBlock } from "@/lib/editor/blocks/file-blocks";
 import { getLanguageName } from "@/lib/editor/code/languages";
+import { LinkCard } from "@/lib/editor/blocks/link-card";
 import { Column, Columns, PageDocument } from "@/lib/editor/columns";
 import { NumberedList, SafeLink } from "@/lib/editor/lists-and-links";
 import { Highlight, Underline } from "@/lib/editor/marks";
@@ -309,6 +310,7 @@ export const contentExtensions: Extensions = [
   FileBlock,
   TaskBlock,
   ContentsBlock,
+  LinkCard,
   PageMention,
   TaskMention,
 ];

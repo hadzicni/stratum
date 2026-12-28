@@ -1162,6 +1162,27 @@
         @apply px-0.5 pt-2 text-sm text-muted-foreground;
       }
     }
+    /* A link with what its site says about itself lies on the page as well. */
+    & .link-card {
+      @apply flex flex-col gap-0.5 rounded-lg bg-card px-3.5 py-2.5 leading-snug no-underline;
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+        var(--resting);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      & > strong {
+        @apply line-clamp-2 font-medium decoration-foreground/40 underline-offset-4;
+      }
+      & > span {
+        @apply line-clamp-2 text-sm text-muted-foreground;
+      }
+      & > small {
+        @apply truncate pt-0.5 text-sm text-muted-foreground;
+      }
+      &:hover > strong {
+        @apply underline;
+      }
+    }
     /* A file, also while it is sent, lies on the page like a small sheet. */
     & .file-block {
       @apply flex min-h-11 items-center gap-2.5 rounded-lg bg-card px-3.5 py-2 leading-snug;

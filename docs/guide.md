@@ -74,6 +74,10 @@ The handle next to a block drags it to another place, and a click on it opens a 
   another. The menu of a block in them adds a column, up to four, or puts everything below each other
   again. `Backspace` in an empty column removes it. Where there is little room, such as on a phone, the
   columns are below each other.
+- **Link cards:** put the cursor into a web link and press "Show as card" next to it. The card has the
+  title and the description of the page behind it, which the server asks for once. A link that has its
+  line for itself becomes the card, and otherwise the card comes below. The menu of the block turns it
+  into a link again, and `Enter` opens a selected one.
 - **Contents:** `/contents` lists the headings of the page, and each of them leads there.
 - **Images and files:** choose them with `/image` or `/file`, drop them on the page, or paste them. An
   image has a description for those who cannot see it, a caption below it, and takes 25, 50, 75 or

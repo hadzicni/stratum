@@ -32,6 +32,8 @@ The admins of this server see your name, your email, when you registered and wer
 
 The server is hosted by TODO: name and country of the hosting provider. Nothing is passed on to anyone else.
 
+If you show a link as a card, the server asks that site for the title and the description of the page. The site sees the address of the server, but nothing about you.
+
 ## How long it is kept
 
 - What you write stays until you delete it for good, and everything in your account until you delete the account.

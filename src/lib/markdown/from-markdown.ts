@@ -12,6 +12,8 @@ import { fromMarkdown as readMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 
+import { toAlt } from "@/lib/editor/blocks/file-blocks";
+import { isWebLink } from "@/lib/editor/blocks/link-card";
 import { MAX_COLUMNS } from "@/lib/editor/columns";
 import { HEADING_LEVELS } from "@/lib/editor/extensions";
 import { ALIGNMENTS, toColumnWidth } from "@/lib/editor/table";
@@ -30,7 +32,7 @@ import {
   trimBreaks,
   toInline,
 } from "@/lib/markdown/inline-from-markdown";
-import { COLUMNS, CONTENTS } from "@/lib/markdown/to-markdown";
+import { COLUMNS, CONTENTS, LINK_CARD } from "@/lib/markdown/to-markdown";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { normalizeTitle } from "@/lib/pages/page-input";
 
@@ -131,6 +133,28 @@ const DETAILS =
 const isHtml = (value: string) => (node: RootContent) =>
   node.type === "html" && node.value === value;
 
+/** Makes a card of a line that only has a link. */
+function toLinkCard(node: RootContent, state: State): JSONContent | null {
+  const link = node.type === "paragraph" ? node.children[0] : undefined;
+  if (link?.type !== "link" || !isWebLink(link.url)) {
+    return null;
+  }
+  const title = toAlt(
+    toInline(link.children, state)
+      .map(({ text = "" }) => text)
+      .join(""),
+  );
+  return {
+    type: "linkCard",
+    attrs: {
+      href: link.url,
+      // Without one, the site is asked for it again.
+      title: title === link.url ? null : title,
+      description: toAlt(link.title ?? ""),
+    },
+  };
+}
+
 /** Makes the blocks of a page, where columns can be next to each other. */
 function toPage(nodes: RootContent[], state: State): JSONContent[] {
   const start = nodes.findIndex(isHtml(COLUMNS.start));
@@ -189,6 +213,12 @@ function toBlocks(source: RootContent[], state: State): JSONContent[] {
         },
         ...files,
       );
+      index += 1;
+      continue;
+    }
+    const card = isHtml(LINK_CARD)(node) && next && toLinkCard(next, state);
+    if (card) {
+      blocks.push(card);
       index += 1;
       continue;
     }

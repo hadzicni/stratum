@@ -7,6 +7,7 @@ import {
   BetweenVerticalStartIcon,
   CodeIcon,
   CopyPlusIcon,
+  LinkIcon,
   RefreshCwIcon,
   Rows2Icon,
   Trash2Icon,
@@ -31,6 +32,7 @@ import {
   getBlockAt,
   moveBlockByStep,
 } from "@/lib/editor/blocks/move-block";
+import { showAsLink } from "@/lib/editor/blocks/link-card";
 import {
   addColumn,
   getColumnsPlace,
@@ -105,6 +107,7 @@ export function BlockMenu({
             "file",
             "contents",
             "columns",
+            "linkCard",
           ].includes(node.type.name) && (
             <>
               <Submenu
@@ -138,6 +141,17 @@ export function BlockMenu({
               <MenuSeparator />
             </>
           )}
+        {block && node?.type.name === "linkCard" && (
+          <>
+            <MenuItem
+              onClick={() => apply(showAsLink(editor.state, block.pos))}
+            >
+              <LinkIcon />
+              Show as link
+            </MenuItem>
+            <MenuSeparator />
+          </>
+        )}
         <MenuItem onClick={() => step("up")}>
           <ArrowUpIcon />
           Move up
