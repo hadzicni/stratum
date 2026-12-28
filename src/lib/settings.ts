@@ -1,3 +1,5 @@
+import { ARRANGE_BY, type Arrangement } from "@/lib/tasks/arrangement";
+
 /*
  * How the app looks and where it starts belongs to the device, like the theme:
  * a phone can start with the week and a desktop with the board. So it is in
@@ -6,6 +8,8 @@
 export const DENSITY_COOKIE = "density";
 export const START_COOKIE = "start";
 export const SIDEBAR_COOKIE = "sidebar";
+export const SORT_COOKIE = "sort";
+export const GROUP_COOKIE = "group";
 
 /** The longest time browsers keep a cookie. */
 export const SETTINGS_MAX_AGE = 60 * 60 * 24 * 400;
@@ -39,6 +43,18 @@ export function parseSettings(input: {
 
 export const parseSidebar = (value: unknown): SidebarWidth =>
   oneOf(SIDEBARS, value);
+
+/** How the cards of every board are arranged, which its menu changes. */
+export const parseArrangement = ({
+  sort,
+  group,
+}: {
+  sort?: unknown;
+  group?: unknown;
+}): Arrangement => ({
+  sort: oneOf(ARRANGE_BY, sort),
+  group: oneOf(ARRANGE_BY, group),
+});
 
 /** The view that "/" leads to. */
 export function getStartHref(start: unknown): `/${StartView}` {

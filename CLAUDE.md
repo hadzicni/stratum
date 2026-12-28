@@ -342,6 +342,13 @@ month shows the same strips with all of their days, and the year each day as a t
   the order. A list is the same board with only its tasks.
 - The filter of the board is in the address, read by `parseFilter()`. The board has all of
   its tasks and filters them in the browser.
+- How the cards of all boards are sorted and grouped (`Arrangement`) is a setting of the device in cookies.
+  `arrangeTasks()` puts them into groups, and `position` stays the order that the user gave them, which
+  nothing may change while they are arranged. "Done" never is.
+- A column can have a limit, which only says so, and be folded into a strip (`data-unfold`), whose
+  cards are still in the page, hidden. Ask `checkVisibility()` before one of them gets the focus.
+- The menu of a card, page or list also opens with the right button of the mouse
+  (`useContextMenu()`). In the sidebar, one menu is there for all rows.
 - The steps of a task are in `tasks.steps`, which `parseSteps()` checks. Only
   `setStepDone()` changes one of them alone.
 - Start whatever the server does with `useServerChange()` instead of `useTransition()`. A

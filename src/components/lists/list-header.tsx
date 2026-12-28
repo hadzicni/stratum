@@ -3,14 +3,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
-import {
-  deleteListAction,
-  renameListAction,
-  setListIconAction,
-} from "@/actions/lists";
+import { renameListAction, setListIconAction } from "@/actions/lists";
+import { DeleteListDialog } from "@/components/lists/delete-list-dialog";
 import { ListIcon } from "@/components/lists/list-icon";
 import { ListNameForm } from "@/components/lists/list-name-form";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { IconPicker } from "@/components/shared/icon-picker";
 import { viewHeadClass, ViewTools } from "@/components/shared/view-head";
 import { Button } from "@/components/ui/button";
@@ -25,7 +21,7 @@ import { useServerChange } from "@/hooks/use-server-change";
 
 /** The name of a list and what one can do with it, above its board. */
 export function ListHeader({
-  list: { id, name, icon },
+  list,
   action,
   children,
 }: {
@@ -35,6 +31,7 @@ export function ListHeader({
   /** A line below the name. */
   children: ReactNode;
 }) {
+  const { id, name, icon } = list;
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [pickingIcon, setPickingIcon] = useState(false);
@@ -118,13 +115,10 @@ export function ListHeader({
         {children}
       </div>
       <ViewTools>{action}</ViewTools>
-      <ConfirmDialog
+      <DeleteListDialog
+        list={list}
         open={deleting}
         onOpenChange={setDeleting}
-        title={`Delete the list "${name}"?`}
-        description="Its tasks are kept, without a list."
-        confirmLabel="Delete list"
-        onConfirm={() => deleteListAction(id)}
       />
     </header>
   );

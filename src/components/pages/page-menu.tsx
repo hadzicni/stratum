@@ -27,6 +27,7 @@ import { useCreatePage } from "@/components/pages/new-page";
 import { PageCoverItems } from "@/components/pages/page-cover";
 import { RenamePageDialog } from "@/components/pages/rename-page-dialog";
 import { PageHistoryLines } from "@/components/shared/history-lines";
+import { NewTabItem } from "@/components/shared/new-tab-item";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import {
   Menu,
@@ -36,6 +37,7 @@ import {
   MenuTrigger,
 } from "@/components/ui/menu";
 import type { PageSummary } from "@/db/pages/page-queries";
+import type { useContextMenu } from "@/hooks/use-context-menu";
 import { useCopyLink } from "@/hooks/use-copy-link";
 import { useDuplicatePage } from "@/hooks/use-duplicate-page";
 import { useSaveTemplate } from "@/hooks/use-save-template";
@@ -50,6 +52,7 @@ export function PageMenu({
   page,
   pages,
   trigger,
+  contextMenu,
   onMove,
   onAddInside,
   onOpen,
@@ -58,7 +61,9 @@ export function PageMenu({
 }: {
   page: PageSummary;
   pages: PageSummary[];
-  trigger: ReactElement;
+  /** Missing if it only opens at the pointer. */
+  trigger?: ReactElement;
+  contextMenu?: ReturnType<typeof useContextMenu>;
   onMove: (id: string, target: MoveTarget) => void;
   /** Called when a page is created inside this one. */
   onAddInside?: () => void;
@@ -83,14 +88,20 @@ export function PageMenu({
 
   return (
     <>
-      <Menu>
-        <MenuTrigger render={trigger} />
-        <MenuContent aria-describedby={history && historyId}>
+      <Menu {...contextMenu?.menu}>
+        {trigger && <MenuTrigger render={trigger} />}
+        <MenuContent
+          anchor={contextMenu?.anchor}
+          aria-describedby={history && historyId}
+        >
           {onOpen && (
             <MenuItem onClick={onOpen}>
               <FolderOpenIcon />
               Open
             </MenuItem>
+          )}
+          {contextMenu && !page.isFolder && (
+            <NewTabItem href={`/pages/${page.id}`} />
           )}
           <MenuItem
             onClick={() => {

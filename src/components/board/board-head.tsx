@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { NotebookTextIcon } from "lucide-react";
 
+import { ArrangeButton } from "@/components/board/arrange-button";
 import { FilterButton } from "@/components/board/board-filter";
 import { ListHeader } from "@/components/lists/list-header";
 import { ProjectHeader } from "@/components/projects/project-header";
@@ -19,6 +20,7 @@ import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { getWeekday } from "@/lib/dates/week";
 import type { DayCounts } from "@/lib/dates/year";
 import { toggleNotes } from "@/lib/projects/project-notes";
+import type { ArrangeBy, Arrangement } from "@/lib/tasks/arrangement";
 import { countDue, isDayFinished } from "@/lib/tasks/board";
 import {
   matchesFilter,
@@ -150,6 +152,9 @@ export function BoardHead({
   filter,
   onFilter,
   choices,
+  arrangement,
+  onArrange,
+  sameForAll,
   showsNotes,
 }: {
   list?: List;
@@ -162,6 +167,10 @@ export function BoardHead({
   filter: BoardFilter;
   onFilter: (filter: BoardFilter) => void;
   choices: { lists: List[]; projects: ProjectSummary[] };
+  arrangement: Arrangement;
+  onArrange: (arrangement: Arrangement) => void;
+  /** What the cards cannot be arranged by. */
+  sameForAll: ArrangeBy[];
   showsNotes: boolean;
 }) {
   const searchParams = useSearchParams();
@@ -174,15 +183,22 @@ export function BoardHead({
     filter,
     onFilter,
   };
-  const filterButton = (
-    <FilterButton filter={filter} onChange={onFilter} {...choices} />
+  const tools = (
+    <>
+      <FilterButton filter={filter} onChange={onFilter} {...choices} />
+      <ArrangeButton
+        arrangement={arrangement}
+        onChange={onArrange}
+        same={sameForAll}
+      />
+    </>
   );
   const countDone = (tasks: BoardTask[]) =>
     tasks.filter(({ completedAt }) => completedAt).length;
 
   if (list) {
     return (
-      <ListHeader list={list} action={filterButton}>
+      <ListHeader list={list} action={tools}>
         <DueSummary {...summary} />
       </ListHeader>
     );
@@ -215,14 +231,14 @@ export function BoardHead({
           <span className="@max-2xl/head:sr-only">Notes</span>
         </Button>
         <span className={cn("contents", showsNotes && "max-beside:hidden")}>
-          {filterButton}
+          {tools}
         </span>
       </ProjectHeader>
     );
   }
   return (
     <TodayHead {...summary} finished={isDayFinished(countDue(tasks, today))}>
-      {filterButton}
+      {tools}
     </TodayHead>
   );
 }

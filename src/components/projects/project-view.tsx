@@ -16,6 +16,7 @@ import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { getUserPage, getUserPages } from "@/lib/pages/pages";
 import { getUserProjects } from "@/lib/projects/projects";
 import { DONE_DAYS } from "@/lib/tasks/board";
+import { getArrangement } from "@/lib/tasks/request-arrangement";
 
 /** A project: the board with its tasks, next to its notes. */
 export async function ProjectView({ id }: { id: string }) {
@@ -50,6 +51,7 @@ export async function ProjectView({ id }: { id: string }) {
       <Board
         {...taskProps}
         tasks={tasks}
+        arrangement={await getArrangement()}
         project={{
           ...project,
           counts: counts.get(id) ?? { open: 0, done: 0 },

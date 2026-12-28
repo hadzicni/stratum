@@ -181,14 +181,15 @@ async function addStatuses(
     .where(eq(statuses.userId, userId));
   return addMissing(
     known,
-    data.statuses.map((name) => ({ name })),
+    data.statuses.map(({ title, limit }) => ({ name: title, limit })),
     (missing, last) =>
       tx
         .insert(statuses)
         .values(
-          missing.map(({ name }, index) => ({
+          missing.map(({ name, limit }, index) => ({
             userId,
             title: name,
+            limit,
             position: last + 1 + index,
           })),
         )

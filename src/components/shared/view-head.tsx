@@ -8,12 +8,13 @@ import type { Day } from "@/lib/dates/week";
 export const viewHeadClass =
   "@container/head mb-3 flex h-21 items-end gap-3 md:mb-7 md:h-23 md:gap-4";
 
+// On a phone, it may go on below the tools.
 export const viewSummaryClass =
-  "mt-1 truncate text-sm text-muted-foreground md:text-base";
+  "mt-1 truncate text-sm text-muted-foreground max-md:overflow-visible md:text-base";
 
 /** What one can do with a wide view, next to its title. */
 export const ViewTools = ({ children }: { children: ReactNode }) => (
-  <div className="flex items-center gap-1.5 self-center md:self-start md:pt-1">
+  <div className="flex items-center gap-1.5 self-center max-md:gap-0 md:self-start md:pt-1">
     {children}
     <NewTaskButton />
   </div>

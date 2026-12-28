@@ -11,9 +11,14 @@ import { useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
 import { PlusIcon } from "lucide-react";
 
-import { moveStatusAction } from "@/actions/columns";
+import {
+  foldColumnAction,
+  limitColumnAction,
+  moveStatusAction,
+} from "@/actions/columns";
+import { saveArrangementAction } from "@/actions/settings";
 import { moveOnBoardAction } from "@/actions/tasks";
-import { BoardColumn } from "@/components/board/board-column";
+import { BoardColumn, CardGroup } from "@/components/board/board-column";
 import { BoardHead, type BoardProject } from "@/components/board/board-head";
 import {
   ColumnDialogs,
@@ -41,6 +46,7 @@ import { startDrag } from "@/lib/motion/drag";
 import { isShowingNotes } from "@/lib/projects/project-notes";
 import {
   applyBoardChange,
+  applyColumnChange,
   getColumn,
   getNeighbor,
   getStep,
@@ -50,6 +56,14 @@ import {
   type Column,
   type ColumnId,
 } from "@/lib/tasks/board";
+import {
+  arrangeTasks,
+  isArranged,
+  limitArrangement,
+  NOT_ARRANGED,
+  type ArrangeBy,
+  type Arrangement,
+} from "@/lib/tasks/arrangement";
 import {
   isFiltering,
   matchesFilter,
@@ -73,6 +87,7 @@ export function Board({
   columns: savedColumns,
   list,
   project,
+  arrangement: savedArrangement,
   today,
 }: {
   tasks: BoardTask[];
@@ -83,17 +98,35 @@ export function Board({
   list?: List;
   /** The same for a project. */
   project?: BoardProject;
+  /** Of all boards on this device. */
+  arrangement: Arrangement;
   today: string;
 }) {
   const [allTasks, showChange] = useOptimistic(
     savedTasks,
     applyBoardChange<BoardTask>,
   );
-  const [allColumns, showColumnMove] = useOptimistic(savedColumns, moveColumn);
+  const [allColumns, showColumnChange] = useOptimistic(
+    savedColumns,
+    applyColumnChange,
+  );
+  const [anyArrangement, showArrangement] = useOptimistic(savedArrangement);
   const searchParams = useSearchParams();
   // On the board of a list or project, all tasks are in it.
   const inList = !!list;
   const inProject = !!project;
+  const sameForAll = useMemo<ArrangeBy[]>(
+    () => [
+      ...(inList ? (["list"] as const) : []),
+      ...(inProject ? (["project"] as const) : []),
+    ],
+    [inList, inProject],
+  );
+  const arrangement = useMemo(
+    () => limitArrangement(anyArrangement, sameForAll),
+    [anyArrangement, sameForAll],
+  );
+  const arranged = isArranged(arrangement);
   const choices = useMemo(
     () => ({
       lists: inList ? [] : lists,
@@ -131,6 +164,8 @@ export function Board({
     : "todo";
   const foundId = useFoundTaskId();
   const [lastFoundId, setLastFoundId] = useState<string>();
+  // A folded one that only opened for the task that was searched for.
+  const [opened, setOpened] = useState<ColumnId>();
   const [drag, setDrag] = useState<{ id: string; place?: Place }>();
   const board = useRef<HTMLDivElement>(null);
   const changeTasks = useChangeTasks({
@@ -143,7 +178,7 @@ export function Board({
   const { selected, selecting } = selection;
   const { follow, focusCard } = useCardFocus(
     board,
-    { tasks, shown, selecting },
+    { tasks, columns: allColumns, shown, selecting },
     setShown,
   );
 
@@ -153,6 +188,7 @@ export function Board({
     const found = tasks.find(({ id }) => id === foundId);
     if (found) {
       setShown(getColumn(found));
+      setOpened(getColumn(found));
     }
   }
 
@@ -164,14 +200,38 @@ export function Board({
         : tasks,
     [tasks, drag, today],
   );
-  const glideOn = useMemo(
-    () => [shownTasks, allColumns],
-    [shownTasks, allColumns],
+  const columns = useMemo(
+    () =>
+      allColumns.map((column) => {
+        const groups = arrangeTasks(
+          shownTasks.filter((task) => getColumn(task) === column.id),
+          // The last one done comes first, whatever else there is.
+          column.id === "done" ? NOT_ARRANGED : arrangement,
+          { lists, projects, today },
+        );
+        return {
+          ...column,
+          // It counts all of them, which only this board has.
+          limit:
+            inList || inProject || isFiltering(filter) ? null : column.limit,
+          folded: column.folded && column.id !== opened,
+          groups,
+          tasks: groups.flatMap(({ tasks }) => tasks),
+        };
+      }),
+    [
+      allColumns,
+      shownTasks,
+      arrangement,
+      lists,
+      projects,
+      today,
+      inList,
+      inProject,
+      filter,
+      opened,
+    ],
   );
-  const columns = allColumns.map((column) => ({
-    ...column,
-    tasks: shownTasks.filter((task) => getColumn(task) === column.id),
-  }));
 
   const [dialog, setDialog] = useState<ColumnDialog>();
   // A column that was added appears. Those that were there from the start do not.
@@ -186,7 +246,7 @@ export function Board({
   function moveStatus(column: Column, beforeId: string | null) {
     const { id, title } = column;
     startMove(async () => {
-      showColumnMove({ id, beforeId });
+      showColumnChange({ id, beforeId });
       const place = moveColumn(allColumns, { id, beforeId }).findIndex(
         (column) => column.id === id,
       );
@@ -195,7 +255,30 @@ export function Board({
     });
   }
 
-  function renderColumnMenu(id: ColumnId, className: string) {
+  function foldColumn(id: ColumnId, folded: boolean) {
+    setOpened(undefined);
+    follow({ id, on: "column" });
+    startMove(async () => {
+      showColumnChange({ id, folded });
+      await foldColumnAction(id, folded);
+    });
+  }
+
+  function limitColumn(id: ColumnId, limit: number | null) {
+    startMove(async () => {
+      showColumnChange({ id, limit });
+      await limitColumnAction(id, limit);
+    });
+  }
+
+  function arrange(next: Arrangement) {
+    startMove(async () => {
+      showArrangement(next);
+      await saveArrangementAction(next);
+    });
+  }
+
+  function renderColumnMenu(id: ColumnId, className: string, canFold = false) {
     const column = allColumns.find((column) => column.id === id)!;
     const ids = allColumns.map(({ id }) => id).filter(isInProgress);
     const left = getStep(ids, id, "up");
@@ -206,6 +289,9 @@ export function Board({
         className={className}
         onRename={() => openDialog("rename", column)}
         onAdd={canAdd ? () => openDialog("new", column) : undefined}
+        onFold={canFold ? () => foldColumn(id, true) : undefined}
+        limit={column.limit}
+        onLimit={id === "done" ? undefined : (limit) => limitColumn(id, limit)}
         move={
           isInProgress(id)
             ? {
@@ -286,6 +372,7 @@ export function Board({
     shown,
     focus: { follow, focusCard },
     selection,
+    arranged,
     onShow: setShown,
     onMove: move,
     onMoveSelected: (column) => changeSelected({ column }),
@@ -305,9 +392,13 @@ export function Board({
       name: `task-${id}`,
       root: board.current!,
       findTarget: (pointer, box) => {
-        const place = findPlace(board.current!, id, pointer, box, setShown);
-        // Tasks in "Done" have the order in which they were completed.
-        return place?.column === "done" && from === "done" ? undefined : place;
+        const place = findPlace(board.current!, id, pointer, box, {
+          showColumn: setShown,
+          arranged,
+        });
+        // There, they are in the order in which they were completed.
+        const isFixed = arranged || from === "done";
+        return isFixed && place?.column === from ? undefined : place;
       },
       onTarget: (place) => setDrag({ id, place }),
       onEnd: (place) =>
@@ -343,7 +434,10 @@ export function Board({
       : 0;
 
   return (
-    <div className="contents" data-crowded={getCrowded(allColumns.length)}>
+    <div
+      className="contents"
+      data-crowded={getCrowded(columns.filter(({ folded }) => !folded).length)}
+    >
       <BoardHead
         list={list}
         project={project}
@@ -353,6 +447,19 @@ export function Board({
         filter={filter}
         onFilter={setFilter}
         choices={choices}
+        arrangement={arrangement}
+        onArrange={(next) =>
+          // What makes no difference here stays as it is on the other boards.
+          arrange({
+            sort:
+              next.sort === arrangement.sort ? anyArrangement.sort : next.sort,
+            group:
+              next.group === arrangement.group
+                ? anyArrangement.group
+                : next.group,
+          })
+        }
+        sameForAll={sameForAll}
         showsNotes={showsNotes}
       />
       <p role="status" className="sr-only">
@@ -371,68 +478,82 @@ export function Board({
             {renderColumnMenu(shown, "size-9 rounded-lg")}
           </ColumnPicker>
           <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1 @2xl/board:flex-row @2xl/board:gap-5.5 @2xl/board:overflow-x-auto @2xl/board:overflow-y-hidden">
-            {columns.map(({ tasks, ...column }) => {
+            {columns.map(({ tasks, groups, ...column }) => {
               const ids = tasks.map(({ id }) => id);
+              const isFixed = arranged && column.id !== "done";
+              const renderCards = (tasks: BoardTask[]) =>
+                tasks.map((task) => {
+                  const up = isFixed ? undefined : getStep(ids, task.id, "up");
+                  const down = isFixed
+                    ? undefined
+                    : getStep(ids, task.id, "down");
+                  return (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      lists={lists}
+                      projects={projects}
+                      columns={allColumns}
+                      today={today}
+                      hideList={inList}
+                      hideProject={inProject}
+                      onPointerDown={selecting ? undefined : handlePointerDown}
+                      dragged={drag?.id === task.id}
+                      onMove={(_, dueDate) => changeOne(task, { dueDate })}
+                      onRemove={() => {
+                        keepFocus(task.id);
+                        showChange({ id: task.id, deleted: true });
+                      }}
+                      board={{
+                        selected: selecting
+                          ? selection.isSelected(task.id)
+                          : undefined,
+                        onSelect: (range) =>
+                          selection.select(task.id, ids, range),
+                        onColumn: (to) => moveFromMenu(task.id, to),
+                        onPriority: (priority) => changeOne(task, { priority }),
+                        onUp:
+                          up &&
+                          (() => moveFromMenu(task.id, column.id, up.beforeId)),
+                        onDown:
+                          down &&
+                          (() =>
+                            moveFromMenu(task.id, column.id, down.beforeId)),
+                      }}
+                    />
+                  );
+                });
               return (
                 <BoardColumn
                   key={column.id}
                   column={column}
                   count={tasks.length}
+                  limit={column.limit}
                   menu={renderColumnMenu(
                     column.id,
                     "absolute top-0 right-0 @max-2xl/board:hidden",
+                    true,
                   )}
                   isShown={column.id === shown}
                   isNew={!knownIds.includes(column.id)}
                   isBoardEmpty={allTasks.length === 0}
                   isFiltered={isFiltering(filter)}
+                  isGrouped={groups.some(({ title }) => title !== undefined)}
                   doneBefore={column.id === "done" ? doneBefore : 0}
+                  isTarget={drag?.place?.column === column.id}
+                  onUnfold={() => foldColumn(column.id, false)}
                   onAppeared={() => setKnownIds((ids) => [...ids, column.id])}
                   onAdd={() => setNewTaskOpen(true)}
                 >
-                  {tasks.map((task) => {
-                    const up = getStep(ids, task.id, "up");
-                    const down = getStep(ids, task.id, "down");
-                    return (
-                      <TaskItem
-                        key={task.id}
-                        task={task}
-                        lists={lists}
-                        projects={projects}
-                        columns={allColumns}
-                        today={today}
-                        hideList={inList}
-                        hideProject={inProject}
-                        onPointerDown={
-                          selecting ? undefined : handlePointerDown
-                        }
-                        dragged={drag?.id === task.id}
-                        onMove={(_, dueDate) => changeOne(task, { dueDate })}
-                        onRemove={() => {
-                          keepFocus(task.id);
-                          showChange({ id: task.id, deleted: true });
-                        }}
-                        board={{
-                          selected: selecting
-                            ? selection.isSelected(task.id)
-                            : undefined,
-                          onSelect: (range) =>
-                            selection.select(task.id, ids, range),
-                          onColumn: (to) => moveFromMenu(task.id, to),
-                          onPriority: (priority) =>
-                            changeOne(task, { priority }),
-                          onUp:
-                            up &&
-                            (() =>
-                              moveFromMenu(task.id, column.id, up.beforeId)),
-                          onDown:
-                            down &&
-                            (() =>
-                              moveFromMenu(task.id, column.id, down.beforeId)),
-                        }}
-                      />
-                    );
-                  })}
+                  {groups.map(({ id, title, tasks }) =>
+                    title === undefined ? (
+                      renderCards(tasks)
+                    ) : (
+                      <CardGroup key={id} title={title} count={tasks.length}>
+                        {renderCards(tasks)}
+                      </CardGroup>
+                    ),
+                  )}
                 </BoardColumn>
               );
             })}
@@ -441,7 +562,7 @@ export function Board({
               <button
                 type="button"
                 aria-haspopup="dialog"
-                className="-ml-3 flex w-8 shrink-0 items-center gap-2 self-start rounded-lg py-2 text-sm text-muted-foreground transition-colors [writing-mode:vertical-rl] hover:bg-layer hover:text-foreground @max-2xl/board:hidden [&_svg]:size-4"
+                className="-ml-3 flex w-8 shrink-0 items-center gap-2 self-start rounded-lg px-2 text-sm text-muted-foreground transition-colors [writing-mode:vertical-rl] hover:bg-layer hover:text-foreground @max-2xl/board:hidden [&_svg]:size-4"
                 onClick={() => openDialog("new", allColumns.at(-1)!)}
               >
                 <PlusIcon aria-hidden="true" />
@@ -451,11 +572,11 @@ export function Board({
           </div>
           <Glide
             // With more or fewer columns, all of them have another width.
-            key={allColumns.length}
+            key={columns.map(({ folded }) => Number(!!folded)).join("")}
             within={board}
             // The one that is dragged follows the pointer instead.
             selector="[data-glide]:not([data-dragged])"
-            on={glideOn}
+            on={columns}
           />
         </div>
         {project && (

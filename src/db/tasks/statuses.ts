@@ -21,9 +21,18 @@ const statusOrder = [asc(statuses.position), asc(statuses.id)];
 export async function listColumns(userId: string): Promise<Column[]> {
   const rows = await getDb()
     .select({
-      todo: user.todoTitle,
-      done: user.doneTitle,
-      status: { id: statuses.id, title: statuses.title },
+      todo: {
+        title: user.todoTitle,
+        limit: user.todoLimit,
+        folded: user.todoFolded,
+      },
+      done: { title: user.doneTitle, folded: user.doneFolded },
+      status: {
+        id: statuses.id,
+        title: statuses.title,
+        limit: statuses.limit,
+        folded: statuses.folded,
+      },
     })
     .from(user)
     .leftJoin(statuses, eq(statuses.userId, user.id))
@@ -96,21 +105,26 @@ export async function createStatus(
   });
 }
 
-/** Renames a status, or "To do" or "Done". */
-export async function renameColumn(
+/** Changes a status, or "To do" or "Done", which has no limit. */
+export async function changeColumn(
   userId: string,
   column: ColumnId,
-  title: string,
+  changes: Partial<Pick<Column, "title" | "limit" | "folded">>,
 ): Promise<void> {
+  const { title, limit, folded } = changes;
   if (isInProgress(column)) {
     await getDb()
       .update(statuses)
-      .set({ title })
+      .set({ title, limit, folded })
       .where(and(eq(statuses.id, column), eq(statuses.userId, userId)));
   } else {
     await getDb()
       .update(user)
-      .set(column === "todo" ? { todoTitle: title } : { doneTitle: title })
+      .set(
+        column === "todo"
+          ? { todoTitle: title, todoLimit: limit, todoFolded: folded }
+          : { doneTitle: title, doneFolded: folded },
+      )
       .where(eq(user.id, userId));
   }
 }

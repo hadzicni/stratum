@@ -3,15 +3,20 @@
 import { refresh } from "next/cache";
 
 import {
+  changeColumn,
   createStatus,
   moveStatus,
-  renameColumn,
   deleteStatus,
 } from "@/db/tasks/statuses";
 import { requireUser } from "@/lib/auth/session";
 import { isId } from "@/lib/id";
 import type { SaveResult } from "@/lib/save-result";
-import { isColumnId, MAX_STATUSES, type ColumnId } from "@/lib/tasks/board";
+import {
+  isColumnId,
+  isColumnLimit,
+  MAX_STATUSES,
+  type ColumnId,
+} from "@/lib/tasks/board";
 import { parseStatusTitle } from "@/lib/tasks/task-input";
 
 /** Creates a status before another one or "Done", and returns its ID. */
@@ -46,9 +51,35 @@ export async function renameColumnAction(
   if ("error" in result) {
     return result;
   }
-  await renameColumn(user.id, column, result.text);
+  await changeColumn(user.id, column, { title: result.text });
   refresh();
   return {};
+}
+
+/** Folds a column into a strip, or opens it again. */
+export async function foldColumnAction(
+  column: ColumnId,
+  folded: boolean,
+): Promise<void> {
+  const user = await requireUser();
+  if (!isColumnId(column) || typeof folded !== "boolean") {
+    throw new Error("Invalid column.");
+  }
+  await changeColumn(user.id, column, { folded });
+  refresh();
+}
+
+/** Says how many tasks should be in a column at once, or that it does not matter. */
+export async function limitColumnAction(
+  column: ColumnId,
+  limit: number | null,
+): Promise<void> {
+  const user = await requireUser();
+  if (!isColumnId(column) || column === "done" || !isColumnLimit(limit)) {
+    throw new Error("Invalid limit.");
+  }
+  await changeColumn(user.id, column, { limit });
+  refresh();
 }
 
 export async function moveStatusAction(

@@ -91,7 +91,7 @@ describe("planData", () => {
 
     expect(pages).toEqual([]);
     expect(problems).toEqual([]);
-    expect(statuses).toEqual(["Doing"]);
+    expect(statuses).toEqual([{ title: "Doing", limit: null }]);
     expect(lists).toEqual([{ name: "Home", icon: null }]);
     expect(tasks).toMatchObject([
       {

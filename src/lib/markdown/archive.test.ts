@@ -329,9 +329,9 @@ describe("createArchive", () => {
       ),
     ).toEqual([null, "Waiting", null]);
     expect(JSON.parse(files["columns.json"])).toEqual([
-      { title: "To do" },
-      { title: "Waiting" },
-      { title: "Done" },
+      { title: "To do", limit: null },
+      { title: "Waiting", limit: null },
+      { title: "Done", limit: null },
     ]);
   });
 });

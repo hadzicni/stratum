@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks/task-queries";
+import { useContextMenu } from "@/hooks/use-context-menu";
 import { useChangeTasks } from "@/hooks/use-change-tasks";
 import { useDeleteTask } from "@/hooks/use-delete-task";
 import { useDuplicateTask } from "@/hooks/use-duplicate-task";
@@ -119,6 +120,7 @@ export function TaskItem({
     ? (task.completedOn ?? (task.completedOn === null ? today : null))
     : null;
   const date = completedOn ?? dueDate;
+  const contextMenu = useContextMenu();
   const selecting = board?.selected !== undefined;
   // On the board, only what is due today has a color.
   const dueToday = !!board && !completed && dueDate === today;
@@ -224,6 +226,18 @@ export function TaskItem({
     }
   }
 
+  function handleContextMenu(event: MouseEvent<HTMLElement>) {
+    // A link in the notes has the menu of the browser.
+    if (
+      !readOnly &&
+      !selecting &&
+      !busy &&
+      !(event.target as Element).closest("a")
+    ) {
+      contextMenu.onContextMenu(event);
+    }
+  }
+
   return (
     <Element
       ref={row}
@@ -235,6 +249,7 @@ export function TaskItem({
       data-weekday={dueToday ? weekday : undefined}
       onClick={handleClick}
       onPointerDown={onPointerDown && handlePointerDown}
+      onContextMenu={handleContextMenu}
       className={cn(
         "group/task @container/task relative flex items-start gap-0.5 rounded-lg",
         board
@@ -350,6 +365,7 @@ export function TaskItem({
         column={column}
         onColumn={handleColumn}
         board={board}
+        contextMenu={contextMenu}
         onEdit={() => setOpen(true)}
         onDuplicate={() => startToggle(() => duplicate(task))}
         onMove={handleMove}

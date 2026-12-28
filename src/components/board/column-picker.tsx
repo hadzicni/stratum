@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { Count } from "@/components/shared/count";
+import { ColumnCount } from "@/components/board/column-count";
 import type { BoardTask } from "@/db/tasks/task-queries";
 import { prefersLessMotion } from "@/lib/motion/motion";
 import type { Column, ColumnId } from "@/lib/tasks/board";
@@ -45,7 +45,7 @@ export function ColumnPicker({
         aria-label="Column to show"
         className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-4 overflow-x-auto"
       >
-        {columns.map(({ id, title, tasks }) => (
+        {columns.map(({ id, title, limit, tasks }) => (
           <button
             key={id}
             type="button"
@@ -57,10 +57,7 @@ export function ColumnPicker({
             <span className="inline-block max-w-40 truncate align-bottom">
               {title}
             </span>{" "}
-            <Count
-              value={tasks.length}
-              className="font-normal text-muted-foreground"
-            />
+            <ColumnCount count={tasks.length} limit={limit} />
           </button>
         ))}
       </div>

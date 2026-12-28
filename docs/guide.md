@@ -177,12 +177,22 @@ board shows one column at a time.
   "To do". The first and the last column can have another name, but always stay: new tasks start in
   one, and completed ones end in the other. There is room for eight columns, and all lists share
   them.
+- **Fold** in the menu of a column makes it a strip, which still takes cards. A click opens it again.
+- **Limit** in the same menu says how many tasks should be in a column at once. Next to its name is how many
+  there are then, such as "3 / 5", which stands out once there are more. It never keeps you from
+  adding one, and the boards of lists and projects do not show it.
 - **In other views,** a task that is neither to do nor done has a dot in its circle, with the name of
   the status next to it. The menu next to a task changes its status everywhere, also by keyboard and
   on a phone. Checking a task off moves it to "Done".
-- **Filter** (`f`) shows only certain lists, projects or priorities, only what is due today or only
-  what is overdue. A click on "2 due today" or "1 overdue" above the board does the same. The filter is in the address, so it
+- **Filter** (`f`) shows only certain lists, projects or priorities, only what is due today or this week,
+  what is overdue, what has no date or what waits for another task. A click on "2 due today" or "1 overdue" above the board does the same. The filter is in the address, so it
   can be a bookmark.
+- **Sort** puts the cards of each column in order by their date, priority, list or project, and into
+  groups by one of these. That is for all boards on this device. Your own order comes back with "Your own
+  order", and until then, cards only move from one column to another. "Done" always starts with what was
+  completed last.
+- **With the right button of the mouse,** the menu of a card opens where the pointer is. So does the one of
+  a page or list in the sidebar.
 - **Several tasks at once:** select their cards with `Cmd` and a click, with `x`, or with "Select" in
   the menu of a card. `Shift` selects everything in between, with a click or `↑/↓`. While something
   is selected, a click on any other card adds it, and a bar at the bottom changes the status, date,

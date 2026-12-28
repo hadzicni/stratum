@@ -24,6 +24,7 @@ import {
 import { taskDependencies, tasks as tasksTable, user } from "@/db/schema";
 import { createList, listLists, setListIcon } from "@/db/tasks/lists";
 import {
+  changeColumn,
   createFirstStatus,
   createStatus,
   listColumns,
@@ -160,6 +161,7 @@ it("adds nothing if there is nothing", async () => {
 async function fill(id: string) {
   await createFirstStatus(id);
   const waiting = (await createStatus(id, "Waiting", null))!;
+  await changeColumn(id, waiting, { limit: 3 });
   const home = await createList(id, "Home");
   await setListIcon(id, home, "home");
   await createList(id, "Unused");
@@ -350,9 +352,10 @@ it("leaves a day to the note that it has, unless that is in the trash", async ()
 it("only adds as many columns as fit", async () => {
   await createFirstStatus(userId);
   const titles = Array.from({ length: 8 }, (_, index) => `Stage ${index}`);
+  const toStatus = (title: string) => ({ title, limit: null });
   const { statusIds } = await importData(userId, {
     ...nothing,
-    statuses: ["Doing", ...titles, "Stage 0"],
+    statuses: ["Doing", ...titles, "Stage 0"].map(toStatus),
   });
 
   expect(statusIds).toHaveLength(5);

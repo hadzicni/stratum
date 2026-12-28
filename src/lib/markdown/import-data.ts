@@ -11,6 +11,7 @@ import {
   hasCircle,
   parseNewList,
   parseNewProject,
+  parseNewStatus,
   parseNewTask,
   type NewImport,
   type NewTask,
@@ -19,7 +20,6 @@ import { toTaskLine, toTaskText } from "@/lib/markdown/task-text";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { normalizeTitle } from "@/lib/pages/page-input";
 import { readPriorityId } from "@/lib/tasks/priority";
-import { parseStatusTitle } from "@/lib/tasks/task-input";
 
 export type PlannedData = Omit<NewImport, "pages"> & {
   /** What could not be read. */
@@ -125,14 +125,13 @@ export async function planData(
     projects.map(({ id, pageId }) => [pageId, id]),
   );
 
-  const [first, ...columns] = (await readList("columns.json")).map(
-    ({ title }) => title,
-  );
+  const [first, ...columns] = await readList("columns.json");
   // The columns at both ends are always there.
-  const statuses = columns.slice(0, -1).flatMap((title) => {
-    const result = parseStatusTitle(title);
-    return first === undefined || "error" in result ? [] : result.text;
-  });
+  const statuses = columns
+    .slice(0, -1)
+    .flatMap((column) =>
+      first === undefined ? [] : (parseNewStatus(column) ?? []),
+    );
 
   const exported = await readList("tasks.json");
   const taskIds = new Map(

@@ -76,12 +76,18 @@ export async function moveListAction(
 }
 
 /** Deletes a list, keeps its tasks and leaves the page of the list. */
-export async function deleteListAction(id: string): Promise<void> {
+export async function deleteListAction(
+  id: string,
+  /** Whether its board is shown, which is gone then. */
+  leave: boolean,
+): Promise<void> {
   const user = await requireUser();
   if (!isId(id)) {
     throw new Error("Invalid list ID.");
   }
   await deleteList(user.id, id);
   refresh();
-  redirect("/board", RedirectType.replace);
+  if (leave) {
+    redirect("/board", RedirectType.replace);
+  }
 }

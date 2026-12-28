@@ -9,6 +9,7 @@ import {
 import { parseNewPages, type NewPage } from "@/lib/markdown/new-pages";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { parseProject } from "@/lib/projects/project-input";
+import { isColumnLimit } from "@/lib/tasks/board";
 import type { Priority } from "@/lib/tasks/priority";
 import {
   parseListName,
@@ -27,6 +28,8 @@ export type NewProject = {
 };
 
 export type NewList = { name: string; icon: string | null };
+
+export type NewStatus = { title: string; limit: number | null };
 
 export type NewTask = {
   id: string;
@@ -57,7 +60,7 @@ export type NewImport<Page = NewPage> = {
   projects: NewProject[];
   /** The user may already have some of them, which are not added again. */
   lists: NewList[];
-  statuses: string[];
+  statuses: NewStatus[];
   /** In the order of the board. */
   tasks: NewTask[];
 };
@@ -72,6 +75,14 @@ export type ImportedIds = {
   listIds: string[];
   statusIds: string[];
 };
+
+export function parseNewStatus(value: unknown): NewStatus | null {
+  const { title, limit = null } = Object(value);
+  const result = parseStatusTitle(title);
+  return "error" in result || !isColumnLimit(limit)
+    ? null
+    : { title: result.text, limit };
+}
 
 /** Checks an import as sent by a browser. */
 export async function parseNewImport(
@@ -97,10 +108,9 @@ export async function parseNewImport(
     return (page && parseNewProject(project, page)) ?? [];
   });
   const newLists = lists.flatMap((list) => parseNewList(list) ?? []);
-  const newStatuses = statuses.flatMap((title) => {
-    const result = parseStatusTitle(title);
-    return "error" in result ? [] : result.text;
-  });
+  const newStatuses = statuses.flatMap(
+    (status) => parseNewStatus(status) ?? [],
+  );
   const newTasks: NewTask[] = [];
   for (const task of tasks) {
     if (newTasks.length % 100 === 0) {

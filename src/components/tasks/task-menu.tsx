@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/menu";
 import { Popover } from "@/components/ui/popover";
 import type { Task } from "@/db/schema";
+import type { useContextMenu } from "@/hooks/use-context-menu";
 import { formatDueDate } from "@/lib/dates/due-date";
 import { addDays } from "@/lib/dates/week";
 import type { Column, ColumnId } from "@/lib/tasks/board";
@@ -125,6 +126,7 @@ export function TaskMenu({
   column,
   onColumn,
   board,
+  contextMenu: { menu, anchor },
   onEdit,
   onDuplicate,
   onMove,
@@ -139,6 +141,8 @@ export function TaskMenu({
   column: ColumnId;
   onColumn: (column: ColumnId) => void;
   board?: BoardActions;
+  /** Opens it on the task as well. */
+  contextMenu: ReturnType<typeof useContextMenu>;
   onEdit: () => void;
   onDuplicate: () => void;
   onMove: (date: string | null) => void;
@@ -168,7 +172,7 @@ export function TaskMenu({
 
   return (
     <>
-      <Menu>
+      <Menu {...menu}>
         <MenuTrigger
           render={
             <Button
@@ -183,7 +187,11 @@ export function TaskMenu({
             </Button>
           }
         />
-        <MenuContent align="end" className="min-w-56">
+        <MenuContent
+          anchor={anchor}
+          align={anchor ? "start" : "end"}
+          className="min-w-56"
+        >
           <MenuItem onClick={onEdit}>
             <PencilIcon />
             Edit
