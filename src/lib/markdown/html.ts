@@ -103,6 +103,7 @@ export function readImageTag(tag: string): (Image & { width?: number }) | null {
         type: "image",
         url,
         alt: get("alt"),
+        title: get("title"),
         ...(isImageWidth(width) && { width }),
       }
     : null;

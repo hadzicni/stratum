@@ -1,12 +1,14 @@
 import type { RefObject } from "react";
 import type { Editor } from "@tiptap/core";
-import { TextSelection } from "@tiptap/pm/state";
+import { TextSelection, type Transaction } from "@tiptap/pm/state";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  BetweenVerticalStartIcon,
   CodeIcon,
   CopyPlusIcon,
   RefreshCwIcon,
+  Rows2Icon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -29,6 +31,12 @@ import {
   getBlockAt,
   moveBlockByStep,
 } from "@/lib/editor/blocks/move-block";
+import {
+  addColumn,
+  getColumnsPlace,
+  MAX_COLUMNS,
+  removeColumns,
+} from "@/lib/editor/columns";
 
 /** What can be done with a block. */
 export function BlockMenu({
@@ -53,6 +61,10 @@ export function BlockMenu({
   const hasTasks =
     !!node && getTaskIds({ content: [node.toJSON()] }).length > 0;
   const block = pos !== undefined && node ? { pos, node } : undefined;
+
+  /** The columns that the block is in, or that it is itself. */
+  const columns = block && getColumnsPlace(doc.resolve(block.pos + 1));
+  const apply = (tr: Transaction | null) => tr && editor.view.dispatch(tr);
 
   function turnInto(type: BlockType) {
     if (block) {
@@ -85,9 +97,15 @@ export function BlockMenu({
         }}
       >
         {node &&
-          !["horizontalRule", "table", "task", "image", "file"].includes(
-            node.type.name,
-          ) && (
+          ![
+            "horizontalRule",
+            "table",
+            "task",
+            "image",
+            "file",
+            "contents",
+            "columns",
+          ].includes(node.type.name) && (
             <>
               <Submenu
                 finalFocus={() => getNewTaskField(editor) ?? true}
@@ -143,6 +161,24 @@ export function BlockMenu({
             <CopyPlusIcon />
             Duplicate
           </MenuItem>
+        )}
+        {columns && (
+          <>
+            <MenuSeparator />
+            <MenuItem
+              disabled={columns.node.childCount >= MAX_COLUMNS}
+              onClick={() => apply(addColumn(editor.state, columns))}
+            >
+              <BetweenVerticalStartIcon />
+              Add column
+            </MenuItem>
+            <MenuItem
+              onClick={() => apply(removeColumns(editor.state, columns))}
+            >
+              <Rows2Icon />
+              Put below each other
+            </MenuItem>
+          </>
         )}
         <MenuSeparator />
         <MenuItem

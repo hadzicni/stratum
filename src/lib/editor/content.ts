@@ -61,9 +61,10 @@ const CHECKS: Record<string, AttributeCheck> = {
   table: ({ widths }) => isWidths(widths),
   tableCell: isCell,
   tableHeader: isCell,
-  image: ({ id, alt, width, naturalWidth, naturalHeight }) =>
+  image: ({ id, alt, caption, width, naturalWidth, naturalHeight }) =>
     isId(id) &&
     isAlt(alt) &&
+    isAlt(caption) &&
     isImageWidth(width) &&
     isImageSide(naturalWidth) &&
     isImageSide(naturalHeight),
@@ -114,7 +115,7 @@ function getLeafText({ type, attrs }: Node): string {
     case "hardBreak":
       return "\n";
     case "image":
-      return attrs.alt;
+      return [attrs.alt, attrs.caption].filter(Boolean).join("\n");
     case "file":
       return attrs.name;
     default:

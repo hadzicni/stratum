@@ -26,6 +26,12 @@ describe("getBeginning", () => {
     ).toEqual(doc(paragraph("A"), paragraph(), paragraph("B")));
   });
 
+  it("leaves out the contents, which would not be complete", () => {
+    expect(getBeginning(doc({ type: "contents" }, paragraph("A")))).toEqual(
+      doc(paragraph("A")),
+    );
+  });
+
   it("ends after a few blocks, or once there is enough text", () => {
     const many = Array.from({ length: 30 }, () => paragraph("Short"));
     expect(getBeginning(doc(...many))?.content).toHaveLength(10);

@@ -120,6 +120,7 @@ const GROUPS: ShortcutGroup[] = [
       { does: "Link the selected text", keys: ["Mod+K"] },
       { does: "Fold or unfold a toggle", keys: ["Mod+Enter"] },
       { does: "Change the image or save the file", keys: ["Enter"] },
+      { does: "Enlarge the image", keys: ["Space"] },
       { does: "Indent a line, or back", keys: ["Tab", "Shift+Tab"] },
     ],
   },

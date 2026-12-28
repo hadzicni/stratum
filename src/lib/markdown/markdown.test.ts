@@ -213,6 +213,20 @@ describe("a page as Markdown and back", () => {
         ],
       ),
     ],
+    columns: [
+      p("Above"),
+      node("columns", [
+        node("column", [
+          node("heading", [t("Left")], { level: 2 }),
+          node("bulletList", [node("listItem", [p("One")])]),
+        ]),
+        node("column", [p()]),
+        node("column", [p("Right")]),
+      ]),
+      p("Between"),
+      node("columns", [node("column", [p("a")]), node("column", [p("b")])]),
+    ],
+    contents: [node("contents"), p("Below")],
     "what Markdown has no signs for": [
       p(
         "Go",
@@ -314,6 +328,7 @@ describe("a page as Markdown and back", () => {
       node("image", [], {
         id: PAGE_ID,
         alt: "",
+        caption: "",
         width: 100,
         naturalWidth: 4,
         naturalHeight: 3,
@@ -332,6 +347,22 @@ describe("a page as Markdown and back", () => {
       const upright = { naturalHeight: 9 };
       expect(writeFiles(image({ ...upright, width: 50 }))).toMatch(/^!\[]/);
       expect(writeFiles(image(upright))).toContain('width="100%"');
+    });
+
+    it("keeps the caption of an image", () => {
+      for (const width of [100, 25]) {
+        const markdown = writeFiles(
+          image({ alt: "Fjord", caption: 'The "big" one', width }),
+        );
+        let caption: string | undefined;
+        read(markdown, {
+          getFile(_: string, use: FileUse) {
+            caption = use.caption;
+            return file("x");
+          },
+        });
+        expect(caption).toBe('The "big" one');
+      }
     });
 
     it("reads again what it writes, wherever it is", () => {

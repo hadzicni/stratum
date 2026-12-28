@@ -88,6 +88,7 @@ export async function toFileBlock(
         attrs: {
           id,
           alt: "",
+          caption: "",
           width: getDefaultWidth(naturalWidth, naturalHeight),
           naturalWidth,
           naturalHeight,

@@ -21,6 +21,7 @@ import { CalloutWithView } from "@/components/editor/callout";
 import { CalloutIconPicker } from "@/components/editor/callout-icon-picker";
 import { CodeColors } from "@/components/editor/code/code-colors";
 import { CodeControls } from "@/components/editor/code/code-controls";
+import { ContentsBlockWithView } from "@/components/editor/contents-block";
 import { CrossedOut } from "@/components/editor/crossed-out";
 import { EmptyPageStarters } from "@/components/editor/empty-page-starters";
 import { FileBlockWithView } from "@/components/editor/files/file-block";
@@ -89,6 +90,7 @@ const extensions = [
         ImageBlockWithView,
         FileBlockWithView,
         TaskBlockWithView,
+        ContentsBlockWithView,
         PageMentionWithView,
         TaskMentionWithView,
       ].find(({ name }) => name === extension.name) ?? extension,

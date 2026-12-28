@@ -79,3 +79,69 @@ test("changes the width and the side of a column", async ({ page }) => {
     .poll(async () => Math.round((await first.boundingBox())!.width))
     .toBe(Math.round(before.width) - 40);
 });
+
+test("puts blocks next to each other", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Compare");
+  await page.keyboard.type("Good");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/2 columns");
+  await expect(page.getByRole("option", { name: "2 columns" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Left");
+  const columns = content.locator("[data-text-column]");
+  await expect(columns).toHaveCount(2);
+  await columns.nth(1).click();
+  await page.keyboard.type("Right");
+  const [left, right] = [
+    (await columns.nth(0).boundingBox())!,
+    (await columns.nth(1).boundingBox())!,
+  ];
+  expect(right.y).toBe(left.y);
+  expect(right.x).toBeGreaterThan(left.x + left.width);
+
+  // Into the second one with the mouse.
+  await content.getByText("Good").hover();
+  const handle = (await page
+    .getByRole("button", { name: "Move or change block" })
+    .boundingBox())!;
+  await page.mouse.move(handle.x + 8, handle.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(right.x + 10, right.y + right.height - 1, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  await expect(columns.nth(1)).toContainText("RightGood");
+  await waitForSave(page);
+
+  await page.reload();
+  await expect(columns.nth(1)).toContainText("RightGood");
+  await content.getByText("Left").click();
+  await page.keyboard.press("ControlOrMeta+/");
+  await page.getByRole("menuitem", { name: "Put below each other" }).click();
+  await expect(columns).toHaveCount(0);
+  await expect(content.locator(":scope > p").first()).toHaveText("Left");
+});
+
+test("lists the headings of the page", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Long text");
+  await page.keyboard.type("/contents");
+  await expect(page.getByRole("option", { name: "Contents" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  const contents = content.getByRole("navigation", { name: "Contents" });
+  await expect(contents).toContainText(
+    "The headings of this page appear here.",
+  );
+  await page.keyboard.type("# First");
+  for (let line = 0; line < 30; line++) {
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.type("## Second");
+  await expect(contents.getByRole("button")).toHaveText(["First", "Second"]);
+  await page.evaluate(() => scrollTo(0, 0));
+  await contents.getByRole("button", { name: "Second" }).click();
+  await expect(
+    content.getByRole("heading", { name: "Second" }),
+  ).toBeInViewport();
+});
