@@ -1,10 +1,11 @@
 import { isDueTime, parseDueDate } from "@/lib/dates/due-date";
 import { parseRepeat, type Repeat } from "@/lib/dates/repeat";
 import { isId } from "@/lib/id";
+import type { StoredFile } from "@/lib/files/files";
+import { parseNotes, type Notes } from "@/lib/tasks/notes";
 import { isPriority, type Priority } from "@/lib/tasks/priority";
 
 export const MAX_TITLE_LENGTH = 200;
-export const MAX_NOTES_LENGTH = 5000;
 export const MAX_LIST_NAME_LENGTH = 50;
 export const MAX_STATUS_TITLE_LENGTH = 30;
 
@@ -69,9 +70,26 @@ export function parseSteps(input: unknown): Step[] | { error: string } {
     : steps;
 }
 
+/** How many files a task can have. */
+export const MAX_TASK_FILES = 20;
+
+/** Checks which files a task has. What they are called is up to the server. */
+function parseFiles(input: unknown): StoredFile[] | { error: string } {
+  if (
+    !Array.isArray(input) ||
+    !input.every((file) => isId(Object(file).id)) ||
+    new Set(input.map(({ id }) => id)).size < input.length
+  ) {
+    return { error: "Choose valid files." };
+  }
+  return input.length > MAX_TASK_FILES
+    ? { error: `A task has room for ${MAX_TASK_FILES} files.` }
+    : input;
+}
+
 export type TaskInput = {
   title: string;
-  notes: string;
+  notes: Notes | null;
   /** Null for a task without a date, which cannot repeat. */
   dueDate: string | null;
   /** Such as "14:30". Left out where it stays as it is. */
@@ -84,6 +102,8 @@ export type TaskInput = {
   priority?: Priority;
   /** Left out where they stay as they are. */
   steps?: Step[];
+  /** Left out where they stay as they are. */
+  files?: StoredFile[];
   /** The IDs of the tasks that come first. Left out where they stay as they are. */
   waitsFor?: string[];
 };
@@ -94,7 +114,7 @@ export const MAX_WAITS_FOR = 20;
 export function parseTask(input: unknown): TaskInput | { error: string } {
   const {
     title,
-    notes = "",
+    notes = null,
     dueDate,
     dueTime,
     repeat = null,
@@ -102,15 +122,16 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     projectId,
     priority,
     steps,
+    files,
     waitsFor,
   } = Object(input);
   const titleResult = parseText(title, MAX_TITLE_LENGTH, "Enter a task.");
   if ("error" in titleResult) {
     return titleResult;
   }
-  const notesResult = parseText(notes, MAX_NOTES_LENGTH);
-  if ("error" in notesResult) {
-    return { error: `Notes: ${notesResult.error}` };
+  const parsedNotes = parseNotes(notes);
+  if (parsedNotes && "error" in parsedNotes) {
+    return parsedNotes;
   }
   const date = parseDueDate(dueDate);
   // Leaving out the date by mistake is not the same as wanting none.
@@ -139,6 +160,10 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   if (parsedSteps && "error" in parsedSteps) {
     return parsedSteps;
   }
+  const parsedFiles = files === undefined ? undefined : parseFiles(files);
+  if (parsedFiles && "error" in parsedFiles) {
+    return parsedFiles;
+  }
   if (
     waitsFor !== undefined &&
     !(Array.isArray(waitsFor) && waitsFor.every(isId))
@@ -150,7 +175,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
   }
   return {
     title: titleResult.text,
-    notes: notesResult.text,
+    notes: parsedNotes,
     dueDate: date,
     // Without a date, there is no time either.
     ...((dueTime !== undefined || !date) && {
@@ -161,6 +186,7 @@ export function parseTask(input: unknown): TaskInput | { error: string } {
     ...(projectId !== undefined && { projectId }),
     ...(priority !== undefined && { priority }),
     ...(parsedSteps && { steps: parsedSteps }),
+    ...(parsedFiles && { files: parsedFiles }),
     ...(waitsFor && { waitsFor }),
   };
 }

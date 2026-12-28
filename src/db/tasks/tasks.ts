@@ -15,11 +15,13 @@ import {
 import { getDb } from "@/db";
 import { projectOfPage, visibleProject } from "@/db/projects/visible-projects";
 import { lists, pages, projects, tasks, type Task } from "@/db/schema";
+import { listFiles } from "@/db/files/files";
 import { findOpenBlockers, saveWaitsFor } from "@/db/tasks/dependencies";
 import { findStatusId, lockOrder } from "@/db/tasks/statuses";
 import { boardOrder, inStatus, saveTaskOrder } from "@/db/tasks/task-order";
 import { visibleTo } from "@/db/tasks/visible-tasks";
 import { getStartAfterMove, nextDueDate } from "@/lib/dates/repeat";
+import type { StoredFile } from "@/lib/files/files";
 import type { SaveResult } from "@/lib/save-result";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/tasks/board";
 import {
@@ -61,14 +63,36 @@ export const toOwnProject = (
   }
 )::uuid`;
 
+/** Those that the user has, as they are stored. The others are left out. */
+export function toOwnFiles(
+  files: Pick<StoredFile, "id">[],
+  ownFiles: StoredFile[],
+): StoredFile[] {
+  const byId = new Map(ownFiles.map((file) => [file.id, file]));
+  return files.flatMap(({ id }) => byId.get(id) ?? []);
+}
+
+const findFiles = (
+  userId: string,
+  { files = [] }: Partial<TaskInput>,
+  db?: Parameters<typeof listFiles>[2],
+) =>
+  listFiles(
+    userId,
+    files.map(({ id }) => id),
+    db,
+  );
+
 /** For what changes a task, but not for its place or for the trash. */
 export const edited = { editedAt: sql`now()` };
 
 const toColumns = (
   userId: string,
-  { listId, projectId, ...input }: Omit<TaskInput, "waitsFor">,
+  { listId, projectId, files, ...input }: Omit<TaskInput, "waitsFor">,
+  ownFiles: StoredFile[],
 ) => ({
   ...input,
+  ...(files && { files: toOwnFiles(files, ownFiles) }),
   listId: toOwnList(userId, listId),
   ...(projectId !== undefined && {
     projectId: toOwnProject(userId, projectId),
@@ -83,11 +107,12 @@ export async function createTask(
   input: TaskInput,
   block?: { pageId: string; blockId: string },
 ): Promise<Task> {
+  const ownFiles = await findFiles(userId, input);
   const [task] = await getDb()
     .insert(tasks)
     .values({
       userId,
-      ...toColumns(userId, input),
+      ...toColumns(userId, input, ownFiles),
       projectId: toOwnProject(
         userId,
         input.projectId ?? null,
@@ -143,7 +168,7 @@ export async function updateTask(
         .update(tasks)
         .set({
           ...edited,
-          ...toColumns(userId, input),
+          ...toColumns(userId, input, await findFiles(userId, input, tx)),
           // Starts a new series only if the date or the repetition changed.
           repeatStart: sql`case
           when ${input.repeat}::text is null then null
@@ -263,7 +288,8 @@ export async function completeTask(
       return blockers;
     }
     const { title, notes, listId, pageId, blockId, repeat, dueDate } = task;
-    const { projectId, dueTime, priority, statusId, position, steps } = task;
+    const { projectId, dueTime, priority, statusId, position, steps, files } =
+      task;
     const repeatStart = task.repeatStart ?? dueDate;
     await tx
       .insert(tasks)
@@ -272,6 +298,7 @@ export async function completeTask(
         title,
         notes,
         steps: steps.map((step) => ({ ...step, done: false })),
+        files,
         listId,
         projectId,
         pageId,
@@ -348,7 +375,7 @@ export async function duplicateTask(
     if (!task) {
       return undefined;
     }
-    const { title, notes, listId, projectId, steps } = task;
+    const { title, notes, listId, projectId, steps, files } = task;
     const { dueDate, dueTime, priority } = task;
     const [copy] = await tx
       .insert(tasks)
@@ -359,6 +386,7 @@ export async function duplicateTask(
         listId,
         projectId,
         steps: steps.map((step) => ({ ...step, done: false })),
+        files,
         // It would be overdue from the start.
         dueDate: dueDate && dueDate < today ? today : dueDate,
         dueTime,

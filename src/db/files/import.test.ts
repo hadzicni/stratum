@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { toNotes } from "@/lib/tasks/notes";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import { getDb } from "@/db";
@@ -59,7 +60,7 @@ const nothing: NewImport = {
 
 const input = (title: string, values: Partial<TaskInput> = {}): TaskInput => ({
   title,
-  notes: "",
+  notes: null,
   dueDate: null,
   repeat: null,
   listId: null,
@@ -107,7 +108,7 @@ async function bring(
       .map(([path, text]) => ({ path, text, attachments })),
   );
   expect(plan.problems).toEqual([]);
-  const { pages } = await addPlannedFiles(plan.pages, plan.files, () => {}, {
+  const { pages, tasks } = await addPlannedFiles(plan, plan.files, () => {}, {
     upload: async (name, file) =>
       (await addFile(to, {
         name,
@@ -115,7 +116,7 @@ async function bring(
       }))!,
     toBlock: async ({ id }) => ({ type: "image", attrs: { id } }),
   });
-  const sent = JSON.parse(JSON.stringify({ ...plan, pages }));
+  const sent = JSON.parse(JSON.stringify({ ...plan, pages, tasks }));
   const data = (await parseNewImport(sent))!;
   return { data, added: await importData(to, data) };
 }
@@ -211,8 +212,9 @@ async function fill(id: string) {
       dueTime: "08:00",
       repeat: "monthly",
       listId: home,
-      notes: "Twice",
+      notes: toNotes("Twice"),
       steps: [{ id: block(9), title: "Balcony", done: true }],
+      files: [(await addFile(id, { name: "plants.png", data: PNG }))!],
     }),
   ))!.id;
   await write(trip, [taskBlock(2, "Water")]);
@@ -265,6 +267,10 @@ it("brings back everything that an export has", async () => {
   expect(await listDayNotes(otherUserId, week)).toHaveLength(1);
   const tasks = await listAllTasks(otherUserId);
   expect(tasks).toHaveLength(6);
+  expect(tasks.flatMap(({ files }) => files)).toMatchObject([
+    { name: "plants.png", size: PNG.length, type: "image/png" },
+    { name: "plants.png" },
+  ]);
   // The next one is on the last day again, and not on the 28th from now on.
   expect(tasks.find(({ dueDate }) => dueDate === "2026-02-28")).toMatchObject({
     repeatStart: "2026-01-31",
@@ -274,11 +280,15 @@ it("brings back everything that an export has", async () => {
 it("uses the lists and columns that are there, and can be undone", async () => {
   await fill(userId);
   const before = await exportAll(userId);
-  const { texts } = createArchive(await getExportedData(userId));
-  const { data, added } = await bring(userId, {
-    ...texts,
-    "lists.json": '[{"name":"Home","icon":null},{"name":"New","icon":null}]',
-  });
+  const { texts, files } = createArchive(await getExportedData(userId));
+  const { data, added } = await bring(
+    userId,
+    {
+      ...texts,
+      "lists.json": '[{"name":"Home","icon":null},{"name":"New","icon":null}]',
+    },
+    files.values(),
+  );
 
   expect(added).toMatchObject({ listIds: [expect.any(String)], statusIds: [] });
   expect(
@@ -377,7 +387,8 @@ it("takes many tasks, which are listed quickly right after that", async () => {
     tasks: Array.from({ length: 2500 }, (_, index) => ({
       id: id(index),
       title: `Task ${index}`,
-      notes: "",
+      notes: null,
+      files: [],
       steps: [],
       dueDate: null,
       dueTime: null,

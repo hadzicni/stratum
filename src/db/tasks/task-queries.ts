@@ -284,7 +284,7 @@ export async function countCompletedByDay(
 }
 
 /**
- * Lists the tasks that contain every word in the title, notes or steps, ignoring
+ * Lists the tasks that contain every word in the title, notes, steps or names of files, ignoring
  * case.
  * Open tasks come first, then completed ones with their completion day.
  */
@@ -311,10 +311,14 @@ export async function searchTasks(
           const pattern = toLikePattern(word);
           return or(
             ilike(tasks.title, pattern),
-            ilike(tasks.notes, pattern),
+            sql`jsonb_path_query_array(${tasks.notes}, '$.**.text')::text ilike ${pattern}`,
             sql`exists (
               select 1 from jsonb_array_elements(${tasks.steps}) as step
               where step ->> 'title' ilike ${pattern}
+            )`,
+            sql`exists (
+              select 1 from jsonb_array_elements(${tasks.files}) as file
+              where file ->> 'name' ilike ${pattern}
             )`,
           );
         }),

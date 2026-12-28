@@ -3,7 +3,7 @@ import type { TaskText } from "@/lib/markdown/to-markdown";
 import { getPriorityLabel, type Priority } from "@/lib/tasks/priority";
 
 /** What the text of a task is made of. */
-type DescribedTask = Pick<TaskText, "title" | "notes" | "steps"> & {
+type DescribedTask = Pick<TaskText, "title" | "notes" | "files" | "steps"> & {
   dueDate: string | null;
   dueTime?: string | null;
   priority: Priority;
@@ -27,6 +27,7 @@ export const toTaskText = (
 ): TaskText => ({
   title: task.title,
   notes: task.notes,
+  files: task.files,
   steps: task.steps,
   done: task.completedAt !== null,
   details: [

@@ -23,8 +23,9 @@ const project = {
 const task = {
   id: id(3),
   title: "Pack",
-  notes: "",
+  notes: null,
   steps: [{ id: id(9), title: "Books", done: true }],
+  files: [],
   dueDate: "2026-12-24",
   dueTime: "14:30",
   priority: 3,
@@ -113,6 +114,7 @@ describe("parseNewImport", () => {
     ["a start without a repetition", { repeat: null }],
     ["an unknown priority", { priority: 4 }],
     ["no steps", { steps: undefined }],
+    ["no files", { files: undefined }],
     ["no time of creation", { createdAt: null }],
     ["a time from long ago", { createdAt: "0000-01-01T00:00:00Z" }],
     ["an invalid time", { completedAt: "yesterday" }],

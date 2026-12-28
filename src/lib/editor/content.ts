@@ -8,12 +8,9 @@ import {
   isImageSide,
   isImageWidth,
 } from "@/lib/editor/blocks/file-blocks";
-import {
-  contentExtensions,
-  HEADING_LEVELS,
-  MAX_LIST_START,
-} from "@/lib/editor/extensions";
+import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
+import { MAX_LIST_START } from "@/lib/editor/lists-and-links";
 import { isId } from "@/lib/id";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";

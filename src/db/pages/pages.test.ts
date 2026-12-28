@@ -254,7 +254,7 @@ describe("folders", () => {
         { pageId: id, blockId: crypto.randomUUID() },
         {
           title: "Task",
-          notes: "",
+          notes: null,
           dueDate: null,
           repeat: null,
           listId: null,

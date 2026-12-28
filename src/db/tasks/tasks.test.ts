@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { toNotes } from "@/lib/tasks/notes";
 import {
   afterAll,
   beforeAll,
@@ -50,7 +51,7 @@ let otherUserId: string;
 
 const input = (values: Partial<TaskInput>): TaskInput => ({
   title: "a",
-  notes: "",
+  notes: null,
   dueDate: TODAY,
   repeat: null,
   listId: null,
@@ -117,7 +118,7 @@ describe("duplicateTask", () => {
       userId,
       input({
         title: "twice",
-        notes: "Two of them",
+        notes: toNotes("Two of them"),
         dueDate: "2026-12-20",
         repeat: "weekly",
         listId,
@@ -135,7 +136,7 @@ describe("duplicateTask", () => {
       .where(eq(tasks.id, copyId!));
     expect(copy).toMatchObject({
       title: "twice",
-      notes: "Two of them",
+      notes: toNotes("Two of them"),
       // It is not overdue from the start.
       dueDate: TODAY,
       repeat: null,
@@ -218,7 +219,7 @@ describe("changing tasks", () => {
   });
 
   it("stores notes with line breaks", async () => {
-    const notes = "first\nsecond";
+    const notes = toNotes("first\nsecond");
     await createTask(userId, input({ notes }));
     expect(await listTodayTasks(userId, TODAY, ZURICH)).toMatchObject([
       { notes },
@@ -530,7 +531,7 @@ describe("repeating tasks", () => {
     const home = await createList(userId, "Home");
     const first = await addRepeating({
       title: "Water plants",
-      notes: "Not the cactus",
+      notes: toNotes("Not the cactus"),
       listId: home,
     });
 
@@ -539,7 +540,7 @@ describe("repeating tasks", () => {
     expect(await listUpcomingTasks(userId, TODAY)).toMatchObject([
       {
         title: "Water plants",
-        notes: "Not the cactus",
+        notes: toNotes("Not the cactus"),
         listId: home,
         repeat: "weekly",
         dueDate: "2026-12-31",
@@ -591,11 +592,11 @@ describe("repeating tasks", () => {
     const first = await addRepeating({});
     await completeTask(userId, first.id, TODAY);
     const next = (await allTasks())[1];
-    await updateTask(userId, next.id, { notes: "Bring the keys" });
+    await updateTask(userId, next.id, { notes: toNotes("Bring the keys") });
     await reopenTask(userId, first.id);
     expect((await allTasks())[1]).toMatchObject({
       id: next.id,
-      notes: "Bring the keys",
+      notes: toNotes("Bring the keys"),
       deletedAt: expect.any(Date),
     });
 
@@ -644,33 +645,38 @@ describe("repeating tasks", () => {
   it("changes only the given fields, and nothing that has changed since", async () => {
     const { id } = await addTask("a", TODAY);
     // In another tab.
-    await updateTask(userId, id, { notes: "theirs", priority: 3 });
+    await updateTask(userId, id, { notes: toNotes("theirs"), priority: 3 });
 
     expect(
       await updateTask(userId, id, { title: "b" }, { title: "a" }),
     ).toEqual({});
     expect((await allTasks())[0]).toMatchObject({
       title: "b",
-      notes: "theirs",
+      notes: toNotes("theirs"),
       priority: 3,
     });
 
     const result = await updateTask(
       userId,
       id,
-      { notes: "mine", title: "c" },
-      { notes: "", title: "b" },
+      { notes: toNotes("mine"), title: "c" },
+      { notes: null, title: "b" },
     );
     expect(result).toMatchObject({
       error: expect.stringContaining("notes"),
-      current: { notes: "theirs" },
+      current: { notes: toNotes("theirs") },
     });
     expect((await allTasks())[0]).toMatchObject({
       title: "b",
-      notes: "theirs",
+      notes: toNotes("theirs"),
     });
-    await updateTask(userId, id, { notes: "mine" }, { notes: "theirs" });
-    expect((await allTasks())[0].notes).toBe("mine");
+    await updateTask(
+      userId,
+      id,
+      { notes: toNotes("mine") },
+      { notes: toNotes("theirs") },
+    );
+    expect((await allTasks())[0].notes).toEqual(toNotes("mine"));
   });
 
   it("says why a change does not fit, or that the task is gone", async () => {

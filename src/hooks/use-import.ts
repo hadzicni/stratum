@@ -100,8 +100,11 @@ async function send(
     import("@/lib/files/import-files"),
   ]);
   const { files: attached, failed, ...planned } = await planImport(texts);
-  const { projects, lists, statuses, tasks } = planned;
-  const toBody = (pages: PlannedPage[]) => {
+  const { projects, lists, statuses } = planned;
+  const toBody = ({
+    pages,
+    tasks,
+  }: Pick<NewImport<PlannedPage>, "pages" | "tasks">) => {
     const body: NewImport<PlannedPage> = {
       pages,
       projects,
@@ -115,18 +118,18 @@ async function send(
   // Before anything is sent.
   if (
     planned.pages.length > MAX_IMPORT_PAGES ||
-    tasks.length > MAX_IMPORT_TASKS ||
-    isTooMuch(toBody(planned.pages))
+    planned.tasks.length > MAX_IMPORT_TASKS ||
+    isTooMuch(toBody(planned))
   ) {
     return { error: TOO_MUCH };
   }
   const count = new Set(attached.map(({ attachment }) => attachment)).size;
-  const { pages, problems } = await addPlannedFiles(
-    planned.pages,
+  const { pages, tasks, problems } = await addPlannedFiles(
+    planned,
     attached,
     (done) => onProgress(`${done} of ${count}`),
   );
-  const body = toBody(pages);
+  const body = toBody({ pages, tasks });
   if (isTooMuch(body)) {
     return { error: TOO_MUCH };
   }

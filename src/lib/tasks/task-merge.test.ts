@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { toNotes } from "@/lib/tasks/notes";
 import {
   describeConflict,
   findConflicts,
@@ -9,7 +10,8 @@ import {
 
 const fields: TaskFields = {
   title: "Paint",
-  notes: "",
+  notes: null,
+  files: [],
   steps: [{ id: "1", title: "Buy paint", done: false }],
   dueDate: "2026-12-24",
   dueTime: null,
@@ -23,8 +25,8 @@ describe("getChanges", () => {
   it("returns only what differs", () => {
     expect(getChanges(fields, { ...fields })).toEqual({});
     expect(
-      getChanges(fields, { ...fields, notes: "White", dueDate: null }),
-    ).toEqual({ notes: "White", dueDate: null });
+      getChanges(fields, { ...fields, notes: toNotes("White"), dueDate: null }),
+    ).toEqual({ notes: toNotes("White"), dueDate: null });
   });
 
   it("compares steps by what is in them", () => {
@@ -36,17 +38,19 @@ describe("getChanges", () => {
 });
 
 describe("findConflicts", () => {
-  const now = { ...fields, notes: "Blue", priority: 3 as const };
+  const now = { ...fields, notes: toNotes("Blue"), priority: 3 as const };
 
   it("names what changed since, but only of what is about to change", () => {
-    expect(findConflicts(now, { notes: "White" }, { notes: "" })).toEqual([
-      "notes",
-    ]);
+    expect(
+      findConflicts(now, { notes: toNotes("White") }, { notes: null }),
+    ).toEqual(["notes"]);
     expect(findConflicts(now, { title: "x" }, { title: "Paint" })).toEqual([]);
   });
 
   it("is fine with the same change on both sides", () => {
-    expect(findConflicts(now, { notes: "Blue" }, { notes: "" })).toEqual([]);
+    expect(
+      findConflicts(now, { notes: toNotes("Blue") }, { notes: null }),
+    ).toEqual([]);
   });
 });
 

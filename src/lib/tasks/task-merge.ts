@@ -1,5 +1,5 @@
 import type { Task } from "@/db/schema";
-import type { Step, TaskInput } from "@/lib/tasks/task-input";
+import type { TaskInput } from "@/lib/tasks/task-input";
 
 /** What the form of a task changes. What it waits for is saved next to it. */
 export type TaskFields = Required<Omit<TaskInput, "waitsFor">>;
@@ -8,6 +8,7 @@ const NAMES: Record<keyof TaskFields, string> = {
   title: "title",
   notes: "notes",
   steps: "steps",
+  files: "files",
   dueDate: "date",
   dueTime: "time",
   repeat: "repetition",
@@ -22,6 +23,7 @@ export const getTaskFields = (task: Task): TaskFields => ({
   title: task.title,
   notes: task.notes,
   steps: task.steps,
+  files: task.files,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
   repeat: task.repeat,
@@ -30,12 +32,14 @@ export const getTaskFields = (task: Task): TaskFields => ({
   projectId: task.projectId,
 });
 
-// PostgreSQL has an order of its own for what is in a step.
+// PostgreSQL has an order of its own for what is in an object.
 const toText = (value: unknown) =>
-  JSON.stringify(
-    Array.isArray(value)
-      ? value.map(({ id, title, done }: Step) => [id, title, done])
-      : value,
+  JSON.stringify(value, (_key, part: unknown) =>
+    part && typeof part === "object" && !Array.isArray(part)
+      ? Object.fromEntries(
+          Object.entries(part).sort(([a], [b]) => (a < b ? -1 : 1)),
+        )
+      : part,
   );
 
 const isSame = (a: unknown, b: unknown) => toText(a) === toText(b);

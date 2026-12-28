@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChainedCommands, Editor } from "@tiptap/core";
 import { AllSelection, TextSelection } from "@tiptap/pm/state";
 import { useEditorState } from "@tiptap/react";
@@ -26,7 +26,10 @@ import {
   MenuTrigger,
   popupClass,
 } from "@/components/ui/menu";
-import { TEXT_BLOCK_TYPES } from "@/lib/editor/blocks/block-types";
+import {
+  TEXT_BLOCK_TYPES,
+  type BlockType,
+} from "@/lib/editor/blocks/block-types";
 import { isSafeLink } from "@/lib/editor/links";
 import { isInTable } from "@/lib/editor/table";
 import { getTextRange } from "@/lib/editor/text-range";
@@ -45,7 +48,14 @@ const HEIGHT = 44;
 const HEADER_HEIGHT = 56;
 
 /** Formats the selected text, and shows where the link at the cursor leads. */
-export function FormatToolbar({ editor }: { editor: Editor }) {
+export function FormatToolbar({
+  editor,
+  blockTypes = TEXT_BLOCK_TYPES,
+}: {
+  editor: Editor;
+  /** What the text can turn into. */
+  blockTypes?: BlockType[];
+}) {
   const toolbar = useRef<HTMLDivElement>(null);
   const [selecting, setSelecting] = useState(false);
   const [inside, setInside] = useState(false);
@@ -88,7 +98,7 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
         }),
         focused: editor.isFocused,
         inTable: isInTable(selection.$from),
-        block: TEXT_BLOCK_TYPES.findLast((type) => type.isActive!(editor))?.id,
+        block: blockTypes.findLast((type) => type.isActive!(editor))?.id,
         marks: MARKS.filter(({ name }) => editor.isActive(name)).map(
           ({ name }) => name as string,
         ),
@@ -119,7 +129,7 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
     if (editor.isDestroyed) {
       return;
     }
-    function handleKeyDown(event: globalThis.KeyboardEvent) {
+    function handleKeyDown(event: KeyboardEvent) {
       if (
         available &&
         event.key.toLowerCase() === "k" &&
@@ -157,20 +167,28 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
     editor.commands.focus();
   }
 
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeLink();
+  /** Escape only leaves the toolbar, and not the dialog that it may be in. */
+  function listen(element: HTMLDivElement | null) {
+    toolbar.current = element;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeLink();
+      }
     }
+    // A dialog listens to the document, like React does.
+    element?.addEventListener("keydown", handleKeyDown);
+    return () => element?.removeEventListener("keydown", handleKeyDown);
   }
 
   const showsLink = linking || state.empty;
   const width = showsLink ? WIDTH.link : WIDTH.format;
-  const current = TEXT_BLOCK_TYPES.find(({ id }) => id === state.block);
+  const current = blockTypes.find(({ id }) => id === state.block);
 
   return (
     <div
-      ref={toolbar}
+      ref={listen}
       role="toolbar"
       aria-label={showsLink ? "Link" : "Format"}
       className={cn(
@@ -204,7 +222,6 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
           setLinking(false);
         }
       }}
-      onKeyDown={handleKeyDown}
     >
       {linking ? (
         <LinkForm
@@ -269,7 +286,7 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
                   <ChevronDownIcon />
                 </MenuTrigger>
                 <MenuContent finalFocus={false}>
-                  {TEXT_BLOCK_TYPES.map(({ id, name, icon: Icon, apply }) => (
+                  {blockTypes.map(({ id, name, icon: Icon, apply }) => (
                     <MenuItem
                       key={id}
                       onClick={() => {

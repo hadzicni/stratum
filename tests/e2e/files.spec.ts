@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import {
   createPage,
   expect,
+  openWith,
   signUp,
   test as base,
   userTest as test,
@@ -297,4 +298,37 @@ test("gives a page a cover", async ({ page }) => {
   await expect(cover).toBeHidden();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(cover).toBeVisible();
+});
+
+test("adds files to a task", async ({ page }) => {
+  await page.goto("/board");
+  const dialog = await openWith(page, "n", "New task");
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Move house");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    dialog.getByRole("button", { name: "Add a file" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "plan.png",
+    mimeType: "image/png",
+    buffer: await drawImage(page, 40, 20),
+  });
+  const files = page.getByRole("list", { name: "Files" });
+  await expect(files.getByRole("link", { name: /plan\.png/ })).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Task" }).focus();
+  await transfer(page, "paste", "notes.txt");
+  await expect(files.getByRole("link", { name: /notes\.txt/ })).toBeVisible();
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("2 files")).toBeAttached();
+
+  await page.getByRole("button", { name: "Move house", exact: true }).click();
+  await files.getByRole("button", { name: 'Remove "plan.png"' }).click();
+  await expect(files.getByRole("listitem")).toHaveCount(1);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("1 file", { exact: true })).toBeAttached();
+  await page.getByRole("button", { name: "Move house", exact: true }).click();
+  const download = page.waitForEvent("download");
+  await files.getByRole("link", { name: /notes\.txt/ }).click();
+  expect((await download).suggestedFilename()).toBe("notes.txt");
 });

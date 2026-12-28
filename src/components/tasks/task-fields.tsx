@@ -2,6 +2,8 @@
 
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 
+import { FilesField } from "@/components/tasks/files-field";
+import { NotesField } from "@/components/tasks/notes-field";
 import { StepsField } from "@/components/tasks/steps-field";
 import { TaskDetails, type TaskValues } from "@/components/tasks/task-details";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,16 +13,14 @@ import type { List } from "@/db/schema";
 import { usePasteLimit } from "@/hooks/use-paste-limit";
 import { getWeekday } from "@/lib/dates/week";
 import { isInProgress, type Column, type ColumnId } from "@/lib/tasks/board";
-import {
-  MAX_NOTES_LENGTH,
-  MAX_TITLE_LENGTH,
-  type Step,
-} from "@/lib/tasks/task-input";
+import { MAX_TITLE_LENGTH, type Step } from "@/lib/tasks/task-input";
 import { cn } from "@/lib/utils";
 
 type TaskFieldsProps = {
   values: TaskValues;
   onChange: (values: TaskValues) => void;
+  /** Says whether files are being sent, which are not in the values yet. */
+  onUploading: (uploading: boolean) => void;
   lists: List[];
   projects: ProjectSummary[];
   /** Set for a task in the notes of its project, which it always belongs to. */
@@ -53,6 +53,7 @@ type TaskFieldsProps = {
 export function TaskFields({
   values,
   onChange,
+  onUploading,
   lists,
   projects,
   projectFixed,
@@ -127,21 +128,9 @@ export function TaskFields({
             onKeyDown={submitWithEnter}
           />
         </div>
-        <Textarea
-          className="resize-none rounded-none border-0 bg-transparent pt-0 pr-5 pl-(--start) focus-visible:outline-none"
-          aria-label="Notes"
-          placeholder="Notes"
-          maxLength={MAX_NOTES_LENGTH}
-          onPaste={checkPaste}
-          value={values.notes}
-          onChange={(event) =>
-            onChange({ ...values, notes: event.currentTarget.value })
-          }
-          onKeyDown={(event) => {
-            if (event.metaKey || event.ctrlKey) {
-              submitWithEnter(event);
-            }
-          }}
+        <NotesField
+          notes={values.notes}
+          onChange={(notes) => onChange({ ...values, notes })}
         />
         <StepsField
           steps={steps}
@@ -156,6 +145,11 @@ export function TaskFields({
               ))
           }
           weekday={weekday}
+        />
+        <FilesField
+          files={values.files ?? []}
+          onChange={(files) => onChange({ ...values, files })}
+          onUploading={onUploading}
         />
         {children}
       </div>

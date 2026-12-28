@@ -1,9 +1,11 @@
 import type { JSONContent } from "@tiptap/core";
 
 import { mapContent } from "@/lib/editor/copy-content";
+import type { StoredFile } from "@/lib/files/files";
 import { toFileBlock, uploadFile, UploadError } from "@/lib/files/upload-file";
 import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
 import type { Attachment } from "@/lib/markdown/import-limits";
+import type { NewTask } from "@/lib/markdown/new-import";
 
 /** Null for what the browser cannot show. */
 const getImageId = (block: JSONContent | undefined): string | null =>
@@ -13,18 +15,19 @@ const getImageId = (block: JSONContent | undefined): string | null =>
 const AT_ONCE = 3;
 
 /**
- * Sends the images and files of an import and puts them into the pages. One that could
- * not be added leaves its name there.
+ * Sends the images and files of an import and puts them into the pages and tasks. One
+ * that could not be added leaves its name in the page.
  */
 export async function addPlannedFiles(
-  pages: PlannedPage[],
+  { pages, tasks }: { pages: PlannedPage[]; tasks: NewTask[] },
   files: PlannedFile[],
   onProgress: (done: number) => void,
   // Only a browser can read images and send files.
   { upload = uploadFile, toBlock = toFileBlock } = {},
-): Promise<{ pages: PlannedPage[]; problems: string[] }> {
+): Promise<{ pages: PlannedPage[]; tasks: NewTask[]; problems: string[] }> {
   const blocks = new Map<string, JSONContent>();
   const problems: string[] = [];
+  const added = new Map<string, StoredFile>();
   // Several pages can have the same file.
   const waiting = [
     ...Map.groupBy(files, ({ attachment }) => attachment).entries(),
@@ -37,6 +40,7 @@ export async function addPlannedFiles(
       const file = await attachment.read();
       const stored = await upload(name, file);
       for (const { id, alt, width, isImage } of uses) {
+        added.set(id, stored);
         const block = await toBlock(stored, file, {
           asFile: !isImage,
           isShown: false,
@@ -93,6 +97,14 @@ export async function addPlannedFiles(
                   (node.type === "file" && blocks.get(node.attrs?.id)) || node,
               ),
           })),
+    tasks: tasks.map((task) =>
+      task.files.length === 0
+        ? task
+        : {
+            ...task,
+            files: task.files.flatMap(({ id }) => added.get(id) ?? []),
+          },
+    ),
     problems,
   };
 }

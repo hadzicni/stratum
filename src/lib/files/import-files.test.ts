@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 
 import { addPlannedFiles } from "./import-files";
 import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
+import type { NewTask } from "@/lib/markdown/new-import";
 import { UploadError } from "./upload-file";
 
 const file = (id: string, name: string, more: Partial<PlannedFile> = {}) => ({
@@ -38,9 +39,20 @@ it("puts what was sent into the pages, and names what was not", async () => {
   });
   const onProgress = vi.fn();
 
-  const { pages, problems } = await addPlannedFiles(
-    [page("1", "2"), page("3"), { ...page(), content: null }],
-    [photo, again, large],
+  const inTask = { ...photo, id: "4" };
+  const task = {
+    title: "Pack",
+    files: [
+      { id: "4", name: "a.jpg", size: 1, type: null },
+      { id: "3", name: "b.zip", size: 1, type: null },
+    ],
+  } as NewTask;
+  const { pages, tasks, problems } = await addPlannedFiles(
+    {
+      pages: [page("1", "2"), page("3"), { ...page(), content: null }],
+      tasks: [task],
+    },
+    [photo, again, large, inTask],
     onProgress,
     {
       upload,
@@ -55,6 +67,12 @@ it("puts what was sent into the pages, and names what was not", async () => {
   expect(upload).toHaveBeenCalledTimes(2);
   expect(onProgress).toHaveBeenLastCalledWith(2);
   expect(problems).toEqual(["Too large."]);
+  expect(tasks).toEqual([
+    {
+      title: "Pack",
+      files: [{ id: "stored a.jpg", name: "a.jpg", size: 1, type: null }],
+    },
+  ]);
   expect(pages.map(({ content }) => content?.content)).toEqual([
     [
       { type: "image", attrs: { id: "stored a.jpg", alt: "A", width: 25 } },
@@ -67,10 +85,13 @@ it("puts what was sent into the pages, and names what was not", async () => {
 
 it("only takes an image as a cover", async () => {
   const { pages } = await addPlannedFiles(
-    [
-      { ...page(), coverId: "1" },
-      { ...page(), coverId: "2" },
-    ],
+    {
+      pages: [
+        { ...page(), coverId: "1" },
+        { ...page(), coverId: "2" },
+      ],
+      tasks: [],
+    },
     [
       file("1", "a.jpg", { isImage: true }),
       file("2", "b.txt", { isImage: true }),

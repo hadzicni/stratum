@@ -2,6 +2,7 @@ import { and, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { inParts } from "@/db/in-parts";
+import { listFiles } from "@/db/files/files";
 import { findDayNotes } from "@/db/pages/day-notes";
 import { trashPage } from "@/db/pages/page-trash";
 import { changeTree, getNextPosition } from "@/db/pages/page-tree";
@@ -16,7 +17,7 @@ import {
 } from "@/db/schema";
 import { deleteList } from "@/db/tasks/lists";
 import { deleteStatus } from "@/db/tasks/statuses";
-import { deleteTasks } from "@/db/tasks/tasks";
+import { deleteTasks, toOwnFiles } from "@/db/tasks/tasks";
 import { getLinkedPageIds } from "@/lib/editor/blocks/block-ids";
 import type { ImportedIds, NewImport } from "@/lib/markdown/new-import";
 import { MAX_STATUSES } from "@/lib/tasks/board";
@@ -81,9 +82,15 @@ export async function importData(
       .from(tasks)
       .where(eq(tasks.userId, userId));
     const first = Math.max(last ?? 0, 0) + 1;
+    const ownFiles = await listFiles(
+      userId,
+      data.tasks.flatMap(({ files }) => files.map(({ id }) => id)),
+      tx,
+    );
     const rows = data.tasks.map(
       ({ list, status, createdAt, completedAt, ...task }, index) => ({
         ...task,
+        files: toOwnFiles(task.files, ownFiles),
         userId,
         listId: allLists.ids.get(list) ?? null,
         statusId: allStatuses.ids.get(status) ?? null,

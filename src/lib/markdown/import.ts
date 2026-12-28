@@ -27,7 +27,7 @@ export type PlannedPage = {
   day?: string;
 };
 
-/** An image or file that a page has. Until it is sent, a block with this ID is there. */
+/** An image or file that a page or task has. Until it is sent, one with this ID is there. */
 export type PlannedFile = {
   id: string;
   attachment: Attachment;
@@ -112,6 +112,7 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
     lists: [],
     statuses: [],
     tasks: [],
+    files: [],
     problems: [],
   };
   for (const { root, attachments } of exports) {
@@ -143,7 +144,7 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
   return {
     ...data,
     pages: pages.filter(({ id, isFolder }) => !isFolder || parents.has(id)),
-    files,
+    files: [...files, ...data.files],
     failed,
   };
 }

@@ -1,4 +1,11 @@
 import { eq, sql } from "drizzle-orm";
+import {
+  createTask,
+  deleteTasks,
+  restoreTask,
+  updateTask,
+} from "@/db/tasks/tasks";
+import { listTasks } from "@/db/tasks/task-queries";
 import { afterAll, beforeEach, expect, it } from "vitest";
 
 import { getDb } from "@/db";
@@ -192,6 +199,32 @@ it("keeps the files of a page in the trash until that is gone", async () => {
   await trashPage(userId, page);
   await deletePageForever(userId, page);
   expect(await cleanUpLater()).toBe(1);
+});
+
+it("keeps the files of a task until that is gone", async () => {
+  const [mine, theirs] = [
+    await add(),
+    await add("other.png", PNG, otherUserId),
+  ];
+  const { id } = await createTask(userId, {
+    title: "Pack",
+    notes: null,
+    dueDate: null,
+    repeat: null,
+    listId: null,
+    // The name is the one that was stored, and nobody gets the file of someone else.
+    files: [{ ...mine, name: "../a" }, theirs],
+  });
+  const [task] = await listTasks(userId, [id]);
+  expect(task.files).toEqual([mine]);
+  await deleteTasks(userId, [id]);
+  expect(await cleanUpLater()).toBe(1);
+  expect(await findFile(userId, mine.id)).toBeDefined();
+
+  await restoreTask(userId, id);
+  await updateTask(userId, id, { files: [] });
+  expect(await cleanUpLater()).toBe(1);
+  expect(await findFile(userId, mine.id)).toBeUndefined();
 });
 
 it("keeps the files of an earlier version for as long as that", async () => {

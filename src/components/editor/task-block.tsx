@@ -191,7 +191,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
       const blockId = crypto.randomUUID();
       const result = await addPageTaskAction(pageId, blockId, {
         title: tag?.title ?? title,
-        notes: "",
+        notes: null,
         dueDate: null,
         repeat: null,
         listId: list?.id ?? null,

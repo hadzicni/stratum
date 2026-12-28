@@ -37,14 +37,15 @@ export async function GET(
     return Response.json({ error: "Not found." }, { status: 404 });
   }
   const { content } = page;
-  const [lists, tasks, linkedPages, linkedTasks, files] = await Promise.all([
+  const tasks = await listPageTasks(user.id, id, getTaskIds(content));
+  const [lists, linkedPages, linkedTasks, files] = await Promise.all([
     listLists(user.id),
-    listPageTasks(user.id, id, getTaskIds(content)),
     listLinkedPages(user.id, getLinkedPageIds(content)),
     listTasks(user.id, getLinkedTaskIds(content)),
     listFiles(user.id, [
       ...getFileIds(content),
       ...(page.coverId ? [page.coverId] : []),
+      ...tasks.flatMap(({ files }) => files.map(({ id }) => id)),
     ]),
   ]);
   const title = getPageTitle(page);

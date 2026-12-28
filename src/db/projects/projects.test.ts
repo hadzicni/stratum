@@ -45,7 +45,7 @@ const project = (name: string, values = {}) => ({
 });
 const input = (values: Partial<TaskInput> = {}): TaskInput => ({
   title: "Pack",
-  notes: "",
+  notes: null,
   dueDate: null,
   repeat: null,
   listId: null,

@@ -1,6 +1,7 @@
 import { parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";
 import { getTaskIds } from "@/lib/editor/blocks/block-ids";
+import type { StoredFile } from "@/lib/files/files";
 import { isId } from "@/lib/id";
 import {
   MAX_IMPORT_PAGES,
@@ -10,6 +11,7 @@ import { parseNewPages, type NewPage } from "@/lib/markdown/new-pages";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { parseProject } from "@/lib/projects/project-input";
 import { isColumnLimit } from "@/lib/tasks/board";
+import type { Notes } from "@/lib/tasks/notes";
 import type { Priority } from "@/lib/tasks/priority";
 import {
   parseListName,
@@ -34,7 +36,9 @@ export type NewStatus = { title: string; limit: number | null };
 export type NewTask = {
   id: string;
   title: string;
-  notes: string;
+  notes: Notes | null;
+  /** The images and files that were sent before. */
+  files: StoredFile[];
   steps: Step[];
   dueDate: string | null;
   dueTime: string | null;
@@ -269,11 +273,13 @@ export function parseNewTask(value: unknown): NewTask | null {
   ) {
     return null;
   }
-  const { projectId, steps, priority, waitsFor, dueTime, ...fields } = input;
+  const { projectId, steps, files, priority, waitsFor, dueTime, ...fields } =
+    input;
   const start = parseDueDate(repeatStart);
   if (
     projectId === undefined ||
     !steps ||
+    !files ||
     priority === undefined ||
     !waitsFor ||
     dueTime === undefined ||
@@ -285,6 +291,7 @@ export function parseNewTask(value: unknown): NewTask | null {
     id,
     title: fields.title,
     notes: fields.notes,
+    files,
     steps,
     dueDate: fields.dueDate,
     dueTime,
