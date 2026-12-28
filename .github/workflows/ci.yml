@@ -98,12 +98,30 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: stratum
+          POSTGRES_PASSWORD: stratum
+          POSTGRES_DB: stratum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U stratum -d stratum"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - run: docker build .
+      - run: docker build --tag stratum .
+      # What only the image has: the standalone server, the migrations and the health check.
+      - run: scripts/check-image.sh stratum
+        env:
+          DATABASE_URL: postgresql://stratum:stratum@localhost:5432/stratum
 
   # Keeps the release pull request up to date and publishes a release once it is
   # merged.

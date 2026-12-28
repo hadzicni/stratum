@@ -54,10 +54,67 @@ legal advice. Everyone can read them at `/privacy` and `/terms`.
 ## 6. Set up backups
 
 Add an S3 destination in Dokploy and a schedule in the **Backups** tab of the
-database. Run a manual backup and restore it once to make sure it works.
+database. Run a manual backup and [restore it](#restore-a-backup) once to make sure it works.
 
 A backup has everything, also the images and files in pages. Each account can store up to 500 MB of
 them, so leave enough room for the database and its backups.
+
+## Update
+
+1. Read what is new in the release on GitHub.
+2. Run a manual backup in the **Backups** tab of the database. An update can change the database, and
+   only a backup takes that back.
+3. Merge the release pull request. With the **On Tag** trigger, Dokploy deploys it then. Without, click
+   **Deploy**.
+4. Check the logs for `Stratum is ready`. The line above it says how many migrations were applied. The
+   version at the bottom of the settings is the new one.
+
+An open tab goes on saving what is written in a page during and after the update. Anything else may ask
+to reload it first.
+
+## If an update fails
+
+The container exits if a variable is missing or a migration fails, and the log says why. A migration is
+applied as a whole or not at all, so the previous version still works with the database.
+
+**Without new migrations** ("applied 0 migrations"), going back is enough:
+
+- With a registry in Dokploy and **Enable rollbacks** in the **Rollback settings** of the
+  **Deployments** tab, click **Rollback** next to the previous deployment.
+- Otherwise, let Dokploy build the previous version. Create a branch from its tag, choose that as the
+  **Branch** of the application and deploy. Choose `main` again for the next update.
+
+  ```bash
+  git push origin v0.15.0^{commit}:refs/heads/rollback
+  ```
+
+**With new migrations**, there is no way to undo them. The previous version mostly works with them,
+because each one has to stay compatible with it. If it does not, restore the backup from before the
+update as well, which loses what was written since.
+
+## Restore a backup
+
+Restore into an empty database, not over the one in use. Dokploy only replaces what is in the backup,
+so tables of newer migrations would stay, and applying those again would fail.
+
+1. Stop the application, so that nobody writes in the meantime.
+2. Create another PostgreSQL database as in step 1.
+3. In its **Backups** tab, click **Restore**. Choose the destination, the backup file and the name of the
+   new database, and click **Restore Database**.
+4. Set `DATABASE_URL` of the application to the internal connection URL of the new database, and deploy.
+   It applies the migrations that the backup does not have yet.
+5. Sign in, and open a page with an image to see that everything is there. Then set up the backups of the new
+   database, and only delete the old one after that.
+
+Without Dokploy, the same works with the tools of PostgreSQL:
+
+```bash
+pg_dump "$DATABASE_URL" --format=custom --file=stratum.dump
+```
+
+```bash
+pg_restore --dbname="$NEW_DATABASE_URL" --no-owner --exit-on-error stratum.dump
+```
 
 ## Good to know
 
