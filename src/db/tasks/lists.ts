@@ -74,6 +74,10 @@ export async function moveList(
 }
 
 /** Deletes a list. Its tasks stay, without a list. */
-export async function deleteList(userId: string, id: string): Promise<void> {
-  await getDb().delete(lists).where(ownList(userId, id));
+export async function deleteList(
+  userId: string,
+  id: string,
+  db: Pick<ReturnType<typeof getDb>, "delete"> = getDb(),
+): Promise<void> {
+  await db.delete(lists).where(ownList(userId, id));
 }

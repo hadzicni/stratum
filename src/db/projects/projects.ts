@@ -113,20 +113,20 @@ export async function setProjectCompleted(
     .where(visibleProject(userId, id));
 }
 
+/** Forgets projects that were deleted, once that cannot be undone anymore. */
+export async function deleteOldProjects(): Promise<number> {
+  const { rowCount } = await getDb()
+    .delete(projects)
+    .where(lt(projects.deletedAt, sql`now() - interval '1 day'`));
+  return rowCount ?? 0;
+}
+
 /**
  * Deletes a project. Its tasks stay, without a project, and its notes become an ordinary
  * page, unless there are none. For a while, `restoreProject()` can undo it.
  */
 export async function deleteProject(userId: string, id: string): Promise<void> {
   await changeTree(userId, async (tx) => {
-    await tx
-      .delete(projects)
-      .where(
-        and(
-          eq(projects.userId, userId),
-          lt(projects.deletedAt, sql`now() - interval '1 day'`),
-        ),
-      );
     const [project] = await tx
       .select({ pageId: projects.pageId, content: pages.content })
       .from(projects)

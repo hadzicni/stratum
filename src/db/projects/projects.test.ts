@@ -10,6 +10,7 @@ import { movePage } from "@/db/pages/page-tree";
 import { createPage, renamePage } from "@/db/pages/pages";
 import {
   createProject,
+  deleteOldProjects,
   deleteProject,
   listProjects,
   restoreProject,
@@ -277,6 +278,7 @@ describe("deleting a project", () => {
       .set({ deletedAt: new Date(Date.now() - 2 * 86_400_000) })
       .where(eq(projects.id, id));
     await deleteProject(userId, next);
+    expect(await deleteOldProjects()).toBe(1);
     expect(await getDb().select({ id: projects.id }).from(projects)).toEqual([
       { id: next },
     ]);

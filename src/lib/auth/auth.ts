@@ -21,6 +21,7 @@ import { createFirstStatus } from "@/db/tasks/statuses";
 import { birthDateSchema } from "@/lib/account/birth-date";
 import { adminRoutes } from "@/lib/auth/auth-admin";
 import {
+  checkNames,
   checkPassword,
   refuseEmail,
   refusePassword,
@@ -149,6 +150,10 @@ function createAuth() {
         }
         if (ctx.path === "/change-email") {
           await checkEmailChange(ctx);
+        }
+        if (ctx.path === "/sign-up/email" || ctx.path === "/update-user") {
+          const body = ctx.body ?? {};
+          return { context: { body: { ...body, ...checkNames(body) } } };
         }
       }),
     },

@@ -9,6 +9,8 @@ export async function register() {
     console.info(`Stratum ${version} is starting`);
     const { describeRuntime } = await import("@/lib/server/start-info");
     console.info(describeRuntime());
+    const { checkEnvironment } = await import("@/lib/server/environment");
+    checkEnvironment();
     if (process.env.MIGRATE_ON_START === "true") {
       const { runMigrations } = await import("@/db/migrate");
       await runMigrations();

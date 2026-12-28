@@ -1,5 +1,7 @@
 import { APIError, type getSessionFromCtx } from "better-auth/api";
 
+import { parseUserName } from "@/lib/account/user-name";
+
 export type AuthContext = Parameters<typeof getSessionFromCtx>[0];
 
 export const refusePassword = () =>
@@ -13,6 +15,27 @@ export const refuseEmail = () =>
     code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
     message: "User already exists. Use another email.",
   });
+
+export const refuseName = () =>
+  APIError.from("BAD_REQUEST", {
+    code: "INVALID_NAME",
+    message: "Invalid name",
+  });
+
+/** Better Auth takes a name of any length. Returns the ones that were sent, on one line. */
+export function checkNames(body: Record<string, unknown>) {
+  const names: Record<string, string> = {};
+  for (const key of ["name", "lastName"]) {
+    if (body[key] !== undefined) {
+      const name = parseUserName(body[key]);
+      if (!name) {
+        throw refuseName();
+      }
+      names[key] = name;
+    }
+  }
+  return names;
+}
 
 /** Throws unless it is the password of the user. */
 export async function checkPassword(

@@ -7,9 +7,17 @@ import type { AdminAction, LoggedAction } from "@/lib/admin/admin-actions";
 
 export const LOG_PER_PAGE = 50;
 
-type Database = Pick<ReturnType<typeof getDb>, "insert" | "delete">;
+type Database = Pick<ReturnType<typeof getDb>, "insert">;
 
-/** Writes down what an admin did, and forgets what is older than a year. */
+/** Forgets what is older than a year. Returns how much that was. */
+export async function deleteOldLog(): Promise<number> {
+  const { rowCount } = await getDb()
+    .delete(adminLog)
+    .where(lt(adminLog.at, sql`now() - interval '1 year'`));
+  return rowCount ?? 0;
+}
+
+/** Writes down what an admin did. */
 export async function logAdminAction(
   db: Database,
   entry: {
@@ -19,9 +27,6 @@ export async function logAdminAction(
     email?: string;
   },
 ): Promise<void> {
-  await db
-    .delete(adminLog)
-    .where(lt(adminLog.at, sql`now() - interval '1 year'`));
   await db.insert(adminLog).values(entry);
 }
 

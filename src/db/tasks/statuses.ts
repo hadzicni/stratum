@@ -147,8 +147,12 @@ export async function findStatusId(
 }
 
 /** Deletes a status. Its open tasks go to the top of "To do", in their order. */
-export async function deleteStatus(userId: string, id: string): Promise<void> {
-  await getDb().transaction(async (tx) => {
+export async function deleteStatus(
+  userId: string,
+  id: string,
+  db: Pick<ReturnType<typeof getDb>, "transaction"> = getDb(),
+): Promise<void> {
+  await db.transaction(async (tx) => {
     await lockOrder(tx, userId);
     if (!(await findStatusId(tx, userId, id))) {
       return;

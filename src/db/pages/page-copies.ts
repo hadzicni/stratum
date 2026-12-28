@@ -1,5 +1,6 @@
 import { inArray, sql } from "drizzle-orm";
 
+import { inParts } from "@/db/in-parts";
 import { selectShown } from "@/db/pages/page-tasks";
 import {
   changeTree,
@@ -46,36 +47,38 @@ export async function duplicatePage(
     const taskIds = newIds(shown.map(({ id }) => id));
     const newBlockIds = newIds(shown.map(({ blockId }) => blockId!));
 
-    await tx.insert(pages).values(
-      originals.map((page) => {
-        const content =
-          page.content &&
-          copyContent(page.content, {
-            blocks: newBlockIds,
-            pages: pageIds,
-            tasks: taskIds,
-          });
-        return {
-          id: pageIds.get(page.id),
-          userId,
-          parentId: pageIds.get(page.parentId ?? "") ?? page.parentId,
-          isFolder: page.isFolder,
-          title: page === root ? getCopyTitle(page.title) : page.title,
-          icon: page.icon,
-          coverId: page.coverId,
-          position: page.position,
-          content,
-          contentText: page.contentText,
-          linkedPageIds: getLinkedPageIds(content),
-        };
-      }),
-    );
+    const newPages = originals.map((page) => {
+      const content =
+        page.content &&
+        copyContent(page.content, {
+          blocks: newBlockIds,
+          pages: pageIds,
+          tasks: taskIds,
+        });
+      return {
+        id: pageIds.get(page.id),
+        userId,
+        parentId: pageIds.get(page.parentId ?? "") ?? page.parentId,
+        isFolder: page.isFolder,
+        title: page === root ? getCopyTitle(page.title) : page.title,
+        icon: page.icon,
+        coverId: page.coverId,
+        position: page.position,
+        content,
+        contentText: page.contentText,
+        linkedPageIds: getLinkedPageIds(content),
+      };
+    });
+    for (const part of inParts(newPages)) {
+      await tx.insert(pages).values(part);
+    }
 
+    const byBlock = new Map(shown.map((task) => [task.blockId, task]));
     // A block that is in more than one of the pages gets a single task.
     const copied = new Set<string>();
     const newTasks = originals.flatMap((page) =>
       getTaskIds(page.content).flatMap((blockId) => {
-        const task = shown.find((task) => task.blockId === blockId);
+        const task = byBlock.get(blockId);
         if (!task || copied.has(blockId)) {
           return [];
         }
@@ -99,8 +102,8 @@ export async function duplicatePage(
         };
       }),
     );
-    if (newTasks.length > 0) {
-      await tx.insert(tasks).values(newTasks);
+    for (const part of inParts(newTasks)) {
+      await tx.insert(tasks).values(part);
     }
 
     const copyId = pageIds.get(id)!;

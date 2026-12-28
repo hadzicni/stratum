@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db";
+import { deleteExpiredSessions } from "@/db/account/account";
 import { setSignUpOpen } from "@/db/admin/server-settings";
 import { listWeeks } from "@/db/admin/weekly-numbers";
 import {
@@ -137,6 +138,8 @@ describe("sign-up", () => {
     [{ ...account, password: "short" }, "PASSWORD_TOO_SHORT"],
     [{ ...account, email: "not-an-email" }, "VALIDATION_ERROR"],
     [{ ...account, lastName: undefined }, "MISSING_FIELD"],
+    [{ ...account, name: "x".repeat(101) }, "INVALID_NAME"],
+    [{ ...account, lastName: " " }, "INVALID_NAME"],
     [{ ...account, birthDate: "1899-12-31" }, "VALIDATION_ERROR"],
     [{ ...account, birthDate: "2999-01-01" }, "VALIDATION_ERROR"],
     [{ ...account, birthDate: "" }, "VALIDATION_ERROR"],
@@ -146,6 +149,33 @@ describe("sign-up", () => {
     expect(await response.json()).toMatchObject({ code });
     expect(await getDb().select().from(user)).toEqual([]);
   });
+});
+
+it("changes a name only to one that fits", async () => {
+  const cookie = toCookieHeader(await post("/sign-up/email", account));
+  const response = await post(
+    "/update-user",
+    { name: "x".repeat(5000) },
+    { cookie },
+  );
+  expect(await response.json()).toMatchObject({ code: "INVALID_NAME" });
+  await post("/update-user", { name: " Ada\n Maria " }, { cookie });
+  expect(await getDb().select().from(user)).toMatchObject([
+    { firstName: "Ada Maria", lastName: account.lastName },
+  ]);
+});
+
+it("deletes sessions that have ended", async () => {
+  await post("/sign-up/email", account);
+  await post("/sign-in/email", account);
+  expect(await deleteExpiredSessions()).toBe(0);
+  const [{ id }] = await getDb().select().from(session);
+  await getDb()
+    .update(session)
+    .set({ expiresAt: new Date(Date.now() - 1000) })
+    .where(eq(session.id, id));
+  expect(await deleteExpiredSessions()).toBe(1);
+  expect(await getDb().$count(session)).toBe(1);
 });
 
 describe("closed registration", () => {

@@ -299,6 +299,13 @@ it("uses the lists and columns that are there, and can be undone", async () => {
   await undoImport(otherUserId, imported);
   expect(await listAllTasks(userId)).toHaveLength(12);
 
+  // All of it or nothing.
+  await expect(
+    undoImport(userId, { ...imported, taskIds: ["not an ID"] }),
+  ).rejects.toThrow();
+  expect(await listAllTasks(userId)).toHaveLength(12);
+  expect(await listTrash(userId, "UTC")).toEqual([]);
+
   await undoImport(userId, imported);
   expect(await exportAll(userId)).toEqual(before);
   expect(await listTrash(userId, "UTC")).not.toEqual([]);
