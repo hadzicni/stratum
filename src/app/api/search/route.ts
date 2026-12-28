@@ -4,13 +4,11 @@ import { searchPages, type FoundPage } from "@/db/pages/page-queries";
 import { searchTasks } from "@/db/tasks/task-queries";
 import { getUser } from "@/lib/auth/session";
 import { getToday } from "@/lib/dates/request-date";
-import { containsWords, getSearchWords } from "@/lib/search";
+import { getSearchWords } from "@/lib/search";
 import { toFoundTask, type FoundTask } from "@/lib/tasks/to-found-task";
 
 const MAX_PAGES = 10;
 const MAX_TASKS = 7;
-// Read first, so that tasks with the words in their title can move to the top.
-const TASK_CANDIDATES = 50;
 
 export type SearchResponse = { pages: FoundPage[]; tasks: FoundTask[] };
 
@@ -24,16 +22,12 @@ export async function GET(request: NextRequest): Promise<Response> {
   const { timeZone } = await getToday();
   const [pages, tasks] = await Promise.all([
     searchPages(user.id, words, MAX_PAGES),
-    searchTasks(user.id, words, timeZone, TASK_CANDIDATES),
+    searchTasks(user.id, words, timeZone, MAX_TASKS),
   ]);
-  const inTitle = Map.groupBy(tasks, ({ title }) =>
-    containsWords(title, words),
-  );
-  const best = [...(inTitle.get(true) ?? []), ...(inTitle.get(false) ?? [])];
   return Response.json(
     {
       pages,
-      tasks: best.slice(0, MAX_TASKS).map(toFoundTask),
+      tasks: tasks.map(toFoundTask),
     } satisfies SearchResponse,
     { headers: { "Cache-Control": "private, no-store" } },
   );

@@ -11,6 +11,7 @@ import {
   type Attachment,
   type ImportFile,
 } from "@/lib/markdown/import-limits";
+import type { Lost } from "@/lib/markdown/lost";
 import { DAYS, normalizePath, resolveLink } from "@/lib/markdown/paths";
 
 /** A page as it is sent. The order among those with the same parent is theirs. */
@@ -45,8 +46,6 @@ export type PlannedImport = PlannedData & {
   /** Each page comes after the one it is in. */
   pages: PlannedPage[];
   files: PlannedFile[];
-  /** The names of files that could not be read. */
-  failed: string[];
 };
 
 type Entry = {
@@ -77,7 +76,7 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
   const idsByPath = new Map(entries.map(({ path, id }) => [path, id]));
   const pages: PlannedPage[] = [];
   const files: PlannedFile[] = [];
-  const failed: string[] = [];
+  const lost: Lost[] = [];
   let since = performance.now();
 
   async function addInside(parent: Entry | null) {
@@ -87,11 +86,9 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
         await new Promise((resolve) => setTimeout(resolve));
         since = performance.now();
       }
-      const { page, files: used } = readPage(entry, idsByPath);
+      const { page, files: used, lost: missing } = readPage(entry, idsByPath);
       files.push(...used);
-      if (!page) {
-        failed.push(entry.name);
-      }
+      lost.push(...missing);
       // What is inside a page that failed still needs its place.
       if (page || inside.has(entry)) {
         const count = pages.push({
@@ -116,7 +113,7 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
     statuses: [],
     tasks: [],
     files: [],
-    problems: [],
+    lost: [],
   };
   for (const { root, attachments } of exports) {
     const ids = new Map(
@@ -142,14 +139,74 @@ export async function planImport(texts: ImportFile[]): Promise<PlannedImport> {
       (data[name] as unknown[]).push(...found[name]);
     }
   }
+  const allFiles = [...files, ...data.files];
   // The folders with the notes of days and projects are empty now.
   const parents = new Set(pages.map(({ parentId }) => parentId));
   return {
     ...data,
     pages: pages.filter(({ id, isFolder }) => !isFolder || parents.has(id)),
-    files: [...files, ...data.files],
-    failed,
+    files: allFiles,
+    lost: [
+      ...lost,
+      ...data.lost,
+      ...listLeftOut(texts, placed, exports),
+      ...listUnused(texts, exports, allFiles),
+    ],
   };
+}
+
+/** What is in an export, but not read. */
+function listLeftOut(
+  texts: ImportFile[],
+  placed: PlacedFile[],
+  exports: Export[],
+): Lost[] {
+  const sources = new Set(placed.map(({ source }) => source));
+  const paths = texts.map(({ path }) => normalizePath(path));
+  return exports.flatMap(({ root, attachments }) => [
+    ...paths
+      .filter(
+        (path) => path.startsWith(`${root}templates/`) && !sources.has(path),
+      )
+      .map((path): Lost => ({
+        what: "template",
+        name: path.slice(path.lastIndexOf("/") + 1).replace(PAGE_FILE, ""),
+      })),
+    ...(PROFILE.some((name) => attachments.has(root + name))
+      ? [{ what: "profile" } as const]
+      : []),
+  ]);
+}
+
+const PROFILE = ["profile.json", "picture.jpg"];
+
+/** The files next to pages that none of them shows or links to. */
+function listUnused(
+  texts: ImportFile[],
+  exports: Export[],
+  files: PlannedFile[],
+): Lost[] {
+  const used = new Set(files.map(({ attachment }) => attachment));
+  const all = new Set(texts.flatMap(({ attachments }) => attachments ?? []));
+  return [...all].flatMap((attachments) => {
+    const roots = exports.flatMap((found) =>
+      found.attachments === attachments ? found.root : [],
+    );
+    const isData = (path: string) =>
+      roots.some(
+        (root) =>
+          path.startsWith(root) &&
+          /^([a-z]+\.json|picture\.jpg)$/.test(path.slice(root.length)),
+      );
+    return [...attachments].flatMap(([path, attachment]) =>
+      used.has(attachment) ||
+      PAGE_FILE.test(path) ||
+      /\.zip$/i.test(path) ||
+      isData(path)
+        ? []
+        : { what: "unused" as const, name: path },
+    );
+  });
 }
 
 /** The date that a file of an export is the note of, or null. */
@@ -287,9 +344,15 @@ type ReadPage = ReturnType<typeof pageFromMarkdown>;
 function readPage(
   { name, file }: Entry,
   idsByPath: ReadonlyMap<string, string>,
-): { page: ReadPage | null; files: PlannedFile[] } {
+): { page: ReadPage | null; files: PlannedFile[]; lost: Lost[] } {
   const files: PlannedFile[] = [];
-  const failed = { page: null, files: [] };
+  const failed = {
+    page: null,
+    files: [],
+    lost: [{ what: "page", name } as const],
+  };
+  /** Each of them once, since some of the text is read twice. */
+  const found = new Map<string, Lost>();
   if (file && file.text.length > MAX_CONTENT_LENGTH) {
     return failed;
   }
@@ -297,6 +360,8 @@ function readPage(
     resolveLink(from, url)?.normalize("NFC");
   try {
     const page = pageFromMarkdown(file?.text ?? "", name, {
+      onLost: (what, detail) =>
+        found.set(`${what} ${detail}`, { what, name: detail }),
       getPageId(url) {
         const target = file && resolve(file.path, url);
         return target
@@ -330,16 +395,29 @@ function readPage(
         return { type: "file", attrs: { id, name, size } };
       },
     });
+    const lost = [...found.values()].map(({ what, name }) => ({
+      what,
+      name: name ? `${readable(name)}, in "${page.title}"` : page.title,
+    }));
     if (!page.content) {
-      return { page, files };
+      return { page, files, lost };
     }
     const result = parsePageContent(JSON.stringify(page.content));
     return "error" in result
       ? failed
-      : { page: { ...page, content: result.content }, files };
+      : { page: { ...page, content: result.content }, files, lost };
   } catch {
     // Something nested deeper than can be read.
     return failed;
+  }
+}
+
+/** An address without its signs for spaces and others. */
+function readable(url: string): string {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
   }
 }
 

@@ -10,7 +10,15 @@ import { createPage } from "@/db/pages/pages";
 import { pages, tasks, user } from "@/db/schema";
 import { listTasks } from "@/db/tasks/task-queries";
 import { createTask, deleteTasks, restoreTask } from "@/db/tasks/tasks";
-import { deleteTaskForever, emptyTrash, listTrashedTasks } from "@/db/trash";
+import {
+  deleteExpiredTrash,
+  deleteTaskForever,
+  doesTrashExpire,
+  emptyTrash,
+  listTrashedTasks,
+  setTrashExpires,
+} from "@/db/trash";
+import { TRASH_DAYS } from "@/lib/pages/trash-days";
 
 const BLOCK = "00000000-0000-4000-8000-000000000001";
 
@@ -172,5 +180,38 @@ describe("deleting for good", () => {
     const left = await getDb().select().from(tasks);
     expect(left.map(({ title }) => title).sort()).toEqual(["kept", "theirs"]);
     expect(await getPage(userId, child)).toMatchObject({ parentId: null });
+  });
+
+  it("only deletes what is old, for those who want that", async () => {
+    const DAY_MS = 86_400_000;
+    const old = new Date(Date.now() - (TRASH_DAYS + 1) * DAY_MS);
+    const recent = new Date(Date.now() - (TRASH_DAYS - 1) * DAY_MS);
+    const parent = await addPage("Old");
+    const child = await addPage("Recent", parent);
+    for (const [id, deletedAt] of [
+      [parent, old],
+      [child, recent],
+    ] as const) {
+      await getDb().update(pages).set({ deletedAt }).where(eq(pages.id, id));
+    }
+    await getDb()
+      .insert(tasks)
+      .values(
+        [userId, otherUserId].flatMap((userId) => [
+          { userId, title: "old", deletedAt: old },
+          { userId, title: "recent", deletedAt: recent },
+        ]),
+      );
+    expect(await deleteExpiredTrash()).toBe(0);
+    expect(await titles()).toEqual(["recent", "old"]);
+
+    await setTrashExpires(userId, true);
+    expect(await doesTrashExpire(userId)).toBe(true);
+    expect(await deleteExpiredTrash()).toBe(1);
+    expect(await titles()).toEqual(["recent"]);
+    expect(await titles(otherUserId)).toEqual(["recent", "old"]);
+    const trash = await listTrash(userId, "UTC");
+    expect(trash.map(({ title }) => title)).toEqual(["Recent"]);
+    expect(await deleteExpiredTrash()).toBe(0);
   });
 });

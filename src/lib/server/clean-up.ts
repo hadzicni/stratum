@@ -4,6 +4,7 @@ import { deleteUnusedFiles } from "@/db/files/files";
 import { deleteOldVersions } from "@/db/pages/page-versions";
 import { deleteOldTemplates } from "@/db/pages/templates";
 import { deleteOldProjects } from "@/db/projects/projects";
+import { deleteExpiredTrash } from "@/db/trash";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -23,6 +24,7 @@ async function cleanUp(
 
 /** Deletes everything that nobody needs anymore. */
 export async function cleanUpAll() {
+  await cleanUp({ one: "old trash", many: "old trashes" }, deleteExpiredTrash);
   await cleanUp(
     { one: "old version of a page", many: "old versions of pages" },
     deleteOldVersions,

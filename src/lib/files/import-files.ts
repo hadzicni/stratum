@@ -5,6 +5,7 @@ import type { StoredFile } from "@/lib/files/files";
 import { toFileBlock, uploadFile, UploadError } from "@/lib/files/upload-file";
 import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
 import type { Attachment } from "@/lib/markdown/import-limits";
+import type { Lost } from "@/lib/markdown/lost";
 import type { NewTask } from "@/lib/markdown/new-import";
 
 /** Null for what the browser cannot show. */
@@ -24,9 +25,9 @@ export async function addPlannedFiles(
   onProgress: (done: number) => void,
   // Only a browser can read images and send files.
   { upload = uploadFile, toBlock = toFileBlock } = {},
-): Promise<{ pages: PlannedPage[]; tasks: NewTask[]; problems: string[] }> {
+): Promise<{ pages: PlannedPage[]; tasks: NewTask[]; lost: Lost[] }> {
   const blocks = new Map<string, JSONContent>();
-  const problems: string[] = [];
+  const lost: Lost[] = [];
   const added = new Map<string, StoredFile>();
   // Several pages can have the same file.
   const waiting = [
@@ -64,11 +65,13 @@ export async function addPlannedFiles(
       if (!(error instanceof UploadError)) {
         console.error(error);
       }
-      problems.push(
-        error instanceof UploadError
-          ? error.message
-          : `"${name}" could not be read.`,
-      );
+      lost.push({
+        what: "upload",
+        name:
+          error instanceof UploadError
+            ? error.message
+            : `"${name}" could not be read.`,
+      });
       for (const { id, alt, name } of uses) {
         blocks.set(id, {
           type: "paragraph",
@@ -110,6 +113,6 @@ export async function addPlannedFiles(
             files: task.files.flatMap(({ id }) => added.get(id) ?? []),
           },
     ),
-    problems,
+    lost,
   };
 }

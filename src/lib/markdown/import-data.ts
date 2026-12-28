@@ -8,6 +8,7 @@ import {
   MAX_IMPORT_TASKS,
   type Attachment,
 } from "@/lib/markdown/import-limits";
+import type { Lost } from "@/lib/markdown/lost";
 import {
   hasCircle,
   parseNewList,
@@ -25,8 +26,7 @@ import { readPriorityId } from "@/lib/tasks/priority";
 export type PlannedData = Omit<NewImport, "pages"> & {
   /** Those of tasks, which have the ID of each until it is sent. */
   files: PlannedFile[];
-  /** What could not be read. */
-  problems: string[];
+  lost: Lost[];
 };
 
 type Files = {
@@ -46,7 +46,7 @@ export async function planData(
   pages: PlannedPage[],
   { read, getPage }: Files,
 ): Promise<PlannedData> {
-  const problems: string[] = [];
+  const lost: Lost[] = [];
 
   async function readList(name: string): Promise<Values[]> {
     const file = read(name);
@@ -63,34 +63,44 @@ export async function planData(
       }
       return list.map((entry) => Object(entry) as Values);
     } catch {
-      problems.push(`"${name}" could not be read.`);
+      lost.push({ what: "data", name });
       return [];
     }
   }
 
   /** Leaves out what is not valid, but says so. */
-  function keep<T>(items: (T | null)[], one: string, many: string): T[] {
-    const kept = items.filter((item) => item !== null);
-    const lost = items.length - kept.length;
-    if (lost > 0) {
-      problems.push(
-        `${lost === 1 ? `1 ${one}` : `${lost} ${many}`} could not be read.`,
-      );
+  const keep = <T>(
+    list: Values[],
+    what: Lost["what"],
+    read: (values: Values) => T | null,
+  ): T[] =>
+    list.flatMap((values) => {
+      const item = read(values);
+      if (item === null) {
+        const name = values.name ?? values.title;
+        lost.push({ what, ...(typeof name === "string" && name && { name }) });
+        return [];
+      }
+      return [item];
+    });
+
+  function readIcon({ icon, name }: Values): string | null {
+    const found = findPageIcon(icon)?.id ?? null;
+    if (icon && !found) {
+      lost.push({ what: "icon", name: `${icon}, of "${name}"` });
     }
-    return kept;
+    return found;
   }
 
-  const lists = keep(
-    (await readList("lists.json")).map(({ name, icon }) =>
-      parseNewList({ name, icon: findPageIcon(icon) ? icon : null }),
-    ),
-    "list",
-    "lists",
+  const lists = keep(await readList("lists.json"), "list", (values) =>
+    parseNewList({ name: values.name, icon: readIcon(values) }),
   );
 
   const projectIds = new Map<unknown, string>();
   const projects = keep(
-    (await readList("projects.json")).map((values) => {
+    await readList("projects.json"),
+    "project",
+    (values) => {
       const found =
         typeof values.notes === "string" ? getPage(values.notes) : undefined;
       const page: PlannedPage = {
@@ -103,7 +113,7 @@ export async function planData(
         day: undefined,
         isFolder: false,
         title: typeof values.name === "string" ? values.name : "",
-        icon: findPageIcon(values.icon) ? (values.icon as string) : null,
+        icon: readIcon(values),
         // The notes of a project have no title to put it above.
         coverId: null,
         // They are next to its board, where neither can be changed.
@@ -123,9 +133,7 @@ export async function planData(
         projectIds.set(values.notes, project.id);
       }
       return project;
-    }),
-    "project",
-    "projects",
+    },
   );
   const projectsByPage = new Map(
     projects.map(({ id, pageId }) => [pageId, id]),
@@ -133,11 +141,11 @@ export async function planData(
 
   const [first, ...columns] = await readList("columns.json");
   // The columns at both ends are always there.
-  const statuses = columns
-    .slice(0, -1)
-    .flatMap((column) =>
-      first === undefined ? [] : (parseNewStatus(column) ?? []),
-    );
+  const statuses = keep(
+    first === undefined ? [] : columns.slice(0, -1),
+    "column",
+    parseNewStatus,
+  );
 
   const exported = await readList("tasks.json");
   const taskIds = new Map(
@@ -145,14 +153,15 @@ export async function planData(
   );
   const files: PlannedFile[] = [];
   /** Plans the images and files of a task, and leaves out those that are missing. */
-  const readTaskFiles = (values: unknown): StoredFile[] =>
+  const readTaskFiles = ({ files: values, title }: Values): StoredFile[] =>
     (Array.isArray(values) ? values : []).flatMap((value) => {
       const { name, path } = Object(value) as Values;
       const attachment = typeof path === "string" ? read(path) : undefined;
       if (!attachment) {
-        problems.push(
-          `"${typeof name === "string" ? toStoredName(name) : "A file"}" is missing.`,
-        );
+        lost.push({
+          what: "file",
+          name: `${typeof name === "string" ? toStoredName(name) : "A file"}, in "${title}"`,
+        });
         return [];
       }
       const file = {
@@ -174,7 +183,7 @@ export async function planData(
             id: crypto.randomUUID(),
           }))
         : [],
-      files: readTaskFiles(values.files),
+      files: readTaskFiles(values),
       priority: readPriorityId(values.priority),
       projectId: projectIds.get(values.project) ?? null,
       pageId: null,
@@ -193,18 +202,18 @@ export async function planData(
     }
     return task;
   };
-  let tasks = keep(exported.map(readTask), "task", "tasks");
+  let tasks = keep(exported, "task", readTask);
   const present = new Set(tasks.map(({ id }) => id));
   tasks.forEach((task) => {
     task.waitsFor = task.waitsFor.filter((id) => present.has(id));
   });
   if (hasCircle(tasks)) {
     // Someone else wrote that.
-    problems.push("What the tasks wait for could not be read.");
+    lost.push({ what: "order" });
     tasks = tasks.map((task) => ({ ...task, waitsFor: [] }));
   }
   placeTasks(tasks, places, projectsByPage);
-  return { lists, projects, statuses, tasks, files, problems };
+  return { lists, projects, statuses, tasks, files, lost };
 }
 
 type Place = { page: PlannedPage; blockId: string };

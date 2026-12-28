@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { undoImportAction } from "@/actions/pages";
+import { useImportReport } from "@/components/layout/import-report";
 import { useOfferUndo } from "@/components/shared/undo";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import { readFiles, TOO_MUCH } from "@/lib/files/read-files";
@@ -11,6 +12,7 @@ import {
   MAX_IMPORT_SIZE,
   MAX_IMPORT_TASKS,
 } from "@/lib/markdown/import-limits";
+import type { Lost } from "@/lib/markdown/lost";
 import type { ImportedIds, NewImport } from "@/lib/markdown/new-import";
 import { getTiming, pause } from "@/lib/motion/motion";
 
@@ -18,6 +20,7 @@ import { getTiming, pause } from "@/lib/motion/motion";
 export function useImport() {
   const router = useRouter();
   const offerUndo = useOfferUndo();
+  const showReport = useImportReport();
   const [importing, setImporting] = useState(false);
   /** How many of its images and files are there by now, such as "3 of 20". */
   const [progress, setProgress] = useState<string>();
@@ -38,7 +41,7 @@ export function useImport() {
       offerUndo({ message: result.error });
       return;
     }
-    const { counts, imported } = result;
+    const { counts, imported, lost } = result;
     const isEmpty = !counts.pages && !counts.projects && !counts.tasks;
     if (!isEmpty) {
       router.refresh();
@@ -57,6 +60,9 @@ export function useImport() {
         },
       }),
     });
+    if (lost.length > 0) {
+      showReport(lost);
+    }
   }
 
   function chooseFiles() {
@@ -80,10 +86,7 @@ type Result = {
   /** How much there is now, without folders and the notes of projects. */
   counts: { pages: number; projects: number; tasks: number };
   imported: ImportedIds;
-  /** The names of files that could not be read. */
-  failed: string[];
-  /** Why something is missing. */
-  problems: string[];
+  lost: Lost[];
 };
 
 async function send(
@@ -99,7 +102,7 @@ async function send(
     import("@/lib/markdown/import"),
     import("@/lib/files/import-files"),
   ]);
-  const { files: attached, failed, ...planned } = await planImport(texts);
+  const { files: attached, ...planned } = await planImport(texts);
   const { projects, lists, statuses } = planned;
   const toBody = ({
     pages,
@@ -124,7 +127,7 @@ async function send(
     return { error: TOO_MUCH };
   }
   const count = new Set(attached.map(({ attachment }) => attachment)).size;
-  const { pages, tasks, problems } = await addPlannedFiles(
+  const { pages, tasks, lost } = await addPlannedFiles(
     planned,
     attached,
     (done) => onProgress(`${done} of ${count}`),
@@ -156,34 +159,19 @@ async function send(
       projectIds: projects.map(({ id }) => id),
       taskIds: tasks.flatMap(({ id, pageId }) => (pageId ? [] : id)),
     },
-    failed,
-    problems: [...planned.problems, ...problems],
+    lost: [...planned.lost, ...lost],
   };
 }
 
-function getMessage({ counts, failed, problems }: Result): string {
+function getMessage({ counts, lost }: Result): string {
   const parts = [
     toCount(counts.pages, "page"),
     toCount(counts.projects, "project"),
     toCount(counts.tasks, "task"),
   ].filter((part) => part !== undefined);
-  const left =
-    failed.length === 1
-      ? `"${failed[0]}" is too long`
-      : `${failed.length} files are too long`;
-  const done =
-    parts.length > 0 &&
-    `Imported ${new Intl.ListFormat("en-GB").format(parts)}`;
-  const message = !done
-    ? failed.length > 0
-      ? `${left} for a page`
-      : "Nothing was imported"
-    : failed.length > 0
-      ? `${done}, but ${left}`
-      : done;
-  return problems.length === 0
-    ? message
-    : `${message}. ${problems.length > 1 ? `${problems.length} things are missing. ` : ""}${problems[0]}`;
+  return parts.length === 0
+    ? "Nothing was imported"
+    : `Imported ${new Intl.ListFormat("en-GB").format(parts)}${lost.length > 0 ? ", but not everything" : ""}`;
 }
 
 const toCount = (count: number, name: string) =>

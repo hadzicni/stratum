@@ -112,6 +112,8 @@ describe("searchPages", () => {
     await write("Roof terrace", "Larch boards");
     await write("Lisbon", "Five days");
     expect(await search("ROOF")).toEqual(["Roof terrace", "Attic"]);
+    await write("Old roof", "");
+    expect(await search("ROOF")).toEqual(["Old roof", "Roof terrace", "Attic"]);
     expect(await search("roof", "larch")).toEqual(["Roof terrace"]);
     expect(await search("%")).toEqual([]);
     expect(await search()).toEqual([]);

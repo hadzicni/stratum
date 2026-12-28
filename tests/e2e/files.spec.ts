@@ -152,7 +152,8 @@ test("writes below an image, and enlarges it", async ({ page }) => {
   await page.keyboard.type("After");
   await expect(caption).toHaveValue("Early in the morning");
   await expect(content.getByText("After", { exact: true })).toBeVisible();
-  await waitForSave(page);
+  // Not only the image, which may just be on its way.
+  await waitForSave(page, "After");
 
   await page.reload();
   await expect(caption).toHaveValue("Early in the morning");
@@ -369,4 +370,25 @@ test("adds files to a task", async ({ page }) => {
   const download = page.waitForEvent("download");
   await files.getByRole("link", { name: /notes\.txt/ }).click();
   expect((await download).suggestedFilename()).toBe("notes.txt");
+});
+
+test("says what an import could not take over", async ({ page }) => {
+  await page.goto("/profile");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Import" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "Trip.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("---\nicon: 🏔\n---\n\n# Trip\n\n![Fjord](a.png)"),
+  });
+  const report = page.getByRole("dialog", {
+    name: "Not everything was imported",
+  });
+  await expect(report).toContainText("Icons that Stratum does not have");
+  await expect(report).toContainText('a.png, in "Trip"');
+  await report.getByRole("button", { name: "Done" }).click();
+  await expect(report).toBeHidden();
+  await expect(page).toHaveURL(/\/pages\//);
 });

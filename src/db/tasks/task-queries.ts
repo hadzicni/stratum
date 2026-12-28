@@ -325,9 +325,10 @@ export async function searchTasks(
       ),
     )
     .orderBy(
+      desc(and(...words.map((w) => ilike(tasks.title, toLikePattern(w))))!),
       sql`${tasks.completedAt} is not null`,
-      desc(tasks.completedAt),
-      ...dueOrder,
+      desc(tasks.editedAt),
+      asc(tasks.id),
     )
     .limit(limit);
 }

@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
-  findReleaseDate,
   getNotice,
   isNewer,
   parseChangelog,
   summarize,
+  type ReleaseSection,
 } from "@/lib/release";
 import { version } from "@/lib/repository";
 
@@ -33,45 +33,33 @@ const CHANGELOG = `# Changelog
 * add pages ([1111111](https://github.com/a/b/commit/1111111))
 `;
 
+const NEW: ReleaseSection = {
+  title: "New",
+  changes: ["Add a month view", "Set the list (or none) with #"],
+};
+const FIXED: ReleaseSection = { title: "Fixed", changes: ["Keep the order"] };
+
 describe("parseChangelog", () => {
-  it("returns what the version changed, without links and scopes", () => {
-    expect(parseChangelog(CHANGELOG, "0.8.0")).toEqual([
+  it("returns what each version changed, without links and scopes", () => {
+    expect(parseChangelog(CHANGELOG)).toEqual([
+      { version: "0.8.0", date: "2026-12-28", sections: [NEW, FIXED] },
+      // The first one has no link.
       {
-        title: "New",
-        changes: ["Add a month view", "Set the list (or none) with #"],
+        version: "0.1.0",
+        date: "2026-12-23",
+        sections: [{ title: "New", changes: ["Add pages"] }],
       },
-      { title: "Fixed", changes: ["Keep the order"] },
     ]);
   });
 
-  it("reads the first version, which has no link", () => {
-    expect(parseChangelog(CHANGELOG, "0.1.0")).toEqual([
-      { title: "New", changes: ["Add pages"] },
-    ]);
-  });
-
-  it("returns nothing for an unknown version", () => {
-    expect(parseChangelog(CHANGELOG, "0.8")).toEqual([]);
-  });
-
-  it("understands the real changelog of the current version", () => {
-    const sections = parseChangelog(
-      readFileSync("CHANGELOG.md", "utf8"),
-      version,
-    );
-    expect(sections).not.toEqual([]);
-    expect(JSON.stringify(sections)).not.toContain("](");
-  });
-});
-
-describe("findReleaseDate", () => {
-  it("reads the day after the version, with or without a link", () => {
-    expect(findReleaseDate(CHANGELOG, "0.8.0")).toBe("2026-12-28");
-    expect(findReleaseDate(CHANGELOG, "0.1.0")).toBe("2026-12-23");
-  });
-
-  it("returns nothing for an unknown version", () => {
-    expect(findReleaseDate(CHANGELOG, "0.8")).toBeUndefined();
+  it("understands the real changelog", () => {
+    const releases = parseChangelog(readFileSync("CHANGELOG.md", "utf8"));
+    expect(releases[0].version).toBe(version);
+    for (const { date, sections } of releases) {
+      expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(sections).not.toEqual([]);
+    }
+    expect(JSON.stringify(releases)).not.toContain("](");
   });
 });
 
@@ -86,11 +74,10 @@ describe("isNewer", () => {
 
 describe("summarize", () => {
   it("counts the changes of all sections", () => {
-    const sections = parseChangelog(CHANGELOG, "0.8.0");
-    expect(summarize({ version: "0.8.0", sections })).toBe(
+    expect(summarize({ version: "0.8.0", sections: [NEW, FIXED] })).toBe(
       "3 things have changed.",
     );
-    expect(summarize({ version: "0.8.0", sections: [sections[1]] })).toBe(
+    expect(summarize({ version: "0.8.0", sections: [FIXED] })).toBe(
       "One thing has changed.",
     );
   });

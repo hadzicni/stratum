@@ -49,7 +49,7 @@ it("puts what was sent into the pages, and names what was not", async () => {
       { id: "3", name: "b.zip", size: 1, type: null },
     ],
   } as NewTask;
-  const { pages, tasks, problems } = await addPlannedFiles(
+  const { pages, tasks, lost } = await addPlannedFiles(
     {
       pages: [page("1", "2"), page("3"), { ...page(), content: null }],
       tasks: [task],
@@ -68,7 +68,7 @@ it("puts what was sent into the pages, and names what was not", async () => {
   // Once, even if several places have it.
   expect(upload).toHaveBeenCalledTimes(2);
   expect(onProgress).toHaveBeenLastCalledWith(2);
-  expect(problems).toEqual(["Too large."]);
+  expect(lost).toEqual([{ what: "upload", name: "Too large." }]);
   expect(tasks).toEqual([
     {
       title: "Pack",

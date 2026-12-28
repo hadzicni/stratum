@@ -10,15 +10,7 @@ export const metadata: Metadata = { title: "Trash · Stratum" };
 export default function TrashPage() {
   return (
     <>
-      <ViewTitle
-        detail={
-          <p className="mt-1 text-muted-foreground">
-            Pages and tasks stay here until you delete them for good.
-          </p>
-        }
-      >
-        Trash
-      </ViewTitle>
+      <ViewTitle>Trash</ViewTitle>
       <Suspense fallback={<LoadingTasks />}>
         <TrashView />
       </Suspense>

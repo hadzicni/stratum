@@ -40,6 +40,8 @@ export const user = pgTable("user", {
   todoLimit: smallint("todo_limit"),
   todoFolded: boolean("todo_folded").notNull().default(false),
   doneFolded: boolean("done_folded").notNull().default(false),
+  // Not from Better Auth: whether things in the trash are deleted after a while.
+  trashExpires: boolean("trash_expires").notNull().default(false),
   // Not from Better Auth, and only there if the user wants to say it.
   birthDate: date("birth_date"),
   // Not from Better Auth: whether the user may see the admin view.

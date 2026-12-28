@@ -612,7 +612,7 @@ describe("searchTasks", () => {
       input({ title: "Call Ärztin", notes: toNotes("Knee") }),
     );
     await addTask("Call Anna", TODAY);
-    expect(await search("call")).toEqual(["Call Ärztin", "Call Anna"]);
+    expect(await search("call")).toEqual(["Call Anna", "Call Ärztin"]);
     expect(await search("KNEE", "call")).toEqual(["Call Ärztin"]);
     expect(await search("ärzt")).toEqual(["Call Ärztin"]);
     expect(await search("call", "missing")).toEqual([]);
@@ -638,27 +638,30 @@ describe("searchTasks", () => {
     }
   });
 
-  it("lists open tasks by date, then completed ones with their day", async () => {
-    await addTask("a later", "2027-01-05");
-    await addTask("a overdue", "2026-12-20");
+  it("lists titles first, then what is open, then the last edits", async () => {
+    const at = (day: string) => new Date(`2026-12-${day}T23:30:00Z`);
     await getDb()
       .insert(tasks)
       .values(
-        ["2026-12-01T09:00:00Z", "2026-12-10T23:30:00Z"].map((date) => ({
-          userId,
-          title: `a done ${date.slice(0, 10)}`,
-          dueDate: TODAY,
-          completedAt: new Date(date),
-        })),
+        [
+          {
+            title: "Only the notes",
+            notes: toNotes("roof"),
+            editedAt: at("20"),
+          },
+          { title: "Roof done", completedAt: at("10"), editedAt: at("19") },
+          { title: "Roof a", editedAt: at("01") },
+          { title: "Roof b", editedAt: at("02") },
+        ].map((values) => ({ userId, dueDate: TODAY, ...values })),
       );
-    const found = await searchTasks(userId, ["a"], ZURICH, 100);
+    const found = await searchTasks(userId, ["roof"], ZURICH, 100);
     expect(found.map((task) => [task.title, task.completedOn])).toEqual([
-      ["a overdue", null],
-      ["a later", null],
-      ["a done 2026-12-10", "2026-12-11"],
-      ["a done 2026-12-01", "2026-12-01"],
+      ["Roof b", null],
+      ["Roof a", null],
+      ["Roof done", "2026-12-11"],
+      ["Only the notes", null],
     ]);
-    expect(await searchTasks(userId, ["a"], ZURICH, 2)).toHaveLength(2);
+    expect(await searchTasks(userId, ["roof"], ZURICH, 2)).toHaveLength(2);
   });
 
   it("hides deleted tasks and those of other users", async () => {
