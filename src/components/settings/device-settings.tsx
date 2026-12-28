@@ -12,15 +12,19 @@ import { saveSettingsAction } from "@/actions/settings";
 import {
   BoardPicture,
   CardsPicture,
+  ClockPicture,
+  FirstDayPicture,
   MonthPicture,
   ThemePicture,
   WeekPicture,
+  YearPicture,
 } from "@/components/settings/settings-pictures";
 import { Glide } from "@/components/shared/glide";
 import { ViewSection } from "@/components/shared/view-section";
 import { useServerChange } from "@/hooks/use-server-change";
 import { useSetTheme } from "@/hooks/use-set-theme";
 import type { Settings } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 
 type Option<T extends string> = { value: T; label: string; picture: ReactNode };
 
@@ -55,6 +59,38 @@ const START_VIEWS: Option<Settings["start"]>[] = [
   { value: "board", label: "Board", picture: <BoardPicture /> },
   { value: "week", label: "Week", picture: <WeekPicture /> },
   { value: "month", label: "Month", picture: <MonthPicture /> },
+  { value: "year", label: "Year", picture: <YearPicture /> },
+];
+
+const FIRST_DAYS: Option<Settings["firstDay"]>[] = [
+  {
+    value: "monday",
+    label: "Monday",
+    picture: <FirstDayPicture letters="MTWTFSS" />,
+  },
+  {
+    value: "sunday",
+    label: "Sunday",
+    picture: <FirstDayPicture letters="SMTWTFS" />,
+  },
+  {
+    value: "saturday",
+    label: "Saturday",
+    picture: <FirstDayPicture letters="SSMTWTF" />,
+  },
+];
+
+const CLOCKS: Option<Settings["clock"]>[] = [
+  {
+    value: "24h",
+    label: "24 hours",
+    picture: <ClockPicture time="19:16" />,
+  },
+  {
+    value: "12h",
+    label: "12 hours",
+    picture: <ClockPicture time="7:16" half="PM" />,
+  },
 ];
 
 const nothingToSubscribe = () => () => {};
@@ -126,6 +162,27 @@ export function DeviceSettings({ settings }: { settings: Settings }) {
           onChange={(start) => save({ start })}
         />
       </ViewSection>
+      <ViewSection
+        title="First day of the week"
+        description="In the week, the month and wherever a date is picked."
+      >
+        <Choice
+          name="first-day"
+          label="First day of the week"
+          options={FIRST_DAYS}
+          value={current.firstDay}
+          onChange={(firstDay) => save({ firstDay })}
+        />
+      </ViewSection>
+      <ViewSection title="Time" description="How the time of day is written.">
+        <Choice
+          name="clock"
+          label="Time"
+          options={CLOCKS}
+          value={current.clock}
+          onChange={(clock) => save({ clock })}
+        />
+      </ViewSection>
     </>
   );
 }
@@ -151,7 +208,10 @@ function Choice<T extends string>({
         ref={group}
         role="radiogroup"
         aria-label={label}
-        className="grid grid-cols-3 gap-3"
+        className={cn(
+          "grid grid-cols-3 gap-3",
+          options.length > 3 && "max-sm:grid-cols-2 sm:grid-cols-4",
+        )}
       >
         {options.map((option) => (
           <label

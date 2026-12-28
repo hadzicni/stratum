@@ -12,9 +12,9 @@ import { getToday } from "@/lib/dates/request-date";
 /** A month from the address, in whole weeks. */
 export async function MonthView({ month: wanted }: { month: unknown }) {
   const user = await requireUser();
-  const { today, timeZone, storedTimeZone } = await getToday();
+  const { today, timeZone, storedTimeZone, firstDay } = await getToday();
   const month = getShownMonth(wanted, today);
-  const dates = getMonthDays(month);
+  const dates = getMonthDays(month, firstDay);
   const range = { from: dates[0], to: dates[dates.length - 1] };
   const [tasks, lists, projects, columns, notes] = await Promise.all([
     listTasksOfDays(user.id, range, today, timeZone),

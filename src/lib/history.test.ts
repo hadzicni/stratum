@@ -11,6 +11,7 @@ const describeAt = (createdAt: string, editedAt: string, done?: string) =>
     },
     "2026-12-24",
     "Europe/Zurich",
+    "24h",
   );
 
 it("says when something was created, edited and completed", () => {

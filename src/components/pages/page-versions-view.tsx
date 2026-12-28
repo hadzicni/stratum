@@ -22,7 +22,7 @@ import { listColumns } from "@/db/tasks/statuses";
 import { requireUser } from "@/lib/auth/session";
 import { formatDueDate, formatMoment } from "@/lib/dates/due-date";
 import { getToday } from "@/lib/dates/request-date";
-import { formatTime } from "@/lib/dates/today";
+import { formatTime, type Clock } from "@/lib/dates/today";
 import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { isId } from "@/lib/id";
 import {
@@ -53,7 +53,7 @@ export async function PageVersionsView({
     lists,
     projects,
     columns,
-    { today, timeZone, storedTimeZone },
+    { today, timeZone, storedTimeZone, clock },
   ] = await Promise.all([
     getUserPage(user.id, id),
     getUserPages(user.id),
@@ -111,6 +111,7 @@ export async function PageVersionsView({
           currentId={version.id}
           today={today}
           timeZone={timeZone}
+          clock={clock}
         />
       }
     >
@@ -118,7 +119,7 @@ export async function PageVersionsView({
       <VersionNotice
         pageId={id}
         versionId={version.id}
-        moment={formatMoment(version.editedAt, today, timeZone)}
+        moment={formatMoment(version.editedAt, today, timeZone, clock)}
         olderId={versions[index + 1]?.id}
         newerId={versions[index - 1]?.id}
       />
@@ -147,12 +148,14 @@ const VersionList = ({
   currentId,
   today,
   timeZone,
+  clock,
 }: {
   pageId: string;
   versions: PageVersion[];
   currentId: string;
   today: string;
   timeZone: string;
+  clock: Clock;
 }) => (
   <nav
     aria-label="Versions"
@@ -180,7 +183,7 @@ const VersionList = ({
                 aria-current={id === currentId ? "true" : undefined}
                 className={rowClass}
               >
-                {formatTime(editedAt, timeZone)}
+                {formatTime(editedAt, timeZone, clock)}
                 <span className="text-sm font-normal text-muted-foreground xl:text-xs">
                   {describeWords(words)}
                 </span>

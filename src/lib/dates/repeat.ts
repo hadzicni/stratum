@@ -1,4 +1,4 @@
-import { addDays, FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/dates/week";
+import { addDays, getWeekday, getWeekdays, MONDAY } from "@/lib/dates/week";
 
 export const REPEAT_UNITS = ["daily", "weekly", "monthly", "yearly"] as const;
 
@@ -38,10 +38,11 @@ export const WEEKDAY_NAMES = [
   "Saturday",
 ];
 
-/** All weekdays, in the order of a week. */
-export const WEEKDAYS = WEEKDAY_NAMES.map(
-  (_, index) => (index + FIRST_DAY_OF_WEEK) % 7,
-);
+/**
+ * A rule is the same on all devices, whatever a week starts with on one of them. So its
+ * weekdays are stored in this order, and its weeks are counted from Monday on.
+ */
+const WEEKDAYS = getWeekdays(MONDAY);
 
 export const WORKDAYS = [1, 2, 3, 4, 5];
 export const EVERY_WORKDAY = toRepeat({ unit: "weekly", weekdays: WORKDAYS });
@@ -193,8 +194,7 @@ function getSeries(repeat: Repeat, start: string): (day: number) => boolean {
   if (unit === "weekly") {
     const days = weekdays.length > 0 ? weekdays : [first.getUTCDay()];
     // The weeks that count are those from Monday on, not seven days from the start.
-    const getWeekNumber = (day: number) =>
-      Math.floor((day + 4 - FIRST_DAY_OF_WEEK) / 7);
+    const getWeekNumber = (day: number) => Math.floor((day + 4 - MONDAY) / 7);
     return (day) =>
       (getWeekNumber(day) - getWeekNumber(firstDay)) % every === 0 &&
       days.includes(fromDay(day).getUTCDay());

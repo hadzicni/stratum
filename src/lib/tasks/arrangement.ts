@@ -1,5 +1,5 @@
 import type { Task } from "@/db/schema";
-import { addDays, getWeek } from "@/lib/dates/week";
+import { addDays, getWeek, type FirstDay } from "@/lib/dates/week";
 import { PRIORITIES } from "@/lib/tasks/priority";
 
 /** What the cards of a column can be sorted and grouped by. */
@@ -39,6 +39,7 @@ type Context = {
   lists: { id: string; name: string }[];
   projects: { id: string; name: string }[];
   today: string;
+  firstDay: FirstDay;
 };
 
 export type TaskGroup<T> = {
@@ -49,14 +50,14 @@ export type TaskGroup<T> = {
 };
 
 /** In this order. Each has the tasks that none before it has. */
-function getDateGroups(today: string) {
-  const sunday = getWeek(today)[6];
+function getDateGroups(today: string, firstDay: FirstDay) {
+  const lastDay = getWeek(today, firstDay)[6];
   return [
     { id: "overdue", title: "Overdue", last: addDays(today, -1) },
     { id: "today", title: "Today", last: today },
     { id: "tomorrow", title: "Tomorrow", last: addDays(today, 1) },
-    { id: "week", title: "This week", last: sunday },
-    { id: "next-week", title: "Next week", last: addDays(sunday, 7) },
+    { id: "week", title: "This week", last: lastDay },
+    { id: "next-week", title: "Next week", last: addDays(lastDay, 7) },
     { id: "later", title: "Later", last: "9999-12-31" },
   ];
 }
@@ -64,13 +65,13 @@ function getDateGroups(today: string) {
 /** All groups that there can be, from top to bottom, and how to find the one of a task. */
 function getGroups(
   by: Exclude<ArrangeBy, "none">,
-  { lists, projects, today }: Context,
+  { lists, projects, today, firstDay }: Context,
 ): {
   groups: { id: string; title: string }[];
   find: (task: ArrangedTask) => string;
 } {
   if (by === "date") {
-    const groups = getDateGroups(today);
+    const groups = getDateGroups(today, firstDay);
     return {
       groups: [...groups, { id: "none", title: "No date" }],
       find: ({ dueDate }) =>

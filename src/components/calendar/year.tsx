@@ -12,6 +12,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { CalendarSwitch } from "@/components/calendar/calendar-switch";
 import { Count } from "@/components/shared/count";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import {
   viewHeadClass,
   viewSummaryClass,
@@ -21,7 +22,7 @@ import { ViewLink } from "@/components/shared/view-link";
 import { buttonVariants } from "@/components/ui/button";
 import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
 import { getMonthHref, getMonthTitle } from "@/lib/dates/month";
-import { FIRST_DAY_OF_WEEK, getDayHref, getWeekday } from "@/lib/dates/week";
+import { getDayHref, getWeekday } from "@/lib/dates/week";
 import {
   addYears,
   getNextDay,
@@ -241,6 +242,7 @@ function YearDay({
   active: boolean;
   today: string;
 }) {
+  const { firstDay } = useDatePreferences();
   const weekday = getWeekday(date);
   const name = [
     isToday && "Today",
@@ -271,7 +273,7 @@ function YearDay({
             "w-3.5 shrink-0 text-[0.6875rem] leading-none tabular-nums lg:w-4 lg:text-xs lg:leading-none",
             isToday
               ? "font-semibold"
-              : weekday !== FIRST_DAY_OF_WEEK &&
+              : weekday !== firstDay &&
                   "opacity-0 group-hover/layer:opacity-100 group-focus-visible/layer:opacity-100",
           )}
         >

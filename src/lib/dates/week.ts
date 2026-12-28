@@ -1,8 +1,14 @@
 import { formatDateRange, parseDueDate } from "@/lib/dates/due-date";
 import type { TaskMove } from "@/lib/tasks/task-input";
 
-/** Monday, counted from 0 for Sunday. */
-export const FIRST_DAY_OF_WEEK = 1;
+/** Counted from 0 for Sunday. */
+export const MONDAY = 1;
+const THURSDAY = 4;
+
+/** What a week can start with: Sunday, Monday or Saturday. */
+export type FirstDay = 0 | 1 | 6;
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 /** Moves a calendar date by a number of days. */
 export function addDays(date: string, days: number): string {
@@ -18,27 +24,45 @@ export function getWeekday(date: string): number {
 
 /** The first Monday that is neither today nor tomorrow. */
 export function getNextMonday(today: string): string {
-  const days = (FIRST_DAY_OF_WEEK - getWeekday(today) + 7) % 7;
+  const days = (MONDAY - getWeekday(today) + 7) % 7;
   return addDays(today, days > 1 ? days : days + 7);
 }
 
+/** All weekdays, in the order of a week. */
+export const getWeekdays = (firstDay: FirstDay): number[] =>
+  Array.from({ length: 7 }, (_, index) => (firstDay + index) % 7);
+
 /** Returns the seven days of the week that contains a date. */
-export function getWeek(date: string): string[] {
-  const start = addDays(
-    date,
-    -((getWeekday(date) - FIRST_DAY_OF_WEEK + 7) % 7),
-  );
+export function getWeek(date: string, firstDay: FirstDay): string[] {
+  const start = addDays(date, -((getWeekday(date) - firstDay + 7) % 7));
   return Array.from({ length: 7 }, (_, index) => addDays(start, index));
+}
+
+/**
+ * The number of a week in its year, as in ISO 8601: a week belongs to the year that its
+ * Thursday is in. This also numbers those that do not start on a Monday.
+ */
+export function getWeekNumber(week: string[]): number {
+  const thursday = week.find((date) => getWeekday(date) === THURSDAY)!;
+  const newYear = `${thursday.slice(0, 4)}-01-01`;
+  const day = (Date.parse(thursday) - Date.parse(newYear)) / DAY_IN_MS;
+  return Math.floor(day / 7) + 1;
 }
 
 /**
  * Returns the week to show for the day in the address, or this week if that is
  * not a date, or too close to the first or last date there is.
  */
-export function getShownWeek(day: unknown, today: string): string[] {
+export function getShownWeek(
+  day: unknown,
+  today: string,
+  firstDay: FirstDay,
+): string[] {
   const date = parseDueDate(day);
-  const week = date && getWeek(date);
-  return week && week.every((day) => parseDueDate(day)) ? week : getWeek(today);
+  const week = date && getWeek(date, firstDay);
+  return week && week.every((day) => parseDueDate(day))
+    ? week
+    : getWeek(today, firstDay);
 }
 
 /** Returns the day to open: the one asked for, else today, else the first. */

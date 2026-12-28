@@ -41,10 +41,14 @@ import {
   applyMoves,
   getDayHref,
   getWeekday,
+  getWeekNumber,
   getWeekTitle,
 } from "@/lib/dates/week";
 import type { Column } from "@/lib/tasks/board";
 import { cn } from "@/lib/utils";
+
+const moveWeek = (week: string[], days: number) =>
+  week.map((date) => addDays(date, days));
 
 /** As many layers fit into a strip. More of them get thinner. */
 const MAX_LAYERS = 8;
@@ -99,9 +103,14 @@ export function Review({
   return (
     <div ref={root}>
       <header className="mb-8 flex items-center gap-1">
-        <h1 className="mr-auto min-w-0 font-title text-title wrap-anywhere">
-          {getWeekTitle(week, today)}
-        </h1>
+        <div className="mr-auto min-w-0">
+          <h1 className="font-title text-title wrap-anywhere">
+            {getWeekTitle(week, today)}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground md:text-base">
+            Week {getWeekNumber(week)}
+          </p>
+        </div>
         <ViewLink
           href={getDayHref(isThisWeek ? today : week[0], today)}
           className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -110,7 +119,7 @@ export function Review({
           <span className="max-sm:sr-only">Open week</span>
         </ViewLink>
         <Link
-          href={getReviewHref(addDays(week[0], -7), today)}
+          href={getReviewHref(moveWeek(week, -7), today)}
           aria-label="Review of the week before"
           className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
         >
@@ -127,7 +136,7 @@ export function Review({
           </Button>
         ) : (
           <Link
-            href={getReviewHref(addDays(week[0], 7), today)}
+            href={getReviewHref(moveWeek(week, 7), today)}
             aria-label="Review of the week after"
             className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >

@@ -15,8 +15,8 @@ import { addDays } from "@/lib/dates/week";
 /** Looks back on the week that contains `day`, a date from the address. */
 export async function ReviewView({ day }: { day: unknown }) {
   const user = await requireUser();
-  const { today, timeZone, storedTimeZone } = await getToday();
-  const week = getReviewWeek(day, today);
+  const { today, timeZone, storedTimeZone, firstDay } = await getToday();
+  const week = getReviewWeek(day, today, firstDay);
   const from = week[0];
   const to = week[week.length - 1];
   const [done, open, lists, projects, columns] = await Promise.all([

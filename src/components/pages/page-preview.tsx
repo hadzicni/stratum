@@ -13,6 +13,7 @@ import {
 } from "@/components/editor/mentions/links-context";
 import { PageContent } from "@/components/editor/page-content";
 import { PageIcon } from "@/components/pages/page-icon";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { DayTag } from "@/components/shared/day-tag";
 import { TaskIcon } from "@/components/tasks/task-icon";
 import { popupClass } from "@/components/ui/menu";
@@ -195,6 +196,7 @@ function TaskLine({
   text: string;
   today: string;
 }) {
+  const { clock } = useDatePreferences();
   const title = task?.title ?? text;
   if (!title.trim()) {
     return null;
@@ -214,7 +216,7 @@ function TaskLine({
       </span>
       {task?.dueDate && (
         <DayTag date={task.dueDate} className="shrink-0 text-sm">
-          {formatDue({ ...task, dueDate: task.dueDate }, today)}
+          {formatDue({ ...task, dueDate: task.dueDate }, today, clock)}
         </DayTag>
       )}
     </div>

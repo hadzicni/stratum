@@ -35,7 +35,7 @@ export async function AdminView(): Promise<ReactNode> {
     log,
     signUpOpen,
     database,
-    { today, timeZone, storedTimeZone },
+    { today, timeZone, storedTimeZone, clock },
   ] = await Promise.all([
     countAccounts(),
     listWeeks(12),
@@ -129,7 +129,7 @@ export async function AdminView(): Promise<ReactNode> {
               return (
                 <Fact key={kind} name={LEGAL_TEXTS[kind].title}>
                   {publishedAt
-                    ? `Published ${formatMoment(publishedAt, today, timeZone)}`
+                    ? `Published ${formatMoment(publishedAt, today, timeZone, clock)}`
                     : "Not published"}
                   {" · "}
                   <ViewLink
@@ -153,6 +153,7 @@ export async function AdminView(): Promise<ReactNode> {
                 entries={log.entries}
                 today={today}
                 timeZone={timeZone}
+                clock={clock}
               />
               {log.total > log.entries.length && (
                 <ViewLink
@@ -172,7 +173,7 @@ export async function AdminView(): Promise<ReactNode> {
               <DayTag date={started}>
                 {started === today ? "Today" : formatDueDate(started, today)}
               </DayTag>{" "}
-              {formatTime(runtime.startedAt, timeZone)}
+              {formatTime(runtime.startedAt, timeZone, clock)}
             </Fact>
             <Fact name="System">
               {runtime.system}, {runtime.resources}

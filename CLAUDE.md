@@ -169,7 +169,7 @@ month shows the same strips with all of their days, and the year each day as a t
 - Style with theme tokens such as `bg-background` and `text-muted-foreground`,
   not hard-coded colors, so both themes keep working.
 - The open day of the week is in the address (`/week?day=2026-12-24`); link to it with
-  `getDayHref()`. Weeks start on Monday (`FIRST_DAY_OF_WEEK`).
+  `getDayHref()`.
 - The month is in the address too (`/month?month=2026-12`); link to it with
   `getMonthHref()`.
 - The year is in the address in the same way (`/year?year=2026`); link to it with
@@ -194,6 +194,10 @@ month shows the same strips with all of their days, and the year each day as a t
   what `isPicture()` accepts. Show it with `Avatar`.
 - A date is picked from the calendar (`DatePopoverContent`), never typed. In the text of
   a new task it is only text, while `#` finds a list and `!` a priority (`parseTaskTags()`).
+- With what a week starts and whether a day has 24 or 12 hours are settings of the device. The server
+  gets them from `getToday()`, and a component in the browser from `useDatePreferences()`. Show a
+  stored time with `writeTime()`. The rule of a repeating task always counts weeks from Monday on, so
+  that it is the same on all devices. `getWeekNumber()` numbers weeks as in ISO 8601.
 - Write dates and times for everyone, such as "24 Dec 2026" and "19:16", with the functions in
   `src/lib/dates/due-date.ts` and `formatTime()`. Never put a date together from numbers only.
 - Due dates are calendar dates without a time zone. Derive "today" from the

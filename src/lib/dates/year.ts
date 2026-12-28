@@ -1,8 +1,10 @@
 import { parseDueDate } from "@/lib/dates/due-date";
-import { addMonths, getMonthDays } from "@/lib/dates/month";
+import { addMonths } from "@/lib/dates/month";
 import { addDays } from "@/lib/dates/week";
 
 const MONTHS = 12;
+
+const getLastDay = (month: string) => addDays(`${addMonths(month, 1)}-01`, -1);
 
 /** The months of a year, each with its days. */
 export const getYearMonths = (
@@ -12,7 +14,10 @@ export const getYearMonths = (
     const month = addMonths(`${year}-01`, index);
     return {
       month,
-      days: getMonthDays(month).filter((day) => day.startsWith(month)),
+      days: Array.from(
+        { length: Number(getLastDay(month).slice(8)) },
+        (_, day) => addDays(`${month}-01`, day),
+      ),
     };
   });
 
@@ -22,10 +27,9 @@ export const getYearMonths = (
  */
 export function getShownYear(year: unknown, today: string): string {
   return typeof year === "string" &&
-    parseDueDate(`${year}-01-01`) &&
-    [`${year}-01`, `${year}-12`]
-      .flatMap(getMonthDays)
-      .every((day) => parseDueDate(day))
+    [year, addYears(year, -1), addYears(year, 1)].every((year) =>
+      parseDueDate(`${year}-01-01`),
+    )
     ? year
     : today.slice(0, 4);
 }
@@ -44,7 +48,7 @@ export const addYears = (year: string, count: number): string =>
 /** The same day of another month, or its last one if it is shorter. */
 function toOtherMonth(date: string, count: number): string {
   const month = addMonths(date.slice(0, 7), count);
-  const last = addDays(`${addMonths(month, 1)}-01`, -1);
+  const last = getLastDay(month);
   const day = `${month}-${date.slice(8)}`;
   return day > last ? last : day;
 }

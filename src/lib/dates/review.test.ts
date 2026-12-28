@@ -11,35 +11,33 @@ import { getWeek } from "./week";
 
 // A Thursday.
 const TODAY = "2026-12-24";
-const thisWeek = getWeek(TODAY);
-const lastWeek = getWeek("2026-12-17");
+const thisWeek = getWeek(TODAY, 1);
+const lastWeek = getWeek("2026-12-17", 1);
 
 describe("getReviewWeek", () => {
   it("never looks back on a week that has not started", () => {
-    expect(getReviewWeek("2026-12-17", TODAY)).toEqual(lastWeek);
-    expect(getReviewWeek("2026-12-27", TODAY)).toEqual(thisWeek);
-    expect(getReviewWeek("2026-12-28", TODAY)).toEqual(thisWeek);
-    expect(getReviewWeek("nonsense", TODAY)).toEqual(thisWeek);
+    expect(getReviewWeek("2026-12-17", TODAY, 1)).toEqual(lastWeek);
+    expect(getReviewWeek("2026-12-27", TODAY, 1)).toEqual(thisWeek);
+    expect(getReviewWeek("2026-12-28", TODAY, 1)).toEqual(thisWeek);
+    expect(getReviewWeek("nonsense", TODAY, 1)).toEqual(thisWeek);
   });
 
   it("has an address for each week", () => {
-    expect(getReviewHref("2026-12-21", TODAY)).toBe("/week/review");
-    expect(getReviewHref("2026-12-17", TODAY)).toBe(
-      "/week/review?day=2026-12-17",
-    );
+    expect(getReviewHref(thisWeek, TODAY)).toBe("/week/review");
+    expect(getReviewHref(lastWeek, TODAY)).toBe("/week/review?day=2026-12-14");
   });
 });
 
 describe("getRestDate and getNextWeek", () => {
   it("goes on with the next week", () => {
     expect(getRestDate(thisWeek, TODAY)).toBe("2026-12-28");
-    expect(getNextWeek(thisWeek, TODAY)).toEqual(getWeek("2026-12-28"));
+    expect(getNextWeek(thisWeek, TODAY)).toEqual(getWeek("2026-12-28", 1));
   });
 
   it("moves what is left of an earlier week to today", () => {
     expect(getRestDate(lastWeek, TODAY)).toBe(TODAY);
     expect(getNextWeek(lastWeek, TODAY)).toEqual(thisWeek);
-    expect(getNextWeek(getWeek("2026-12-01"), TODAY)).toEqual([]);
+    expect(getNextWeek(getWeek("2026-12-01", 1), TODAY)).toEqual([]);
   });
 });
 

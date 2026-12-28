@@ -1,6 +1,6 @@
 import type { Task } from "@/db/schema";
 import type { Dependencies } from "@/db/tasks/dependencies";
-import { getWeek } from "@/lib/dates/week";
+import { getWeek, type FirstDay } from "@/lib/dates/week";
 import { getPriorityId, PRIORITIES, type Priority } from "@/lib/tasks/priority";
 
 const DUE = ["today", "overdue", "week", "none"] as const;
@@ -105,6 +105,7 @@ export function matchesFilter(
     Pick<Dependencies, "waitsFor">,
   { due, is, lists, projects, priorities }: BoardFilter,
   today: string,
+  firstDay: FirstDay,
 ): boolean {
   if (lists.length > 0 && !lists.includes(listId ?? NONE)) {
     return false;
@@ -130,6 +131,6 @@ export function matchesFilter(
   return (
     (due.includes("today") && dueDate === today) ||
     (due.includes("overdue") && dueDate < today) ||
-    (due.includes("week") && getWeek(today).includes(dueDate))
+    (due.includes("week") && getWeek(today, firstDay).includes(dueDate))
   );
 }

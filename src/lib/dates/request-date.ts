@@ -6,8 +6,9 @@ import {
   TIME_ZONE_COOKIE,
   toDateString,
 } from "@/lib/dates/today";
+import { getDatePreferences } from "@/lib/request-settings";
 
-/** Returns today's date in the time zone of the user's browser. */
+/** Returns today's date in the time zone of the user's browser, and how to write dates. */
 export async function getToday() {
   const cookieStore = await cookies();
   const storedTimeZone = cookieStore.get(TIME_ZONE_COOKIE)?.value;
@@ -18,5 +19,6 @@ export async function getToday() {
     today: toDateString(new Date(), timeZone),
     timeZone,
     storedTimeZone,
+    ...(await getDatePreferences()),
   };
 }

@@ -231,3 +231,98 @@ export function MonthPicture() {
     </Picture>
   );
 }
+
+export const YearPicture = () => (
+  <Picture>
+    <Title />
+    {Array.from({ length: 12 }, (_, month) => (
+      <rect
+        key={month}
+        x={8 + month * 8.75}
+        y={22}
+        width={7.75}
+        height={50}
+        rx={2}
+        className="fill-secondary"
+      />
+    ))}
+    {[
+      [0, 34, 4],
+      [2, 58, 3],
+      [3, 28, 5],
+      [5, 44, 3],
+      [8, 64, 4],
+      [10, 38, 5],
+    ].map(([month, y, width]) => (
+      <path
+        key={month}
+        d={`M${10 + month * 8.75} ${y}h${width}`}
+        strokeWidth={2}
+        className="stroke-foreground/25"
+      />
+    ))}
+    <rect
+      x={8 + 7 * 8.75}
+      y={48}
+      width={7.75}
+      height={4}
+      className="fill-foreground/70"
+    />
+  </Picture>
+);
+
+/** The strips of a week with the first letters of their days, the first one marked. */
+export const FirstDayPicture = ({ letters }: { letters: string }) => (
+  <Picture>
+    {[...letters].map((letter, index) => (
+      <g key={index}>
+        <rect
+          x={8 + index * 15}
+          y={16}
+          width={14}
+          height={48}
+          rx={3}
+          className={index === 0 ? "fill-foreground/70" : "fill-secondary"}
+        />
+        <text
+          x={15 + index * 15}
+          y={28}
+          textAnchor="middle"
+          fontSize={9}
+          className={
+            index === 0
+              ? "fill-background font-semibold"
+              : "fill-muted-foreground"
+          }
+        >
+          {letter}
+        </text>
+      </g>
+    ))}
+  </Picture>
+);
+
+export const ClockPicture = ({
+  time,
+  half,
+}: {
+  time: string;
+  half?: string;
+}) => (
+  <Picture>
+    <text
+      x={60}
+      y={49}
+      textAnchor="middle"
+      fontSize={26}
+      className="fill-foreground font-title"
+    >
+      {time}
+      {half && (
+        <tspan dx={3} fontSize={12}>
+          {half}
+        </tspan>
+      )}
+    </text>
+  </Picture>
+);

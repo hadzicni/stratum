@@ -237,16 +237,17 @@ strongest one and the days before it in grey. One day is open and lists its task
 strips with their tasks in short, or only a circle for each open one where there is less room, and a
 click opens them. On a phone, the days that are over share a row above the others.
 It starts with today, which also lists what is left over from earlier weeks. The arrows lead to
-other weeks. Completed tasks stay on the day they were completed.
+other weeks, and the number of the week in its year is below the title. Completed tasks stay on the day they were completed.
 
 - Drag a task onto another day to move it, or use its menu in any view. "Left over" moves everything
   from earlier days to today at once. Each move to another day can be undone.
 - "Write a note" in the open day creates a page for it. A small sheet marks the days that have one,
   also in the month.
 - "Review" looks back on the week: what got done on each day, what is still open and what comes next.
-  One click moves the rest to the Monday after, or to today for a week that is over.
+  One click moves the rest to the first day of the next week, or to today for a week that is over.
 
-The **month** shows the same strips with all of its weeks. A click on a day opens it in the week, its
+The **month** shows the same strips with all of its weeks, and their numbers next to them where
+there is room. A click on a day opens it in the week, its
 "+" adds a task on it, and a task can be dragged to another day. With the keyboard, the arrows go
 from day to day, and `Alt` with an arrow moves the task that has the focus. Where the days are too
 small for titles, as on a phone, they have a circle for each open task, and a click on a day lists its
@@ -301,8 +302,9 @@ date of birth if you want to say it, the email, the password, the devices that a
 data to take along. All devices can be signed out there, and the account can be deleted with
 everything in it.
 
-The **settings** next to it belong to the device: the theme, how dense the cards are and which view
-opens first. "About" at their end has the version with what is new in it, the source code and the
+The **settings** next to it belong to the device: the theme, how dense the cards are, which view
+opens first, whether a week starts on Monday, Sunday or Saturday, and whether times are written with
+24 or 12 hours. "About" at their end has the version with what is new in it, the source code and the
 shortcuts.
 
 The **admin view**, above the name in the sidebar, is only there for admins. Whoever creates the

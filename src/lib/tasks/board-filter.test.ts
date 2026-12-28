@@ -69,7 +69,7 @@ describe("matchesFilter", () => {
     waitsFor: before.map((done) => ({ id: "other", title: "Other", done })),
   });
   const matches = (query: string, ...args: Parameters<typeof task>) =>
-    matchesFilter(task(...args), parse(query), TODAY);
+    matchesFilter(task(...args), parse(query), TODAY, 1);
 
   it("shows everything without a filter", () => {
     expect(matches("", null)).toBe(true);

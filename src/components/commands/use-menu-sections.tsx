@@ -10,6 +10,7 @@ import { useCreatePage } from "@/components/pages/new-page";
 import { PageIcon } from "@/components/pages/page-icon";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import { HighlightedText } from "@/components/search/highlighted-text";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { DayTag } from "@/components/shared/day-tag";
 import { useOfferUndo } from "@/components/shared/undo";
 import { TaskIcon } from "@/components/tasks/task-icon";
@@ -75,6 +76,7 @@ export function useMenuSections({
   /** Shows the same text again. */
   reopen: () => void;
 }) {
+  const { clock } = useDatePreferences();
   const [, startAdd] = useServerChange();
   const offerUndo = useOfferUndo();
   const { createPage } = useCreatePage();
@@ -253,7 +255,7 @@ export function useMenuSections({
             detail: task.page && getPageTitle(task.page),
             tag: task.dueDate && (
               <DayTag date={task.dueDate}>
-                {formatDue({ ...task, dueDate: task.dueDate }, today)}
+                {formatDue({ ...task, dueDate: task.dueDate }, today, clock)}
               </DayTag>
             ),
             run: () => onTask(task),

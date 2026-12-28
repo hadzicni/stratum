@@ -26,7 +26,7 @@ import { formatTime, toDateString } from "@/lib/dates/today";
 export async function ProfileView(): Promise<ReactNode> {
   const { id, firstName, lastName, email, sessionId } = await requireUser();
   const [
-    { today, timeZone, storedTimeZone },
+    { today, timeZone, storedTimeZone, clock },
     counts,
     usedBytes,
     devices,
@@ -54,7 +54,7 @@ export async function ProfileView(): Promise<ReactNode> {
     used: toDay(device.usedAt),
     signedIn: {
       ...toDay(device.signedInAt),
-      time: formatTime(device.signedInAt, timeZone),
+      time: formatTime(device.signedInAt, timeZone, clock),
     },
   }));
 

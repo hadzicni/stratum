@@ -2,11 +2,13 @@ import type { PointerEvent } from "react";
 import { CheckIcon, PlusIcon } from "lucide-react";
 
 import { DayNoteMark } from "@/components/calendar/day-note";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { ViewLink } from "@/components/shared/view-link";
 import { useNewTask } from "@/components/tasks/new-task";
 import { Button } from "@/components/ui/button";
 import type { ListedTask } from "@/db/tasks/task-queries";
 import { formatLongDate } from "@/lib/dates/due-date";
+import { writeTime } from "@/lib/dates/today";
 import { getDayHref, type Day } from "@/lib/dates/week";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +49,7 @@ export function MonthDay({
   onPointerDown: (event: PointerEvent<HTMLElement>, task: MonthTask) => void;
   onOpenTask: (task: MonthTask, row: HTMLElement) => void;
 }) {
+  const { clock } = useDatePreferences();
   const { openFor } = useNewTask();
   const openTasks = [...overdue, ...open];
   const tasks = [...openTasks, ...done];
@@ -187,7 +190,7 @@ export function MonthDay({
                 )}
                 {task.dueTime && !isDone && !isOverdue && (
                   <span className="shrink-0 text-xs text-muted-foreground max-xl:sr-only">
-                    {task.dueTime}
+                    {writeTime(task.dueTime, clock)}
                   </span>
                 )}
                 <span className={cn("truncate", isOverdue && "text-overdue")}>

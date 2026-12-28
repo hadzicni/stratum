@@ -7,6 +7,7 @@ import { FilterButton } from "@/components/board/board-filter";
 import { ListHeader } from "@/components/lists/list-header";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { Count } from "@/components/shared/count";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import {
   viewHeadClass,
   viewSummaryClass,
@@ -174,10 +175,11 @@ export function BoardHead({
   showsNotes: boolean;
 }) {
   const searchParams = useSearchParams();
+  const { firstDay } = useDatePreferences();
   const summary = {
     // Counts what could be due, whether or not the rest is shown.
     tasks: tasks.filter((task) =>
-      matchesFilter(task, { ...filter, due: [] }, today),
+      matchesFilter(task, { ...filter, due: [] }, today, firstDay),
     ),
     today,
     filter,

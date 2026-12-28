@@ -12,6 +12,7 @@ import type { Priority } from "./priority";
 const TODAY = "2026-12-24";
 const context = {
   today: TODAY,
+  firstDay: 1 as const,
   lists: [
     { id: "home", name: "Home" },
     { id: "work", name: "Work" },
