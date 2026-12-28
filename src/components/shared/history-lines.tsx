@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 
-import { getBrowserTimeZone } from "@/hooks/use-browser-today";
+import { getBrowserTimeZone } from "@/lib/dates/browser-time-zone";
 import { describeHistory, type History } from "@/lib/history";
 import { useLastEdit } from "@/lib/pages/page-changes";
 

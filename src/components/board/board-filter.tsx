@@ -109,7 +109,9 @@ export function FilterButton({
                   <Count value={names.length} className="md:hidden" />
                 </>
               ) : (
-                <span className="max-md:hidden">Filter</span>
+                <span className="max-md:hidden @max-2xl/head:hidden">
+                  Filter
+                </span>
               )}
             </Button>
           }

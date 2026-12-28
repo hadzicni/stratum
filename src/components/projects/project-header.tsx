@@ -117,7 +117,9 @@ export function ProjectHeader({
               />
             </PopoverContent>
           </Popover>
-          <h1 className="truncate font-title text-title">{name}</h1>
+          <h1 title={name} className="truncate font-title text-title">
+            {name}
+          </h1>
           <Menu>
             <MenuTrigger
               render={
@@ -168,7 +170,11 @@ export function ProjectHeader({
           )}
         >
           {/* In a narrow window, the words and the date only just fit. */}
-          <ProjectProgress {...counts} barClass="max-lg:hidden" />
+          <ProjectProgress
+            {...counts}
+            completed={completedAt !== null}
+            barClass="max-lg:hidden"
+          />
           <ProjectDates project={project} today={today} />
         </p>
       </div>

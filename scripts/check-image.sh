@@ -31,8 +31,10 @@ for start in first second; do
   done
   [[ $status == "running healthy" ]] || fail "The $start start failed: $status"
 
-  page=$(curl --silent --show-error --fail "$url/login") || page=""
-  [[ $page == *Stratum* ]] || fail "The sign-in is not there after the $start start."
+  # Nobody has an account yet, so everything leads to where the first one is created.
+  page=$(curl --silent --show-error --fail --location "$url/") || page=""
+  [[ $page == *"Create the first account"* ]] ||
+    fail "The first account cannot be created after the $start start."
   logs=$(docker logs "$name" 2>&1)
   [[ $logs == *"Stratum is ready"* && $logs != *ERROR* ]] ||
     fail "The $start start wrote an error."

@@ -165,7 +165,7 @@ that need neither a date nor a status.
 ## Board
 
 The columns show the status of each task: "To do", "Doing" and "Done". Drag a task to another
-column, or up and down to put what matters most at the top. "Done" goes back seven days. Above the
+column, or up and down to put what matters most at the top. "Done" goes back seven days, and in a project says how many were done earlier. Above the
 board is the date of today, and only the tasks that are due today have its color. On a phone, the
 board shows one column at a time.
 
@@ -202,7 +202,7 @@ The view of a project has everything about it in one place:
   dialog of a task says which project it belongs to, and the bar for selected tasks adds several at
   once. That does not depend on its list: a task can have both, but only one project.
 - **The notes** next to the board are a page like any other, with all of its blocks and pages inside.
-  Where the window is too narrow for both, "Notes" switches between them. A task that is written into
+  Where there is no room for them next to all of the columns, "Notes" switches between them. A task that is written into
   the notes belongs to the project for as long as it is there.
 - **The menu** next to the name changes the name, the icon and the dates, completes the project or
   deletes it. Completing it leaves its tasks as they are.
@@ -228,7 +228,7 @@ other weeks. Completed tasks stay on the day they were completed.
 - "Write a note" in the open day creates a page for it. A small sheet marks the days that have one,
   also in the month.
 - "Review" looks back on the week: what got done on each day, what is still open and what comes next.
-  One click moves the rest to the next Monday, or to today for a week that is over.
+  One click moves the rest to the Monday after, or to today for a week that is over.
 
 The **month** shows the same strips with all of its weeks. A click on a day opens it in the week, its
 "+" adds a task on it, and a task can be dragged to another day. With the keyboard, the arrows go

@@ -9,11 +9,12 @@ import { cn } from "@/lib/utils";
 export function ProjectProgress({
   open,
   done,
+  completed,
   barClass,
-}: DayCounts & { barClass?: string }) {
+}: DayCounts & { completed: boolean; barClass?: string }) {
   const total = open + done;
   if (total === 0) {
-    return <span>No tasks yet</span>;
+    return completed ? null : <span>No tasks yet</span>;
   }
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">

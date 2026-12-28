@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RegisterForm } from "@/components/auth/auth-form";
+import {
+  DefaultRegisterTitle,
+  RegisterTitle,
+} from "@/components/auth/register-title";
 import { LegalLinks } from "@/components/legal/legal-links";
 
 export const metadata: Metadata = {
@@ -12,12 +16,9 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <>
-      <div className="space-y-2">
-        <h1 className="font-title text-title">Create account</h1>
-        <p className="text-muted-foreground">
-          A calm place for your pages and tasks, only for you.
-        </p>
-      </div>
+      <Suspense fallback={<DefaultRegisterTitle />}>
+        <RegisterTitle />
+      </Suspense>
       <RegisterForm />
       <Suspense>
         <LegalLinks registering />

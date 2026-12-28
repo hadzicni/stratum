@@ -3,6 +3,40 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/*
+ * There is room for the notes of a project next to its board. Every column of the board takes
+ * 14.125rem of it (`data-crowded`).
+ */
+@custom-variant beside {
+  @media (width >= 90rem) {
+    &:not([data-crowded] *) {
+      @slot;
+    }
+  }
+  @media (width >= 104rem) {
+    &:is([data-crowded="4"] *) {
+      @slot;
+    }
+  }
+  @media (width >= 118rem) {
+    @slot;
+  }
+}
+@custom-variant max-beside {
+  @media (width < 90rem) {
+    @slot;
+  }
+  @media (width < 104rem) {
+    &:is([data-crowded="4"] *) {
+      @slot;
+    }
+  }
+  @media (width < 118rem) {
+    &:is([data-crowded="5"] *) {
+      @slot;
+    }
+  }
+}
 /* The user wants more tasks on the screen. */
 @custom-variant compact (&:is([data-density="compact"] *));
 /* The sidebar only has its icons. On a phone, it is a sheet with everything. */
@@ -27,11 +61,6 @@
  * Everything is neutral except the days: each weekday has its own color. Rust is
  * reserved for overdue tasks.
  */
-@theme {
-  /* Where the notes of a project fit next to its board. */
-  --breakpoint-beside: 90rem;
-}
-
 @theme inline {
   --font-sans: var(--font-sans);
   --font-title: var(--font-title);

@@ -18,6 +18,7 @@ import {
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useShortcut } from "@/hooks/use-shortcut";
+import { SEARCH_FAILED } from "@/hooks/use-search";
 import { getVersionsHref } from "@/lib/pages/page-versions";
 import { rememberRecent, useRecent } from "@/lib/recent";
 import { getTaskHref, setFoundTask } from "@/lib/tasks/found-task";
@@ -134,7 +135,7 @@ function Menu({
     goTo(getTaskHref(task, today));
   }
 
-  const { getSections, searching } = useMenuSections({
+  const { getSections, searching, searchFailed } = useMenuSections({
     allPages,
     pages,
     lists,
@@ -198,6 +199,7 @@ function Menu({
           onText={onText}
           sections={getSections()}
           searching={searching}
+          note={searchFailed ? SEARCH_FAILED : undefined}
           // Pages are found by name without the search.
           isCertain={({ id }) => id.startsWith("page-")}
           autoFocus={lastId !== undefined}

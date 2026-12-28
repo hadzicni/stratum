@@ -15,10 +15,11 @@ import {
   type Suggestion,
 } from "@/components/editor/menus/suggestion-menu";
 import { PageIcon } from "@/components/pages/page-icon";
+import { ProjectIcon } from "@/components/projects/project-icon";
 import { DayTag } from "@/components/shared/day-tag";
 import { TaskIcon } from "@/components/tasks/task-icon";
 import type { LinkedPage } from "@/db/pages/page-queries";
-import { useSearch } from "@/hooks/use-search";
+import { SEARCH_FAILED, useSearch } from "@/hooks/use-search";
 import { useServerChange } from "@/hooks/use-server-change";
 import { formatDue } from "@/lib/dates/due-date";
 import { LINK_OPENING, linkQuery } from "@/lib/editor/menus/link-menu";
@@ -28,6 +29,7 @@ import { containsWords, findByName, getSearchWords } from "@/lib/search";
 import type { FoundTask } from "@/lib/tasks/to-found-task";
 
 const MAX_PAGES = 6;
+const MAX_PROJECTS = 4;
 const MAX_TASKS = 5;
 
 /** Offers pages and tasks to link to while the user types "[[" and a name. */
@@ -38,14 +40,17 @@ export function LinkMenu({
   editor: Editor;
   pageId: string;
 }) {
-  const { pages: allPages, today } = useLinks();
+  const { pages: allPages, projects, today } = useLinks();
   const text = useEditorState({
     editor,
     selector: ({ editor }) => linkQuery.getQuery(editor.state)?.text ?? "",
   });
   const words = getSearchWords(text);
-  const { tasks } = useSearch(words.join(" "));
+  const { tasks, failed } = useSearch(words.join(" "));
   const pages = allPages.filter(({ id, trashed }) => id !== pageId && !trashed);
+  /** The project that a page has the notes of. */
+  const getProject = ({ id }: LinkedPage) =>
+    projects.find((project) => project.pageId === id);
   const recentIds = useRecent(pageId);
   const [, startCreate] = useServerChange();
 
@@ -92,7 +97,11 @@ export function LinkMenu({
 
   const toSuggestion = (page: LinkedPage): Suggestion => ({
     id: page.id,
-    icon: <PageIcon icon={page.icon} isFolder={page.isFolder} />,
+    icon: getProject(page) ? (
+      <ProjectIcon icon={page.icon} />
+    ) : (
+      <PageIcon icon={page.icon} isFolder={page.isFolder} />
+    ),
     name: getPageTitle(page),
     pick: (range) => insertPage(page, range),
   });
@@ -125,6 +134,7 @@ export function LinkMenu({
       label="Pages and tasks"
       width={352}
       empty="Type the name of a page or task."
+      note={failed && words.length > 0 ? SEARCH_FAILED : undefined}
       getGroups={() => {
         const recent = recentIds.flatMap(
           (id) => pages.find((page) => page.id === id) ?? [],
@@ -140,7 +150,17 @@ export function LinkMenu({
         return [
           {
             title: "Pages",
-            suggestions: found.slice(0, MAX_PAGES).map(toSuggestion),
+            suggestions: found
+              .filter((page) => !getProject(page))
+              .slice(0, MAX_PAGES)
+              .map(toSuggestion),
+          },
+          {
+            title: "Projects",
+            suggestions: found
+              .filter(getProject)
+              .slice(0, MAX_PROJECTS)
+              .map(toSuggestion),
           },
           {
             title: "Tasks",

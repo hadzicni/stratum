@@ -266,7 +266,8 @@ month shows the same strips with all of their days, and the year each day as a t
   that page only change together with the project (`changeProject()`), and `freePage()` keeps it from
   being renamed, moved or deleted alone. `buildPageTree()` leaves it out, and `/pages/[id]` leads to
   the project. Its view is the board with only its tasks, next to the notes (`PageText`) from
-  `beside` on. Below that, `?show=notes` shows them instead.
+  `beside` on, which is later with more columns (`data-crowded`). Below that, `?show=notes` shows
+  them instead.
 - What a task waits for is in `task_dependencies`, and every query that lists tasks has both sides of it
   (`dependencies`). It is only written by `saveWaitsFor()` after `lockOrder()`, which refuses a circle.
   What is done or in the trash holds nothing up, but keeps its place in there for when it comes back.

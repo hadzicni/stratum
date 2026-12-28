@@ -25,7 +25,11 @@ import type { List, Task } from "@/db/schema";
 import type { ListedTask } from "@/db/tasks/task-queries";
 import { useMoveTasks } from "@/hooks/use-move-tasks";
 import { useServerChange } from "@/hooks/use-server-change";
-import { formatLongDate, getDayParts } from "@/lib/dates/due-date";
+import {
+  formatDueDate,
+  formatLongDate,
+  getDayParts,
+} from "@/lib/dates/due-date";
 import {
   getRestDate,
   getReviewHref,
@@ -74,7 +78,8 @@ export function Review({
   const isThisWeek = week.includes(today);
   const { done: days, rest, next } = groupReview({ open, done }, week, today);
   const restDate = getRestDate(week, today);
-  const restDay = restDate === today ? "today" : "Monday";
+  // On a Monday, the name of the day alone could mean both.
+  const restDay = restDate === today ? "today" : formatDueDate(restDate, today);
 
   function handleMove(tasks: Task[], date: string | null) {
     startMove(async () => {

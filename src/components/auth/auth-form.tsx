@@ -20,6 +20,7 @@ import { useBrowserToday } from "@/hooks/use-browser-today";
 import { MAX_USER_NAME_LENGTH } from "@/lib/account/user-name";
 import { authClient } from "@/lib/auth/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth/auth-error";
+import { storeTimeZone } from "@/lib/dates/browser-time-zone";
 import { SESSION_DAYS } from "@/lib/auth/session-days";
 
 function AuthForm({
@@ -64,6 +65,8 @@ function AuthForm({
       setPending(false);
       return;
     }
+    // The first view already shows the right day.
+    storeTimeZone();
     // A full page load drops anything cached for a previous user.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");

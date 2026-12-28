@@ -47,6 +47,7 @@ export function SuggestionMenu({
   width,
   getGroups,
   empty,
+  note,
 }: {
   editor: Editor;
   query: ReturnType<typeof createTypedQuery>;
@@ -55,6 +56,8 @@ export function SuggestionMenu({
   getGroups: (text: string) => SuggestionGroup[];
   /** Shown when nothing fits. */
   empty: string;
+  /** Always shown at the end. */
+  note?: string;
 }) {
   const id = useId();
   const state = useEditorState({
@@ -213,6 +216,12 @@ export function SuggestionMenu({
       ) : (
         <p className="px-2 py-1.5 text-sm text-muted-foreground">{empty}</p>
       )}
+      <p
+        role="status"
+        className="mt-1 border-t px-2 pt-2 pb-1.5 text-xs text-muted-foreground empty:hidden"
+      >
+        {note}
+      </p>
     </div>
   );
 }

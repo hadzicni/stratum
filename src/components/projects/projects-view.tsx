@@ -45,6 +45,7 @@ export async function ProjectsView() {
             <span className="sm:pl-6">
               <ProjectProgress
                 {...(counts.get(project.id) ?? { open: 0, done: 0 })}
+                completed={project.completedAt !== null}
               />
             </span>
             <span className="flex flex-wrap gap-x-3 gap-y-1 empty:hidden sm:pl-3">
