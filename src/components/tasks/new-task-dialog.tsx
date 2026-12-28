@@ -20,6 +20,7 @@ import type { List } from "@/db/schema";
 import { getAddedMessage, parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";
 import { describeFailure } from "@/lib/failure";
+import type { StoredFile } from "@/lib/files/files";
 import type { SaveResult } from "@/lib/save-result";
 import { parseFilter } from "@/lib/tasks/board-filter";
 import {
@@ -27,6 +28,7 @@ import {
   NO_PRIORITY,
   type Priority,
 } from "@/lib/tasks/priority";
+import type { Notes } from "@/lib/tasks/notes";
 import type { Step } from "@/lib/tasks/task-input";
 import { parseTaskTags, suggestTags } from "@/lib/tasks/task-tags";
 
@@ -112,8 +114,10 @@ function NewTaskForm({
   const messageId = useId();
   const offerUndo = useOfferUndo();
   const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState<Notes | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
+  const [files, setFiles] = useState<StoredFile[]>([]);
+  const [uploading, setUploading] = useState(false);
   // Unset until the user picks a date, so the default follows the day. Null is a
   // choice too: the user picked "No date".
   const [pickedDate, setPickedDate] = useState<string | null>();
@@ -160,6 +164,7 @@ function NewTaskForm({
         projectId,
         priority,
         steps,
+        files,
       }).catch((error) => ({ id: undefined, error: describeFailure(error) }));
       if (id) {
         onClose();
@@ -177,7 +182,7 @@ function NewTaskForm({
     <form
       action={submit}
       // Another Enter would add it again.
-      onSubmit={(event) => pending && event.preventDefault()}
+      onSubmit={(event) => (pending || uploading) && event.preventDefault()}
       onKeyDown={(event) => {
         if (
           event.key === "Tab" &&
@@ -205,11 +210,14 @@ function NewTaskForm({
           projectId,
           priority,
           steps,
+          files,
         }}
+        onUploading={setUploading}
         onChange={(values) => {
           setTitle(values.title);
           setNotes(values.notes);
           setSteps(values.steps ?? []);
+          setFiles(values.files ?? []);
           if (values.listId !== listId) {
             setPickedListId(values.listId);
           }
@@ -265,7 +273,7 @@ function NewTaskForm({
         </div>
         <DialogActions>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending || uploading}>
             Add task
           </Button>
         </DialogActions>

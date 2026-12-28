@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { RepeatIcon } from "lucide-react";
+import { PaperclipIcon, RepeatIcon } from "lucide-react";
 
 import { PageIcon } from "@/components/pages/page-icon";
 import { ProjectIcon } from "@/components/projects/project-icon";
@@ -145,6 +145,15 @@ export function TaskFacts({
       )}
       {task.steps.length > 0 && (
         <StepCount steps={task.steps} weekday={weekday} />
+      )}
+      {task.files.length > 0 && (
+        <span className="flex items-center gap-1 tabular-nums">
+          <PaperclipIcon aria-hidden="true" className="size-3.5" />
+          {task.files.length}
+          <span className="sr-only">
+            {task.files.length === 1 ? " file" : " files"}
+          </span>
+        </span>
       )}
       {list && (
         <span

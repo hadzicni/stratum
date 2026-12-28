@@ -345,6 +345,7 @@ export function TaskItem({
           <TaskNotes
             notes={task.notes}
             className={cn(
+              "line-clamp-4 pl-8 text-sm text-muted-foreground",
               board &&
                 "line-clamp-2 in-data-[column=done]:hidden compact:hidden",
             )}

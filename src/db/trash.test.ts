@@ -19,7 +19,7 @@ let otherUserId: string;
 
 const input = (title: string) => ({
   title,
-  notes: "",
+  notes: null,
   dueDate: null,
   repeat: null,
   listId: null,

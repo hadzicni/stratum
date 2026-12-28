@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   beforeAll,
@@ -8,6 +9,7 @@ import {
   vi,
 } from "vitest";
 
+import { toNotes } from "@/lib/tasks/notes";
 import { getDb } from "@/db";
 import { statuses, tasks, user } from "@/db/schema";
 import { createList } from "@/db/tasks/lists";
@@ -47,7 +49,7 @@ let otherUserId: string;
 
 const input = (values: Partial<TaskInput>): TaskInput => ({
   title: "a",
-  notes: "",
+  notes: null,
   dueDate: TODAY,
   repeat: null,
   listId: null,
@@ -605,13 +607,27 @@ describe("searchTasks", () => {
     (await searchTasks(userId, words, ZURICH, 100)).map((task) => task.title);
 
   it("finds every word in the title or notes, ignoring case", async () => {
-    await createTask(userId, input({ title: "Call Ärztin", notes: "Knee" }));
+    await createTask(
+      userId,
+      input({ title: "Call Ärztin", notes: toNotes("Knee") }),
+    );
     await addTask("Call Anna", TODAY);
     expect(await search("call")).toEqual(["Call Ärztin", "Call Anna"]);
     expect(await search("KNEE", "call")).toEqual(["Call Ärztin"]);
     expect(await search("ärzt")).toEqual(["Call Ärztin"]);
     expect(await search("call", "missing")).toEqual([]);
     expect(await search()).toEqual([]);
+  });
+
+  it("finds the names of files, but not how notes are stored", async () => {
+    const files = [{ id: "a", name: "Invoice.pdf", size: 1, type: null }];
+    const { id } = await createTask(userId, input({ title: "Pay" }));
+    await getDb()
+      .update(tasks)
+      .set({ files, notes: toNotes("Knee") })
+      .where(eq(tasks.id, id));
+    expect(await search("invoice")).toEqual(["Pay"]);
+    expect(await search("paragraph")).toEqual([]);
   });
 
   it("treats wildcards as normal characters", async () => {

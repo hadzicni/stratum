@@ -36,7 +36,7 @@ let page: string;
 
 const input = (values: Partial<TaskInput>): TaskInput => ({
   title: "a",
-  notes: "",
+  notes: null,
   dueDate: TODAY,
   repeat: null,
   listId: null,

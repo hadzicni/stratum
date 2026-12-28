@@ -103,12 +103,18 @@ Press `n` to start typing a new task. `#` and the name of a list puts the task t
 "Call Anna #Work", and `!high`, `!medium` or `!low` gives it a priority. `Tab` completes what was
 started. This works wherever a task can be typed.
 
-A click on a task opens it in a dialog, which looks like the one for a new task: its title, notes and
-steps are on the left, and its status, date, time, repetition, priority, list and project on the
+A click on a task opens it in a dialog, which looks like the one for a new task: its title, notes,
+steps and files are on the left, and its status, date, time, repetition, priority, list and project on the
 right, each at a place of its own. On a phone they are below each other, and "More details" shows
-those that are needed less often. Notes can have links. Changes apply with "Save", and `Esc` discards
+those that are needed less often. Changes apply with "Save", and `Esc` discards
 them. Only what you changed is saved, and if that was changed somewhere else in the meantime, Stratum
 says so first. Below the details, it says when the task was created, last edited and completed.
+
+- **Notes** can have bold, italic and crossed out text, code, links and lists. Select the text for the
+  buttons, or type the usual Markdown, such as `**bold**` or `- ` at the start of a line.
+- **Files:** "Add a file" takes up to 20 images and files, which can also be dropped on the dialog or
+  pasted. An image opens in a new tab, and everything else is saved. A paper clip on the card says how
+  many there are. The search finds them by their name, and copies of the task have them too.
 
 ### Dates and times
 
@@ -330,7 +336,7 @@ what is new. A tab that was open during the update offers to reload.
   projects in one of their own, the templates, the projects, lists and columns as JSON, and the tasks
   as Markdown and JSON, together with your picture and date of birth. Earlier versions
   and what is in the trash are not in it. The images and files
-  of pages are in the folder `files`, and the pages link to them. In Markdown, the icon and
+  of pages and tasks are in the folder `files`, and the pages link to them. In Markdown, the icon and
   the cover of a page are values above its title, which an import reads again.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile. Images and files that the pages link to come

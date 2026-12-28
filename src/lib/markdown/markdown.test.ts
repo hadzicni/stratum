@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
+import { parseNotes, toNotes, type Notes } from "@/lib/tasks/notes";
 import { describe, expect, it } from "vitest";
 
 import { parsePageContent } from "@/lib/editor/content";
@@ -441,23 +442,34 @@ describe("pageToMarkdown", () => {
     const tasks: Record<string, ReturnType<MarkdownContext["getTask"]>> = {
       a: {
         title: "Call Anna",
-        notes: "About the tent.",
+        notes: toNotes("About the tent."),
+        files: [{ id: "f", name: "map.pdf" }],
         steps: [{ title: "Find her number", done: true }],
         done: false,
         details: ["2026-12-24"],
       },
-      b: { title: "Pack", notes: "", steps: [], done: true, details: [] },
+      b: {
+        title: "Pack",
+        notes: null,
+        files: [],
+        steps: [],
+        done: true,
+        details: [],
+      },
     };
 
     expect(
       write(doc(task("a"), task("gone"), task("b"), task(null, "New")), {
         getTask: (id) => tasks[id],
+        getFile: () => "files/map.pdf",
       }),
     ).toBe(
       [
         "- [ ] Call Anna (2026-12-24)",
         "",
         "  About the tent.",
+        "",
+        "  [map.pdf](files/map.pdf)",
         "",
         "  - [x] Find her number",
         "- [x] Pack",
@@ -470,13 +482,72 @@ describe("pageToMarkdown", () => {
 
 describe("tasksToMarkdown", () => {
   it("leaves out groups without tasks", () => {
-    const task = { notes: "", steps: [], done: false, details: [] };
+    const task = {
+      notes: null,
+      files: [],
+      steps: [],
+      done: false,
+      details: [],
+    };
     expect(
-      tasksToMarkdown("Tasks", [
-        { title: "To do", tasks: [{ ...task, title: "One" }] },
-        { title: "Doing", tasks: [] },
-      ]),
+      tasksToMarkdown(
+        "Tasks",
+        [
+          { title: "To do", tasks: [{ ...task, title: "One" }] },
+          { title: "Doing", tasks: [] },
+        ],
+        nothing,
+      ),
     ).toBe("# Tasks\n\n## To do\n\n- [ ] One\n");
+  });
+
+  it("writes notes with their formats, and files by their name", () => {
+    const line = (text: string, ...marks: object[]) => ({
+      type: "paragraph",
+      content: [{ type: "text", text, marks }],
+    });
+    const notes = parseNotes({
+      type: "doc",
+      content: [
+        line("First", { type: "bold" }),
+        line("second"),
+        { type: "paragraph" },
+        line("third"),
+        {
+          type: "bulletList",
+          content: [{ type: "listItem", content: [line("Boots")] }],
+        },
+      ],
+    }) as Notes;
+    const task = {
+      title: "Pack",
+      notes,
+      files: [{ id: "gone", name: "a.pdf" }],
+      steps: [],
+      done: false,
+      details: [],
+    };
+    expect(
+      tasksToMarkdown("Tasks", [{ title: "To do", tasks: [task] }], nothing),
+    ).toBe(
+      [
+        "# Tasks",
+        "",
+        "## To do",
+        "",
+        "- [ ] Pack",
+        "",
+        "  **First**\\",
+        "  second",
+        "",
+        "  third",
+        "",
+        "  - Boots",
+        "",
+        "  a.pdf",
+        "",
+      ].join("\n"),
+    );
   });
 });
 

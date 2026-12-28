@@ -498,3 +498,43 @@ test("never loses a step when there is no room for more", async ({ page }) => {
   await expect(step).toHaveCount(50);
   await expect(step.last()).toHaveValue("Thing 50");
 });
+
+test("formats the notes of a task", async ({ page }) => {
+  await page.goto("/board");
+  const dialog = await openWith(page, "n", "New task");
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Paint the hall");
+  const notes = dialog.locator("[contenteditable][aria-label=Notes]");
+  await notes.click();
+  await page.keyboard.type("Buy **white** paint");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- Rollers");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Brush");
+  for (let index = 0; index < 5; index += 1) {
+    await page.keyboard.press("Shift+ArrowLeft");
+  }
+  await dialog.getByRole("button", { name: "Link" }).click();
+  const link = dialog.getByRole("textbox", { name: "Link address" });
+  await expect(link).toBeFocused();
+  // Only the field for the link closes.
+  await page.keyboard.press("Escape");
+  await expect(link).toBeHidden();
+  await expect(notes).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+k");
+  await link.fill("example.com");
+  await page.keyboard.press("Enter");
+  await notes.press("ControlOrMeta+Enter");
+  await expect(dialog).toBeHidden();
+
+  const card = getColumn(page, "To do").getByRole("listitem");
+  await expect(card.getByRole("strong")).toHaveText("white");
+  await page
+    .getByRole("button", { name: "Paint the hall", exact: true })
+    .click();
+  const saved = page.locator("[contenteditable][aria-label=Notes]");
+  await expect(saved.getByRole("listitem")).toHaveText(["Rollers", "Brush"]);
+  await expect(saved.getByRole("link", { name: "Brush" })).toHaveAttribute(
+    "href",
+    "https://example.com",
+  );
+});

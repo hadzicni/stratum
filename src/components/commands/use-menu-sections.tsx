@@ -147,7 +147,7 @@ export function useMenuSections({
           offerUndo(null);
           const { id, error } = await addTaskAction({
             title,
-            notes: "",
+            notes: null,
             dueDate: null,
             repeat: null,
             listId: listId ?? null,

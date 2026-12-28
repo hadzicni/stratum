@@ -9,7 +9,7 @@ import {
   type StoredFile,
 } from "@/lib/files/files";
 
-/** How long a file stays after the last page that had it, for "Undo" and other tabs. */
+/** How long a file stays after the last page or task that had it, for "Undo" and other tabs. */
 export const KEPT_FOR_DAYS = 7;
 
 const size = sql<number>`octet_length(${files.data})`;
@@ -71,10 +71,11 @@ export async function findFile(
 export async function listFiles(
   userId: string,
   ids?: string[],
+  db: Pick<ReturnType<typeof getDb>, "select"> = getDb(),
 ): Promise<StoredFile[]> {
   return ids?.length === 0
     ? []
-    : getDb()
+    : db
         .select(columns)
         .from(files)
         .where(and(eq(files.userId, userId), ids && inArray(files.id, ids)));
@@ -92,8 +93,8 @@ export async function readFile(
 }
 
 /**
- * Deletes the files of everyone that no page, version or template has had for some days.
- * Pages in the trash still have theirs. Returns how many went.
+ * Deletes the files of everyone that no page, version, template or task has had for some days.
+ * What is in the trash still has its own. Returns how many went.
  */
 export async function deleteUnusedFiles(): Promise<number> {
   return getDb().transaction(async (tx) => {
@@ -106,6 +107,8 @@ export async function deleteUnusedFiles(): Promise<number> {
       select user_id, jsonb_array_elements_text(file_ids) from page_versions
       union all
       select user_id, jsonb_array_elements_text(file_ids) from templates
+      union all
+      select user_id, jsonb_array_elements(files) ->> 'id' from tasks
     )`;
     await tx
       .update(files)

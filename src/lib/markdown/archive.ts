@@ -203,6 +203,7 @@ export function createArchive({
             );
           }),
       })),
+      getContext("tasks.md"),
     );
     texts["columns.json"] = toJson(
       columns.map(({ title, limit = null }) => ({ title, limit })),
@@ -222,6 +223,10 @@ export function createArchive({
         // Several projects can have the same name, but not the same notes.
         project: getPath(getProject(task)?.pageId ?? null) ?? null,
         notes: task.notes,
+        files: task.files.flatMap(({ id, name }) => {
+          const path = filePaths.getPath(id);
+          return path ? { name, path } : [];
+        }),
         steps: task.steps.map(({ title, done }) => ({ title, done })),
         waitsFor: task.waitsFor.map(({ id }) => id),
         page: getPath(task.pageId) ?? null,

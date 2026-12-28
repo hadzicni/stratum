@@ -83,7 +83,7 @@ export async function duplicatePage(
           return [];
         }
         copied.add(blockId);
-        const { title, notes, listId, projectId, steps } = task;
+        const { title, notes, listId, projectId, steps, files } = task;
         const { dueDate, dueTime, priority } = task;
         return {
           id: taskIds.get(task.id),
@@ -95,6 +95,7 @@ export async function duplicatePage(
           listId,
           projectId,
           steps: steps.map((step) => ({ ...step, done: false })),
+          files,
           // It would be overdue from the start.
           dueDate: dueDate && dueDate < today ? today : dueDate,
           dueTime,

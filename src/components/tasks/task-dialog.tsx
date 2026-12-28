@@ -193,6 +193,7 @@ function TaskForm({
   const [{ column, waitsFor, ...values }, setValues] = useState(saved);
   const waitsForButton = useRef<HTMLButtonElement>(null);
   const [, startCheck] = useServerChange();
+  const [uploading, setUploading] = useState(false);
   const project = projects.find(({ id }) => id === values.projectId);
   // The notes of its project are in the view of that.
   const page = task.page?.id === project?.pageId ? undefined : task.page;
@@ -266,7 +267,7 @@ function TaskForm({
     <form
       ref={form}
       action={submit}
-      onSubmit={(event) => pending && event.preventDefault()}
+      onSubmit={(event) => (pending || uploading) && event.preventDefault()}
     >
       <TaskFields
         lists={lists}
@@ -275,6 +276,7 @@ function TaskForm({
         today={today}
         values={values}
         onChange={change}
+        onUploading={setUploading}
         columns={columns}
         column={column}
         onColumnChange={(column) => change({ column })}
@@ -348,7 +350,7 @@ function TaskForm({
           Delete
         </Button>
         <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || uploading}>
           Save
         </Button>
       </div>

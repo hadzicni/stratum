@@ -11,6 +11,7 @@ import { gfmToMarkdown } from "mdast-util-gfm";
 import { toMarkdown as writeMarkdown } from "mdast-util-to-markdown";
 
 import { getDefaultWidth } from "@/lib/editor/blocks/file-blocks";
+import type { StoredFile } from "@/lib/files/files";
 import { toAlert } from "@/lib/markdown/alerts";
 import {
   text,
@@ -19,12 +20,15 @@ import {
   escapeAttribute,
 } from "@/lib/markdown/inline-to-markdown";
 import { toTaskLine } from "@/lib/markdown/task-text";
+import type { Notes } from "@/lib/tasks/notes";
 import type { Step } from "@/lib/tasks/task-input";
 
 /** A task as it is written into a text. */
 export type TaskText = {
   title: string;
-  notes: string;
+  notes: Notes | null;
+  /** The names of its files, and where they are if they are there. */
+  files: Pick<StoredFile, "id" | "name">[];
   steps: Pick<Step, "title" | "done">[];
   done: boolean;
   /** What else is to be said about it, such as its date. */
@@ -73,6 +77,7 @@ function toFrontMatter(values: Record<string, string | null | undefined>) {
 export const tasksToMarkdown = (
   title: string,
   groups: { title: string; tasks: TaskText[] }[],
+  context: MarkdownContext,
 ): string =>
   write([
     { type: "heading", depth: 1, children: [text(title)] },
@@ -80,7 +85,7 @@ export const tasksToMarkdown = (
       group.tasks.length > 0
         ? [
             { type: "heading", depth: 2, children: [text(group.title)] },
-            toList(group.tasks.map(toTaskItem)),
+            toList(group.tasks.map((task) => toTaskItem(task, context))),
           ]
         : [],
     ),
@@ -108,16 +113,29 @@ const toList = (children: ListItem[], start?: number): BlockContent => ({
   children,
 });
 
-function toTaskItem(task: TaskText) {
-  const { notes, steps, done } = task;
+function toTaskItem(task: TaskText, context: MarkdownContext) {
+  const { notes, files, steps, done } = task;
   const children: BlockContent[] = [
     {
       type: "paragraph",
       children: [text(toTaskLine(task))],
     },
   ];
-  if (notes.trim()) {
-    children.push(...toParagraphs(notes));
+  if (notes) {
+    children.push(...toBlocks(joinLines(notes), context));
+  }
+  if (files.length > 0) {
+    children.push({
+      type: "paragraph",
+      children: files.flatMap(({ id, name }, index): PhrasingContent[] => {
+        const url = context.getFile(id);
+        const label = text(name);
+        return [
+          ...(index > 0 ? [{ type: "break" } as const] : []),
+          url ? { type: "link", url, children: [label] } : label,
+        ];
+      }),
+    });
   }
   if (steps.length > 0) {
     children.push(
@@ -133,24 +151,31 @@ function toTaskItem(task: TaskText) {
   return {
     type: "listItem",
     checked: done,
-    // Notes are paragraphs of their own.
-    spread: notes.trim() !== "",
+    // Notes and files are paragraphs of their own.
+    spread: notes !== null || files.length > 0,
     children,
   } satisfies ListItem;
 }
 
-const toParagraphs = (notes: string): BlockContent[] =>
-  notes
-    .trim()
-    .split(/\n\s*\n/)
-    .map((paragraph) => ({
-      type: "paragraph",
-      children: paragraph
-        .split("\n")
-        .flatMap((line, index): PhrasingContent[] =>
-          index > 0 ? [{ type: "break" }, text(line)] : [text(line)],
-        ),
-    }));
+/** Makes one paragraph of the lines without an empty one in between. */
+function joinLines(notes: Notes): JSONContent[] {
+  const blocks: JSONContent[] = [];
+  let current: JSONContent[] | undefined;
+  for (const block of notes.content) {
+    if (block.type !== "paragraph" || !block.content) {
+      current = undefined;
+      if (block.type !== "paragraph") {
+        blocks.push(block);
+      }
+    } else if (current) {
+      current.push({ type: "hardBreak" }, ...block.content);
+    } else {
+      current = [...block.content];
+      blocks.push({ type: "paragraph", content: current });
+    }
+  }
+  return blocks;
+}
 
 type Block = RootContent & BlockContent;
 
@@ -167,7 +192,8 @@ function toBlocks(nodes: JSONContent[], context: MarkdownContext): Block[] {
       ? context.getTask(node.attrs.id)
       : {
           title: node.attrs?.text,
-          notes: "",
+          notes: null,
+          files: [],
           steps: [],
           done: false,
           details: [],
@@ -180,7 +206,7 @@ function toBlocks(nodes: JSONContent[], context: MarkdownContext): Block[] {
       tasks = [];
       blocks.push(toList(tasks) as Block);
     }
-    tasks.push(toTaskItem(task));
+    tasks.push(toTaskItem(task, context));
   }
   return blocks;
 }

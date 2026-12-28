@@ -1,7 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
 
+import { toStoredName, type StoredFile } from "@/lib/files/files";
 import { isId } from "@/lib/id";
-import type { PlannedPage } from "@/lib/markdown/import";
+import type { PlannedFile, PlannedPage } from "@/lib/markdown/import";
 import {
   MAX_IMPORT_SIZE,
   MAX_IMPORT_TASKS,
@@ -22,6 +23,8 @@ import { normalizeTitle } from "@/lib/pages/page-input";
 import { readPriorityId } from "@/lib/tasks/priority";
 
 export type PlannedData = Omit<NewImport, "pages"> & {
+  /** Those of tasks, which have the ID of each until it is sent. */
+  files: PlannedFile[];
   /** What could not be read. */
   problems: string[];
 };
@@ -137,6 +140,25 @@ export async function planData(
   const taskIds = new Map(
     exported.map(({ id }) => [isId(id) ? id : null, crypto.randomUUID()]),
   );
+  const files: PlannedFile[] = [];
+  /** Plans the images and files of a task, and leaves out those that are missing. */
+  const readTaskFiles = (values: unknown): StoredFile[] =>
+    (Array.isArray(values) ? values : []).flatMap((value) => {
+      const { name, path } = Object(value) as Values;
+      const attachment = typeof path === "string" ? read(path) : undefined;
+      if (!attachment) {
+        problems.push(
+          `"${typeof name === "string" ? toStoredName(name) : "A file"}" is missing.`,
+        );
+        return [];
+      }
+      const file = {
+        id: crypto.randomUUID(),
+        name: toStoredName(typeof name === "string" ? name : attachment.name),
+      };
+      files.push({ ...file, attachment, alt: "", isImage: false });
+      return { ...file, size: attachment.size, type: null };
+    });
   const places = new Map<NewTask, Place>();
   const blockIds = new Map<unknown, string>();
   const readTask = (values: Values): NewTask | null => {
@@ -149,6 +171,7 @@ export async function planData(
             id: crypto.randomUUID(),
           }))
         : [],
+      files: readTaskFiles(values.files),
       priority: readPriorityId(values.priority),
       projectId: projectIds.get(values.project) ?? null,
       pageId: null,
@@ -178,7 +201,7 @@ export async function planData(
     tasks = tasks.map((task) => ({ ...task, waitsFor: [] }));
   }
   placeTasks(tasks, places, projectsByPage);
-  return { lists, projects, statuses, tasks, problems };
+  return { lists, projects, statuses, tasks, files, problems };
 }
 
 type Place = { page: PlannedPage; blockId: string };

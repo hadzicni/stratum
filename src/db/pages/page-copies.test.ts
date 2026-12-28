@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
+import { toNotes } from "@/lib/tasks/notes";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -35,7 +36,7 @@ const addTask = async (
     { pageId, blockId },
     {
       title: "a",
-      notes: "",
+      notes: null,
       dueDate: null,
       repeat: null,
       listId: null,
@@ -131,7 +132,7 @@ describe("duplicatePage", () => {
     const page = await add("trip");
     const task = await addTask(page, ONE, {
       title: "pack",
-      notes: "warm",
+      notes: toNotes("warm"),
       dueDate: "2026-12-01",
       repeat: "weekly",
     });
@@ -148,7 +149,7 @@ describe("duplicatePage", () => {
     expect(copies).toHaveLength(1);
     expect(copies[0]).toMatchObject({
       title: "pack",
-      notes: "warm",
+      notes: toNotes("warm"),
       dueDate: TODAY,
       repeat: null,
       blockId: blocks[0],

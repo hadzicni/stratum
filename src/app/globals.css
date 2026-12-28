@@ -856,6 +856,41 @@
     }
   }
 
+  /* The notes of a task, in the editor and without it. */
+  .task-notes {
+    overflow-wrap: anywhere;
+    white-space: break-spaces;
+    & p {
+      min-height: 1lh;
+    }
+    & :is(ul, ol) {
+      padding-left: 1.25rem;
+      list-style: disc;
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & li::marker {
+      color: var(--muted-foreground);
+    }
+    & a {
+      @apply cursor-pointer rounded-sm text-primary underline underline-offset-2;
+    }
+    & strong {
+      @apply font-semibold;
+    }
+    & code {
+      @apply rounded-sm bg-foreground/6 px-1 font-mono text-[0.9em];
+    }
+    & .is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      float: left;
+      height: 0;
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+  }
+
   /*
    * The text of a page, in the editor and without it.
    */

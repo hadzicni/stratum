@@ -28,7 +28,7 @@ let otherUserId: string;
 
 const input = (title: string, values: Partial<TaskInput> = {}): TaskInput => ({
   title,
-  notes: "",
+  notes: null,
   dueDate: null,
   repeat: null,
   listId: null,

@@ -34,7 +34,7 @@ async function addWritten(title: string) {
     { pageId: id, blockId: BLOCK },
     {
       title: "pack",
-      notes: "",
+      notes: null,
       dueDate: "2026-12-24",
       repeat: null,
       listId: null,

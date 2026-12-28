@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { toNotes } from "@/lib/tasks/notes";
 import { planImport } from "./import";
 import type { Attachment } from "./import-limits";
 
@@ -14,7 +15,7 @@ const task = (values: Record<string, unknown>) => ({
   repeatStart: null,
   list: null,
   project: null,
-  notes: "",
+  notes: null,
   steps: [],
   waitsFor: [],
   page: null,
@@ -193,7 +194,7 @@ describe("planData", () => {
         task({
           id: id(2),
           title: "Book",
-          notes: "By train",
+          notes: toNotes("By train"),
           steps: [{ title: "Seats", done: true }],
           dueDate: "2026-12-24",
           dueTime: "14:30",

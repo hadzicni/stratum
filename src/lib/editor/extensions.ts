@@ -7,14 +7,13 @@ import {
 import { CodeBlock } from "@tiptap/extension-code-block";
 import { Heading } from "@tiptap/extension-heading";
 import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
-import { Link } from "@tiptap/extension-link";
-import { OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 
 import { FileBlock, ImageBlock } from "@/lib/editor/blocks/file-blocks";
 import { getLanguageName } from "@/lib/editor/code/languages";
-import { isSafeLink, parseLink } from "@/lib/editor/links";
+import { NumberedList, SafeLink } from "@/lib/editor/lists-and-links";
 import { isInTable, tableExtensions } from "@/lib/editor/table";
 import { Toggle } from "@/lib/editor/toggle";
 import { isId } from "@/lib/id";
@@ -23,7 +22,6 @@ import { MAX_TITLE_LENGTH } from "@/lib/tasks/task-input";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 export const CALLOUT_ICON = "idea";
-export const MAX_LIST_START = 1_000_000;
 
 // What other sites put into the clipboard may not fit. The server would refuse it, and
 // with it the whole page, so it is dropped or changed here.
@@ -49,40 +47,6 @@ const PageHeading = Heading.extend({
   renderHTML({ node }) {
     const { level } = node.attrs;
     return [`h${level + 1}`, { "data-heading": level }, 0];
-  },
-});
-
-/** A numbered list, which a long number before a dot does not start. */
-const NumberedList = OrderedList.extend({
-  addAttributes() {
-    return {
-      start: {
-        default: 1,
-        parseHTML: (element) => {
-          const start = Number(element.getAttribute("start") ?? 1);
-          return Number.isInteger(start) &&
-            start >= 0 &&
-            start <= MAX_LIST_START
-            ? start
-            : 1;
-        },
-      },
-      type: {
-        default: null,
-        parseHTML: (element) =>
-          /^[1aAiI]$/.exec(element.getAttribute("type") ?? "")?.[0] ?? null,
-      },
-    };
-  },
-  addInputRules() {
-    return (this.parent?.() ?? []).map(
-      ({ find, handler }) =>
-        new InputRule({
-          find,
-          handler: (props) =>
-            Number(props.match[1]) > MAX_LIST_START ? null : handler(props),
-        }),
-    );
   },
 });
 
@@ -124,22 +88,6 @@ const Divider = HorizontalRule.extend({
             isInTable(props.state.selection.$from) ? null : handler(props),
         }),
     );
-  },
-});
-
-/** A link that only stores its address. */
-const PageLink = Link.extend({
-  addAttributes() {
-    return { href: { default: null } };
-  },
-  parseHTML() {
-    return [
-      {
-        tag: "a[href]",
-        getAttrs: (element) =>
-          isSafeLink(element.getAttribute("href")) ? null : false,
-      },
-    ];
   },
 });
 
@@ -335,13 +283,7 @@ export const contentExtensions: Extensions = [
   NumberedList,
   Code,
   Divider,
-  PageLink.configure({
-    openOnClick: false,
-    defaultProtocol: "https",
-    // Also sees addresses without a scheme, which then get "https".
-    isAllowedUri: (url) => parseLink(url) !== null,
-    HTMLAttributes: { target: "_blank", rel: "noopener noreferrer nofollow" },
-  }),
+  SafeLink,
   TaskList,
   TaskItem.configure({ nested: true }),
   Callout,

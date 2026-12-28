@@ -278,10 +278,10 @@ month shows the same strips with all of their days, and the year each day as a t
 - Deleting a project remembers its tasks for `restoreProject()`, for a day.
 - What is only kept for a while is deleted by `cleanUpAll()`, every hour, never by the next action of a
   user. Insert rows without a limit with `inParts()`.
-- Images and files of pages are in `files`, in the database, so that a backup has them. A block only
+- Images and files of pages and tasks are in `files`, in the database, so that a backup has them. A block only
   stores the ID and what it takes to show it. Several pages, versions and templates can have the same file, so
   never copy or delete one with a page. `file_ids`, which PostgreSQL derives from the content, says
-  which ones are used, and `deleteUnusedFiles()` deletes the others after a week.
+  which ones are used, as `tasks.files` does, and `deleteUnusedFiles()` deletes the others after a week.
 - The cover of a page (`pages.coverId`) is one of its `files` too, always an image of the same user.
   `usePageCover()` changes it, and `PageHeader` shows it. In Markdown, it is `cover` above the title.
   The notes of a project have none.
@@ -351,6 +351,11 @@ month shows the same strips with all of their days, and the year each day as a t
   (`useContextMenu()`). In the sidebar, one menu is there for all rows.
 - The steps of a task are in `tasks.steps`, which `parseSteps()` checks. Only
   `setStepDone()` changes one of them alone.
+- The notes of a task (`tasks.notes`) are a small part of what a page can have, as JSON in the same
+  form. `parseNotes()` checks them without the editor, since the board also needs it, and `TaskNotes`
+  shows them. The editor (`NotesEditor`) is only loaded once a task is open.
+- The files of a task (`tasks.files`) have what it takes to show them. Of what a client sends, only the
+  IDs count: `toOwnFiles()` puts what is stored in their place.
 - Start whatever the server does with `useServerChange()` instead of `useTransition()`. A
   form or dialog shows `describeFailure()` itself. Anything else would replace the whole
   view when the connection is lost, together with what was typed.

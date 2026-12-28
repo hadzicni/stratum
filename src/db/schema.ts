@@ -24,7 +24,8 @@ import type { JSONContent } from "@tiptap/core";
 import { user } from "@/db/auth-schema";
 import { TIME_PATTERN } from "@/lib/dates/due-date";
 import { REPEAT_PATTERN, type Repeat } from "@/lib/dates/repeat";
-import { IMAGE_TYPES } from "@/lib/files/files";
+import { IMAGE_TYPES, type StoredFile } from "@/lib/files/files";
+import type { Notes } from "@/lib/tasks/notes";
 import type { Priority } from "@/lib/tasks/priority";
 import type { Step } from "@/lib/tasks/task-input";
 
@@ -402,9 +403,11 @@ export const tasks = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    notes: text("notes").notNull().default(""),
+    notes: jsonb("notes").$type<Notes>(),
     // They are only ever read and written together with their task.
     steps: jsonb("steps").$type<Step[]>().notNull().default([]),
+    /** Those of the user in `files`, with what it takes to show them. */
+    files: jsonb("files").$type<StoredFile[]>().notNull().default([]),
     // Deleting a list keeps its tasks.
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "set null",
@@ -471,7 +474,6 @@ export const tasks = pgTable(
     unique("tasks_id_user_id_key").on(table.id, table.userId),
     // Completing a task twice at the same time creates only one next task.
     unique("tasks_repeat_of_key").on(table.repeatOf),
-    check("tasks_notes_length", sql`char_length(${table.notes}) <= 5000`),
     index("tasks_user_id_due_date_idx").on(table.userId, table.dueDate),
     // Finds the few open tasks among all that were ever completed.
     index("tasks_user_id_completed_at_idx").on(table.userId, table.completedAt),

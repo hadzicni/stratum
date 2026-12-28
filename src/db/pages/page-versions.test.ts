@@ -177,7 +177,13 @@ describe("restoreVersion", () => {
       await createPageTask(
         userId,
         { pageId, blockId },
-        { title: "Task", notes: "", dueDate: null, repeat: null, listId: null },
+        {
+          title: "Task",
+          notes: null,
+          dueDate: null,
+          repeat: null,
+          listId: null,
+        },
       );
     }
     await write("one", [kept, lost]);

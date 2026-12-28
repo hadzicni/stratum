@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { toNotes } from "@/lib/tasks/notes";
 import {
   MAX_LIST_NAME_LENGTH,
-  MAX_NOTES_LENGTH,
   MAX_STEPS,
   parseListName,
   parseSteps,
@@ -38,7 +38,7 @@ describe("parseTask", () => {
       parseTask({ title: " a ", dueDate: "2026-12-24", userId: "x" }),
     ).toEqual({
       title: "a",
-      notes: "",
+      notes: null,
       dueDate: "2026-12-24",
       repeat: null,
       listId: null,
@@ -122,18 +122,37 @@ describe("parseTask", () => {
 });
 
 describe("notes", () => {
-  const parseNotes = (notes: string) =>
-    parseTask({ title: "a", dueDate: "2026-12-24", notes });
-
-  it("keeps line breaks and trims the ends", () => {
-    expect(parseNotes(" a\n\nb \n")).toMatchObject({ notes: "a\n\nb" });
+  it("are checked with the task", () => {
+    const task = { title: "a", dueDate: null };
+    const notes = toNotes("a\n\nb");
+    expect(parseTask({ ...task, notes })).toMatchObject({ notes });
+    expect(parseTask({ ...task, notes: "a" })).toHaveProperty("error");
   });
+});
 
-  it("limits the length", () => {
-    expect(parseNotes("a".repeat(MAX_NOTES_LENGTH))).toHaveProperty("notes");
-    expect(parseNotes("a".repeat(MAX_NOTES_LENGTH + 1))).toHaveProperty(
-      "error",
-    );
+describe("files", () => {
+  const id = (index: number) =>
+    `a0000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+  const parseFiles = (files: unknown) =>
+    parseTask({ title: "a", dueDate: null, files });
+
+  it("has as many as there is room for, each once", () => {
+    const files = Array.from({ length: 21 }, (_, index) => ({ id: id(index) }));
+    expect(parseFiles(files.slice(1))).toMatchObject({
+      files: files.slice(1),
+    });
+    expect(parseFiles(files)).toEqual({
+      error: "A task has room for 20 files.",
+    });
+    for (const wrong of [
+      null,
+      "a",
+      [null],
+      [{ id: "a" }],
+      [files[0], files[0]],
+    ]) {
+      expect(parseFiles(wrong)).toEqual({ error: "Choose valid files." });
+    }
   });
 });
 
