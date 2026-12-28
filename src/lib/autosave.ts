@@ -1,21 +1,30 @@
-export type AutosaveStatus =
-  "saved" | "pending" | "saving" | "error" | "conflict" | "missing";
-
 /** The outcome of an attempt that reached the server. */
-export type SaveOutcome = "saved" | "conflict" | "missing";
+export type SaveOutcome =
+  | "saved"
+  | "conflict"
+  /** What it belongs to was deleted, but may come back. */
+  | "missing"
+  /** The user has to sign in again, in another tab. */
+  | "signed-out"
+  /** The server does not take this value, and will not the next time either. */
+  | "refused";
+
+export type AutosaveStatus = SaveOutcome | "pending" | "saving" | "error";
 
 const RETRY_AFTER_MS = [2_000, 5_000, 15_000];
 
 /**
  * Saves the latest value a moment after the last change, one save at a time.
- * A failed save is repeated. A conflict stops saving until it is resolved, and
- * no value is dropped on the way.
+ * A failed save is repeated. A conflict stops saving until it is resolved, and a value that is
+ * refused until there is another one. No value is dropped on the way.
  */
 export class Autosave<T> {
   #status: AutosaveStatus = "saved";
   #pending: { value: T } | undefined;
   #running = false;
   #failures = 0;
+  /** Whether the pending value is one that the server does not take. */
+  #refused = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   readonly #listeners = new Set<() => void>();
   readonly #save: (value: T) => Promise<SaveOutcome>;
@@ -45,11 +54,12 @@ export class Autosave<T> {
 
   push(value: T): void {
     this.#pending = { value };
-    if (this.#status === "conflict" || this.#status === "missing") {
+    this.#refused = false;
+    if (this.#status === "conflict") {
       return;
     }
     if (!this.#running) {
-      this.#setStatus("pending");
+      this.#progress("pending");
       this.#schedule(this.#delay);
     }
   }
@@ -73,15 +83,15 @@ export class Autosave<T> {
     if (
       this.#running ||
       !this.#pending ||
-      this.#status === "conflict" ||
-      this.#status === "missing"
+      this.#refused ||
+      this.#status === "conflict"
     ) {
       return;
     }
     const attempt = this.#pending;
     this.#pending = undefined;
     this.#running = true;
-    this.#setStatus("saving");
+    this.#progress("saving");
     let outcome: SaveOutcome | "error";
     try {
       outcome = await this.#save(attempt.value);
@@ -100,12 +110,22 @@ export class Autosave<T> {
       }
       return;
     }
+    this.#refused = outcome === "refused" && !this.#pending;
     this.#pending ??= attempt;
     this.#setStatus(outcome);
-    if (outcome === "error") {
+    if (outcome === "refused") {
+      this.#schedule(this.#delay);
+    } else if (outcome !== "conflict") {
       const last = RETRY_AFTER_MS.length - 1;
       this.#schedule(RETRY_AFTER_MS[Math.min(this.#failures, last)]);
       this.#failures += 1;
+    }
+  }
+
+  /** What keeps the user from saving stays visible until it works again. */
+  #progress(status: "pending" | "saving"): void {
+    if (!["missing", "signed-out", "refused"].includes(this.#status)) {
+      this.#setStatus(status);
     }
   }
 

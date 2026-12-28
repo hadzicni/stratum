@@ -251,6 +251,8 @@ month shows the same strips with all of their days, and the year each day as a t
 - Changes to the page tree lock the user's row first, so two moves at once cannot
   create a loop. Save text with `useAutosave()`, and pass what the user started
   from so that another tab is never overwritten unnoticed.
+- What saves itself goes to a route with a fixed address (`src/lib/pages/save-page.ts`), never to a
+  Server Action: those have another ID after an update, and a tab from before could not save anymore.
 - Page text is Tiptap JSON. The server only stores what `parsePageContent()`
   returns. A new block needs an entry in `contentExtensions`, its attributes
   checked there, styles in `.page-content` and an entry in `BLOCK_TYPES`,

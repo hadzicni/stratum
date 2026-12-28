@@ -122,7 +122,8 @@ export async function createPage(page: Page, title: string) {
 export const waitForSave = (page: Page) =>
   page.waitForResponse(
     (response) =>
-      response.request().method() === "POST" &&
-      "next-action" in response.request().headers() &&
+      // The text and title of a page are saved without a Server Action.
+      (response.request().method() === "PUT" ||
+        "next-action" in response.request().headers()) &&
       response.ok(),
   );

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
-import { renamePageAction } from "@/actions/pages";
 import { Button } from "@/components/ui/button";
 import { useAutosave } from "@/hooks/use-autosave";
 import { usePasteLimit } from "@/hooks/use-paste-limit";
@@ -11,6 +11,7 @@ import {
   useRefreshOnPageChange,
 } from "@/lib/pages/page-changes";
 import { MAX_PAGE_TITLE_LENGTH, normalizeTitle } from "@/lib/pages/page-input";
+import { savePageTitle } from "@/lib/pages/save-page";
 import { UNTITLED } from "@/lib/pages/page-tree";
 
 /** The title of a page, which saves itself while the user types. */
@@ -18,23 +19,26 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
   const field = useRef<HTMLTextAreaElement>(null);
   // The title as the server last had it, which a save may replace.
   const known = useRef(title);
+  const router = useRouter();
   const [conflict, setConflict] = useState<string>();
+  /** Why the title was refused. */
+  const [problem, setProblem] = useState<string>();
   const checkPaste = usePasteLimit();
   useRefreshOnPageChange(id);
 
   const { autosave, status } = useAutosave<string>(async (value) => {
-    const result = await renamePageAction(id, value, known.current);
+    const result = await savePageTitle(id, value, known.current);
     if (result.status === "saved") {
       known.current = normalizeTitle(value);
       setConflict(undefined);
       announcePageChange(id);
-      return "saved";
-    }
-    if (result.status === "conflict") {
+      router.refresh();
+    } else if (result.status === "conflict") {
       setConflict(result.title);
-      return "conflict";
+    } else if (result.status === "refused") {
+      setProblem(result.reason);
     }
-    return "missing";
+    return result.status;
   });
 
   useEffect(() => {
@@ -65,6 +69,13 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
     setConflict(undefined);
     autosave.resolve(keepMine);
   }
+
+  const failure = {
+    error: " yet. Trying again…",
+    missing: ", because this page was deleted somewhere else.",
+    "signed-out": ", because you are signed out. Sign in in another tab.",
+    refused: `. ${problem ?? ""}`,
+  }[status as string];
 
   return (
     <>
@@ -113,9 +124,9 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
             </Button>
           </div>
         )}
-        {status === "error" && (
+        {failure && (
           <p className="mt-2 text-sm text-destructive">
-            The title is not saved yet. Trying again…
+            The title is not saved{failure}
           </p>
         )}
       </div>

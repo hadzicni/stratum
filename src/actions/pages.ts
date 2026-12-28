@@ -6,11 +6,7 @@ import { undoImport } from "@/db/files/import";
 import { openDayNote } from "@/db/pages/day-notes";
 import { duplicatePage } from "@/db/pages/page-copies";
 import { createPageTask } from "@/db/pages/page-tasks";
-import {
-  restoreVersion,
-  savePageContent,
-  type SaveResult,
-} from "@/db/pages/page-text";
+import { restoreVersion } from "@/db/pages/page-text";
 import {
   deletePageForever,
   restorePage,
@@ -35,10 +31,9 @@ import {
 } from "@/db/pages/templates";
 import type { Task } from "@/db/schema";
 import { emptyTrash } from "@/db/trash";
-import { getUser, requireUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { parseDueDate } from "@/lib/dates/due-date";
 import { getToday } from "@/lib/dates/request-date";
-import { parsePageContent } from "@/lib/editor/content";
 import { isId } from "@/lib/id";
 import { parseImportedIds, type ImportedIds } from "@/lib/markdown/new-import";
 import { findPageIcon } from "@/lib/pages/page-icons";
@@ -125,54 +120,19 @@ export async function duplicatePageAction(
   return { id: copyId };
 }
 
-/** Renames a page, if it still has the expected title or none is given. */
 export async function renamePageAction(
   id: string,
   title: string,
-  expected?: string,
 ): Promise<RenameResult | { status: "invalid"; error: string }> {
   const user = await requireUser();
   requireId(id);
-  if (expected !== undefined && typeof expected !== "string") {
-    throw new Error("Invalid page title.");
-  }
   const result = parsePageTitle(title);
   if ("error" in result) {
     return { status: "invalid", error: result.error };
   }
-  const renamed = await renamePage(user.id, id, result.text, expected);
+  const renamed = await renamePage(user.id, id, result.text);
   refresh();
   return renamed;
-}
-
-/**
- * Saves the content of a page, given as JSON. It does not redirect to the login,
- * so that a user who was signed out keeps what is not saved yet.
- */
-export async function savePageContentAction(
-  id: string,
-  baseRevision: number,
-  json: string,
-): Promise<
-  SaveResult | { status: "signed-out" } | { status: "invalid"; error: string }
-> {
-  const user = await getUser();
-  if (!user) {
-    return { status: "signed-out" };
-  }
-  requireId(id);
-  if (!Number.isInteger(baseRevision)) {
-    throw new Error("Invalid page revision.");
-  }
-  const result = parsePageContent(json);
-  if ("error" in result) {
-    return { status: "invalid", error: result.error };
-  }
-  const saved = await savePageContent(user.id, id, { baseRevision, ...result });
-  if (saved.status === "saved" && saved.tasksChanged) {
-    refresh();
-  }
-  return saved;
 }
 
 /**
