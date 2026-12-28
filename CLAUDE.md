@@ -324,6 +324,9 @@ month shows the same strips with all of their days, and the year each day as a t
   never in another block, and one alone takes itself apart. What finds or moves a block by the pointer
   needs the place in both directions (`findBlockNear()`, `pickDropPlace()`). In Markdown, they are
   between the comments `COLUMNS`.
+- A link shown as a card (`linkCard`) asks `/api/link-preview` for its title while that is null. The
+  address comes from the user, so the server only connects through `readPublicPage()`, which refuses
+  whatever is not on the internet. Never fetch such an address in any other way.
 - An image is enlarged with `ImageViewer`, wherever it is.
 - The colors of code are decorations (`CodeColors`, `StaticCode`) and never stored. A
   language is loaded when a page has it. Add one in `LANGUAGES` and `LOADERS`.

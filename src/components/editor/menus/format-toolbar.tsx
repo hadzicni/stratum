@@ -9,6 +9,7 @@ import {
   ChevronDownIcon,
   CodeIcon,
   ExternalLinkIcon,
+  GalleryVerticalIcon,
   HighlighterIcon,
   ItalicIcon,
   LinkIcon,
@@ -32,6 +33,7 @@ import {
   TEXT_BLOCK_TYPES,
   type BlockType,
 } from "@/lib/editor/blocks/block-types";
+import { showAsCard } from "@/lib/editor/blocks/link-card";
 import { isSafeLink } from "@/lib/editor/links";
 import { isInTable } from "@/lib/editor/table";
 import { getTextRange } from "@/lib/editor/text-range";
@@ -110,6 +112,7 @@ export function FormatToolbar({
         }),
         focused: editor.isFocused,
         inTable: isInTable(selection.$from),
+        canBeCard: empty && editor.can().command(showAsCard),
         block: blockTypes.findLast((type) => type.isActive!(editor))?.id,
         marks: MARKS.filter(({ name }) => editor.isActive(name)).map(
           ({ name }) => name as string,
@@ -273,6 +276,17 @@ export function FormatToolbar({
           >
             <PencilIcon />
           </Button>
+          {state.canBeCard && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Show as card"
+              title="Show as card"
+              onClick={() => run((chain) => chain.command(showAsCard))}
+            >
+              <GalleryVerticalIcon />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"

@@ -7,6 +7,7 @@ import { StaticCode } from "@/components/editor/code/static-code";
 import { ContentsList } from "@/components/editor/contents-block";
 import { FileCard } from "@/components/editor/files/file-block";
 import { StaticImage } from "@/components/editor/files/image-block";
+import { LinkCardContent } from "@/components/editor/link-card";
 import { PageMentionLink } from "@/components/editor/mentions/page-mention";
 import { TaskMentionLink } from "@/components/editor/mentions/task-mention";
 import type { PageTasks } from "@/components/editor/page-tasks";
@@ -100,6 +101,7 @@ export function PageContent({
                 </nav>
               ),
               image: ({ node }) => <StaticImage {...node.attrs} />,
+              linkCard: ({ node }) => <LinkCardContent {...node.attrs} />,
               file: ({ node }) => <FileCard {...node.attrs} />,
               pageMention: ({ node: { attrs } }) => (
                 <PageMentionLink id={attrs.id} title={attrs.title} />

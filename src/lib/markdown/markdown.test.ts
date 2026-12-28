@@ -227,6 +227,19 @@ describe("a page as Markdown and back", () => {
       node("columns", [node("column", [p("a")]), node("column", [p("b")])]),
     ],
     contents: [node("contents"), p("Below")],
+    "links as cards": [
+      node("linkCard", [], {
+        href: "https://example.com/a_b?c=1&d=(2)",
+        title: 'A *new* "page"',
+        description: 'What "it" is about',
+      }),
+      node("linkCard", [], {
+        href: "https://example.com/",
+        title: null,
+        description: "",
+      }),
+      p("Below"),
+    ],
     "what Markdown has no signs for": [
       p(
         "Go",

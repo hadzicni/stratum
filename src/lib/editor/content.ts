@@ -8,6 +8,7 @@ import {
   isImageSide,
   isImageWidth,
 } from "@/lib/editor/blocks/file-blocks";
+import { isCardTitle, isWebLink } from "@/lib/editor/blocks/link-card";
 import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";
 import { MAX_LIST_START } from "@/lib/editor/lists-and-links";
@@ -68,6 +69,8 @@ const CHECKS: Record<string, AttributeCheck> = {
     isImageWidth(width) &&
     isImageSide(naturalWidth) &&
     isImageSide(naturalHeight),
+  linkCard: ({ href, title, description }) =>
+    isWebLink(href) && isCardTitle(title) && isAlt(description),
   file: ({ id, name, size }) =>
     isId(id) && isFileName(name) && isFileSize(size),
   task: ({ id, text }) => (id === null || isId(id)) && isTitle(text),
@@ -118,6 +121,10 @@ function getLeafText({ type, attrs }: Node): string {
       return [attrs.alt, attrs.caption].filter(Boolean).join("\n");
     case "file":
       return attrs.name;
+    case "linkCard":
+      return [attrs.title, attrs.description, attrs.href]
+        .filter(Boolean)
+        .join("\n");
     default:
       return "";
   }
