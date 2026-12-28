@@ -1,3 +1,5 @@
+import type { Clock } from "@/lib/dates/today";
+import type { FirstDay } from "@/lib/dates/week";
 import { ARRANGE_BY, type Arrangement } from "@/lib/tasks/arrangement";
 
 /*
@@ -7,6 +9,8 @@ import { ARRANGE_BY, type Arrangement } from "@/lib/tasks/arrangement";
  */
 export const DENSITY_COOKIE = "density";
 export const START_COOKIE = "start";
+export const FIRST_DAY_COOKIE = "first-day";
+export const CLOCK_COOKIE = "clock";
 export const SIDEBAR_COOKIE = "sidebar";
 export const SORT_COOKIE = "sort";
 export const GROUP_COOKIE = "group";
@@ -17,14 +21,27 @@ export const SETTINGS_MAX_AGE = 60 * 60 * 24 * 400;
 export const DENSITIES = ["comfortable", "compact"] as const;
 export type Density = (typeof DENSITIES)[number];
 
-export const START_VIEWS = ["board", "week", "month"] as const;
+export const START_VIEWS = ["board", "week", "month", "year"] as const;
 export type StartView = (typeof START_VIEWS)[number];
+
+export const FIRST_DAYS = ["monday", "sunday", "saturday"] as const;
+export type FirstDayName = (typeof FIRST_DAYS)[number];
+
+export const CLOCKS = ["24h", "12h"] as const satisfies Clock[];
 
 /** Changed with a button in the sidebar, not in the settings. */
 export const SIDEBARS = ["open", "collapsed"] as const;
 export type SidebarWidth = (typeof SIDEBARS)[number];
 
-export type Settings = { density: Density; start: StartView };
+export type Settings = {
+  density: Density;
+  start: StartView;
+  firstDay: FirstDayName;
+  clock: Clock;
+};
+
+/** The settings that change how dates are written. */
+export type DatePreferences = { firstDay: FirstDay; clock: Clock };
 
 /** Falls back to the first value for anything unknown. */
 function oneOf<T extends string>(values: readonly T[], value: unknown): T {
@@ -32,14 +49,26 @@ function oneOf<T extends string>(values: readonly T[], value: unknown): T {
 }
 
 export function parseSettings(input: {
-  density?: unknown;
-  start?: unknown;
+  [name in keyof Settings]?: unknown;
 }): Settings {
   return {
     density: oneOf(DENSITIES, input.density),
     start: oneOf(START_VIEWS, input.start),
+    firstDay: oneOf(FIRST_DAYS, input.firstDay),
+    clock: oneOf(CLOCKS, input.clock),
   };
 }
+
+const WEEKDAY_OF: Record<FirstDayName, FirstDay> = {
+  sunday: 0,
+  monday: 1,
+  saturday: 6,
+};
+
+export const toDatePreferences = ({
+  firstDay,
+  clock,
+}: Settings): DatePreferences => ({ firstDay: WEEKDAY_OF[firstDay], clock });
 
 export const parseSidebar = (value: unknown): SidebarWidth =>
   oneOf(SIDEBARS, value);

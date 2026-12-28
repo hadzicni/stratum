@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { CalendarIcon, CalendarOffIcon } from "lucide-react";
 import { enGB } from "react-day-picker/locale/en-GB";
 
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { Button } from "@/components/ui/button";
 import {
   DetailLabel,
@@ -22,12 +23,7 @@ import {
   isTomorrow,
   toLocalDate,
 } from "@/lib/dates/due-date";
-import {
-  addDays,
-  FIRST_DAY_OF_WEEK,
-  getNextMonday,
-  getWeekday,
-} from "@/lib/dates/week";
+import { addDays, getNextMonday, getWeekday } from "@/lib/dates/week";
 import { getTiming } from "@/lib/motion/motion";
 import { cn } from "@/lib/utils";
 
@@ -177,9 +173,10 @@ export function DatePopoverContent({
     /** Offers to have no date. */
     onClear?: () => void;
   }) {
+  const { firstDay } = useDatePreferences();
   const calendar = useRef<HTMLDivElement>(null);
   const selected = value ? toLocalDate(value) : undefined;
-  const firstDay = range ? toLocalDate(range.from) : FIRST_DAY;
+  const earliest = range ? toLocalDate(range.from) : FIRST_DAY;
   const lastDay = range && toLocalDate(range.until);
 
   // It is not part of the page, but there before anyone opens it.
@@ -227,13 +224,13 @@ export function DatePopoverContent({
           selected={selected}
           defaultMonth={selected}
           today={toLocalDate(today)}
-          weekStartsOn={FIRST_DAY_OF_WEEK}
+          weekStartsOn={firstDay}
           captionLayout={range && "dropdown"}
           reverseYears
-          startMonth={firstDay}
+          startMonth={earliest}
           endMonth={lastDay ?? LAST_MONTH}
           disabled={[
-            { before: firstDay },
+            { before: earliest },
             ...(lastDay ? [{ after: lastDay }] : []),
           ]}
           onSelect={(date) => onChange(fromLocalDate(date))}

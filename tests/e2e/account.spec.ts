@@ -4,6 +4,7 @@ import {
   createUser,
   expect,
   insist,
+  openWith,
   signUp,
   test,
   userTest,
@@ -382,4 +383,34 @@ userTest("starts with the view that was chosen", async ({ page }) => {
   await expect(page).toHaveURL("/month");
   await page.goto("/settings");
   await expect(month).toBeChecked();
+});
+
+userTest("writes dates in the way that was chosen", async ({ page }) => {
+  await page.goto("/week?day=2027-01-03");
+  // A Sunday, which ends the week.
+  await expect(page.getByText("Week 53")).toBeVisible();
+
+  await page.goto("/settings");
+  for (const name of ["Sunday", "12 hours"]) {
+    const saved = waitForSave(page);
+    await page.getByRole("radio", { name }).check();
+    await saved;
+  }
+  await page.goto("/week?day=2027-01-03");
+  await expect(page.getByText("Week 1 ")).toBeVisible();
+  await page.goto("/month?month=2027-01");
+  await expect(page.getByRole("region").first()).toHaveAccessibleName("Sunday");
+
+  await page.goto("/week");
+  const dialog = await openWith(page, "n", "New task");
+  await dialog.getByRole("textbox", { name: "Task" }).fill("Call Anna");
+  await dialog.getByRole("button", { name: "Time: None" }).click();
+  const time = page.getByRole("dialog", { name: "Time" });
+  await time.getByRole("radio", { name: "2 PM", exact: true }).press("Space");
+  await page.keyboard.press("Enter");
+  await expect(
+    dialog.getByRole("button", { name: "Time: 2:00 PM" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByRole("main").getByText("2:00 PM")).toBeVisible();
 });

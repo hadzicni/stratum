@@ -1,13 +1,13 @@
 import { parseDueDate } from "@/lib/dates/due-date";
-import { addDays, getWeek } from "@/lib/dates/week";
+import { addDays, getWeek, type FirstDay } from "@/lib/dates/week";
 
 const DAYS = 7;
 
 /** The days of all weeks that a month such as "2026-12" is a part of. */
-export function getMonthDays(month: string): string[] {
-  const days = getWeek(`${month}-01`);
+export function getMonthDays(month: string, firstDay: FirstDay): string[] {
+  const days = getWeek(`${month}-01`, firstDay);
   while (days[days.length - 1].slice(0, 7) <= month) {
-    days.push(...getWeek(addDays(days[days.length - 1], 1)));
+    days.push(...getWeek(addDays(days[days.length - 1], 1), firstDay));
   }
   // The last week may start with the next month.
   return days[days.length - DAYS].slice(0, 7) > month
@@ -15,10 +15,15 @@ export function getMonthDays(month: string): string[] {
     : days;
 }
 
-/** The days of each weekday, from Monday to Sunday. */
+/** The days of each weekday, in the order of a week. */
 export const toColumns = <T>(days: T[]): T[][] =>
   Array.from({ length: DAYS }, (_, weekday) =>
     days.filter((_, index) => index % DAYS === weekday),
+  );
+
+export const toWeeks = <T>(days: T[]): T[][] =>
+  Array.from({ length: days.length / DAYS }, (_, week) =>
+    days.slice(week * DAYS, (week + 1) * DAYS),
   );
 
 export function addMonths(month: string, count: number): string {
@@ -34,7 +39,10 @@ export function addMonths(month: string, count: number): string {
 export function getShownMonth(month: unknown, today: string): string {
   return typeof month === "string" &&
     parseDueDate(`${month}-01`) &&
-    getMonthDays(month).every((day) => parseDueDate(day))
+    // The weeks that it is a part of have days of the months next to it.
+    [addMonths(month, -1), addMonths(month, 1)].every((other) =>
+      parseDueDate(`${other}-01`),
+    )
     ? month
     : today.slice(0, 7);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatTime, resolveTimeZone, toDateString } from "./today";
+import { formatTime, resolveTimeZone, toDateString, writeTime } from "./today";
 
 describe("resolveTimeZone", () => {
   it("keeps a valid time zone", () => {
@@ -32,7 +32,19 @@ describe("toDateString", () => {
 
 it("formats a time in the time zone", () => {
   const instant = new Date("2026-12-24T18:16:00Z");
-  expect(formatTime(instant, "Europe/Zurich")).toBe("19:16");
-  expect(formatTime(instant, "Asia/Tokyo")).toBe("03:16");
-  expect(formatTime(new Date("2026-12-24T00:05:00Z"), "UTC")).toBe("00:05");
+  expect(formatTime(instant, "Europe/Zurich", "24h")).toBe("19:16");
+  expect(formatTime(instant, "Asia/Tokyo", "12h")).toBe("3:16 AM");
+  expect(formatTime(new Date("2026-12-24T00:05:00Z"), "UTC", "24h")).toBe(
+    "00:05",
+  );
+});
+
+it.each([
+  ["00:05", "12:05 AM"],
+  ["09:00", "9:00 AM"],
+  ["12:00", "12:00 PM"],
+  ["23:59", "11:59 PM"],
+])("writes %s for a clock of twelve hours", (time, expected) => {
+  expect(writeTime(time, "12h")).toBe(expected);
+  expect(writeTime(time, "24h")).toBe(time);
 });

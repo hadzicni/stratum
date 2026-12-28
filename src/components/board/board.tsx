@@ -31,6 +31,7 @@ import { SelectionBar } from "@/components/board/selection-bar";
 import { useBoardKeys } from "@/components/board/use-board-keys";
 import { useCardFocus } from "@/components/board/use-card-focus";
 import { useCardSelection } from "@/components/board/use-card-selection";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { Glide } from "@/components/shared/glide";
 import { useNewTask } from "@/components/tasks/new-task";
 import { TaskItem } from "@/components/tasks/task-item";
@@ -134,13 +135,15 @@ export function Board({
     }),
     [inList, lists, inProject, projects],
   );
+  const { firstDay } = useDatePreferences();
   const filter = useMemo(
     () => parseFilter(searchParams, choices),
     [searchParams, choices],
   );
   const tasks = useMemo(
-    () => allTasks.filter((task) => matchesFilter(task, filter, today)),
-    [allTasks, filter, today],
+    () =>
+      allTasks.filter((task) => matchesFilter(task, filter, today, firstDay)),
+    [allTasks, filter, today, firstDay],
   );
   const [, startMove] = useServerChange();
   const sayWaiting = useWaitingNotice();
@@ -150,7 +153,9 @@ export function Board({
   const getFirstColumn = (filter: BoardFilter) => {
     const found = allColumns.find(({ id }) =>
       allTasks.some(
-        (task) => getColumn(task) === id && matchesFilter(task, filter, today),
+        (task) =>
+          getColumn(task) === id &&
+          matchesFilter(task, filter, today, firstDay),
       ),
     );
     return found?.id ?? "todo";
@@ -207,7 +212,7 @@ export function Board({
           shownTasks.filter((task) => getColumn(task) === column.id),
           // The last one done comes first, whatever else there is.
           column.id === "done" ? NOT_ARRANGED : arrangement,
-          { lists, projects, today },
+          { lists, projects, today, firstDay },
         );
         return {
           ...column,
@@ -226,6 +231,7 @@ export function Board({
       lists,
       projects,
       today,
+      firstDay,
       inList,
       inProject,
       filter,
@@ -419,7 +425,7 @@ export function Board({
       window.location.pathname + toFilterQuery(filter),
     );
     const isShown = (task: BoardTask) =>
-      getColumn(task) === shown && matchesFilter(task, filter, today);
+      getColumn(task) === shown && matchesFilter(task, filter, today, firstDay);
     if (isFiltering(filter) && !allTasks.some(isShown)) {
       setShown(getFirstColumn(filter));
     }

@@ -60,10 +60,12 @@ describe("formatDue", () => {
   it("names today, and the time if there is one", () => {
     const today = "2026-12-24";
     const format = (dueDate: string, dueTime: string | null) =>
-      formatDue({ dueDate, dueTime }, today);
+      formatDue({ dueDate, dueTime }, today, "24h");
     expect(format(today, null)).toBe("Today");
     expect(format(today, "14:30")).toBe("Today, 14:30");
     expect(format("2026-12-25", "09:00")).toBe("Fri, 25 Dec, 09:00");
+    const due = { dueDate: today, dueTime: "14:30" };
+    expect(formatDue(due, today, "12h")).toBe("Today, 2:30 PM");
   });
 });
 
@@ -135,8 +137,8 @@ describe("formatMoment", () => {
     ["2026-12-01T18:16:00Z", "1 Dec at 19:16"],
     ["2025-12-24T18:16:00Z", "24 Dec 2025 at 19:16"],
   ])("says when %s was", (instant, expected) => {
-    expect(formatMoment(new Date(instant), "2026-12-24", "Europe/Zurich")).toBe(
-      expected,
-    );
+    expect(
+      formatMoment(new Date(instant), "2026-12-24", "Europe/Zurich", "24h"),
+    ).toBe(expected);
   });
 });

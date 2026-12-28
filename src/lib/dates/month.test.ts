@@ -7,6 +7,7 @@ import {
   getMonthTitle,
   getShownMonth,
   toColumns,
+  toWeeks,
 } from "./month";
 
 const TODAY = "2026-12-24";
@@ -21,12 +22,20 @@ describe("getMonthDays", () => {
     ["2027-02", "2027-02-01", "2027-02-28", 28],
     ["2027-05", "2027-04-26", "2027-06-06", 42],
   ])("covers all weeks of %s", (month, first, last, length) => {
-    const days = getMonthDays(month);
+    const days = getMonthDays(month, 1);
     expect([days[0], days.at(-1), days.length]).toEqual([first, last, length]);
   });
 
+  it("starts its weeks with another day", () => {
+    const days = getMonthDays("2026-12", 0);
+    expect([days[0], days.at(-1)]).toEqual(["2026-11-29", "2027-01-02"]);
+    // Four weeks from a Saturday on.
+    expect(getMonthDays("2025-02", 6)).toHaveLength(28);
+    expect(toWeeks(days).map((week) => week[0])).toEqual(toColumns(days)[0]);
+  });
+
   it("splits into weekdays", () => {
-    const columns = toColumns(getMonthDays("2026-12"));
+    const columns = toColumns(getMonthDays("2026-12", 1));
     expect(columns).toHaveLength(7);
     expect(columns[3]).toContain(TODAY);
     expect(columns[0].slice(0, 2)).toEqual(["2026-11-30", "2026-12-07"]);

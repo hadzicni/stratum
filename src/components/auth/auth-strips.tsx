@@ -1,13 +1,10 @@
 "use client";
 
 import { useBrowserToday } from "@/hooks/use-browser-today";
-import { FIRST_DAY_OF_WEEK, getWeekday } from "@/lib/dates/week";
+import { getWeekday, getWeekdays, MONDAY } from "@/lib/dates/week";
 import { cn } from "@/lib/utils";
 
-const WEEKDAYS = Array.from(
-  { length: 7 },
-  (_, index) => (index + FIRST_DAY_OF_WEEK) % 7,
-);
+const WEEKDAYS = getWeekdays(MONDAY);
 
 /**
  * The days of the week, hanging in from the top of the window. The one of today comes

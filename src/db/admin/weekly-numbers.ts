@@ -2,7 +2,7 @@ import { gt, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { user, weeklyNumbers } from "@/db/schema";
-import { addDays, getWeek } from "@/lib/dates/week";
+import { addDays, getWeek, MONDAY } from "@/lib/dates/week";
 
 const thisWeek = sql`date_trunc('week', now() at time zone 'utc')::date`;
 
@@ -31,7 +31,7 @@ export type WeekNumbers = { week: string; registered: number; active: number };
 
 /** Lists the last weeks up to this one, the first one first, also those without anything. */
 export async function listWeeks(count: number): Promise<WeekNumbers[]> {
-  const [start] = getWeek(new Date().toISOString().slice(0, 10));
+  const [start] = getWeek(new Date().toISOString().slice(0, 10), MONDAY);
   const rows = await getDb()
     .select()
     .from(weeklyNumbers)

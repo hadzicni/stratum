@@ -8,22 +8,36 @@ import {
   getStartHref,
   parseSettings,
   parseSidebar,
+  toDatePreferences,
 } from "@/lib/settings";
 
 describe("parseSettings", () => {
   it("keeps what is known", () => {
-    expect(parseSettings({ density: "compact", start: "week" })).toEqual({
+    const settings = {
       density: "compact",
-      start: "week",
-    });
+      start: "year",
+      firstDay: "saturday",
+      clock: "12h",
+    } as const;
+    expect(parseSettings(settings)).toEqual(settings);
+    expect(toDatePreferences(settings)).toEqual({ firstDay: 6, clock: "12h" });
   });
 
   it.each([undefined, null, "", "huge", 3, ["compact"], {}])(
     "falls back for %j",
     (value) => {
-      expect(parseSettings({ density: value, start: value })).toEqual({
+      expect(
+        parseSettings({
+          density: value,
+          start: value,
+          firstDay: value,
+          clock: value,
+        }),
+      ).toEqual({
         density: "comfortable",
         start: "board",
+        firstDay: "monday",
+        clock: "24h",
       });
     },
   );

@@ -10,7 +10,7 @@ import { getToday } from "@/lib/dates/request-date";
 /** Everything the admins did in the last year, one page at a time. */
 export async function AdminLogView({ page }: { page: number }) {
   await requireAdmin();
-  const [log, { today, timeZone, storedTimeZone }] = await Promise.all([
+  const [log, { today, timeZone, storedTimeZone, clock }] = await Promise.all([
     listAdminLog(page),
     getToday(),
   ]);
@@ -31,7 +31,12 @@ export async function AdminLogView({ page }: { page: number }) {
           What admins do with accounts and the registration is kept here.
         </EmptyState>
       ) : (
-        <AdminLog entries={log.entries} today={today} timeZone={timeZone} />
+        <AdminLog
+          entries={log.entries}
+          today={today}
+          timeZone={timeZone}
+          clock={clock}
+        />
       )}
       <Pager
         label="More of the log"

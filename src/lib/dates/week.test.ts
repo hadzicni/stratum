@@ -9,13 +9,15 @@ import {
   getShownWeek,
   getWeek,
   getWeekday,
+  getWeekdays,
+  getWeekNumber,
   getWeekTitle,
   groupByDay,
 } from "./week";
 
 // A Thursday.
 const TODAY = "2026-12-24";
-const week = getWeek(TODAY);
+const week = getWeek(TODAY, 1);
 
 describe("addDays", () => {
   it("crosses months, years and days on which clocks change", () => {
@@ -37,14 +39,41 @@ describe("getWeek", () => {
       "2026-12-27",
     ]);
     expect(week.map(getWeekday)).toEqual([1, 2, 3, 4, 5, 6, 0]);
-    expect(getWeek("2026-12-27")).toEqual(week);
-    expect(getWeek("2026-12-28")[0]).toBe("2026-12-28");
+    expect(getWeek("2026-12-27", 1)).toEqual(week);
+    expect(getWeek("2026-12-28", 1)[0]).toBe("2026-12-28");
+  });
+});
+
+describe("getWeek with another first day", () => {
+  it("starts on Sunday or Saturday", () => {
+    expect(getWeek(TODAY, 0)[0]).toBe("2026-12-20");
+    expect(getWeek("2026-12-27", 0)[0]).toBe("2026-12-27");
+    expect(getWeek(TODAY, 6)[0]).toBe("2026-12-19");
+    expect(getWeek(TODAY, 6).map(getWeekday)).toEqual(getWeekdays(6));
+  });
+});
+
+describe("getWeekNumber", () => {
+  it.each([
+    ["2026-01-01", 1],
+    ["2026-12-24", 52],
+    ["2026-12-31", 53],
+    ["2027-01-03", 53],
+    ["2027-01-04", 1],
+    ["2024-12-30", 1],
+  ])("numbers the week of %s", (date, number) => {
+    expect(getWeekNumber(getWeek(date, 1))).toBe(number);
+  });
+
+  it("counts on in weeks that start on another day", () => {
+    expect(getWeekNumber(getWeek("2027-01-03", 0))).toBe(1);
+    expect(getWeekNumber(getWeek("2027-01-02", 0))).toBe(53);
   });
 });
 
 describe("getShownWeek", () => {
   it("shows the week of the day in the address", () => {
-    expect(getShownWeek("2027-01-01", TODAY)[0]).toBe("2026-12-28");
+    expect(getShownWeek("2027-01-01", TODAY, 1)[0]).toBe("2026-12-28");
   });
 
   it.each([
@@ -57,7 +86,7 @@ describe("getShownWeek", () => {
     "2000-01-01",
     "9999-12-31",
   ])("shows this week for %j", (day) => {
-    expect(getShownWeek(day, TODAY)).toEqual(week);
+    expect(getShownWeek(day, TODAY, 1)).toEqual(week);
   });
 });
 
@@ -75,7 +104,7 @@ describe("getNextMonday", () => {
 
 describe("getOpenDay", () => {
   it("prefers the day asked for, then today, then the first", () => {
-    const nextWeek = getWeek("2026-12-31");
+    const nextWeek = getWeek("2026-12-31", 1);
     expect(getOpenDay(week, "2026-12-26", TODAY)).toBe("2026-12-26");
     expect(getOpenDay(week, null, TODAY)).toBe(TODAY);
     expect(getOpenDay(week, "2027-01-01", TODAY)).toBe(TODAY);
@@ -101,7 +130,7 @@ describe("getWeekTitle", () => {
     ["2026-01-01", "29 Dec 2025 – 4 Jan 2026"],
     ["2028-01-01", "27 Dec 2027 – 2 Jan 2028"],
   ])("names the week of %s", (date, title) => {
-    expect(getWeekTitle(getWeek(date), TODAY)).toBe(title);
+    expect(getWeekTitle(getWeek(date, 1), TODAY)).toBe(title);
   });
 });
 
@@ -178,7 +207,7 @@ describe("groupByDay", () => {
   });
 
   it("keeps them on their day in an earlier week", () => {
-    const days = groupByDay([old], getWeek("2026-12-18"), TODAY);
+    const days = groupByDay([old], getWeek("2026-12-18", 1), TODAY);
     expect(days[4]).toMatchObject({ overdue: [], open: [old] });
   });
 });

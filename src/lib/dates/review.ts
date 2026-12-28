@@ -1,4 +1,4 @@
-import { addDays, getShownWeek } from "@/lib/dates/week";
+import { addDays, getShownWeek, type FirstDay } from "@/lib/dates/week";
 
 type OpenTask = { dueDate: string | null };
 type DoneTask = { completedOn: string };
@@ -6,19 +6,21 @@ type DoneTask = { completedOn: string };
 export type ReviewDay<T> = { date: string; tasks: T[] };
 
 /** The week to look back on for a day in the address, at most the current one. */
-export function getReviewWeek(day: unknown, today: string): string[] {
-  const week = getShownWeek(day, today);
-  return week[0] > today ? getShownWeek(undefined, today) : week;
+export function getReviewWeek(
+  day: unknown,
+  today: string,
+  firstDay: FirstDay,
+): string[] {
+  const week = getShownWeek(day, today, firstDay);
+  return week[0] > today ? getShownWeek(undefined, today, firstDay) : week;
 }
 
-/** The address of the review of the week that contains a date. */
+/** The address of the review of a week. */
 export function getReviewHref(
-  date: string,
+  week: string[],
   today: string,
 ): "/week/review" | `/week/review?day=${string}` {
-  return getShownWeek(undefined, today).includes(date)
-    ? "/week/review"
-    : `/week/review?day=${date}`;
+  return week.includes(today) ? "/week/review" : `/week/review?day=${week[0]}`;
 }
 
 /** What is left of this week goes to the next one, and of an earlier one to today. */

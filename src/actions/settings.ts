@@ -4,7 +4,9 @@ import { cookies } from "next/headers";
 
 import { requireUser } from "@/lib/auth/session";
 import {
+  CLOCK_COOKIE,
   DENSITY_COOKIE,
+  FIRST_DAY_COOKIE,
   GROUP_COOKIE,
   parseArrangement,
   parseSettings,
@@ -27,11 +29,13 @@ const cookieOptions = {
 /** Saves the settings of this device. */
 export async function saveSettingsAction(input: Settings): Promise<void> {
   await requireUser();
-  const { density, start } = parseSettings(Object(input));
+  const { density, start, firstDay, clock } = parseSettings(Object(input));
   const cookieStore = await cookies();
   // Set by the server, because Safari deletes those of scripts after a week.
   cookieStore.set(DENSITY_COOKIE, density, cookieOptions);
   cookieStore.set(START_COOKIE, start, cookieOptions);
+  cookieStore.set(FIRST_DAY_COOKIE, firstDay, cookieOptions);
+  cookieStore.set(CLOCK_COOKIE, clock, cookieOptions);
 }
 
 /** Remembers on this device how the cards of a board are arranged. */

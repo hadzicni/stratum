@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckIcon } from "lucide-react";
 
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { getBrowserTimeZone } from "@/lib/dates/browser-time-zone";
 import type { AutosaveStatus } from "@/lib/autosave";
 import { formatTime } from "@/lib/dates/today";
@@ -22,6 +23,7 @@ export function SaveStatus({
   /** Why the text was refused. */
   problem?: string;
 }) {
+  const { clock } = useDatePreferences();
   const savedAt = useLastSave(id);
   // The save that needs no more attention, such as one from before the page was opened.
   const [seen, setSeen] = useState(savedAt);
@@ -69,7 +71,7 @@ export function SaveStatus({
         (savedAt && (
           <>
             <CheckIcon aria-hidden="true" className="size-3.5" />
-            Saved at {formatTime(savedAt, getBrowserTimeZone())}
+            Saved at {formatTime(savedAt, getBrowserTimeZone(), clock)}
           </>
         ))}
     </div>

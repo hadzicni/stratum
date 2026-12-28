@@ -3,6 +3,7 @@ import { PaperclipIcon, RepeatIcon } from "lucide-react";
 
 import { PageIcon } from "@/components/pages/page-icon";
 import { ProjectIcon } from "@/components/projects/project-icon";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { DayTag } from "@/components/shared/day-tag";
 import { ViewLink } from "@/components/shared/view-link";
 import { WaitingTag } from "@/components/tasks/dependencies";
@@ -13,6 +14,7 @@ import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import { formatDueDate, formatShortDate } from "@/lib/dates/due-date";
 import { getRepeatLabel } from "@/lib/dates/repeat";
+import { writeTime } from "@/lib/dates/today";
 import { getPageTitle } from "@/lib/pages/page-tree";
 import { cn } from "@/lib/utils";
 
@@ -79,10 +81,14 @@ export function TaskFacts({
   hideDueDate?: boolean;
   hideProject?: boolean;
 }) {
+  const { clock } = useDatePreferences();
   const { dueDate, page } = task;
   const day = date === today ? "Today" : date && formatDueDate(date, today);
   // Once it is late or done, only the day matters.
-  const time = completed || overdue || !dueDate ? null : task.dueTime;
+  const time =
+    completed || overdue || !dueDate || !task.dueTime
+      ? null
+      : writeTime(task.dueTime, clock);
 
   return (
     <span

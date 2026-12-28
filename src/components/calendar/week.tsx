@@ -35,6 +35,7 @@ import {
   applyMoves,
   getDayHref,
   getOpenDay,
+  getWeekNumber,
   getWeekTitle,
   groupByDay,
 } from "@/lib/dates/week";
@@ -154,7 +155,7 @@ export function Week({
           <h1 className="truncate font-title text-title max-sm:text-2xl">
             {getWeekTitle(dates, today)}
           </h1>
-          <DaysSummary days={days} />
+          <DaysSummary days={days} week={getWeekNumber(dates)} />
         </div>
         <ViewTools>
           {openDate !== today && (
@@ -192,7 +193,7 @@ export function Week({
           </div>
           {dates[0] <= today && (
             <ViewLink
-              href={getReviewHref(dates[0], today)}
+              href={getReviewHref(dates, today)}
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               <LayersIcon />

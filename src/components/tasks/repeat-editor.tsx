@@ -3,6 +3,7 @@
 import { useState, type Ref } from "react";
 import { CalendarIcon, CalendarRangeIcon } from "lucide-react";
 
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -18,11 +19,10 @@ import {
   REPEAT_UNITS,
   toRepeat,
   WEEKDAY_NAMES,
-  WEEKDAYS,
   type Repeat,
   type RepeatRule,
 } from "@/lib/dates/repeat";
-import { getWeekday } from "@/lib/dates/week";
+import { getWeekday, getWeekdays } from "@/lib/dates/week";
 
 /** Puts a repetition together: every so many weeks, and on which days. */
 export function RepeatEditor({
@@ -37,6 +37,7 @@ export function RepeatEditor({
   onChange: (repeat: Repeat, dueDate: string) => void;
   everyRef: Ref<HTMLInputElement>;
 }) {
+  const { firstDay } = useDatePreferences();
   const rule = readRepeat(repeat);
   const { unit, every, lastDay } = rule;
   // Without any of its own, it is the weekday of the date.
@@ -109,7 +110,7 @@ export function RepeatEditor({
       </Select>
       {unit === "weekly" && (
         <div role="group" aria-label="Weekdays" className="flex gap-1">
-          {WEEKDAYS.map((day) => {
+          {getWeekdays(firstDay).map((day) => {
             const pressed = weekdays.includes(day);
             const only = pressed && weekdays.length === 1;
             return (

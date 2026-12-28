@@ -23,13 +23,17 @@ export const ViewTools = ({ children }: { children: ReactNode }) => (
 /** What there is on the days of a view. */
 export const DaysSummary = ({
   days,
+  week,
 }: {
   days: Pick<Day<unknown>, "overdue" | "open" | "done">[];
+  /** The number of the week in its year. */
+  week?: number;
 }) => {
   const open = days.flatMap(({ overdue, open }) => [...overdue, ...open]);
   const done = days.flatMap(({ done }) => done);
   return (
     <p className={viewSummaryClass}>
+      {week !== undefined && `Week ${week} · `}
       {open.length + done.length === 0 ? (
         "Nothing planned"
       ) : (

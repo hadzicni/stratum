@@ -16,6 +16,7 @@ import {
 } from "@/components/editor/menus/suggestion-menu";
 import { PageIcon } from "@/components/pages/page-icon";
 import { ProjectIcon } from "@/components/projects/project-icon";
+import { useDatePreferences } from "@/components/shared/date-preferences";
 import { DayTag } from "@/components/shared/day-tag";
 import { TaskIcon } from "@/components/tasks/task-icon";
 import type { LinkedPage } from "@/db/pages/page-queries";
@@ -41,6 +42,7 @@ export function LinkMenu({
   pageId: string;
 }) {
   const { pages: allPages, projects, today } = useLinks();
+  const { clock } = useDatePreferences();
   const text = useEditorState({
     editor,
     selector: ({ editor }) => linkQuery.getQuery(editor.state)?.text ?? "",
@@ -118,7 +120,7 @@ export function LinkMenu({
     ),
     detail: task.dueDate && (
       <DayTag date={task.dueDate}>
-        {formatDue({ ...task, dueDate: task.dueDate }, today)}
+        {formatDue({ ...task, dueDate: task.dueDate }, today, clock)}
       </DayTag>
     ),
     pick: (range) => {

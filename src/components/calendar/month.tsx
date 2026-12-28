@@ -37,8 +37,15 @@ import {
   getMonthHref,
   getMonthTitle,
   toColumns,
+  toWeeks,
 } from "@/lib/dates/month";
-import { addDays, applyMoves, getWeekday, groupByDay } from "@/lib/dates/week";
+import {
+  addDays,
+  applyMoves,
+  getWeekday,
+  getWeekNumber,
+  groupByDay,
+} from "@/lib/dates/week";
 import { startDrag } from "@/lib/motion/drag";
 import type { Column } from "@/lib/tasks/board";
 import { cn } from "@/lib/utils";
@@ -62,6 +69,21 @@ const STEPS: Record<string, number> = {
   ArrowUp: -7,
   ArrowDown: 7,
 };
+
+/** The number of each week next to its days, where there is room for it. */
+const WeekNumbers = ({ dates }: { dates: string[] }) => (
+  <ol
+    aria-label="Weeks"
+    className="flex flex-col pt-7 text-xs text-muted-foreground tabular-nums max-md:hidden lg:pt-9"
+  >
+    {toWeeks(dates).map((week) => (
+      <li key={week[0]} className="flex-1 border-t border-transparent pt-2.5">
+        <span className="sr-only">Week </span>
+        {getWeekNumber(week)}
+      </li>
+    ))}
+  </ol>
+);
 
 type MonthProps = {
   month: string;
@@ -253,9 +275,10 @@ export function Month({
       <CalendarSwitch {...calendar} place="row" />
       <div
         ref={root}
-        className="grid grid-cols-7 gap-0.75 lg:min-h-0 lg:flex-1 lg:gap-1.5"
+        className="grid grid-cols-7 gap-0.75 md:grid-cols-[1.25rem_repeat(7,minmax(0,1fr))] lg:min-h-0 lg:flex-1 lg:gap-1.5"
         onKeyDown={handleKeyDown}
       >
+        <WeekNumbers dates={dates} />
         {toColumns(dates).map((column, index) => (
           <ViewTransition
             key={column[0]}

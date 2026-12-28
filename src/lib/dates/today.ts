@@ -31,11 +31,30 @@ export function toDateString(instant: Date, timeZone: string): string {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-/** Formats the time of an instant in a time zone, such as "19:16". */
-export const formatTime = (instant: Date, timeZone: string): string =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(instant);
+/** Whether a day has 24 hours, or twice 12. */
+export type Clock = "24h" | "12h";
+
+/** Writes a time such as "19:16" for a clock, on that of twelve hours as "7:16 PM". */
+export function writeTime(time: string, clock: Clock): string {
+  if (clock === "24h") {
+    return time;
+  }
+  const hour = Number(time.slice(0, 2));
+  return `${hour % 12 || 12}${time.slice(2)} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** Formats the time of an instant in a time zone, such as "19:16" or "7:16 PM". */
+export const formatTime = (
+  instant: Date,
+  timeZone: string,
+  clock: Clock,
+): string =>
+  writeTime(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(instant),
+    clock,
+  );

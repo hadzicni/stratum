@@ -1,4 +1,9 @@
-import { formatTime, toDateString } from "@/lib/dates/today";
+import {
+  formatTime,
+  toDateString,
+  writeTime,
+  type Clock,
+} from "@/lib/dates/today";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
@@ -70,8 +75,12 @@ export const formatShortDate = (date: string, today: string): string =>
 export const formatDue = (
   { dueDate, dueTime }: { dueDate: string; dueTime: string | null },
   today: string,
+  clock: Clock,
 ): string =>
-  [dueDate === today ? "Today" : formatDueDate(dueDate, today), dueTime]
+  [
+    dueDate === today ? "Today" : formatDueDate(dueDate, today),
+    dueTime && writeTime(dueTime, clock),
+  ]
     .filter(Boolean)
     .join(", ");
 
@@ -80,6 +89,7 @@ export function formatMoment(
   instant: Date,
   today: string,
   timeZone: string,
+  clock: Clock,
 ): string {
   const date = toDateString(instant, timeZone);
   const day =
@@ -88,7 +98,7 @@ export function formatMoment(
       : isTomorrow(today, date)
         ? "yesterday"
         : formatShortDate(date, today);
-  return `${day} at ${formatTime(instant, timeZone)}`;
+  return `${day} at ${formatTime(instant, timeZone, clock)}`;
 }
 
 /** Such as "Thursday, 24 December". */
