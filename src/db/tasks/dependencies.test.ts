@@ -38,8 +38,9 @@ const input = (title: string, values: Partial<TaskInput> = {}): TaskInput => ({
 const add = async (title: string, values?: Partial<TaskInput>) =>
   (await createTask(userId, input(title, values))).id;
 
-const wait = (id: string, title: string, waitsFor: string[]) =>
-  updateTask(userId, id, input(title, { waitsFor }));
+/** Whether it was saved. */
+const wait = async (id: string, title: string, waitsFor: string[]) =>
+  !(await updateTask(userId, id, input(title, { waitsFor }))).error;
 
 const find = async (id: string) => (await listTasks(userId, [id]))[0];
 

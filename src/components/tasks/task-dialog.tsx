@@ -33,6 +33,7 @@ import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import type { RelatedTask } from "@/db/tasks/dependencies";
 import type { ListedTask } from "@/db/tasks/task-queries";
+import type { TaskUpdate } from "@/db/tasks/tasks";
 import { useServerChange } from "@/hooks/use-server-change";
 import { describeFailure } from "@/lib/failure";
 import { growFrom, shrinkInto } from "@/lib/motion/grow";
@@ -40,6 +41,7 @@ import { getPageTitle } from "@/lib/pages/page-tree";
 import type { SaveResult } from "@/lib/save-result";
 import { getColumn, type Column, type ColumnId } from "@/lib/tasks/board";
 import type { Step, TaskInput } from "@/lib/tasks/task-input";
+import { getChanges, getTaskFields } from "@/lib/tasks/task-merge";
 import { isTouch } from "@/lib/utils";
 
 type TaskDialogProps = {
@@ -184,15 +186,7 @@ function TaskForm({
       waitsFor: RelatedTask[];
     }
   >({
-    title: task.title,
-    notes: task.notes,
-    dueDate: task.dueDate,
-    dueTime: task.dueTime,
-    repeat: task.repeat,
-    listId: task.listId,
-    projectId: task.projectId,
-    priority: task.priority,
-    steps: task.steps,
+    ...getTaskFields(task),
     waitsFor: task.waitsFor ?? [],
     column: getColumn(task),
   });
@@ -235,19 +229,28 @@ function TaskForm({
 
   const [state, submit, pending] = useActionState(
     async (): Promise<SaveResult> => {
-      // Only looking at a task is not an edit.
-      const same =
-        JSON.stringify({ ...values, waitsFor, column }) ===
-        JSON.stringify({ ...saved, column });
-      const result = same
-        ? {}
-        : await updateTaskAction(task.id, {
-            ...values,
-            // Otherwise it would undo what changed somewhere else.
-            ...(waitsFor !== saved.waitsFor && {
-              waitsFor: waitsFor.map(({ id }) => id),
-            }),
-          }).catch((error): SaveResult => ({ error: describeFailure(error) }));
+      // Anything else would undo what changed somewhere else.
+      const changes = {
+        ...getChanges(saved, values),
+        ...(waitsFor !== saved.waitsFor && {
+          waitsFor: waitsFor.map(({ id }) => id),
+        }),
+      };
+      const { current, ...result }: TaskUpdate =
+        // Only looking at a task is not an edit.
+        Object.keys(changes).length === 0
+          ? {}
+          : await updateTaskAction(
+              task.id,
+              changes,
+              getChanges(values, saved),
+            ).catch((error) => ({ error: describeFailure(error) }));
+      if (current) {
+        // What the user did not touch is shown as it is now.
+        const now = { ...saved, ...current };
+        setSaved(now);
+        setValues({ ...now, waitsFor, column, ...getChanges(saved, values) });
+      }
       if (!result.error) {
         onClose();
         if (column !== saved.column) {

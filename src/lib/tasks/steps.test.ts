@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { countDone, insertLines, splitLines } from "@/lib/tasks/steps";
+import { MAX_STEPS } from "@/lib/tasks/task-input";
 
 const step = (id: string, title = id, done = false) => ({ id, title, done });
 const steps = [step("a", "a", true), step("b", "bread and milk"), step("c")];
@@ -48,5 +49,22 @@ describe("insertLines", () => {
       step("n1", "three and milk"),
       steps[2],
     ]);
+  });
+
+  it("leaves out lines without room, and never a step that was there", () => {
+    const many = Array.from({ length: MAX_STEPS - 1 }, (_, i) => step(`${i}`));
+    const next = insertLines(
+      many,
+      "0",
+      { start: 1, end: 1 },
+      ["", "one", "two"],
+      () => "new",
+    );
+    expect(next).toHaveLength(MAX_STEPS);
+    expect(next[1]).toEqual(step("new", "one"));
+    expect(next.at(-1)).toEqual(many.at(-1));
+    expect(
+      insertLines(next, "0", { start: 1, end: 1 }, ["", ""], () => "x"),
+    ).toEqual(next);
   });
 });

@@ -103,7 +103,8 @@ A click on a task opens it in a dialog, which looks like the one for a new task:
 steps are on the left, and its status, date, time, repetition, priority, list and project on the
 right, each at a place of its own. On a phone they are below each other, and "More details" shows
 those that are needed less often. Notes can have links. Changes apply with "Save", and `Esc` discards
-them. Below the details, it says when the task was created, last edited and completed.
+them. Only what you changed is saved, and if that was changed somewhere else in the meantime, Stratum
+says so first. Below the details, it says when the task was created, last edited and completed.
 
 ### Dates and times
 
@@ -123,6 +124,7 @@ on several weekdays or on the last day of the month. Repeating tasks always have
 
 Completing one creates it again for its next date. Moving one keeps the dates of the others: a task
 for every Monday stays on Mondays. Changing its date in the dialog starts a new series instead.
+Reopening a completed one takes the next one away again, or to the trash if you have edited that.
 
 ### Priority
 
@@ -136,7 +138,8 @@ the order that you gave it, and can show only certain priorities.
 A task can have steps, and its card shows how many are done. `Enter` adds the next step and
 `Backspace` removes an empty one. Pasting a list adds one for each line. `Alt+↑/↓` moves a step, as
 does the handle next to it. Checking a step saves it at once. The next task of a repeating one
-starts with all steps open.
+starts with all steps open. There is room for 50 steps, and those that do not fit are left out with
+a hint.
 
 ### Waiting for other tasks
 

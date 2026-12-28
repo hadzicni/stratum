@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { renamePageAction } from "@/actions/pages";
 import { Button } from "@/components/ui/button";
 import { useAutosave } from "@/hooks/use-autosave";
+import { usePasteLimit } from "@/hooks/use-paste-limit";
 import {
   announcePageChange,
   useRefreshOnPageChange,
@@ -18,6 +19,7 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
   // The title as the server last had it, which a save may replace.
   const known = useRef(title);
   const [conflict, setConflict] = useState<string>();
+  const checkPaste = usePasteLimit();
   useRefreshOnPageChange(id);
 
   const { autosave, status } = useAutosave<string>(async (value) => {
@@ -73,6 +75,7 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
         placeholder={UNTITLED}
         rows={1}
         maxLength={MAX_PAGE_TITLE_LENGTH}
+        onPaste={checkPaste}
         className="block field-sizing-content w-full resize-none [scrollbar-width:none] bg-transparent font-title text-title wrap-anywhere outline-none placeholder:text-muted-foreground/60"
         defaultValue={title}
         onChange={(event) => {

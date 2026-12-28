@@ -448,3 +448,53 @@ test("lets a task wait for another one", async ({ page }) => {
   await expect(getColumn(page, "Done").getByText("Order boxes")).toBeVisible();
   await expect(pack.getByTitle(/^Waits for/)).toBeHidden();
 });
+
+test("keeps what another tab changed in a task", async ({ page, context }) => {
+  await page.goto("/board");
+  await addTask(page, "Call Anna");
+  const other = await context.newPage();
+  await other.goto("/board");
+  const open = async (tab: typeof page) => {
+    const dialog = tab.getByRole("dialog", { name: "Task" });
+    await insist(
+      () => getColumn(tab, "To do").getByText("Call Anna").click(),
+      () => expect(dialog).toBeVisible({ timeout: 2000 }),
+    );
+    return dialog;
+  };
+  const mine = await open(page);
+  const theirs = await open(other);
+  await theirs.getByRole("textbox", { name: "Notes" }).fill("About the keys");
+  await theirs.getByRole("button", { name: "Save" }).click();
+  await expect(theirs).toBeHidden();
+
+  // The same field has to be looked at first.
+  await mine.getByRole("textbox", { name: "Notes" }).fill("About the party");
+  await mine.getByRole("button", { name: "Save" }).click();
+  await expect(mine.getByText(/Changed somewhere else.*: notes/)).toBeVisible();
+  await mine.getByRole("button", { name: "Cancel" }).click();
+  await expect(mine).toBeHidden();
+  await expect(getColumn(page, "To do")).toContainText("About the keys");
+});
+
+test("never loses a step when there is no room for more", async ({ page }) => {
+  await page.goto("/board");
+  await addTask(page, "Pack");
+  await getColumn(page, "To do").getByText("Pack").click();
+  const dialog = page.getByRole("dialog", { name: "Task" });
+  await dialog.getByRole("button", { name: "Add a step" }).click();
+  const step = dialog.getByRole("textbox", { name: "Step" });
+  await page.context().grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.evaluate(() =>
+    navigator.clipboard.writeText(
+      Array.from({ length: 52 }, (_, i) => `Thing ${i + 1}`).join("\n"),
+    ),
+  );
+  await step.press("ControlOrMeta+v");
+  await expect(step).toHaveCount(50);
+  await expect(dialog.getByText("2 lines of what you pasted")).toBeVisible();
+
+  await step.nth(2).press("Enter");
+  await expect(step).toHaveCount(50);
+  await expect(step.last()).toHaveValue("Thing 50");
+});

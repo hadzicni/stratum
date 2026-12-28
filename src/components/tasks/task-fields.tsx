@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
+import { usePasteLimit } from "@/hooks/use-paste-limit";
 import { getWeekday } from "@/lib/dates/week";
 import { isInProgress, type Column, type ColumnId } from "@/lib/tasks/board";
 import {
@@ -69,6 +70,7 @@ export function TaskFields({
   children,
 }: TaskFieldsProps) {
   const steps = values.steps ?? [];
+  const checkPaste = usePasteLimit();
   const changeSteps = (steps: Step[]) => onChange({ ...values, steps });
 
   const weekday = values.dueDate ? getWeekday(values.dueDate) : null;
@@ -113,6 +115,7 @@ export function TaskFields({
             autoComplete="off"
             required
             maxLength={MAX_TITLE_LENGTH}
+            onPaste={checkPaste}
             value={values.title}
             onChange={(event) =>
               onChange({
@@ -129,6 +132,7 @@ export function TaskFields({
           aria-label="Notes"
           placeholder="Notes"
           maxLength={MAX_NOTES_LENGTH}
+          onPaste={checkPaste}
           value={values.notes}
           onChange={(event) =>
             onChange({ ...values, notes: event.currentTarget.value })
