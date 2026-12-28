@@ -1,4 +1,4 @@
-import type { Step } from "@/lib/tasks/task-input";
+import { MAX_STEPS, type Step } from "@/lib/tasks/task-input";
 
 export const countDone = (steps: Step[]) =>
   steps.filter(({ done }) => done).length;
@@ -13,7 +13,8 @@ export const splitLines = (text: string): string[] =>
     .filter(Boolean);
 
 /**
- * Puts text at the selection of a step. Each further line becomes a step after it.
+ * Puts text at the selection of a step. Each further line becomes a step after it, as long as
+ * the task has room for one. What does not fit is left out, never a step that was there.
  */
 export function insertLines(
   steps: Step[],
@@ -22,11 +23,12 @@ export function insertLines(
   lines: string[],
   createId: () => string,
 ): Step[] {
+  const room = Math.max(MAX_STEPS - steps.length, 0);
   return steps.flatMap((step) => {
     if (step.id !== id || lines.length === 0) {
       return [step];
     }
-    const texts = [...lines];
+    const texts = lines.slice(0, room + 1);
     texts[0] = step.title.slice(0, start) + texts[0];
     texts[texts.length - 1] += step.title.slice(end);
     return texts.map((title, index) =>

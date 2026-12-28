@@ -587,6 +587,26 @@ describe("repeating tasks", () => {
     ]);
   });
 
+  it("moves the next task to the trash when reopened, if it was edited", async () => {
+    const first = await addRepeating({});
+    await completeTask(userId, first.id, TODAY);
+    const next = (await allTasks())[1];
+    await updateTask(userId, next.id, { notes: "Bring the keys" });
+    await reopenTask(userId, first.id);
+    expect((await allTasks())[1]).toMatchObject({
+      id: next.id,
+      notes: "Bring the keys",
+      deletedAt: expect.any(Date),
+    });
+
+    // Another one is created then, and the edited one can come back next to it.
+    await completeTask(userId, first.id, TODAY);
+    await restoreTask(userId, next.id);
+    expect(
+      (await allTasks()).filter((task) => !task.completedAt && !task.deletedAt),
+    ).toHaveLength(2);
+  });
+
   it("returns to the original day after a shorter month", async () => {
     await addRepeating({ repeat: "monthly", dueDate: "2027-01-31" });
     for (const today of ["2027-01-31", "2027-02-28"]) {
@@ -619,6 +639,49 @@ describe("repeating tasks", () => {
     await expect(
       addRepeating({ repeat: "weekly:0" as TaskInput["repeat"] }),
     ).rejects.toThrow();
+  });
+
+  it("changes only the given fields, and nothing that has changed since", async () => {
+    const { id } = await addTask("a", TODAY);
+    // In another tab.
+    await updateTask(userId, id, { notes: "theirs", priority: 3 });
+
+    expect(
+      await updateTask(userId, id, { title: "b" }, { title: "a" }),
+    ).toEqual({});
+    expect((await allTasks())[0]).toMatchObject({
+      title: "b",
+      notes: "theirs",
+      priority: 3,
+    });
+
+    const result = await updateTask(
+      userId,
+      id,
+      { notes: "mine", title: "c" },
+      { notes: "", title: "b" },
+    );
+    expect(result).toMatchObject({
+      error: expect.stringContaining("notes"),
+      current: { notes: "theirs" },
+    });
+    expect((await allTasks())[0]).toMatchObject({
+      title: "b",
+      notes: "theirs",
+    });
+    await updateTask(userId, id, { notes: "mine" }, { notes: "theirs" });
+    expect((await allTasks())[0].notes).toBe("mine");
+  });
+
+  it("says why a change does not fit, or that the task is gone", async () => {
+    const { id } = await addTask("a", null);
+    expect(await updateTask(userId, id, { repeat: "daily" })).toEqual({
+      error: "A repeating task needs a due date.",
+    });
+    await deleteTasks(userId, [id]);
+    expect(await updateTask(userId, id, { title: "b" })).toEqual({
+      error: "This task was deleted somewhere else.",
+    });
   });
 
   it("starts a new series only if the date or repetition changes", async () => {

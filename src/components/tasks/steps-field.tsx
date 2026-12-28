@@ -14,6 +14,7 @@ import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
 import { Glide } from "@/components/shared/glide";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { usePasteLimit } from "@/hooks/use-paste-limit";
 import { getDropIndex, startDrag } from "@/lib/motion/drag";
 import { moveBefore } from "@/lib/tasks/board";
 import { insertLines, splitLines } from "@/lib/tasks/steps";
@@ -44,9 +45,12 @@ export function StepsField({
   const addButton = useRef<HTMLButtonElement>(null);
   const focus = useRef<Focus | "add">(undefined);
   const lastCount = useRef(steps.length);
+  const checkPaste = usePasteLimit();
   const [drag, setDrag] = useState<{ id: string; beforeId?: string | null }>();
   // What a screen reader says after a step was moved with the keyboard.
   const [moved, setMoved] = useState("");
+  /** How many of the lines that were pasted last had no room. */
+  const [leftOut, setLeftOut] = useState(0);
   const shown =
     drag?.beforeId === undefined
       ? steps
@@ -88,13 +92,14 @@ export function StepsField({
 
   function insert(step: Step, field: HTMLTextAreaElement, lines: string[]) {
     const { selectionStart: start, selectionEnd: end } = field;
+    setLeftOut(Math.max(steps.length + lines.length - 1 - MAX_STEPS, 0));
     const next = insertLines(
       steps,
       step.id,
       { start, end },
       lines,
       () => createStep().id,
-    ).slice(0, Math.max(steps.length, MAX_STEPS));
+    );
     const last =
       next[
         next.findIndex(({ id }) => id === step.id) +
@@ -121,7 +126,10 @@ export function StepsField({
       field.form?.requestSubmit();
     } else if (key === "Enter") {
       if (step.title.trim()) {
-        insert(step, field, ["", ""]);
+        // Without room for another one, splitting the text would lose a part of it.
+        if (steps.length < MAX_STEPS) {
+          insert(step, field, ["", ""]);
+        }
       } else {
         // Nothing more to add.
         remove(step.id);
@@ -250,7 +258,12 @@ export function StepsField({
                       );
                     }}
                     onKeyDown={(event) => handleKeyDown(event, step)}
-                    onPaste={(event) => handlePaste(event, step)}
+                    onPaste={(event) => {
+                      handlePaste(event, step);
+                      if (!event.defaultPrevented) {
+                        checkPaste(event);
+                      }
+                    }}
                   />
                   <Button
                     variant="ghost"
@@ -267,6 +280,17 @@ export function StepsField({
           })}
         </ul>
       </Glide>
+      <p
+        role="status"
+        className="pr-5 pl-(--start) text-sm text-muted-foreground not-empty:pt-1.5"
+      >
+        {steps.length >= MAX_STEPS &&
+          `A task has room for ${MAX_STEPS} steps.${
+            leftOut > 0
+              ? ` ${leftOut === 1 ? "One line" : `${leftOut} lines`} of what you pasted did not fit.`
+              : ""
+          }`}
+      </p>
       {steps.length < MAX_STEPS && (
         <button
           ref={addButton}

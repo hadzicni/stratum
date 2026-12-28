@@ -13,6 +13,7 @@ import {
   restoreTask,
   setStepDone,
   updateTask,
+  type TaskUpdate,
 } from "@/db/tasks/tasks";
 import { deleteTaskForever } from "@/db/trash";
 import { requireUser } from "@/lib/auth/session";
@@ -43,23 +44,22 @@ export async function addTaskAction(
   return { id };
 }
 
+/**
+ * Changes only the given fields of a task. `before` is how these were when the user started,
+ * so that nothing is overwritten unnoticed.
+ */
 export async function updateTaskAction(
   id: string,
-  input: TaskInput,
-): Promise<SaveResult> {
+  changes: Partial<TaskInput>,
+  before: Partial<TaskInput>,
+): Promise<TaskUpdate> {
   const user = await requireUser();
   if (!isId(id)) {
     throw new Error("Invalid task ID.");
   }
-  const result = parseTask(input);
-  if ("error" in result) {
-    return result;
-  }
-  if (!(await updateTask(user.id, id, result))) {
-    return { error: "These tasks would wait for each other in a circle." };
-  }
+  const result = await updateTask(user.id, id, Object(changes), Object(before));
   refresh();
-  return {};
+  return result;
 }
 
 export async function setStepDoneAction(

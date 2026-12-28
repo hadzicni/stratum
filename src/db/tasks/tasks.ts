@@ -2,6 +2,7 @@ import {
   and,
   asc,
   eq,
+  gt,
   inArray,
   isNotNull,
   isNull,
@@ -19,8 +20,19 @@ import { findStatusId, lockOrder } from "@/db/tasks/statuses";
 import { boardOrder, inStatus, saveTaskOrder } from "@/db/tasks/task-order";
 import { visibleTo } from "@/db/tasks/visible-tasks";
 import { getStartAfterMove, nextDueDate } from "@/lib/dates/repeat";
+import type { SaveResult } from "@/lib/save-result";
 import { getColumn, insertBefore, type BoardMove } from "@/lib/tasks/board";
-import type { TaskInput, TaskMove } from "@/lib/tasks/task-input";
+import {
+  parseTask,
+  type TaskInput,
+  type TaskMove,
+} from "@/lib/tasks/task-input";
+import {
+  describeConflict,
+  findConflicts,
+  getTaskFields,
+  type TaskFields,
+} from "@/lib/tasks/task-merge";
 
 const ownTask = (userId: string, id: string) =>
   and(eq(tasks.id, id), visibleTo(userId));
@@ -88,21 +100,46 @@ export async function createTask(
   return task;
 }
 
+/** A reason not to save a task, and how it is now if someone has to look at that. */
+export type TaskUpdate = SaveResult & { current?: TaskFields };
+
+const CIRCLE = "These tasks would wait for each other in a circle.";
+
 /**
- * Changes a task. Returns false, without changing anything, if tasks would wait for each
- * other in a circle then.
+ * Changes the given fields of a task, and leaves the others as they are now. With `before`,
+ * which is how the user knows it, nothing is replaced that has changed since.
  */
 export async function updateTask(
   userId: string,
   id: string,
-  { waitsFor, ...input }: TaskInput,
-): Promise<boolean> {
+  changes: Partial<TaskInput>,
+  before: Partial<TaskInput> = {},
+): Promise<TaskUpdate> {
   return getDb()
-    .transaction(async (tx) => {
-      if (waitsFor) {
+    .transaction(async (tx): Promise<TaskUpdate> => {
+      if (changes.waitsFor) {
         await lockOrder(tx, userId);
       }
-      const updated = await tx
+      const [task] = await tx
+        .select()
+        .from(tasks)
+        .where(ownTask(userId, id))
+        .for("update");
+      if (!task) {
+        return { error: "This task was deleted somewhere else." };
+      }
+      const current = getTaskFields(task);
+      const conflicts = findConflicts(current, changes, before);
+      if (conflicts.length > 0) {
+        return { error: describeConflict(conflicts), current };
+      }
+      // Only together, they say whether everything fits, such as a repetition and a date.
+      const parsed = parseTask({ ...current, ...changes });
+      if ("error" in parsed) {
+        return parsed;
+      }
+      const { waitsFor, ...input } = parsed;
+      await tx
         .update(tasks)
         .set({
           ...edited,
@@ -114,17 +151,15 @@ export async function updateTask(
           else ${input.dueDate}::date
         end`,
         })
-        .where(ownTask(userId, id))
-        .returning({ id: tasks.id });
-      if (updated.length === 0 || !waitsFor) {
-        return true;
+        .where(ownTask(userId, id));
+      if (waitsFor && !(await saveWaitsFor(tx, userId, id, waitsFor))) {
+        tx.rollback();
       }
-      const saved = await saveWaitsFor(tx, userId, id, waitsFor);
-      return saved || tx.rollback();
+      return {};
     })
     .catch((error) => {
       if (error instanceof TransactionRollbackError) {
-        return false;
+        return { error: CIRCLE };
       }
       throw error;
     });
@@ -353,7 +388,10 @@ export async function duplicateTask(
   });
 }
 
-/** Reopens a task and removes the open task its completion created. */
+/**
+ * Reopens a task and removes the open task its completion created. If that was edited since, it
+ * goes to the trash instead, as a task of its own.
+ */
 export async function reopenTask(
   userId: string,
   id: string,
@@ -364,15 +402,24 @@ export async function reopenTask(
       .update(tasks)
       .set({ ...edited, completedAt: null })
       .where(ownTask(userId, id));
+    const next = and(
+      eq(tasks.repeatOf, id),
+      eq(tasks.userId, userId),
+      isNull(tasks.completedAt),
+    );
     await tx
-      .delete(tasks)
+      .update(tasks)
+      .set({
+        deletedAt: sql`now()`,
+        // Completing the task again creates the next one anew, and its block shows that.
+        repeatOf: null,
+        pageId: null,
+        blockId: null,
+      })
       .where(
-        and(
-          eq(tasks.repeatOf, id),
-          eq(tasks.userId, userId),
-          isNull(tasks.completedAt),
-        ),
+        and(next, gt(tasks.editedAt, tasks.createdAt), isNull(tasks.deletedAt)),
       );
+    await tx.delete(tasks).where(next);
   });
 }
 

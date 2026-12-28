@@ -19,6 +19,7 @@ import { PriorityTag } from "@/components/tasks/priority-mark";
 import { TaskItem } from "@/components/tasks/task-item";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/db/schema";
+import { usePasteLimit } from "@/hooks/use-paste-limit";
 import { useServerChange } from "@/hooks/use-server-change";
 import { getTaskIds } from "@/lib/editor/blocks/block-ids";
 import { TaskBlock } from "@/lib/editor/extensions";
@@ -148,6 +149,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
   const { pageId, lists, onAdded } = usePageTasks();
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const checkPaste = usePasteLimit();
   const [title, setTitle] = useState<string>(node.attrs.text);
   const [error, setError] = useState<string>();
   const [adding, startAdd] = useServerChange();
@@ -253,6 +255,7 @@ function NewTask({ node, editor, getPos, selected }: ReactNodeViewProps) {
           placeholder="Add a task"
           autoComplete="off"
           maxLength={MAX_TITLE_LENGTH}
+          onPaste={checkPaste}
           value={title}
           readOnly={adding}
           onChange={(event) => handleChange(event.currentTarget.value)}
