@@ -89,6 +89,39 @@ describe("Autosave", () => {
     expect(autosave.getStatus()).toBe("saved");
   });
 
+  it.each(["missing", "signed-out"] as const)(
+    "goes on when it is no longer %s, and says so until then",
+    async (outcome) => {
+      const { save, autosave } = setup(outcome, outcome);
+      const seen: string[] = [];
+      autosave.push("a");
+      await vi.advanceTimersByTimeAsync(100);
+      autosave.subscribe(() => seen.push(autosave.getStatus()));
+      autosave.push("b");
+      await vi.advanceTimersByTimeAsync(100);
+      expect(autosave.getStatus()).toBe(outcome);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(save).toHaveBeenLastCalledWith("b");
+      expect(seen).toEqual(["saved"]);
+      expect(autosave.clean).toBe(true);
+    },
+  );
+
+  it("does not repeat what was refused, but saves the next value", async () => {
+    const { save, autosave } = setup("refused");
+    autosave.push("too long");
+    await vi.advanceTimersByTimeAsync(60_000);
+    autosave.flush();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(autosave.getStatus()).toBe("refused");
+    expect(autosave.pending).toEqual({ value: "too long" });
+
+    autosave.push("short");
+    await vi.advanceTimersByTimeAsync(100);
+    expect(save).toHaveBeenLastCalledWith("short");
+    expect(autosave.getStatus()).toBe("saved");
+  });
+
   it("can drop the value to resolve a conflict", async () => {
     const { save, autosave } = setup("conflict");
     autosave.push("a");

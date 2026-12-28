@@ -108,7 +108,7 @@ test("puts images and files into a page", async ({ page }) => {
   // The description may still be on its way, so only this change counts.
   const saved = page.waitForResponse(
     (response) =>
-      response.request().postData()?.includes('width\\":50') === true &&
+      response.request().postData()?.includes('width":50') === true &&
       response.ok(),
   );
   await page.getByRole("menuitemcheckbox", { name: "50%" }).click();

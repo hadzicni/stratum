@@ -219,3 +219,78 @@ test("brings back a text that was deleted by mistake, with its task", async ({
   await page.reload();
   await expect(content).toHaveText("Oh no, it is gone");
 });
+
+test("saves itself once the user is signed in again", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Notes");
+  await page.waitForLoadState("networkidle");
+  const cookies = await context.cookies();
+  // As after signing out in another tab.
+  await context.clearCookies();
+  await page.keyboard.type("Written signed out");
+  await expect(
+    page.getByText("Not saved, because you are signed out."),
+  ).toBeVisible();
+  const saved = waitForSave(page);
+  await context.addCookies(cookies);
+  await saved;
+  await page.reload();
+  await expect(content).toHaveText("Written signed out");
+});
+
+test("goes on saving a page that comes back from the trash", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Notes");
+  const first = waitForSave(page);
+  await page.keyboard.type("Before");
+  await first;
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByRole("button", { name: "Page actions" }).click();
+  await other.getByRole("menuitem", { name: "Move to trash" }).click();
+  const restore = other.getByRole("button", { name: "Restore" });
+  await expect(restore).toBeVisible();
+
+  await page.keyboard.type(" and after");
+  await expect(page.getByText("Once it is restored")).toBeVisible();
+  const saved = waitForSave(page);
+  await restore.click();
+  await saved;
+  await page.reload();
+  await expect(content).toHaveText("Before and after");
+});
+
+test("says that a page is too long, and saves it once it is not", async ({
+  page,
+}) => {
+  await page.goto("/board");
+  await createPage(page, "Notes");
+  let attempts = 0;
+  page.on("request", (request) => {
+    attempts += request.url().endsWith("/text") ? 1 : 0;
+  });
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "x".repeat(500_001));
+    document.activeElement!.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
+    );
+  });
+  await expect(page.getByText("This page is too long.")).toBeVisible();
+  // Asking again would not change the answer.
+  const before = attempts;
+  await page.getByRole("textbox", { name: "Title" }).focus();
+  await page.getByRole("textbox", { name: "Page content" }).focus();
+  expect(attempts).toBe(before);
+
+  const saved = waitForSave(page);
+  await page.keyboard.press("ControlOrMeta+z");
+  await saved;
+  await expect(page.getByText("This page is too long.")).toBeHidden();
+});

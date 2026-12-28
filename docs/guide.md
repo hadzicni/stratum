@@ -83,6 +83,10 @@ deleted after a week, so that "Undo" can bring it back until then.
 **Saving:** changes save themselves, and the corner says when that was. If a page was changed
 somewhere else in the meantime, Stratum asks which version to keep.
 
+What is not saved yet is kept in the open tab, which says why and tries again: without a connection,
+after signing out, after an update of Stratum and while the page is in the trash. A page that got too
+long is saved again once it is shorter.
+
 **Earlier versions** in the menu of a page show how its text was before. While you write, Stratum keeps
 it about every ten minutes, and always before much of it goes at once. Each version says when the
 page was like that and how many words it had, and the arrows lead from one to the next.

@@ -19,24 +19,30 @@ export function SaveStatus({
 }: {
   id: string;
   status?: AutosaveStatus;
+  /** Why the text was refused. */
   problem?: string;
 }) {
   const savedAt = useLastSave(id);
   // The save that needs no more attention, such as one from before the page was opened.
   const [seen, setSeen] = useState(savedAt);
   const recent = savedAt !== seen;
-  const failed = status === "missing" || status === "error";
+  const failure = {
+    missing:
+      "Not saved, because this page was deleted somewhere else. Once it is restored, it saves itself.",
+    "signed-out":
+      "Not saved, because you are signed out. Sign in in another tab, then this page saves itself.",
+    refused: `Not saved. ${problem ?? ""}`,
+    error: "Not saved yet. Trying again…",
+  }[status as string];
+  const failed = failure !== undefined;
   const message =
-    status === "missing"
-      ? "This page was deleted somewhere else. Your last changes are not saved."
-      : status === "error"
-        ? (problem ?? "Not saved yet. Trying again…")
-        : status === "conflict"
-          ? "Not saved"
-          : // The last time stays while the user types on, instead of coming and going.
-            status === "saving" && !recent
-            ? "Saving…"
-            : undefined;
+    failure ??
+    (status === "conflict"
+      ? "Not saved"
+      : // The last time stays while the user types on, instead of coming and going.
+        status === "saving" && !recent
+        ? "Saving…"
+        : undefined);
 
   useEffect(() => {
     const timer = setTimeout(() => setSeen(savedAt), SHOWN_FOR_MS);

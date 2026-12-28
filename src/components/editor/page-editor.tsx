@@ -8,13 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import { Extension, type JSONContent } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
 import { Transform } from "@tiptap/pm/transform";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { Dropcursor, Placeholder, Selection } from "@tiptap/extensions";
 
-import { savePageContentAction } from "@/actions/pages";
 import { BlockHandle } from "@/components/editor/blocks/block-handle";
 import { BlockMotion } from "@/components/editor/blocks/block-motion";
 import { CalloutWithView } from "@/components/editor/callout";
@@ -60,6 +60,7 @@ import { slashQuery } from "@/lib/editor/menus/slash-menu";
 import { replaceContent } from "@/lib/editor/replace-content";
 import { isInTable, TableKeys, TablePaste } from "@/lib/editor/table";
 import { announcePageChange } from "@/lib/pages/page-changes";
+import { savePageText } from "@/lib/pages/save-page";
 
 type Version = { revision: number; content: JSONContent | null };
 
@@ -147,13 +148,13 @@ export function PageEditor({
   /** The latest text, for when Next.js hides the page and shows it again. */
   const latest = useRef<JSONContent | Node | null>(initial.content);
   const shown = useRef<Editor>(undefined);
+  const router = useRouter();
   const [conflict, setConflict] = useState<Version>();
   const [problem, setProblem] = useState<string>();
 
   const { autosave, status } = useAutosave<Node>(async (doc) => {
     const json = JSON.stringify(doc.toJSON());
-    const result = await savePageContentAction(id, base.current, json);
-    setProblem(undefined);
+    const result = await savePageText(id, base.current, json);
     switch (result.status) {
       case "saved":
         base.current = result.revision;
@@ -162,21 +163,17 @@ export function PageEditor({
           content: JSON.parse(json),
         });
         announcePageChange(id);
-        return "saved";
+        if (result.tasksChanged) {
+          router.refresh();
+        }
+        break;
       case "conflict":
         setConflict(result);
-        return "conflict";
-      case "missing":
-        return "missing";
-      case "signed-out":
-        setProblem(
-          "Not saved, because you are signed out. Sign in in another tab, then this page saves itself.",
-        );
         break;
-      case "invalid":
-        setProblem(`Not saved. ${result.error}`);
+      case "refused":
+        setProblem(result.reason);
     }
-    throw new Error("The page was not saved.");
+    return result.status;
   });
 
   // Destroyed while Next.js hides the page. When it is shown again, effects run once
