@@ -12,7 +12,7 @@ import { fromMarkdown as readMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 
-import { toAlt } from "@/lib/editor/blocks/file-blocks";
+import { toAlt } from "@/lib/editor/blocks/file-attributes";
 import { isWebLink } from "@/lib/editor/blocks/link-card";
 import { MAX_COLUMNS } from "@/lib/editor/columns";
 import { HEADING_LEVELS } from "@/lib/editor/extensions";

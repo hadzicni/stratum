@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { getDefaultWidth } from "@/lib/editor/blocks/file-blocks";
+import { getDefaultWidth } from "@/lib/editor/blocks/file-attributes";
 import {
   FILE_NAME_HEADER,
   formatSize,

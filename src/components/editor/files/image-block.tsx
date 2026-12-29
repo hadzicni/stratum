@@ -35,10 +35,10 @@ import {
 } from "@/components/ui/popover";
 import {
   IMAGE_WIDTHS,
-  ImageBlock,
   MAX_ALT_LENGTH,
   toAlt,
-} from "@/lib/editor/blocks/file-blocks";
+} from "@/lib/editor/blocks/file-attributes";
+import { ImageBlock } from "@/lib/editor/blocks/file-blocks";
 import { getFileHref } from "@/lib/files/files";
 import { getAddedImage } from "@/lib/files/upload-file";
 

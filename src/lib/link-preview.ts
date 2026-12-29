@@ -1,4 +1,4 @@
-import { toAlt } from "@/lib/editor/blocks/file-blocks";
+import { toAlt } from "@/lib/editor/blocks/file-attributes";
 
 /** What a site says about one of its pages. Both can be empty. */
 export type LinkPreview = { title: string; description: string };

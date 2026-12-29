@@ -2,7 +2,8 @@ import { Node, type Command } from "@tiptap/core";
 import type { EditorState } from "@tiptap/pm/state";
 import { Selection } from "@tiptap/pm/state";
 
-import { findBlockPlace, isAlt, toAlt } from "@/lib/editor/blocks/file-blocks";
+import { isAlt, toAlt } from "@/lib/editor/blocks/file-attributes";
+import { findBlockPlace } from "@/lib/editor/blocks/file-blocks";
 import { isSafeLink } from "@/lib/editor/links";
 
 /** Whether an address can be shown as a card, which an email address cannot. */

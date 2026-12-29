@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { CalendarIcon, CalendarOffIcon } from "lucide-react";
-import { enGB } from "react-day-picker/locale/en-GB";
 
 import { useDatePreferences } from "@/components/shared/date-preferences";
 import { Button } from "@/components/ui/button";
@@ -218,8 +217,6 @@ export function DatePopoverContent({
       <div ref={calendar}>
         <LazyCalendar
           mode="single"
-          // Reads out "Thursday, 24 December 2026".
-          locale={enGB}
           required
           selected={selected}
           defaultMonth={selected}
