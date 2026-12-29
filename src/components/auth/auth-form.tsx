@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import {
 
 import { CheckIcon } from "lucide-react";
 
+import { Cover } from "@/components/auth/cover";
 import { NewPasswordField } from "@/components/auth/new-password-field";
 import { PasswordField } from "@/components/auth/password-field";
 import { FormField } from "@/components/shared/form-field";
@@ -35,6 +37,7 @@ function AuthForm({
 }) {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   // The halves of the app icon close until the first view is there.
   useRootMark("entering", pending);
@@ -67,10 +70,26 @@ function AuthForm({
     }
     // The first view already shows the right day.
     storeTimeZone();
+    setSignedIn(true);
+  }
+
+  const enter = useCallback(() => {
     // A full page load drops anything cached for a previous user.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
-  }
+  }, []);
+
+  useEffect(() => {
+    // The browser may keep this page as it was, and show it when the user goes back.
+    function show({ persisted }: PageTransitionEvent) {
+      if (persisted) {
+        setPending(false);
+        setSignedIn(false);
+      }
+    }
+    window.addEventListener("pageshow", show);
+    return () => window.removeEventListener("pageshow", show);
+  }, []);
 
   return (
     // POST keeps the password out of the URL if JavaScript is not ready yet.
@@ -92,6 +111,7 @@ function AuthForm({
       >
         {pending ? pendingLabel : submitLabel}
       </Button>
+      {signedIn && <Cover onCovered={enter} />}
     </form>
   );
 }

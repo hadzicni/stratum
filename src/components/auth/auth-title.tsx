@@ -6,7 +6,7 @@ export const AuthTitle = ({
   children: string;
   text: string;
 }) => (
-  <div className="mb-8 text-center text-balance">
+  <div className="mb-8 text-center text-balance [--step:1]">
     <h1 className="font-title text-[clamp(2.375rem,2rem+1.8vw,3rem)] leading-[1.05] tracking-tight">
       {children}
     </h1>

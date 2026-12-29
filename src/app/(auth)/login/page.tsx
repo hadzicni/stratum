@@ -19,7 +19,7 @@ export default function LoginPage() {
         <RegisterLink />
       </Suspense>
       <Suspense>
-        <LegalLinks className="mt-3 text-center" />
+        <LegalLinks className="mt-3 text-center [--step:7]" />
       </Suspense>
     </>
   );

@@ -78,6 +78,9 @@ month shows the same strips with all of their days, and the year each day as a t
   views, show a date with `DayTag`, and a task's circle in the color of its date.
 - Signing in and registering have no color at all, only the app icon. Its halves make room for the form
   (`half`, in `LogoInHalves` and large in `Halves`), and close while the user waits (`data-entering`).
+  The page opens with them (`Opening`). Once the user is signed in, a `Cover` closes over the form, and
+  goes apart over the first view after the page load (`data-arriving`, set by `SETTINGS_SCRIPT`). Only
+  these two take `duration-opening`.
 - How strong these colors are is set once per theme in `globals.css`
   (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`, `--day-pale-shade`). Keep the tints
   quiet.

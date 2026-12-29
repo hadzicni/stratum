@@ -1,9 +1,10 @@
 import { Halves, LogoInHalves } from "@/components/auth/halves";
+import { Opening } from "@/components/auth/opening";
 import { cn } from "@/lib/utils";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="relative isolate grid min-h-dvh place-items-center px-6 py-10">
+    <Opening>
       <Halves />
       <main
         className={cn(
@@ -15,6 +16,6 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <LogoInHalves className="mx-auto mb-6 size-16" />
         {children}
       </main>
-    </div>
+    </Opening>
   );
 }

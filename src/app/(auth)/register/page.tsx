@@ -21,9 +21,12 @@ export default function RegisterPage() {
       </Suspense>
       <RegisterForm />
       <Suspense>
-        <LegalLinks registering className="mt-4 text-center text-balance" />
+        <LegalLinks
+          registering
+          className="mt-4 text-center text-balance [--step:7]"
+        />
       </Suspense>
-      <p className="mt-7 text-center text-muted-foreground">
+      <p className="mt-7 text-center text-muted-foreground [--step:7]">
         Already have an account?{" "}
         <Link
           href="/login"
