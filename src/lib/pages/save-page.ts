@@ -15,8 +15,15 @@ const running = new Set<Promise<{ status: string }>>();
 
 /** Waits until everything that was sent is saved. False if something is not. */
 export async function settleSaves(): Promise<boolean> {
-  const results = await Promise.all(running);
-  return results.every(({ status }) => status === "saved");
+  while (running.size > 0) {
+    const results = await Promise.all(running);
+    if (results.some(({ status }) => status !== "saved")) {
+      return false;
+    }
+    // What was written meanwhile is sent now.
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  return true;
 }
 
 function put<T extends { status: string }>(

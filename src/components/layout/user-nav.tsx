@@ -1,17 +1,22 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SettingsIcon, ShieldIcon, Trash2Icon } from "lucide-react";
+import { LogOutIcon, SettingsIcon, ShieldIcon, Trash2Icon } from "lucide-react";
 
 import { Avatar } from "@/components/account/avatar";
 import { SidebarLink } from "@/components/layout/sidebar-link";
 import { ViewLink } from "@/components/shared/view-link";
 import { buttonVariants } from "@/components/ui/button";
-import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { getInitial } from "@/lib/account/user-name";
 import { cn } from "@/lib/utils";
 
-/** Leads to the trash, to what belongs to the user and to what belongs to the device. */
+/** Leads to the trash, to what belongs to the user and the device, and out of the app. */
 export function UserNav(props: {
   name: string;
   pictureId: string | null;
@@ -32,6 +37,7 @@ export function UserLinks({
   isAdmin?: boolean;
   pathname?: string;
 }) {
+  const [pending, signOut] = useSignOut();
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -88,6 +94,17 @@ export function UserLinks({
         >
           <SettingsIcon />
         </ViewLink>
+      </SidebarMenuItem>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          onClick={signOut}
+          disabled={pending}
+          tooltip="Sign out"
+          className="disabled:text-muted-foreground"
+        >
+          <LogOutIcon />
+          <span className="truncate">Sign out</span>
+        </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
   );

@@ -39,6 +39,20 @@ test("saves what is written, and shows its task on the board", async ({
   ).toBeVisible();
 });
 
+test("saves what was just written before signing out", async ({ page }) => {
+  await page.goto("/board");
+  await createPage(page, "Trip to Norway");
+  const address = page.url();
+  await page.keyboard.type("Pack the warm jacket");
+  const saved = waitForSave(page, "Pack the warm jacket");
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await saved;
+  await page.waitForURL("/login");
+
+  await page.goto(address);
+  await expect(page).toHaveURL("/login");
+});
+
 test("copies the link to a page", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/board");

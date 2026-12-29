@@ -47,6 +47,7 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.waitForURL("/board");
 
   await page.getByRole("link", { name: "Ada Lovelace , profile" }).click();
+  await page.waitForURL("/profile");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
 
