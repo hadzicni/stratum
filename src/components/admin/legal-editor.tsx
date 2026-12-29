@@ -61,7 +61,12 @@ export function LegalEditor({
           Text, in Markdown
         </label>
         {!text && (
-          <Button variant="outline" size="sm" onClick={() => setText(draft)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-mr-2.5"
+            onClick={() => setText(draft)}
+          >
             Start with a draft
           </Button>
         )}
@@ -89,7 +94,7 @@ export function LegalEditor({
           <>
             <Link
               href={href}
-              className={buttonVariants({ variant: "outline" })}
+              className={buttonVariants({ variant: "secondary" })}
             >
               View
             </Link>

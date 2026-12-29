@@ -44,7 +44,13 @@ export function SignOutButton({
 
   return (
     <div className="flex items-center gap-3">
-      <Button variant="outline" onClick={handleSignOut} disabled={pending}>
+      <Button
+        variant={everywhere ? "secondary" : "ghost"}
+        // Its text ends where everything else does, on either side.
+        className={everywhere ? undefined : "-mx-3.5"}
+        onClick={handleSignOut}
+        disabled={pending}
+      >
         {everywhere ? (
           "Sign out all devices"
         ) : (

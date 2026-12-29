@@ -152,7 +152,7 @@ function TemplateGroup({
             </button>
             {onDelete && (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="icon-xs"
                 aria-label={`Delete the template "${getPageTitle(template)}"`}
                 title="Delete template"

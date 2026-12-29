@@ -75,9 +75,9 @@ export function FolderContents({
 
   return (
     <nav aria-label="In this folder" className="mt-5">
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-2 -ml-2.5 flex flex-wrap gap-1">
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           disabled={creating}
           onClick={() => createPage(id)}

@@ -3,6 +3,7 @@ import { PlusIcon } from "lucide-react";
 
 import { ColumnCount } from "@/components/board/column-count";
 import { EmptyState } from "@/components/shared/empty-state";
+import { textLinkClass } from "@/components/shared/text-link";
 import { ViewLink } from "@/components/shared/view-link";
 import { Button } from "@/components/ui/button";
 import { isInProgress, type Column, type ColumnId } from "@/lib/tasks/board";
@@ -118,7 +119,7 @@ export function BoardColumn({
               Add the first one here, or write it inside a page.
             </EmptyState>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               aria-haspopup="dialog"
               className="mt-4"
@@ -146,10 +147,7 @@ export function BoardColumn({
                 {doneBefore} {count > 0 && "more "}done earlier.
               </p>
             )}
-            <ViewLink
-              href="/completed"
-              className="rounded-sm text-muted-foreground underline decoration-foreground/30 underline-offset-3 hover:text-foreground"
-            >
+            <ViewLink href="/completed" className={textLinkClass}>
               All completed tasks
             </ViewLink>
           </li>

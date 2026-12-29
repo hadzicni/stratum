@@ -178,7 +178,7 @@ export function Review({
         empty="Nothing is left."
         action={
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => handleMove(rest, restDate)}
           >

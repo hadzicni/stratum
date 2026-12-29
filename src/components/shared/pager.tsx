@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -21,30 +23,34 @@ export function Pager({
     return null;
   }
   const last = Math.min(page * perPage, total);
-  const link = (name: string, to: number, possible: boolean) =>
+  const link = (
+    name: string,
+    icon: ReactNode,
+    to: number,
+    possible: boolean,
+  ) =>
     possible ? (
       <Link
         href={getHref(to)}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        aria-label={name}
+        title={name}
+        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
       >
-        {name}
+        {icon}
       </Link>
     ) : (
-      <Button variant="outline" size="sm" disabled>
-        {name}
+      <Button variant="ghost" size="icon-sm" aria-label={name} disabled>
+        {icon}
       </Button>
     );
   return (
-    <nav
-      aria-label={label}
-      className="flex flex-wrap items-center gap-2 border-t pt-5"
-    >
+    <nav aria-label={label} className="flex items-center gap-1 border-t pt-4">
       <p className="mr-auto text-sm text-muted-foreground">
         {((page - 1) * perPage + 1).toLocaleString("en-US")}–
         {last.toLocaleString("en-US")} of {total.toLocaleString("en-US")}
       </p>
-      {link("Previous", page - 1, page > 1)}
-      {link("Next", page + 1, last < total)}
+      {link("Previous", <ChevronLeftIcon />, page - 1, page > 1)}
+      {link("Next", <ChevronRightIcon />, page + 1, last < total)}
     </nav>
   );
 }

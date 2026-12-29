@@ -109,13 +109,13 @@ export function NewPasswordField({
         }
       />
       {canGenerate && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={generate}>
+        <div className="mt-2 -ml-2.5 flex flex-wrap gap-1">
+          <Button variant="ghost" size="sm" onClick={generate}>
             <DicesIcon />
             Generate password
           </Button>
           {generated && (
-            <Button variant="outline" size="sm" onClick={copy}>
+            <Button variant="ghost" size="sm" onClick={copy}>
               {copied ? <CheckIcon /> : <CopyIcon />}
               <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
             </Button>

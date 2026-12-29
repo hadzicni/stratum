@@ -86,6 +86,10 @@ month shows the same strips with all of their days, and the year each day as a t
 - Everything else is neutral, also `primary`: buttons, links, the current page and the
   tasks on the board that are not due today. A task that is in progress has a dot in its
   circle, and its status next to it outside of the board.
+- No button is a box with a border; only what is filled in or chosen from looks like a field. `default` is
+  for the main action. `secondary` is for what a section is there for, and `ghost` for what is in
+  a row or next to a title. What leads to another view or dialog is `textLinkClass`, and what is on or
+  off is a `SwitchSetting`, never a button that changes its name.
 - Where all tasks are done anyway (`data-finished`, and "Done" on the board), their titles have
   no line through them and their circles are pale.
 - The name of the app is in Newsreader next to its icon (`Wordmark`).

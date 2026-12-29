@@ -1,20 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { LayoutTemplateIcon } from "lucide-react";
 
-import { listTemplatesAction } from "@/actions/pages";
-import { focusEditor } from "@/components/editor/position";
+import { applyTemplateAction, listTemplatesAction } from "@/actions/pages";
+import { PageIcon } from "@/components/pages/page-icon";
 import { TemplateDialog } from "@/components/shared/dialogs";
-import { Button } from "@/components/ui/button";
-import { BLOCK_TYPES } from "@/lib/editor/blocks/block-types";
-import type { Template } from "@/lib/pages/templates";
+import { useServerChange } from "@/hooks/use-server-change";
+import { getPageTitle } from "@/lib/pages/page-tree";
+import { BUILT_IN_TEMPLATES, type Template } from "@/lib/pages/templates";
 
-const STARTERS = ["task", "checklist", "heading1"].map((id) =>
-  BLOCK_TYPES.find((type) => type.id === id)!,
-);
+/** How many are offered by their name. An empty page has room for that many. */
+const SHOWN = 3;
 
-/** Offers templates and a few blocks to start with, until something is on the page. */
+/** Offers templates to start with, until something is on the page. */
 export function EmptyPageStarters({
   editor,
   pageId,
@@ -29,12 +28,14 @@ export function EmptyPageStarters({
       state.doc.firstChild?.type.name === "paragraph" &&
       state.doc.firstChild.content.size === 0,
   });
+  const titleId = useId();
   const [open, setOpen] = useState(false);
-  const [templates, setTemplates] = useState<Template[]>([]);
+  /** Those that the user saved, once they are known. */
+  const [templates, setTemplates] = useState<Template[]>();
+  const [applying, startApply] = useServerChange();
 
   const load = async () => setTemplates(await listTemplatesAction());
 
-  // Before the user asks for them, so that they do not appear late.
   useEffect(() => {
     if (!empty) {
       return;
@@ -43,7 +44,7 @@ export function EmptyPageStarters({
     listTemplatesAction().then(
       (found) => !ignore && setTemplates(found),
       // Without a connection, there are still the others.
-      () => {},
+      () => !ignore && setTemplates([]),
     );
     return () => {
       ignore = true;
@@ -52,36 +53,37 @@ export function EmptyPageStarters({
 
   return (
     <>
-      {empty && (
+      {empty && templates && (
         <div
           role="group"
-          aria-label="Start with"
-          className="absolute inset-x-0 top-10 flex flex-wrap gap-2"
+          aria-labelledby={titleId}
+          className="absolute top-10 left-0 w-56 max-w-full animate-in duration-calm fade-in"
         >
-          <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-            <LayoutTemplateIcon />
-            Template
-          </Button>
-          {STARTERS.map(({ id, name, icon: Icon, apply }) => (
-            <Button
-              key={id}
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                apply(editor.chain().focus()).run();
-                // A new task has a field of its own.
-                requestAnimationFrame(() => focusEditor(editor));
-              }}
-            >
-              <Icon />
-              {id === "heading1" ? "Heading" : name}
-            </Button>
-          ))}
+          <p id={titleId} className="mb-1 text-sm text-muted-foreground">
+            Or start from a template
+          </p>
+          {[...templates, ...BUILT_IN_TEMPLATES]
+            .slice(0, SHOWN)
+            .map((template) => (
+              <Starter
+                key={template.id}
+                icon={<PageIcon icon={template.icon} />}
+                disabled={applying}
+                onClick={() =>
+                  startApply(() => applyTemplateAction(pageId, template.id))
+                }
+              >
+                {getPageTitle(template)}
+              </Starter>
+            ))}
+          <Starter icon={<LayoutTemplateIcon />} onClick={() => setOpen(true)}>
+            All templates
+          </Starter>
         </div>
       )}
       <TemplateDialog
         pageId={pageId}
-        templates={templates}
+        templates={templates ?? []}
         open={open}
         onOpenChange={setOpen}
         onChange={load}
@@ -89,3 +91,30 @@ export function EmptyPageStarters({
     </>
   );
 }
+
+const Starter = ({
+  icon,
+  disabled,
+  onClick,
+  children,
+}: {
+  icon: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) => (
+  <button
+    type="button"
+    disabled={disabled}
+    className="-ml-1.5 flex h-7.5 w-full items-center gap-2 rounded-md px-1.5 text-left text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none [&_svg]:size-4"
+    onClick={onClick}
+  >
+    <span
+      aria-hidden="true"
+      className="grid size-5 shrink-0 place-items-center"
+    >
+      {icon}
+    </span>
+    <span className="truncate">{children}</span>
+  </button>
+);

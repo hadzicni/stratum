@@ -4,10 +4,9 @@ import { ShortcutsButton } from "@/components/commands/shortcuts";
 import { WhatsNewButton } from "@/components/layout/whats-new";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { Logo } from "@/components/shared/logo";
+import { textLinkClass } from "@/components/shared/text-link";
 import { ViewSection } from "@/components/shared/view-section";
-import { buttonVariants } from "@/components/ui/button";
 import { REPOSITORY_HREF, version } from "@/lib/repository";
-import { cn } from "@/lib/utils";
 
 /** What the app is, and where to find out more. */
 export function About() {
@@ -26,21 +25,20 @@ export function About() {
             </p>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <WhatsNewButton />
           <a
             href={REPOSITORY_HREF}
             target="_blank"
             rel="noreferrer"
-            // Merges the border of all buttons with the one of this kind.
-            className={cn(buttonVariants({ variant: "outline" }))}
+            className={textLinkClass}
           >
             Source code
           </a>
           <ShortcutsButton />
         </div>
         <Suspense>
-          <LegalLinks className="mt-5" />
+          <LegalLinks className="mt-4" />
         </Suspense>
       </div>
     </ViewSection>

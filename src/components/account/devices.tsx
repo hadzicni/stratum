@@ -97,8 +97,9 @@ export function Devices({ devices }: { devices: ListedDevice[] }) {
               >
                 {!current && (
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
+                    className="-mr-2.5"
                     aria-label={`Sign out ${name}`}
                     onClick={() => signOut(device)}
                   >
@@ -113,7 +114,7 @@ export function Devices({ devices }: { devices: ListedDevice[] }) {
       {others.length > 0 && (
         <div className="mt-5 flex flex-wrap gap-2">
           {others.length > 1 && (
-            <Button variant="outline" onClick={() => signOut(undefined)}>
+            <Button variant="secondary" onClick={() => signOut(undefined)}>
               Sign out all others
             </Button>
           )}

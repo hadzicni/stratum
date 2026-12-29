@@ -38,10 +38,11 @@ export function BirthDatePicker({
         aria-label={`Date of birth: ${text}`}
         render={
           <Button
-            variant="outline"
+            variant="ghost"
             className={cn(
-              "h-10 w-full justify-between px-3 text-[1rem] font-normal md:text-base",
-              !value && "text-muted-foreground",
+              // Looks as the fields for text do.
+              "h-10 w-full justify-between border-input bg-card px-3 text-[1rem] font-normal hover:border-[color-mix(in_oklab,var(--input),var(--foreground)_25%)] hover:bg-card aria-expanded:bg-card md:text-base",
+              value && "text-foreground",
             )}
           />
         }

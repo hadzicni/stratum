@@ -5,10 +5,10 @@ import { SignUpSetting } from "@/components/admin/sign-up-setting";
 import { WeekBars } from "@/components/admin/week-bars";
 import { DateSync } from "@/components/shared/date-sync";
 import { DayTag } from "@/components/shared/day-tag";
+import { textLinkClass } from "@/components/shared/text-link";
 import { ViewLink } from "@/components/shared/view-link";
 import { ViewSection } from "@/components/shared/view-section";
 import { ViewTitle } from "@/components/shared/view-title";
-import { buttonVariants } from "@/components/ui/button";
 import { countAccounts } from "@/db/admin/accounts";
 import { listAdminLog } from "@/db/admin/admin-log";
 import { listLegalTexts } from "@/db/admin/legal-texts";
@@ -23,7 +23,6 @@ import { formatCount } from "@/lib/format-count";
 import { LEGAL_KINDS, LEGAL_TEXTS } from "@/lib/legal/legal";
 import { version } from "@/lib/repository";
 import { getDatabaseInfo, getRuntimeInfo } from "@/lib/server/start-info";
-import { cn } from "@/lib/utils";
 
 /** What concerns everyone on this server. Never shows what someone wrote. */
 export async function AdminView(): Promise<ReactNode> {
@@ -105,12 +104,11 @@ export async function AdminView(): Promise<ReactNode> {
                 today={today}
               />
             </div>
-            <ViewLink
-              href={getAccountsHref()}
-              className={cn(buttonVariants({ variant: "outline" }), "mt-5")}
-            >
-              Manage accounts
-            </ViewLink>
+            <p className="mt-5">
+              <ViewLink href={getAccountsHref()} className={textLinkClass}>
+                Manage accounts
+              </ViewLink>
+            </p>
           </div>
         </ViewSection>
         <ViewSection
@@ -156,12 +154,11 @@ export async function AdminView(): Promise<ReactNode> {
                 clock={clock}
               />
               {log.total > log.entries.length && (
-                <ViewLink
-                  href="/admin/log"
-                  className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
-                >
-                  Show all
-                </ViewLink>
+                <p className="mt-4">
+                  <ViewLink href="/admin/log" className={textLinkClass}>
+                    Show all
+                  </ViewLink>
+                </p>
               )}
             </div>
           )}
