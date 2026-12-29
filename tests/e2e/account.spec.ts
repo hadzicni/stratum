@@ -72,7 +72,7 @@ test("knows the day of the user from the first view on", async ({
   // Half a day ahead of UTC, and then half a day behind.
   const context = await browser.newContext({
     timezoneId: "Pacific/Kiritimati",
-    extraHTTPHeaders: { "x-forwarded-for": "10.200.0.1" },
+    extraHTTPHeaders: { "x-forwarded-for": "10.201.0.1" },
   });
   const page = await context.newPage();
   const user = createUser();
