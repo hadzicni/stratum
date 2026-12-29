@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
+
+import { parseChangelog } from "@/lib/release";
 
 import {
   createUser,
@@ -436,8 +439,10 @@ userTest("shows what earlier versions changed", async ({ page }) => {
   await page.getByRole("button", { name: "What’s new" }).click();
   const news = page.getByRole("dialog", { name: /^What’s new in/ });
   await news.getByRole("button", { name: "Earlier versions" }).click();
-  await expect(news.getByRole("article", { name: "0.14.0" })).toBeVisible();
+  // The first of them is the one before the latest, which every release changes.
+  const [, { version }] = parseChangelog(readFileSync("CHANGELOG.md", "utf8"));
+  await expect(news.getByRole("article", { name: version })).toBeVisible();
   await expect(
-    news.getByRole("heading", { name: "0.14.0", exact: true }),
+    news.getByRole("heading", { name: version, exact: true }),
   ).toBeFocused();
 });
