@@ -54,9 +54,17 @@ describe("Autosave", () => {
     expect(save.mock.calls).toEqual([["a"]]);
     expect(autosave.clean).toBe(false);
 
+    // At once, since it was asked to save now.
     finish();
-    await vi.advanceTimersByTimeAsync(100);
+    await vi.advanceTimersByTimeAsync(0);
     expect(save.mock.calls).toEqual([["a"], ["b"]]);
+
+    autosave.push("c");
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(save).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(save).toHaveBeenLastCalledWith("c");
   });
 
   it("repeats a failed save, with newer changes if there are any", async () => {

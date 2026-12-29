@@ -11,7 +11,7 @@ import {
 
 import { signOutDeviceAction } from "@/actions/account";
 import { ProfileRow } from "@/components/account/profile-row";
-import { SignOutButton } from "@/components/account/sign-out-button";
+import { SignOutEverywhere } from "@/components/account/sign-out-everywhere";
 import { DayTag } from "@/components/shared/day-tag";
 import { Glide } from "@/components/shared/glide";
 import { useOfferUndo } from "@/components/shared/undo";
@@ -118,7 +118,7 @@ export function Devices({ devices }: { devices: ListedDevice[] }) {
               Sign out all others
             </Button>
           )}
-          <SignOutButton everywhere />
+          <SignOutEverywhere />
         </div>
       )}
     </div>

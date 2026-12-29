@@ -7,7 +7,6 @@ import { ChangePassword } from "@/components/account/change-password";
 import { DeleteAccount } from "@/components/account/delete-account";
 import { Devices } from "@/components/account/devices";
 import { ProfileRow } from "@/components/account/profile-row";
-import { SignOutButton } from "@/components/account/sign-out-button";
 import { UserData } from "@/components/account/user-data";
 import { UserNameField } from "@/components/account/user-name-field";
 import { DateSync } from "@/components/shared/date-sync";
@@ -61,14 +60,13 @@ export async function ProfileView(): Promise<ReactNode> {
   return (
     <>
       <DateSync today={today} timeZone={storedTimeZone} />
-      <header className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 md:mb-12">
+      <header className="mb-10 md:mb-12">
         <UserNameField
           firstName={firstName}
           lastName={lastName}
           email={email}
           pictureId={pictureId}
         />
-        <SignOutButton />
       </header>
       <div className="divide-y *:py-8 *:first:pt-0">
         <ViewSection

@@ -25,6 +25,8 @@ export class Autosave<T> {
   #failures = 0;
   /** Whether the pending value is one that the server does not take. */
   #refused = false;
+  /** Whether what came during a save is saved right after it. */
+  #hurried = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   readonly #listeners = new Set<() => void>();
   readonly #save: (value: T) => Promise<SaveOutcome>;
@@ -67,6 +69,7 @@ export class Autosave<T> {
   /** Saves now instead of after the delay. */
   flush(): void {
     clearTimeout(this.#timer);
+    this.#hurried = this.#running;
     void this.#run();
   }
 
@@ -91,6 +94,7 @@ export class Autosave<T> {
     const attempt = this.#pending;
     this.#pending = undefined;
     this.#running = true;
+    this.#hurried = false;
     this.#progress("saving");
     let outcome: SaveOutcome | "error";
     try {
@@ -104,7 +108,11 @@ export class Autosave<T> {
       this.#failures = 0;
       if (this.#pending) {
         this.#setStatus("pending");
-        this.#schedule(this.#delay);
+        if (this.#hurried) {
+          this.flush();
+        } else {
+          this.#schedule(this.#delay);
+        }
       } else {
         this.#setStatus("saved");
       }
