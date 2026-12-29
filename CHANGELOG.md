@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.16.0](https://github.com/hadzicni/stratum/compare/v0.15.0...v0.16.0) (2026-12-29)
+
+
+### Features
+
+* add columns, captions and contents to pages, and enlarge images ([#215](https://github.com/hadzicni/stratum/issues/215)) ([e98d0ca](https://github.com/hadzicni/stratum/commit/e98d0ca118d2a8e87dc55eae49d39b18e5482afa))
+* find and replace in pages, lock them, and show their words and width ([#217](https://github.com/hadzicni/stratum/issues/217)) ([e8449a6](https://github.com/hadzicni/stratum/commit/e8449a6dd37db66422dd1e0ff7d741882b3eedf9))
+* format the notes of tasks and add files to them ([#212](https://github.com/hadzicni/stratum/issues/212)) ([1c91404](https://github.com/hadzicni/stratum/commit/1c91404079359ab95096d844c682987709f87845))
+* greet with the app icon when signing in, and ask less to register ([#222](https://github.com/hadzicni/stratum/issues/222)) ([4d9e506](https://github.com/hadzicni/stratum/commit/4d9e5066a81fc77cb875d156e134ef166a7bb6b2))
+* highlight and underline text, and set the width and side of table columns ([#214](https://github.com/hadzicni/stratum/issues/214)) ([558f3ca](https://github.com/hadzicni/stratum/commit/558f3cadf6d2652597c68e13346f876e599b2543))
+* make buttons calmer, and start empty pages from a template ([#221](https://github.com/hadzicni/stratum/issues/221)) ([25e9bbe](https://github.com/hadzicni/stratum/commit/25e9bbe47e0739e6a04046fc941813cd394459ff))
+* say what an import loses, let the trash expire, and list earlier versions ([#218](https://github.com/hadzicni/stratum/issues/218)) ([a1f5f69](https://github.com/hadzicni/stratum/commit/a1f5f6965adc3b2dfb9cc7ca52c3e51bb26b0a96))
+* set the first day of the week and the clock, and number the weeks ([#213](https://github.com/hadzicni/stratum/issues/213)) ([4fcd219](https://github.com/hadzicni/stratum/commit/4fcd219754ed56ab1b27aae74c5495f3f7fbd0fb))
+* show a link as a card with its title and description ([#216](https://github.com/hadzicni/stratum/issues/216)) ([61025f8](https://github.com/hadzicni/stratum/commit/61025f80d57547d2282f191a47bcee569133ba56))
+* sign out from the sidebar ([#223](https://github.com/hadzicni/stratum/issues/223)) ([b262996](https://github.com/hadzicni/stratum/commit/b262996e6935713142a48bf3e2f235c812d9d845))
+* sort, group, fold and limit the columns, with menus at the pointer ([#211](https://github.com/hadzicni/stratum/issues/211)) ([51fb3d0](https://github.com/hadzicni/stratum/commit/51fb3d049d9e781e84708d3ee5199ace6b324202))
+
+
+### Bug Fixes
+
+* keep saving pages after an update, sign-out or restore ([#207](https://github.com/hadzicni/stratum/issues/207)) ([f262ff4](https://github.com/hadzicni/stratum/commit/f262ff4cfbb0f78037a73f734615008e50822f69))
+* keep steps, next tasks and changes from elsewhere ([#205](https://github.com/hadzicni/stratum/issues/205)) ([ed63252](https://github.com/hadzicni/stratum/commit/ed632528dbc562935b6dd7b9ce125478b93c001a))
+* limit requests and names, and clean up what is over ([#208](https://github.com/hadzicni/stratum/issues/208)) ([0172311](https://github.com/hadzicni/stratum/commit/017231124d1ad49b5939cf37a86d90a765bfc64f))
+* show the right day, whole columns and what the search missed ([#210](https://github.com/hadzicni/stratum/issues/210)) ([34e9604](https://github.com/hadzicni/stratum/commit/34e9604a95d4b57e45caa92d12e67018be2456c0))
+
+
+### Performance Improvements
+
+* start every view with less, and drag cards without rendering all of them ([#219](https://github.com/hadzicni/stratum/issues/219)) ([b93ed17](https://github.com/hadzicni/stratum/commit/b93ed17a73b3dd6939368435b0d2031309af5bde))
+
 ## [0.15.0](https://github.com/hadzicni/stratum/compare/v0.14.0...v0.15.0) (2026-12-26)
 
 
