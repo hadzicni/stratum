@@ -1,8 +1,8 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   type FormEvent,
@@ -11,12 +11,12 @@ import {
 
 import { CheckIcon } from "lucide-react";
 
-import { BirthDatePicker } from "@/components/account/birth-date-picker";
+import { Cover } from "@/components/auth/cover";
 import { NewPasswordField } from "@/components/auth/new-password-field";
 import { PasswordField } from "@/components/auth/password-field";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
-import { useBrowserToday } from "@/hooks/use-browser-today";
+import { useRootMark } from "@/hooks/use-root-mark";
 import { MAX_USER_NAME_LENGTH } from "@/lib/account/user-name";
 import { authClient } from "@/lib/auth/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth/auth-error";
@@ -37,7 +37,10 @@ function AuthForm({
 }) {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  // The halves of the app icon close until the first view is there.
+  useRootMark("entering", pending);
 
   // Next.js keeps hidden pages in the document, so clear the passwords when
   // leaving.
@@ -67,10 +70,26 @@ function AuthForm({
     }
     // The first view already shows the right day.
     storeTimeZone();
+    setSignedIn(true);
+  }
+
+  const enter = useCallback(() => {
     // A full page load drops anything cached for a previous user.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
-  }
+  }, []);
+
+  useEffect(() => {
+    // The browser may keep this page as it was, and show it when the user goes back.
+    function show({ persisted }: PageTransitionEvent) {
+      if (persisted) {
+        setPending(false);
+        setSignedIn(false);
+      }
+    }
+    window.addEventListener("pageshow", show);
+    return () => window.removeEventListener("pageshow", show);
+  }, []);
 
   return (
     // POST keeps the password out of the URL if JavaScript is not ready yet.
@@ -87,11 +106,12 @@ function AuthForm({
       <Button
         type="submit"
         size="lg"
-        className="mt-2 w-full"
+        className="mt-3 h-12 w-full rounded-xl"
         disabled={pending}
       >
         {pending ? pendingLabel : submitLabel}
       </Button>
+      {signedIn && <Cover onCovered={enter} />}
     </form>
   );
 }
@@ -111,19 +131,14 @@ async function signIn(formData: FormData) {
 async function register(formData: FormData) {
   const firstName = String(formData.get("first-name")).trim();
   const lastName = String(formData.get("last-name")).trim();
-  const password = String(formData.get("password"));
   if (!firstName || !lastName) {
     return "Enter your first and last name.";
-  }
-  if (password !== formData.get("repeated-password")) {
-    return "The passwords do not match.";
   }
   const { error } = await authClient.signUp.email({
     name: firstName,
     lastName,
-    birthDate: String(formData.get("birth-date")) || undefined,
     email: String(formData.get("email")),
-    password,
+    password: String(formData.get("password")),
   });
   return error ? getAuthErrorMessage(error) : undefined;
 }
@@ -161,26 +176,6 @@ export function LoginForm() {
   );
 }
 
-function OptionalBirthDate() {
-  const id = useId();
-  const [birthDate, setBirthDate] = useState<string | null>(null);
-  return (
-    <div>
-      <label htmlFor={id} className="text-sm font-medium">
-        Date of birth{" "}
-        <span className="font-normal text-muted-foreground">(optional)</span>
-      </label>
-      <input type="hidden" name="birth-date" value={birthDate ?? ""} />
-      <BirthDatePicker
-        id={id}
-        value={birthDate}
-        today={useBrowserToday()}
-        onChange={setBirthDate}
-      />
-    </div>
-  );
-}
-
 export function RegisterForm() {
   return (
     <AuthForm
@@ -202,7 +197,6 @@ export function RegisterForm() {
           maxLength={MAX_USER_NAME_LENGTH}
         />
       </div>
-      <OptionalBirthDate />
       <FormField
         label="Email"
         name="email"
@@ -210,11 +204,6 @@ export function RegisterForm() {
         autoComplete="username"
       />
       <NewPasswordField label="Password" name="password" />
-      <PasswordField
-        label="Repeat password"
-        name="repeated-password"
-        autoComplete="new-password"
-      />
     </AuthForm>
   );
 }

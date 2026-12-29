@@ -19,8 +19,7 @@ export function BirthDatePicker({
 }: {
   id?: string;
   value: string | null;
-  /** Unknown until the browser says it, and nothing can be picked before that. */
-  today: string | undefined;
+  today: string;
   onChange: (date: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -50,16 +49,14 @@ export function BirthDatePicker({
         {text}
         <CalendarIcon className="text-muted-foreground" />
       </PopoverTrigger>
-      {today && (
-        <DatePopoverContent
-          label="Date of birth"
-          value={value}
-          today={today}
-          range={{ from: FIRST_BIRTH_DATE, until: today }}
-          onChange={pick}
-          onClear={() => pick(null)}
-        />
-      )}
+      <DatePopoverContent
+        label="Date of birth"
+        value={value}
+        today={today}
+        range={{ from: FIRST_BIRTH_DATE, until: today }}
+        onChange={pick}
+        onClear={() => pick(null)}
+      />
     </Popover>
   );
 }

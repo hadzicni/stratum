@@ -76,8 +76,11 @@ month shows the same strips with all of their days, and the year each day as a t
   top edge of the board, the strip of today in the week, its number in the month and its layer
   in the year. On the board, only a task that is due today has a color at all. In the other
   views, show a date with `DayTag`, and a task's circle in the color of its date.
-- Above the sign-in, the week hangs in as seven strips (`AuthStrips`). The one of today has
-  its date, and comes down once the browser knows which day it is.
+- Signing in and registering have no color at all, only the app icon. Its halves make room for the form
+  (`half`, in `LogoInHalves` and large in `Halves`), and close while the user waits (`data-entering`).
+  The page opens with them (`Opening`). Once the user is signed in, a `Cover` closes over the form, and
+  goes apart over the first view after the page load (`data-arriving`, set by `SETTINGS_SCRIPT`). Only
+  these two take `duration-opening`.
 - How strong these colors are is set once per theme in `globals.css`
   (`--day-solid-shade`, `--day-shade`, `--day-tint-shade`, `--day-pale-shade`). Keep the tints
   quiet.

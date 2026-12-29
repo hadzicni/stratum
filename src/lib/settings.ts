@@ -1,3 +1,4 @@
+import { SET_ARRIVING } from "@/lib/auth/arrival";
 import type { Clock } from "@/lib/dates/today";
 import type { FirstDay } from "@/lib/dates/week";
 import { ARRANGE_BY, type Arrangement } from "@/lib/tasks/arrangement";
@@ -106,4 +107,5 @@ export const SETTINGS_SCRIPT = [
   setBeforePaint(SIDEBAR_COOKIE, "collapsed"),
   SET_FOLDED_GROUPS,
   SET_FRAME,
+  SET_ARRIVING,
 ].join(";");

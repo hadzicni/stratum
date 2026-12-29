@@ -126,6 +126,7 @@
   --shadow-card: var(--card-shadow);
   --color-layer: var(--layer);
   --color-gap: var(--gap);
+  --color-half: var(--half);
   /* Over everything behind a dialog. */
   --color-shade: rgb(13 20 27 / 0.45);
 }
@@ -156,6 +157,8 @@
   --transition-duration-quick: 140ms;
   --transition-duration-calm: 240ms;
   --transition-duration-travel: 460ms;
+  /* Only where someone signs in, from the first moment to the form and into the app. */
+  --transition-duration-opening: 1000ms;
   --default-transition-duration: 140ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -277,6 +280,10 @@
   --layer: oklch(0.965 0.003 260);
   /* The room in a column where a card will land. */
   --gap: rgb(20 22 28 / 0.06);
+  --half: oklch(0.972 0.002 260);
+  /* Between signing in and the first view, with the circle of the app icon in it. */
+  --cover: #17191c;
+  --cover-circle: 3rem;
   --card-shadow: 0 1px 2px rgb(20 22 28 / 0.09);
   /* How light and how colorful the day colors are. */
   --day-shade: 0.45 0.13;
@@ -315,6 +322,8 @@
   --resting: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
   --layer: oklch(0.262 0.007 260);
   --gap: rgb(0 0 0 / 0.3);
+  --half: oklch(0.235 0.005 260);
+  --cover: oklch(0.31 0.008 260);
   --card-shadow: none;
   --day-shade: 0.8 0.1;
   --day-solid-shade: 0.5 0.13;
@@ -506,6 +515,150 @@
 }
 
 @layer components {
+  /* One of the halves of the app icon where someone signs in. */
+  .half {
+    translate: var(--apart);
+    transition: translate var(--transition-duration-travel) var(--ease-travel);
+    [data-entering] & {
+      translate: 0 0;
+    }
+  }
+  /* Covers the form once the user is signed in, with a circle in the middle that is white. */
+  .cover {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: radial-gradient(
+      circle,
+      #fff calc(var(--cover-circle) - 0.5px),
+      var(--cover) calc(var(--cover-circle) + 0.5px)
+    );
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* A circle grows, becomes the app icon, and its halves make room for the form. */
+    [data-opening] .half-behind {
+      animation: open-behind var(--transition-duration-opening) backwards;
+    }
+    [data-opening] svg .half {
+      animation: open-half var(--transition-duration-travel) var(--ease-travel)
+        calc(var(--transition-duration-opening) * 0.62) backwards;
+    }
+    [data-opening] main > :not(form),
+    [data-opening] main > form > * {
+      animation: open-content var(--transition-duration-travel)
+        var(--ease-settle)
+        calc(var(--transition-duration-opening) * 0.42 + var(--step, 0) * 45ms)
+        backwards;
+    }
+    [data-opening] form > * {
+      --step: 2;
+      &:nth-child(2) {
+        --step: 3;
+      }
+      &:nth-child(3) {
+        --step: 4;
+      }
+      &:nth-child(4) {
+        --step: 5;
+      }
+      &:nth-child(n + 5) {
+        --step: 6;
+      }
+    }
+    .cover {
+      display: block;
+      animation: cover var(--transition-duration-travel)
+        cubic-bezier(0.6, 0, 0.3, 1) both;
+    }
+    /* The same cover in the first view, in two halves that go apart. */
+    [data-arriving]::before,
+    [data-arriving]::after {
+      --side: 1;
+      content: "";
+      position: fixed;
+      z-index: 100;
+      left: calc(50vw - 75vmax);
+      width: 150vmax;
+      height: 75vmax;
+      pointer-events: none;
+      animation: uncover var(--transition-duration-opening) backwards;
+      translate: calc(var(--side) * (50vw + 76vmax)) 0;
+    }
+    [data-arriving]::before {
+      --side: -1;
+      bottom: calc(50dvh - 0.5px);
+      border-radius: 75vmax 75vmax 0 0;
+      background: radial-gradient(
+        circle at 50% 100%,
+        #fff calc(var(--cover-circle) - 0.5px),
+        var(--cover) calc(var(--cover-circle) + 0.5px)
+      );
+    }
+    [data-arriving]::after {
+      top: calc(50dvh - 0.5px);
+      border-radius: 0 0 75vmax 75vmax;
+      background: radial-gradient(
+        circle at 50% 0,
+        #fff calc(var(--cover-circle) - 0.5px),
+        var(--cover) calc(var(--cover-circle) + 0.5px)
+      );
+    }
+  }
+  @keyframes open-behind {
+    from {
+      scale: 0;
+      translate: 0 0;
+      background-color: var(--foreground);
+      animation-timing-function: var(--ease-settle);
+    }
+    24% {
+      scale: 0.34;
+      translate: 0 0;
+      background-color: var(--foreground);
+      animation-timing-function: var(--ease-settle);
+    }
+    46% {
+      scale: 0.34;
+      translate: var(--mark);
+      background-color: var(--foreground);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+    }
+    76% {
+      background-color: var(--half);
+    }
+  }
+  @keyframes open-half {
+    from {
+      translate: 0 0;
+    }
+  }
+  @keyframes open-content {
+    from {
+      opacity: 0;
+      translate: 0 1.25rem;
+    }
+  }
+  @keyframes cover {
+    from {
+      clip-path: circle(0);
+    }
+    to {
+      clip-path: circle(75vmax);
+    }
+  }
+  @keyframes uncover {
+    from {
+      translate: 0 0;
+      animation-timing-function: var(--ease-settle);
+    }
+    28% {
+      translate: calc(var(--side) * var(--cover-circle) * 0.35)
+        calc(var(--side) * var(--cover-circle) * 0.12);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+    }
+  }
+
   /*
    * The color of a weekday, for everything inside. Sunday is 0. The hues stay
    * away from the rust of overdue tasks, which is around 38, and leave out violet.
