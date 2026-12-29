@@ -32,7 +32,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                           <main
                             id="content"
                             tabIndex={-1}
-                            className="mx-auto w-full max-w-3xl px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-32 outline-none sm:px-8 md:pt-18 wide:max-w-none wide:px-3 wide:pt-[max(1rem,env(safe-area-inset-top))] md:wide:px-5 md:wide:pt-5 lg:wide:h-[calc(100dvh-1rem)] lg:wide:min-h-120 lg:wide:px-7 lg:wide:pb-5 xl:with-info:max-w-[61rem] 2xl:with-info:max-w-[65rem] md:wide-text:max-w-none md:wide-text:px-14 xl:wide-text:max-w-none 2xl:wide-text:max-w-none"
+                            className="mx-auto w-full max-w-3xl px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-32 outline-none sm:px-8 md:pt-18 wide:max-w-none wide:px-3 wide:pt-[max(1rem,env(safe-area-inset-top))] md:wide:px-5 md:wide:pt-5 lg:wide:h-[calc(100dvh-1rem)] lg:wide:min-h-120 lg:wide:px-7 lg:wide:pb-5 in-page:max-w-none"
                           >
                             {children}
                           </main>

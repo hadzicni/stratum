@@ -34,10 +34,11 @@ export function PageLayout({
   return (
     <OutlineSlotContext value={slot}>
       <div
-        data-info={isWide ? "wide" : ""}
+        data-info={isWide ? "wide" : undefined}
         className={cn(
           pageGridClass,
-          isWide && "aside:2xl:grid-cols-[minmax(0,1fr)_15rem]",
+          isWide &&
+            "max-w-none md:px-6 aside:2xl:max-w-none aside:2xl:grid-cols-[minmax(0,1fr)_15rem]",
         )}
       >
         <article className={cn("min-w-0", !isWide && "max-w-2xl")}>

@@ -1,10 +1,10 @@
-import { CommandMenu } from "@/components/commands/command-menu-dialog";
+import { CommandMenu } from "@/components/commands/command-menu";
 import { GoToKeys } from "@/components/commands/go-to-keys";
-import { ShortcutsDialog } from "@/components/commands/shortcuts";
+import { Shortcuts } from "@/components/commands/shortcuts";
 import { RecentSync } from "@/components/layout/recent-sync";
 import { WhatsNew } from "@/components/layout/whats-new";
-import { NewProjectDialog } from "@/components/projects/new-project";
-import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
+import { NewProject } from "@/components/projects/new-project";
+import { NewTask } from "@/components/tasks/new-task";
 import { listRecent } from "@/db/account/recent";
 import { listProjects } from "@/db/projects/projects";
 import { listLists } from "@/db/tasks/lists";
@@ -37,9 +37,9 @@ export async function UserDialogs() {
         today={today}
         isAdmin={user.isAdmin}
       />
-      <NewTaskDialog lists={lists} projects={projects} today={today} />
-      <NewProjectDialog today={today} />
-      <ShortcutsDialog />
+      <NewTask lists={lists} projects={projects} today={today} />
+      <NewProject today={today} />
+      <Shortcuts />
       <GoToKeys pages={pages} />
       <WhatsNew version={version} />
     </>

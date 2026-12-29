@@ -9,7 +9,10 @@ import {
 } from "react";
 import { PlusIcon } from "lucide-react";
 
+import { NewTaskDialog } from "@/components/shared/dialogs";
 import { Button } from "@/components/ui/button";
+import type { ProjectSummary } from "@/db/projects/projects";
+import type { List } from "@/db/schema";
 import { useShortcut } from "@/hooks/use-shortcut";
 
 type State = {
@@ -48,6 +51,17 @@ export function NewTaskProvider({ children }: { children: ReactNode }) {
   useShortcut("n", () => value.setOpen(true));
 
   return <Context value={value}>{children}</Context>;
+}
+
+export type NewTaskProps = {
+  today: string;
+  lists: List[];
+  projects: ProjectSummary[];
+};
+
+export function NewTask(props: NewTaskProps) {
+  const { open, setOpen } = useNewTask();
+  return <NewTaskDialog {...props} open={open} onOpenChange={setOpen} />;
 }
 
 /** Next to the title of a view. On a phone, the bar at the bottom has it. */

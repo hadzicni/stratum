@@ -7,8 +7,7 @@ import {
   deleteStatusAction,
   renameColumnAction,
 } from "@/actions/columns";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { NameDialog } from "@/components/shared/name-dialog";
+import { ConfirmDialog, NameDialog } from "@/components/shared/dialogs";
 import {
   getNeighbor,
   getPlaceAfter,

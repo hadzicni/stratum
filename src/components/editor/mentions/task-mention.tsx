@@ -18,7 +18,7 @@ import {
   useLinkedTask,
   useLinks,
 } from "@/components/editor/mentions/links-context";
-import { TaskDialog } from "@/components/tasks/task-dialog";
+import { TaskDialog } from "@/components/shared/dialogs";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ListedTask } from "@/db/tasks/task-queries";
 import { useDeleteTask } from "@/hooks/use-delete-task";

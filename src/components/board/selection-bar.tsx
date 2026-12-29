@@ -28,6 +28,7 @@ import type { ProjectSummary } from "@/db/projects/projects";
 import type { List } from "@/db/schema";
 import type { Column } from "@/lib/tasks/board";
 import type { TasksChange } from "@/lib/tasks/task-changes";
+import { useRootMark } from "@/hooks/use-root-mark";
 import { cn } from "@/lib/utils";
 
 const actionClass =
@@ -60,6 +61,7 @@ export function SelectionBar({
   const [picking, setPicking] = useState(false);
   // While it leaves, it does not count down to 0.
   const [shownCount, setShownCount] = useState(count);
+  useRootMark("selecting", open);
   if (open && count !== shownCount) {
     setShownCount(count);
   }
@@ -69,7 +71,6 @@ export function SelectionBar({
       role="toolbar"
       aria-label="Selected tasks"
       inert={!open}
-      data-selection={open ? "" : undefined}
       className={cn(
         "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex h-15 max-w-md items-center gap-0.5 rounded-[1.25rem] bg-popover p-1.5 pl-4 text-popover-foreground shadow-raised ring-1 ring-foreground/8 transition-[translate,opacity,scale] duration-calm ease-settle select-none sm:w-max sm:max-w-none md:bottom-6 md:h-12 md:rounded-xl",
         !open && "pointer-events-none translate-y-5 scale-97 opacity-0",

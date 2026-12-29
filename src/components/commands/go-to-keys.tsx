@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { Keys } from "@/components/commands/shortcuts";
+import { Keys } from "@/components/commands/keys";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import type { PageSummary } from "@/db/pages/page-queries";
 import { useShortcut } from "@/hooks/use-shortcut";

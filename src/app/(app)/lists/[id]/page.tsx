@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "List · Stratum" };
 
 export default function ListPage({ params }: PageProps<"/lists/[id]">) {
   return (
-    <div data-wide="" className="lg:flex lg:h-full lg:flex-col">
+    <div className="lg:flex lg:h-full lg:flex-col">
       <Suspense fallback={<LoadingBoard />}>
         {params.then(({ id }) => (
           <BoardView key={id} listId={id} />

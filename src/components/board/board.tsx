@@ -18,6 +18,7 @@ import {
 } from "@/actions/columns";
 import { saveArrangementAction } from "@/actions/settings";
 import { moveOnBoardAction } from "@/actions/tasks";
+import { BoardCard, type CardActions } from "@/components/board/board-card";
 import { BoardColumn, CardGroup } from "@/components/board/board-column";
 import { BoardHead, type BoardProject } from "@/components/board/board-head";
 import {
@@ -34,7 +35,6 @@ import { useCardSelection } from "@/components/board/use-card-selection";
 import { useDatePreferences } from "@/components/shared/date-preferences";
 import { Glide } from "@/components/shared/glide";
 import { useNewTask } from "@/components/tasks/new-task";
-import { TaskItem } from "@/components/tasks/task-item";
 import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";
 import type { BoardTask } from "@/db/tasks/task-queries";
@@ -42,6 +42,7 @@ import { useChangeTasks } from "@/hooks/use-change-tasks";
 import { useDuplicateTask } from "@/hooks/use-duplicate-task";
 import { useServerChange } from "@/hooks/use-server-change";
 import { useShortcut } from "@/hooks/use-shortcut";
+import { useSteadyActions } from "@/hooks/use-steady-actions";
 import { useWaitingNotice } from "@/hooks/use-waiting-notice";
 import { startDrag } from "@/lib/motion/drag";
 import { isShowingNotes } from "@/lib/projects/project-notes";
@@ -351,11 +352,15 @@ export function Board({
     clearSelection();
   });
 
+  /** The cards of the column that one of them is in. */
+  const getIdsAround = (id: string) =>
+    columns
+      .map(({ tasks }) => tasks.map(({ id }) => id))
+      .find((ids) => ids.includes(id))!;
+
   /** Keeps the focus at a card, or gives it to the next one if the card leaves. */
   function keepFocus(id: string) {
-    const ids = columns
-      .find(({ tasks }) => tasks.some((task) => task.id === id))!
-      .tasks.map(({ id }) => id);
+    const ids = getIdsAround(id);
     follow({ id, on: "menu", next: getNeighbor(ids, id) });
   }
 
@@ -389,9 +394,7 @@ export function Board({
   function handlePointerDown(event: PointerEvent<HTMLElement>, task: Task) {
     const { id } = task;
     const from = getColumn(task);
-    const ids = columns
-      .find((column) => column.id === from)!
-      .tasks.map(({ id }) => id);
+    const ids = getIdsAround(id);
     const home = ids[ids.indexOf(id) + 1] ?? null;
 
     startDrag<Place>(event.nativeEvent, event.currentTarget, {
@@ -416,6 +419,24 @@ export function Board({
         }),
     });
   }
+
+  const cardActions = useSteadyActions<CardActions>({
+    onPointerDown: handlePointerDown,
+    onSelect: (id, range) => selection.select(id, getIdsAround(id), range),
+    onColumn: moveFromMenu,
+    onStep: (id, direction) => {
+      const step = getStep(getIdsAround(id), id, direction);
+      const task = tasks.find((task) => task.id === id);
+      if (step && task) {
+        moveFromMenu(id, getColumn(task), step.beforeId);
+      }
+    },
+    onChange: changeOne,
+    onRemove: (id) => {
+      keepFocus(id);
+      showChange({ id, deleted: true });
+    },
+  });
 
   function setFilter(filter: BoardFilter) {
     // The tasks are all here already, so only the address changes.
@@ -485,50 +506,27 @@ export function Board({
           </ColumnPicker>
           <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1 @2xl/board:flex-row @2xl/board:gap-5.5 @2xl/board:overflow-x-auto @2xl/board:overflow-y-hidden">
             {columns.map(({ tasks, groups, ...column }) => {
-              const ids = tasks.map(({ id }) => id);
               const isFixed = arranged && column.id !== "done";
-              const renderCards = (tasks: BoardTask[]) =>
-                tasks.map((task) => {
-                  const up = isFixed ? undefined : getStep(ids, task.id, "up");
-                  const down = isFixed
-                    ? undefined
-                    : getStep(ids, task.id, "down");
-                  return (
-                    <TaskItem
-                      key={task.id}
-                      task={task}
-                      lists={lists}
-                      projects={projects}
-                      columns={allColumns}
-                      today={today}
-                      hideList={inList}
-                      hideProject={inProject}
-                      onPointerDown={selecting ? undefined : handlePointerDown}
-                      dragged={drag?.id === task.id}
-                      onMove={(_, dueDate) => changeOne(task, { dueDate })}
-                      onRemove={() => {
-                        keepFocus(task.id);
-                        showChange({ id: task.id, deleted: true });
-                      }}
-                      board={{
-                        selected: selecting
-                          ? selection.isSelected(task.id)
-                          : undefined,
-                        onSelect: (range) =>
-                          selection.select(task.id, ids, range),
-                        onColumn: (to) => moveFromMenu(task.id, to),
-                        onPriority: (priority) => changeOne(task, { priority }),
-                        onUp:
-                          up &&
-                          (() => moveFromMenu(task.id, column.id, up.beforeId)),
-                        onDown:
-                          down &&
-                          (() =>
-                            moveFromMenu(task.id, column.id, down.beforeId)),
-                      }}
-                    />
-                  );
-                });
+              const renderCards = (cards: BoardTask[]) =>
+                cards.map((task) => (
+                  <BoardCard
+                    key={task.id}
+                    task={task}
+                    lists={lists}
+                    projects={projects}
+                    columns={allColumns}
+                    today={today}
+                    hideList={inList}
+                    hideProject={inProject}
+                    dragged={drag?.id === task.id}
+                    selected={
+                      selecting ? selection.isSelected(task.id) : undefined
+                    }
+                    canGoUp={!isFixed && task !== tasks[0]}
+                    canGoDown={!isFixed && task !== tasks.at(-1)}
+                    actions={cardActions}
+                  />
+                ));
               return (
                 <BoardColumn
                   key={column.id}

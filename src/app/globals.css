@@ -73,17 +73,12 @@
     }
   }
 }
-/*
- * Around a view with `data-wide`. Next.js keeps the views before it in the page,
- * hidden, and those do not count.
- */
-@custom-variant wide (&:has([data-wide]:not([style*="display: none"])));
-/* Around a page that has a column next to its text, in the same way. */
-@custom-variant with-info (&:has([data-info]:not([style*="display: none"])));
-/* Around a page whose text is as wide as it can be. */
-@custom-variant wide-text (&:has([data-info="wide"]:not([style*="display: none"])));
+/* A view that takes all of the sheet, see `getFrame()`. */
+@custom-variant wide (&:is([data-frame="wide"] *));
+/* A page, which takes care of its width itself. */
+@custom-variant in-page (&:is([data-frame="page"] *));
 /* While tasks are selected in the view. */
-@custom-variant selecting (&:is(:root:has([data-selection]:not([style*="display: none"] *)) *));
+@custom-variant selecting (&:is([data-selecting] *));
 
 /*
  * Everything is neutral except the days: each weekday has its own color. Rust is
@@ -362,21 +357,15 @@
   /* Next to the sheet, the scrollbar lies on the background of the sidebar. Its room is
      always kept there, so that views with and without one are at the same place. */
   @media (width >= 48rem) {
-    html:has([data-shell]) {
+    html[data-frame] {
       background: var(--sidebar);
       scrollbar-gutter: stable;
       transition: background-color var(--transition-duration-calm);
-      @variant wide {
+      &[data-frame="wide"] {
         scrollbar-gutter: auto;
       }
       /* What is behind a dialog does not cover the room of the scrollbar. */
-      &:has(
-        [data-shade]:not(
-          [data-ending-style],
-          [style*="display: none"] *,
-          [style*="display: none"]
-        )
-      ) {
+      &[data-shaded] {
         background: color-mix(
           in srgb,
           rgb(from var(--color-shade) r g b / 1) 45%,
@@ -795,17 +784,19 @@
 
   /* The keyboard of a phone needs the room, and so does the text. The actions for
      selected tasks take the place of the bar. */
-  :root:has([data-selection]:not([style*="display: none"] *)) .phone-bar,
-  :root:has(
-      :is(input, textarea, [contenteditable="true"]):focus:not(
-          [type="checkbox"],
-          [type="radio"]
-        )
-    )
-    .phone-bar {
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 1.5rem;
+  @media (width < 48rem) {
+    :root[data-selecting] .phone-bar,
+    :root:has(
+        :is(input, textarea, [contenteditable="true"]):focus:not(
+            [type="checkbox"],
+            [type="radio"]
+          )
+      )
+      .phone-bar {
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
   }
 
   /* What unfolds makes room as it goes. Base UI measures the height. */

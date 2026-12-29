@@ -23,7 +23,7 @@ import {
   viewHeadClass,
   ViewTools,
 } from "@/components/shared/view-head";
-import { TaskDialog } from "@/components/tasks/task-dialog";
+import { TaskDialog } from "@/components/shared/dialogs";
 import { buttonVariants } from "@/components/ui/button";
 import type { ProjectSummary } from "@/db/projects/projects";
 import type { List, Task } from "@/db/schema";

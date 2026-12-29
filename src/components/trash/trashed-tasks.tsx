@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { deleteTaskForeverAction, restoreTaskAction } from "@/actions/tasks";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ConfirmDialog } from "@/components/shared/dialogs";
 import { TaskIcon } from "@/components/tasks/task-icon";
 import { TrashRow } from "@/components/trash/trash-row";
 import type { TrashedTask } from "@/db/trash";

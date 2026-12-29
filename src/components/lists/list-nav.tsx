@@ -17,7 +17,7 @@ import { SidebarSection } from "@/components/layout/sidebar-section";
 import { ListContextMenu } from "@/components/lists/list-context-menu";
 import { ListIcon } from "@/components/lists/list-icon";
 import { Glide } from "@/components/shared/glide";
-import { NameDialog } from "@/components/shared/name-dialog";
+import { NameDialog } from "@/components/shared/dialogs";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import {
   SidebarGroupAction,

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { emptyTrashAction } from "@/actions/pages";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ConfirmDialog } from "@/components/shared/dialogs";
 import { Button } from "@/components/ui/button";
 
 export function EmptyTrash({

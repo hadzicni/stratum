@@ -143,7 +143,7 @@ export function LoadingYear() {
 /** The outline of a page with text. */
 export function LoadingPage() {
   return (
-    <div role="status" data-info="" className={cn("loading", pageGridClass)}>
+    <div role="status" className={cn("loading", pageGridClass)}>
       <span className="sr-only">Loading page…</span>
       <div aria-hidden="true" className="space-y-3.5 pt-8 md:pt-2">
         <Bar className="mb-8 h-9 w-3/5 rounded-md" />

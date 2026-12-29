@@ -5,7 +5,7 @@ import { LayoutTemplateIcon } from "lucide-react";
 
 import { listTemplatesAction } from "@/actions/pages";
 import { focusEditor } from "@/components/editor/position";
-import { TemplateDialog } from "@/components/editor/template-dialog";
+import { TemplateDialog } from "@/components/shared/dialogs";
 import { Button } from "@/components/ui/button";
 import { BLOCK_TYPES } from "@/lib/editor/blocks/block-types";
 import type { Template } from "@/lib/pages/templates";

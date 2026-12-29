@@ -1,6 +1,6 @@
 import type { Image, Link, PhrasingContent } from "mdast";
 
-import { isImageWidth } from "@/lib/editor/blocks/file-blocks";
+import { isImageWidth } from "@/lib/editor/blocks/file-attributes";
 
 const HTML_MARKS: Record<string, "strong" | "emphasis" | "delete"> = {
   strong: "strong",

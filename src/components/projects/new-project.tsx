@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { PlusIcon } from "lucide-react";
 
 import { addProjectAction } from "@/actions/projects";
-import { ProjectDialog } from "@/components/projects/project-dialog";
+import { ProjectDialog } from "@/components/shared/dialogs";
 import { VIEW_CHANGE } from "@/components/shared/view-link";
 import { Button } from "@/components/ui/button";
 
@@ -29,7 +29,7 @@ export function NewProjectProvider({ children }: { children: ReactNode }) {
   return <Context value={value}>{children}</Context>;
 }
 
-export function NewProjectDialog({ today }: { today: string }) {
+export function NewProject({ today }: { today: string }) {
   const router = useRouter();
   const { open, setOpen } = useNewProject();
   return (

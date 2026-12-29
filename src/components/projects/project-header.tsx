@@ -18,7 +18,7 @@ import {
   setProjectIconAction,
   updateProjectAction,
 } from "@/actions/projects";
-import { ProjectDialog } from "@/components/projects/project-dialog";
+import { ProjectDialog } from "@/components/shared/dialogs";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import {
   ProjectDates,

@@ -8,14 +8,16 @@ import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
+// `subsets` are only what every view loads right away. The browser gets the others itself, once
+// there is a letter such as "š".
 const hankenGrotesk = Hanken_Grotesk({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-sans",
 });
 
 // For titles and the numbers of days. It is drawn finer the larger it is (`opsz`).
 const newsreader = Newsreader({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   axes: ["opsz"],
   variable: "--font-title",
 });

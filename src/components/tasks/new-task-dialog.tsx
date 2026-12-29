@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import { addTaskAction, deleteTaskAction } from "@/actions/tasks";
 import { useOfferUndo } from "@/components/shared/undo";
-import { useNewTask } from "@/components/tasks/new-task";
+import { useNewTask, type NewTaskProps } from "@/components/tasks/new-task";
 import { TaskFields } from "@/components/tasks/task-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,8 +15,6 @@ import {
   DialogContent,
   isCasualClose,
 } from "@/components/ui/dialog";
-import type { ProjectSummary } from "@/db/projects/projects";
-import type { List } from "@/db/schema";
 import { getAddedMessage, parseDueDate } from "@/lib/dates/due-date";
 import type { Repeat } from "@/lib/dates/repeat";
 import { describeFailure } from "@/lib/failure";
@@ -34,12 +32,6 @@ import { parseTaskTags, suggestTags } from "@/lib/tasks/task-tags";
 
 const MAX_SUGGESTIONS = 4;
 
-type NewTaskProps = {
-  today: string;
-  lists: List[];
-  projects: ProjectSummary[];
-};
-
 /** No date, unless the view would not show the new task then. */
 function getDefaultDate(
   pathname: string,
@@ -54,8 +46,13 @@ function getDefaultDate(
   return parseFilter(params).due.includes("today") ? today : null;
 }
 
-export function NewTaskDialog(props: NewTaskProps) {
-  const { open, date, setOpen } = useNewTask();
+/** Asks for everything about a new task. */
+export function NewTaskDialog({
+  open,
+  onOpenChange,
+  ...props
+}: NewTaskProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { date } = useNewTask();
   const titleRef = useRef<HTMLTextAreaElement>(null);
   // A task added from the view of a list or project belongs to it.
   const pathname = usePathname();
@@ -72,7 +69,7 @@ export function NewTaskDialog(props: NewTaskProps) {
         if (isCasualClose(reason) && titleRef.current?.value) {
           titleRef.current.focus();
         } else {
-          setOpen(open);
+          onOpenChange(open);
         }
       }}
     >
@@ -88,7 +85,7 @@ export function NewTaskDialog(props: NewTaskProps) {
           currentProjectId={currentProjectId}
           defaultDate={defaultDate}
           titleRef={titleRef}
-          onClose={() => setOpen(false)}
+          onClose={() => onOpenChange(false)}
         />
       </DialogContent>
     </Dialog>

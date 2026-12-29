@@ -112,7 +112,7 @@ month shows the same strips with all of their days, and the year each day as a t
   `DayTag`. Errors use `destructive`.
 - From `md` on, every view is on one sheet (`rounded-sheet`) that lies on the background of
   the sidebar, without a shadow. The board, the week, the month and the year use all of its width
-  (`data-wide`; style what is around them with `wide:`).
+  (`getFrame()`; style what is around them with `wide:`).
 - The sidebar is the one of shadcn/ui (`src/components/ui/sidebar.tsx`) with `SidebarInset` as the
   sheet. Collapsed, it only has its icons: what stays has a `tooltip`, and everything else is
   `collapsed:hidden`. Whether it is comes from a cookie, which `SETTINGS_SCRIPT` puts on `<html>`
@@ -128,6 +128,8 @@ month shows the same strips with all of their days, and the year each day as a t
 - Below `md`, there is no head: `PhoneBar` at the bottom leads to everything, and leaves
   while the user types. Below `sm`, every dialog is a sheet from the bottom that closes
   with a swipe. Ask `isCasualClose()` before something typed would be lost.
+- What is elsewhere in the page is marked on `<html>`, with `useRootMark()` or by the address, never found
+  with `:has()` on `<html>` or around a whole view, which takes long with many pages in the sidebar.
 - Next.js keeps the last views in the page, hidden. A selector that looks for something
   open in the whole page leaves out what is in `[style*="display: none"]`, and what should
   be closed when the user comes back closes in the cleanup of an effect, as `Dialog` does.
@@ -154,6 +156,8 @@ month shows the same strips with all of their days, and the year each day as a t
   with the focus has a ring around all of it.
 - What shows how much is done has the class `fill`, and fills up when its view opens. On the board,
   two layers come out from under the date once nothing is left for today (`isDayFinished()`).
+- While a card is dragged, only the cards that change render again: `BoardCard` is a `memo()`, and what
+  it can do comes from `useSteadyActions()`. Pass it nothing that is new with every render.
 - Drag tasks with `startDrag()`: a copy follows the pointer, the list shows the gap, and
   the copy settles into it.
 - An empty view says what belongs there (`EmptyState`) next to its own `Drawing` of strips
@@ -397,6 +401,9 @@ month shows the same strips with all of their days, and the year each day as a t
   `TaskFields`: what is written on the left, and its details on the right. Each detail is a row
   (`detailRowClass`) with a label and a value, which is "None" and stays at its place while nothing
   is chosen. A phone leaves out the rare ones (`Rare`) until "More details".
+- The code of a dialog is no part of the view: it comes once that is there (`lazyDialog()`). Use the
+  dialogs from `src/components/shared/dialogs.ts`, and add a new one there. Never import something from
+  the editor (`src/lib/editor` with Tiptap) into what every view has.
 - A dialog that only asks for a name, or for a name and a few details, has a `TitleInput` below a
   quiet title (`titleQuiet`), and the same rows for the details. Those with a password have
   ordinary fields.

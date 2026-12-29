@@ -8,7 +8,7 @@ import {
 
 import { renameListAction } from "@/actions/lists";
 import { DeleteListDialog } from "@/components/lists/delete-list-dialog";
-import { NameDialog } from "@/components/shared/name-dialog";
+import { NameDialog } from "@/components/shared/dialogs";
 import { NewTabItem } from "@/components/shared/new-tab-item";
 import {
   Menu,

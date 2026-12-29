@@ -18,7 +18,7 @@ export async function generateMetadata({
 
 export default function ProjectPage({ params }: PageProps<"/projects/[id]">) {
   return (
-    <div data-wide="" className="lg:flex lg:h-full lg:flex-col">
+    <div className="lg:flex lg:h-full lg:flex-col">
       <Suspense fallback={<LoadingBoard />}>
         {params.then(({ id }) => (
           <ProjectView key={id} id={id} />

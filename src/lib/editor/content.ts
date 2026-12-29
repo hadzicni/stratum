@@ -7,7 +7,7 @@ import {
   isFileSize,
   isImageSide,
   isImageWidth,
-} from "@/lib/editor/blocks/file-blocks";
+} from "@/lib/editor/blocks/file-attributes";
 import { isCardTitle, isWebLink } from "@/lib/editor/blocks/link-card";
 import { contentExtensions, HEADING_LEVELS } from "@/lib/editor/extensions";
 import { isSafeLink } from "@/lib/editor/links";

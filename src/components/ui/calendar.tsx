@@ -8,6 +8,7 @@ import {
   type DayButton,
   type Locale,
 } from "react-day-picker";
+import { enGB } from "react-day-picker/locale/en-GB";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -22,7 +23,8 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  locale,
+  // Reads out "Thursday, 24 December 2026".
+  locale = enGB,
   formatters,
   components,
   ...props

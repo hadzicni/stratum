@@ -1,6 +1,7 @@
 import type { Clock } from "@/lib/dates/today";
 import type { FirstDay } from "@/lib/dates/week";
 import { ARRANGE_BY, type Arrangement } from "@/lib/tasks/arrangement";
+import { SET_FRAME } from "@/lib/view-frame";
 
 /*
  * How the app looks and where it starts belongs to the device, like the theme:
@@ -104,4 +105,5 @@ export const SETTINGS_SCRIPT = [
   setBeforePaint(DENSITY_COOKIE, "compact"),
   setBeforePaint(SIDEBAR_COOKIE, "collapsed"),
   SET_FOLDED_GROUPS,
+  SET_FRAME,
 ].join(";");
