@@ -136,7 +136,9 @@ test("opens the menu of a card, page and list at the pointer", async ({
   await expect(renamed).toBeHidden();
   await expect(page).toHaveURL("/board");
 
+  const saved = waitForSave(page, "Recipes");
   await createPage(page, "Recipes");
+  await saved;
   await page.goto("/board");
   const link = page.getByRole("link", { name: "Recipes", exact: true });
   await link.click({ button: "right" });
