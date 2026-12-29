@@ -9,8 +9,9 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary),black_14%)] dark:hover:bg-[color-mix(in_oklab,var(--primary),white_18%)]",
-        outline:
-          "border-input bg-card text-primary hover:bg-accent hover:text-accent-foreground",
+        // Next to a primary one, or for what a section is there for.
+        secondary:
+          "bg-secondary text-foreground hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_7%)]",
         ghost:
           "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:

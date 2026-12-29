@@ -354,7 +354,8 @@ export function PageEditor({
             </p>
             <div className="flex gap-2">
               <Button
-                variant="outline"
+                variant="ghost"
+                className="hover:bg-background"
                 size="sm"
                 onClick={() => resolveConflict(false)}
               >

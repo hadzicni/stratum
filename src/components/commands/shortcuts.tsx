@@ -9,8 +9,9 @@ import {
 } from "react";
 
 import { ShortcutsDialog } from "@/components/shared/dialogs";
-import { Button } from "@/components/ui/button";
+import { textLinkClass } from "@/components/shared/text-link";
 import { useShortcut } from "@/hooks/use-shortcut";
+import { cn } from "@/lib/utils";
 
 type State = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -35,13 +36,13 @@ export function ShortcutsProvider({ children }: { children: ReactNode }) {
 export function ShortcutsButton() {
   const { setOpen } = useShortcuts();
   return (
-    <Button
-      variant="outline"
-      className="pointer-coarse:hidden"
+    <button
+      type="button"
+      className={cn(textLinkClass, "pointer-coarse:hidden")}
       onClick={() => setOpen(true)}
     >
       Keyboard shortcuts
-    </Button>
+    </button>
   );
 }
 

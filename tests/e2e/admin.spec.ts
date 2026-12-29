@@ -30,7 +30,9 @@ test("shows the admin view only to admins", async ({ page, baseURL }) => {
   await expect(
     page.getByRole("region", { name: "Server" }).getByText(/^PostgreSQL \d/),
   ).toBeVisible();
-  await expect(page.getByText("Registration is open")).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: "Open registration" }),
+  ).toBeChecked();
 
   await page.goto("/week");
   const menu = await openWith(page, "ControlOrMeta+k", "Search and commands");

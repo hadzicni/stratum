@@ -47,10 +47,11 @@ export function TrashRow({
           </p>
         </div>
       </div>
-      <div className="flex shrink-0 gap-1 max-sm:flex-row-reverse max-sm:justify-end max-sm:pl-8">
+      <div className="flex shrink-0 gap-1 max-sm:flex-row-reverse max-sm:justify-end max-sm:pl-5.5">
         <Button
           variant="ghost"
           size="sm"
+          className="hover:bg-accent"
           aria-label={`Delete for good: "${name}"`}
           onClick={onDelete}
           disabled={disabled}
@@ -58,8 +59,9 @@ export function TrashRow({
           Delete for good
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
+          className="text-foreground hover:bg-accent"
           aria-label={`Restore "${name}"`}
           onClick={onRestore}
           disabled={disabled}

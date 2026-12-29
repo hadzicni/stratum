@@ -48,7 +48,8 @@ keyboard and on a phone.
   can still be done.
 - **Favorites:** pages marked with the star also appear under "Favorites".
 - **Templates:** an empty page can start from one of three that are there, or from any page that was
-  saved with "Save as template" in its menu.
+  saved with "Save as template" in its menu. Three of them are offered by their names, your own first,
+  and "All templates" shows what is in each.
 - **Duplicate** copies a page with the pages inside it. Its tasks become new, open tasks, and its
   images and files take no more room than before.
 - **Copy link** copies the address of a page.

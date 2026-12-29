@@ -15,6 +15,7 @@ import { saveSeenReleaseAction } from "@/actions/account";
 import type { SeenReleaseResponse } from "@/app/api/release/seen/route";
 import { ReleaseDialog } from "@/components/shared/dialogs";
 import { Logo } from "@/components/shared/logo";
+import { textLinkClass } from "@/components/shared/text-link";
 import { Button } from "@/components/ui/button";
 import { getNotice, summarize, type Notice, type Release } from "@/lib/release";
 
@@ -39,9 +40,13 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
 export function WhatsNewButton() {
   const { setOpen } = useWhatsNew();
   return (
-    <Button variant="outline" onClick={() => setOpen(true)}>
+    <button
+      type="button"
+      className={textLinkClass}
+      onClick={() => setOpen(true)}
+    >
       What&rsquo;s new
-    </Button>
+    </button>
   );
 }
 

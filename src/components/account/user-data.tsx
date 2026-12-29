@@ -9,7 +9,6 @@ import { useImport } from "@/hooks/use-import";
 import { EXPORT_HREF } from "@/lib/files/download";
 import { formatSize, MAX_ACCOUNT_BYTES } from "@/lib/files/files";
 import { getDropped } from "@/lib/files/read-files";
-import { cn } from "@/lib/utils";
 
 /** Everything the user has written, to take along, and a place for more of it. */
 export function UserData({
@@ -59,13 +58,12 @@ export function UserData({
             <a
               href={EXPORT_HREF}
               download
-              // Merges the border of all buttons with the one of this kind.
-              className={cn(buttonVariants({ variant: "outline" }))}
+              className={buttonVariants({ variant: "secondary" })}
             >
               Download everything
             </a>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={chooseFiles}
               disabled={importing}
             >

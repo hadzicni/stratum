@@ -76,8 +76,9 @@ export function ChangePassword({ email }: { email: string }) {
   return (
     <div>
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
+        className="-mr-2.5"
         aria-label="Change password"
         onClick={() => setOpen(true)}
       >

@@ -60,8 +60,9 @@ export function ChangeEmail({ email }: { email: string }) {
   return (
     <div>
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
+        className="-mr-2.5"
         aria-label="Change email"
         onClick={() => setOpen(true)}
       >

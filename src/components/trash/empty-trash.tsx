@@ -17,7 +17,7 @@ export function EmptyTrash({
   return (
     <div className="mb-6 flex items-center justify-between gap-3">
       <p className="text-sm text-muted-foreground">{summary}</p>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
         Empty trash
       </Button>
       <ConfirmDialog

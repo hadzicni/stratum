@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDownIcon } from "lucide-react";
 
 import { DoneStrips, STRIP_DAYS } from "@/components/completed/done-strips";
 import { DayGroup } from "@/components/completed/task-group";
@@ -106,7 +107,7 @@ export async function CompletedView({
       {found.length > shown && (
         <div className="mt-4 flex justify-center border-t pt-6">
           <Button
-            variant="outline"
+            variant="ghost"
             nativeButton={false}
             render={
               <Link
@@ -116,6 +117,7 @@ export async function CompletedView({
               />
             }
           >
+            <ChevronDownIcon />
             Show more
           </Button>
         </div>

@@ -313,3 +313,17 @@ test("says when the search could not ask the server", async ({
   await menu.getByRole("combobox").fill("reci");
   await expect(menu.getByText("Only names were searched.")).toBeHidden();
 });
+
+test("starts an empty page from a template", async ({ page }) => {
+  await page.goto("/board");
+  const content = await createPage(page, "Weekly call");
+  const starters = page.getByRole("group", { name: "start from a template" });
+  await starters.getByRole("button", { name: "Meeting" }).click();
+  await expect(
+    content.getByRole("heading", { name: "Decisions" }),
+  ).toBeVisible();
+  await expect(starters).toBeHidden();
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(
+    "Weekly call",
+  );
+});

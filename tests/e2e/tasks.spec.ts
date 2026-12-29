@@ -5,6 +5,7 @@ import {
   insist,
   openWith,
   userTest as test,
+  waitForSave,
 } from "./fixtures";
 
 test("drags a card to another column, where it stays", async ({ page }) => {
@@ -72,12 +73,15 @@ test("keeps a deleted task in the trash until it is restored or gone", async ({
     .click();
   await expect(page.getByText("The trash is empty")).toBeVisible();
 
-  await page.getByRole("button", { name: "Delete after 30 days" }).click();
-  await expect(page.getByText(/deleted for good after 30 days/)).toBeVisible();
+  const expires = page.getByRole("switch", { name: "Delete after 30 days" });
+  await expect(expires).not.toBeChecked();
+  const saved = waitForSave(page);
+  await expires.click();
+  await expect(expires).toBeChecked();
+  await expect(page.getByText(/for 30 days is deleted for good/)).toBeVisible();
+  await saved;
   await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Keep everything" }),
-  ).toBeVisible();
+  await expect(expires).toBeChecked();
 
   await page.goto("/board");
   const todo = getColumn(page, "To do");

@@ -113,7 +113,8 @@ export function PageTitle({ id, title }: { id: string; title: string }) {
               somewhere else.
             </p>
             <Button
-              variant="outline"
+              variant="ghost"
+              className="hover:bg-background"
               size="sm"
               onClick={() => resolveConflict(false)}
             >
