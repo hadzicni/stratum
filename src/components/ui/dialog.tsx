@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Drawer as DialogPrimitive } from "@base-ui/react/drawer";
 
+import { Shade } from "@/components/ui/shade";
 import { cn } from "@/lib/utils";
 
 type RootProps = ComponentProps<typeof DialogPrimitive.Root>;
@@ -72,10 +73,7 @@ function DialogContent({
   return (
     <DialogPrimitive.VirtualKeyboardProvider>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop
-          data-shade=""
-          className="fixed inset-0 z-50 bg-shade opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0"
-        />
+        <Shade className="z-50" />
         <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex justify-center max-sm:items-end max-sm:pt-10 max-sm:pb-[var(--drawer-keyboard-inset,0px)] sm:items-start sm:px-4 sm:pt-[12dvh] sm:pb-[12dvh]">
           <DialogPrimitive.Popup
             ref={popup}

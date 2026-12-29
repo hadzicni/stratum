@@ -5,6 +5,7 @@ import { Drawer as SheetPrimitive } from "@base-ui/react/drawer";
 import { XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Shade } from "@/components/ui/shade";
 import { cn } from "@/lib/utils";
 
 /** Slides in from the left edge and leaves with a swipe back to it, see `.sheet`. */
@@ -24,10 +25,7 @@ function SheetContent({
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Backdrop
-        data-shade=""
-        className="fixed inset-0 z-40 bg-shade opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0"
-      />
+      <Shade className="z-40" />
       <SheetPrimitive.Viewport className="fixed inset-0 z-40">
         <SheetPrimitive.Popup
           className={cn(

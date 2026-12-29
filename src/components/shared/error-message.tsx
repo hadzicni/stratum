@@ -9,7 +9,10 @@ export function ErrorMessage({
   retry: () => void;
 }) {
   return (
-    <div role="alert" className="space-y-4">
+    <div
+      role="alert"
+      className="mx-auto w-full max-w-[44rem] space-y-4 md:wide:pt-13"
+    >
       <Drawing name="missing" className="-ml-3.5" />
       <h1 className="font-title text-title">Something went wrong</h1>
       <p className="max-w-md text-muted-foreground">

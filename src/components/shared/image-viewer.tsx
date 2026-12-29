@@ -5,6 +5,7 @@ import { ExternalLinkIcon, XIcon } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Shade } from "@/components/ui/shade";
 
 /** Shows an image as large as it fits into the window, on a sheet of its own. */
 export function ImageViewer({
@@ -29,10 +30,7 @@ export function ImageViewer({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop
-          data-shade=""
-          className="fixed inset-0 z-50 bg-shade transition-opacity duration-calm data-ending-style:opacity-0 data-starting-style:opacity-0"
-        />
+        <Shade className="z-50" />
         <DialogPrimitive.Viewport className="fixed inset-0 z-50 grid place-items-center p-3 sm:p-8">
           <DialogPrimitive.Popup
             finalFocus={finalFocus}

@@ -80,7 +80,7 @@ function SidebarProvider({
         // The editor uses it for bold text.
         !event.defaultPrevented &&
         // What is behind a dialog stays as it is.
-        !document.querySelector("[data-shade]:not([style*='display: none'] *)")
+        !("shaded" in document.documentElement.dataset)
       ) {
         event.preventDefault();
         toggleSidebar();

@@ -112,7 +112,7 @@ month shows the same strips with all of their days, and the year each day as a t
   `DayTag`. Errors use `destructive`.
 - From `md` on, every view is on one sheet (`rounded-sheet`) that lies on the background of
   the sidebar, without a shadow. The board, the week, the month and the year use all of its width
-  (`data-wide`; style what is around them with `wide:`).
+  (`getFrame()`; style what is around them with `wide:`).
 - The sidebar is the one of shadcn/ui (`src/components/ui/sidebar.tsx`) with `SidebarInset` as the
   sheet. Collapsed, it only has its icons: what stays has a `tooltip`, and everything else is
   `collapsed:hidden`. Whether it is comes from a cookie, which `SETTINGS_SCRIPT` puts on `<html>`
@@ -128,6 +128,8 @@ month shows the same strips with all of their days, and the year each day as a t
 - Below `md`, there is no head: `PhoneBar` at the bottom leads to everything, and leaves
   while the user types. Below `sm`, every dialog is a sheet from the bottom that closes
   with a swipe. Ask `isCasualClose()` before something typed would be lost.
+- What is elsewhere in the page is marked on `<html>`, with `useRootMark()` or by the address, never found
+  with `:has()` on `<html>` or around a whole view, which takes long with many pages in the sidebar.
 - Next.js keeps the last views in the page, hidden. A selector that looks for something
   open in the whole page leaves out what is in `[style*="display: none"]`, and what should
   be closed when the user comes back closes in the cleanup of an effect, as `Dialog` does.

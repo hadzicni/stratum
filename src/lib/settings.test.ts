@@ -62,6 +62,12 @@ describe("getStartHref", () => {
 });
 
 describe("SETTINGS_SCRIPT", () => {
+  const start = (document: object, storage: object) =>
+    new Function("document", "localStorage", "location", SETTINGS_SCRIPT)(
+      document,
+      storage,
+      { pathname: "/login" },
+    );
   const run = (cookie: string, folded: string | null = null) => {
     const document = {
       cookie,
@@ -69,7 +75,7 @@ describe("SETTINGS_SCRIPT", () => {
         dataset: {} as { density?: string; sidebar?: string; folded?: string },
       },
     };
-    new Function("document", "localStorage", SETTINGS_SCRIPT)(document, {
+    start(document, {
       getItem: (key: string) => (key === "folded-groups" ? folded : null),
     });
     return document.documentElement.dataset;
@@ -110,7 +116,6 @@ describe("SETTINGS_SCRIPT", () => {
         throw new Error("Denied.");
       },
     };
-    const start = new Function("document", "localStorage", SETTINGS_SCRIPT);
     expect(() => start(document, storage)).not.toThrow();
   });
 

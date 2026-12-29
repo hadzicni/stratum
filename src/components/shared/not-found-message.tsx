@@ -13,7 +13,7 @@ export function NotFoundMessage({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div className="mx-auto flex w-full max-w-[44rem] flex-col items-start gap-4 md:wide:pt-13">
       <Drawing name="missing" className="-ml-3.5" />
       <h1 className="font-title text-title">{title}</h1>
       <p className="max-w-md text-muted-foreground">{children}</p>
