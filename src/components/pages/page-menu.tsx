@@ -32,11 +32,10 @@ import {
 } from "lucide-react";
 
 import { setPageFavoriteAction, setPageWideAction } from "@/actions/pages";
-import { MovePageDialog } from "@/components/pages/move-page-dialog";
+import { MovePageDialog, RenamePageDialog } from "@/components/shared/dialogs";
 import { useNewFolder } from "@/components/pages/new-folder";
 import { useCreatePage } from "@/components/pages/new-page";
 import { PageCoverItems } from "@/components/pages/page-cover";
-import { RenamePageDialog } from "@/components/pages/rename-page-dialog";
 import {
   PageHistoryLines,
   PageLengthLine,

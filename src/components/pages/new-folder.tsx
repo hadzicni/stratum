@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { createFolderAction } from "@/actions/pages";
-import { NameDialog } from "@/components/shared/name-dialog";
+import { NameDialog } from "@/components/shared/dialogs";
 import { useExpandedPages } from "@/hooks/use-expanded-pages";
 import { MAX_PAGE_TITLE_LENGTH } from "@/lib/pages/page-input";
 

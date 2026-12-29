@@ -545,3 +545,24 @@ test("formats the notes of a task", async ({ page }) => {
     "https://example.com",
   );
 });
+
+test("says when a dialog did not load, and opens it the next time", async ({
+  page,
+  context,
+}) => {
+  // It never comes ahead of the click then.
+  await page.addInitScript(() => {
+    window.requestIdleCallback = () => 0;
+  });
+  await page.goto("/board");
+  const button = page.getByRole("button", { name: "New task", exact: true });
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  await insist(
+    () => button.click(),
+    () => expect(page.getByText("This did not load.")).toBeVisible(),
+  );
+  await context.setOffline(false);
+  await button.click();
+  await expect(page.getByRole("dialog", { name: "New task" })).toBeVisible();
+});

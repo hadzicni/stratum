@@ -14,8 +14,8 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { PanelLeftIcon } from "lucide-react";
 
+import { Sheet } from "@/components/shared/dialogs";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import {
   Tooltip,
   TooltipContent,
@@ -114,19 +114,19 @@ function Sidebar({ children }: { children: ReactNode }) {
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-        <SheetContent
-          title="Sidebar"
-          className="bg-sidebar text-sidebar-foreground [view-transition-name:sidebar]"
-          onClick={(event) => {
-            // Also covers links to the page that is already open.
-            if ((event.target as Element).closest("a")) {
-              setOpenMobile(false);
-            }
-          }}
-        >
-          {children}
-        </SheetContent>
+      <Sheet
+        open={openMobile}
+        onOpenChange={setOpenMobile}
+        title="Sidebar"
+        className="bg-sidebar text-sidebar-foreground [view-transition-name:sidebar]"
+        onClick={(event) => {
+          // Also covers links to the page that is already open.
+          if ((event.target as Element).closest("a")) {
+            setOpenMobile(false);
+          }
+        }}
+      >
+        {children}
       </Sheet>
     );
   }

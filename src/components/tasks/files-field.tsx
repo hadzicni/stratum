@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { FileIcon, PaperclipIcon, XIcon } from "lucide-react";
 
-import { ImageViewer } from "@/components/shared/image-viewer";
+import { ImageViewer } from "@/components/shared/dialogs";
 import { useOfferUndo } from "@/components/shared/undo";
 import { Button } from "@/components/ui/button";
 import { useFileDrop } from "@/hooks/use-file-drop";

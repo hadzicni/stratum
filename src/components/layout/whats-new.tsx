@@ -13,10 +13,9 @@ import { XIcon } from "lucide-react";
 
 import { saveSeenReleaseAction } from "@/actions/account";
 import type { SeenReleaseResponse } from "@/app/api/release/seen/route";
-import { ReleaseNotes } from "@/components/layout/release-notes";
+import { ReleaseDialog } from "@/components/shared/dialogs";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { getNotice, summarize, type Notice, type Release } from "@/lib/release";
 
 const CHECK_EVERY_MS = 10 * 60 * 1000;
@@ -185,7 +184,8 @@ export function WhatsNew({ version }: { version: string }) {
           </div>
         )}
       </div>
-      <Dialog
+      <ReleaseDialog
+        release={release ?? { version, sections: [] }}
         open={open}
         onOpenChange={(open) => {
           setOpen(open);
@@ -194,15 +194,7 @@ export function WhatsNew({ version }: { version: string }) {
             dismiss();
           }
         }}
-      >
-        <DialogContent
-          title={`What’s new in ${release?.version ?? version}`}
-          titleHidden
-          className="sm:max-w-xl"
-        >
-          <ReleaseNotes release={release ?? { version, sections: [] }} />
-        </DialogContent>
-      </Dialog>
+      />
     </>
   );
 }

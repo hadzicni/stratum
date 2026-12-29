@@ -19,7 +19,7 @@ import {
 import { ImageOffIcon, Maximize2Icon } from "lucide-react";
 
 import { focusEditor } from "@/components/editor/position";
-import { ImageViewer } from "@/components/shared/image-viewer";
+import { ImageViewer } from "@/components/shared/dialogs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

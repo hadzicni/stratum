@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import { moveOnBoardAction, setTaskCompletedAction } from "@/actions/tasks";
-import { TaskDialog } from "@/components/tasks/task-dialog";
+import { TaskDialog } from "@/components/shared/dialogs";
 import { TaskFacts } from "@/components/tasks/task-facts";
 import { TaskMenu, type BoardActions } from "@/components/tasks/task-menu";
 import { TaskNotes } from "@/components/tasks/task-notes";

@@ -10,7 +10,10 @@ import {
   type ReactNode,
 } from "react";
 
+import type { MenuProps } from "@/components/commands/use-menu-sections";
+import { CommandMenuDialog } from "@/components/shared/dialogs";
 import { useIsApple } from "@/hooks/use-is-apple";
+import { useShortcut } from "@/hooks/use-shortcut";
 
 type State = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -40,11 +43,25 @@ export function CommandMenuProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  useShortcut("/", () => {
+    const { pathname } = window.location;
+    // These move the focus to their own field instead.
+    if (pathname !== "/search" && pathname !== "/admin/accounts") {
+      setOpen(true);
+    }
+  });
+
   return (
     <Context value={useMemo(() => ({ open, setOpen }), [open])}>
       {children}
     </Context>
   );
+}
+
+/** Finds pages and tasks and changes them, goes to views, and adds something new. */
+export function CommandMenu(props: MenuProps) {
+  const { open, setOpen } = useCommandMenu();
+  return <CommandMenuDialog {...props} open={open} onOpenChange={setOpen} />;
 }
 
 /** Turns a link to the search into one that opens the command menu instead. */

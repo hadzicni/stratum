@@ -1,7 +1,7 @@
 import { usePathname } from "next/navigation";
 
 import { deleteListAction } from "@/actions/lists";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ConfirmDialog } from "@/components/shared/dialogs";
 import type { List } from "@/db/schema";
 
 /** Asks before a list is deleted, on its board or in the sidebar. */
