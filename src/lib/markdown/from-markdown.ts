@@ -32,6 +32,7 @@ import {
   trimBreaks,
   toInline,
 } from "@/lib/markdown/inline-from-markdown";
+import type { Lost } from "@/lib/markdown/lost";
 import { COLUMNS, CONTENTS, LINK_CARD } from "@/lib/markdown/to-markdown";
 import { findPageIcon } from "@/lib/pages/page-icons";
 import { normalizeTitle } from "@/lib/pages/page-input";
@@ -63,6 +64,8 @@ type Context = {
   getPageId?: (url: string) => string | undefined;
   /** The block of the file that a relative link leads to, if it is imported as well. */
   getFile?: (url: string, use: FileUse) => JSONContent | undefined;
+  /** Is told what the page will not have, and which one of its kind it was. */
+  onLost?: (what: Lost["what"], detail?: string) => void;
 };
 
 export type State = Context & {
@@ -79,13 +82,32 @@ export function pageFromMarkdown(
   name: string,
   context: Context = {},
 ): ImportedPage {
-  const { icon, cover, isWide, isLocked, text } = splitFrontMatter(source);
+  const { icon, cover, isWide, isLocked, others, text } =
+    splitFrontMatter(source);
+  const pageIcon = findPageIcon(icon)?.id ?? null;
+  if (icon && !pageIcon) {
+    // Other apps have icons of their own.
+    context.onLost?.("icon", icon);
+  }
+  if (others.length > 0) {
+    context.onLost?.("values", others.join(", "));
+  }
   const { children } = readMarkdown(text, {
     extensions: [gfm()],
     mdastExtensions: [gfmFromMarkdown()],
   }) satisfies Root;
   const [first] = children;
   const hasTitle = first?.type === "heading" && first.depth === 1;
+  const fullTitle = normalizeTitle(hasTitle ? getPlainText(first) : name);
+  const title = truncate(fullTitle);
+  if (title !== fullTitle) {
+    context.onLost?.("title");
+  }
+  const coverId =
+    cover && context.getFile?.(cover, { text: "", isImage: true })?.attrs?.id;
+  if (cover && !coverId) {
+    context.onLost?.("file", cover);
+  }
   const content = toPage(hasTitle ? children.slice(1) : children, {
     ...context,
     definitions: new Map(
@@ -97,37 +119,43 @@ export function pageFromMarkdown(
     files: [],
   });
   return {
-    title: truncate(normalizeTitle(hasTitle ? getPlainText(first) : name)),
-    icon,
-    coverId: cover
-      ? (context.getFile?.(cover, { text: "", isImage: true })?.attrs?.id ??
-        null)
-      : null,
+    title,
+    icon: pageIcon,
+    coverId: coverId || null,
     isWide,
     isLocked,
     content: content.length > 0 ? { type: "doc", content } : null,
   };
 }
 
+const OWN_VALUES = new Set(["icon", "cover", "wide", "locked"]);
+
 /** Takes off the values between two lines of dashes at the start, and finds what an export has there. */
 function splitFrontMatter(source: string): {
-  icon: string | null;
+  icon?: string;
   cover?: string;
   isWide: boolean;
   isLocked: boolean;
+  /** The names of what only other apps know. */
+  others: string[];
   text: string;
 } {
   const text = source.replace(/^\uFEFF/, "");
   const [values = ""] =
     /^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/.exec(text) ?? [];
-  const icon = /^icon:[ \t]*([a-z-]+)[ \t]*\r?$/m.exec(values)?.[1];
+  const names = [...values.matchAll(/^([^\s:#-][^:\r\n]*):(?=\s)/gm)].map(
+    ([, name]) => name,
+  );
+  const icon = /^icon:[ \t]*["']?([^"'\r\n]+?)["']?[ \t]*\r?$/m.exec(
+    values,
+  )?.[1];
   const cover = /^cover:[ \t]*(\S+)[ \t]*\r?$/m.exec(values)?.[1];
   return {
     cover,
     isWide: /^wide:[ \t]*true[ \t]*\r?$/m.test(values),
     isLocked: /^locked:[ \t]*true[ \t]*\r?$/m.test(values),
-    // Other apps have icons of their own.
-    icon: findPageIcon(icon)?.id ?? null,
+    icon,
+    others: names.filter((name) => !OWN_VALUES.has(name)),
     text: text.slice(values.length),
   };
 }
@@ -199,6 +227,8 @@ function toPage(nodes: RootContent[], state: State): JSONContent[] {
 
 /** What an export says about the columns of the table below it. */
 const WIDTHS = /^<!-- widths:((?: \d{1,4}){1,100}) -->$/;
+
+const EMBEDDED = /<(iframe|video|audio|embed|object|svg)\b/gi;
 
 const html = (value: string): Html => ({ type: "html", value });
 
@@ -426,6 +456,9 @@ function toBlock(node: RootContent, state: State): JSONContent[] {
     case "html":
       if (node.value === CONTENTS) {
         return [{ type: "contents" }];
+      }
+      for (const [, tag] of node.value.matchAll(EMBEDDED)) {
+        state.onLost?.("embedded", tag.toLowerCase());
       }
       return withoutComments(node.value)
         .split(IMAGE_TAG)

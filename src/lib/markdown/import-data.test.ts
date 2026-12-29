@@ -70,7 +70,7 @@ describe("planData", () => {
   });
 
   it("reads tasks instead of the text about them", async () => {
-    const { pages, tasks, statuses, lists, problems } = await plan({
+    const { pages, tasks, statuses, lists, lost } = await plan({
       "tasks.md": "# Tasks\n\n- [ ] Pack",
       "columns.json": [
         { title: "Backlog" },
@@ -91,7 +91,7 @@ describe("planData", () => {
     });
 
     expect(pages).toEqual([]);
-    expect(problems).toEqual([]);
+    expect(lost).toEqual([{ what: "icon", name: 'unknown, of "Home"' }]);
     expect(statuses).toEqual([{ title: "Doing", limit: null }]);
     expect(lists).toEqual([{ name: "Home", icon: null }]);
     expect(tasks).toMatchObject([
@@ -254,7 +254,7 @@ describe("planData", () => {
   });
 
   it("says what could not be read, and takes the rest", async () => {
-    const { pages, tasks, problems } = await plan({
+    const { pages, tasks, lost } = await plan({
       "pages/Trip.md": "",
       "lists.json": "[",
       "projects.json": {},
@@ -271,11 +271,12 @@ describe("planData", () => {
       ["Pack", []],
       ["Order", []],
     ]);
-    expect(problems).toEqual([
-      '"lists.json" could not be read.',
-      '"projects.json" could not be read.',
-      "2 tasks could not be read.",
-      "What the tasks wait for could not be read.",
+    expect(lost).toEqual([
+      { what: "data", name: "lists.json" },
+      { what: "data", name: "projects.json" },
+      { what: "task" },
+      { what: "task" },
+      { what: "order" },
     ]);
   });
 

@@ -72,6 +72,13 @@ test("keeps a deleted task in the trash until it is restored or gone", async ({
     .click();
   await expect(page.getByText("The trash is empty")).toBeVisible();
 
+  await page.getByRole("button", { name: "Delete after 30 days" }).click();
+  await expect(page.getByText(/deleted for good after 30 days/)).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Keep everything" }),
+  ).toBeVisible();
+
   await page.goto("/board");
   const todo = getColumn(page, "To do");
   await expect(todo.getByText("Call Anna", { exact: true })).toBeVisible();

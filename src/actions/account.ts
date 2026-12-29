@@ -9,6 +9,7 @@ import {
   signOutDevice,
   signOutOtherDevices,
 } from "@/db/account/account";
+import { setTrashExpires } from "@/db/trash";
 import { deletePicture, savePicture } from "@/db/account/picture";
 import { parseBirthDate } from "@/lib/account/birth-date";
 import { isPicture, MAX_PICTURE_BYTES } from "@/lib/account/picture";
@@ -59,6 +60,16 @@ export async function savePictureAction(picture: Blob | null): Promise<void> {
     }
     await savePicture(user.id, bytes);
   }
+  refresh();
+}
+
+/** Decides whether what is in the trash is deleted after a while. */
+export async function setTrashExpiresAction(expires: boolean): Promise<void> {
+  const user = await requireUser();
+  if (typeof expires !== "boolean") {
+    throw new Error("Invalid value.");
+  }
+  await setTrashExpires(user.id, expires);
   refresh();
 }
 

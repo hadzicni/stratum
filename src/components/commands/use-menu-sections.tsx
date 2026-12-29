@@ -206,11 +206,8 @@ export function useMenuSections({
         !namedIds.has(id) &&
         (!searching || containsWords(`${title} ${excerpt}`, words)),
     );
-    const foundTasks = byRecent(
-      found.tasks.filter(
-        ({ title }) => !searching || containsWords(title, words),
-      ),
-      ({ id }) => id,
+    const foundTasks = found.tasks.filter(
+      ({ title }) => !searching || containsWords(title, words),
     );
     return [
       {

@@ -2,6 +2,7 @@ import {
   and,
   arrayContains,
   asc,
+  desc,
   eq,
   getTableColumns,
   ilike,
@@ -174,11 +175,7 @@ export async function searchPages(
         ),
       ),
     )
-    .orderBy(
-      sql`${inTitle} desc`,
-      asc(sql`lower(${pages.title})`),
-      asc(pages.id),
-    )
+    .orderBy(desc(inTitle!), desc(pages.editedAt), asc(pages.id))
     .limit(limit);
 }
 

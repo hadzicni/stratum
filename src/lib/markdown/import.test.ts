@@ -23,7 +23,7 @@ const plan = (texts: Record<string, string>) => planImport(files(texts));
 
 describe("planImport", () => {
   it("puts pages inside each other, as their folders are", async () => {
-    const { pages, failed } = await plan({
+    const { pages, lost } = await plan({
       "Trip/Budget/Food.md": "# Food",
       "Trip/Budget.md": "# Budget",
       "Trip.md": "# Trip",
@@ -32,7 +32,7 @@ describe("planImport", () => {
     });
 
     expect(print(pages)).toBe("Books 2 Books 10 Trip(Budget(Food))");
-    expect(failed).toEqual([]);
+    expect(lost).toEqual([]);
     // The database needs the page around another one first.
     pages.forEach(({ parentId }, index) =>
       expect(
@@ -88,11 +88,11 @@ describe("planImport", () => {
 
   it("does not take long for a lot of spaces or open brackets", async () => {
     const start = performance.now();
-    const { failed } = await plan({
+    const { lost } = await plan({
       "Spaces.md": `a${" ".repeat(200_000)}b`,
       "Html.md": `<details><summary>${"<a".repeat(100_000)}</summary>\n\nx\n\n</details>`,
     });
-    expect(failed).toEqual([]);
+    expect(lost).toEqual([]);
     expect(performance.now() - start).toBeLessThan(3000);
   });
 
@@ -114,14 +114,17 @@ describe("planImport", () => {
   });
 
   it("names what cannot be read, and keeps the place of what is inside", async () => {
-    const { pages, failed } = await plan({
+    const { pages, lost } = await plan({
       "Deep.md": "> ".repeat(80) + "Text",
       "Deep/Inside.md": "Text",
       "Long.md": "x".repeat(600_000),
     });
 
     expect(print(pages)).toBe("Deep(Inside)");
-    expect(failed).toEqual(["Deep", "Long"]);
+    expect(lost).toEqual([
+      { what: "page", name: "Deep" },
+      { what: "page", name: "Long" },
+    ]);
   });
 
   it("reads the pages of an export again", async () => {
@@ -235,12 +238,70 @@ describe("planImport", () => {
   });
 
   it("leaves out a folder with nothing that can be read", async () => {
-    const { pages, failed } = await plan({
+    const { pages, lost } = await plan({
       "Work/Long.md": "x".repeat(600_000),
       "Home.md": "",
     });
 
     expect(print(pages)).toBe("Home");
-    expect(failed).toEqual(["Long"]);
+    expect(lost).toEqual([{ what: "page", name: "Long" }]);
+  });
+
+  it("says what it leaves out", async () => {
+    const attachments = new Map(
+      ["photo.jpg", "table.csv", "Trip.md", "more.zip"].map((name) => [
+        name,
+        { name, size: 1, read: async () => new Blob(["x"]) },
+      ]),
+    );
+    const text = [
+      "---",
+      "tags: [a]",
+      "icon: 🏔",
+      "aliases:",
+      "  - Norway",
+      "cover: gone.jpg",
+      "---",
+      "# Trip",
+      "",
+      "![A fjord](photo.jpg) and [a page](My%20page.md), [web](https://a.ch)",
+      "",
+      "![Gone](gone.png) [Below](#below)",
+      "",
+      '<iframe src="https://a.ch"></iframe>',
+    ].join("\n");
+    const { pages, lost } = await planImport([
+      { path: "Trip.md", text, attachments },
+    ]);
+
+    expect(pages).toMatchObject([{ title: "Trip", icon: null }]);
+    expect(lost).toEqual([
+      { what: "icon", name: '🏔, in "Trip"' },
+      { what: "values", name: 'tags, aliases, in "Trip"' },
+      { what: "file", name: 'gone.jpg, in "Trip"' },
+      { what: "link", name: 'My page.md, in "Trip"' },
+      { what: "file", name: 'gone.png, in "Trip"' },
+      { what: "heading", name: '#below, in "Trip"' },
+      { what: "embedded", name: 'iframe, in "Trip"' },
+      { what: "unused", name: "table.csv" },
+    ]);
+  });
+
+  it("says that it leaves out some of an export", async () => {
+    const names = ["pages/Trip.md", "templates/Week.md", "profile.json"];
+    const attachments = new Map(
+      names.map((name) => [
+        name,
+        { name, size: 1, read: async () => new Blob(["{}"]) },
+      ]),
+    );
+    const { pages, lost } = await planImport(
+      names.slice(0, 2).map((path) => ({ path, text: "", attachments })),
+    );
+    expect(print(pages)).toBe("Trip");
+    expect(lost).toEqual([
+      { what: "template", name: "Week" },
+      { what: "profile" },
+    ]);
   });
 });

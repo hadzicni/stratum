@@ -1,10 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
 
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { formatFullDate } from "@/lib/dates/due-date";
-import type { Release } from "@/lib/release";
+import type { Release, ReleaseSection } from "@/lib/release";
 import { getReleaseHref } from "@/lib/repository";
 
 /** What a version changed, below its number and its day. */
@@ -35,23 +38,8 @@ export function ReleaseNotes({ release }: { release: Release }) {
         aria-label="Changes"
         className="min-h-28 overflow-y-auto overscroll-contain px-6 outline-none sm:px-8"
       >
-        {sections.map(({ title, changes }) => (
-          <section
-            key={title}
-            className="grid gap-x-5 border-b py-5 last:border-b-0 sm:grid-cols-[4rem_1fr] sm:py-6"
-          >
-            <h3 className="font-title text-xl font-light max-sm:mb-1.5">
-              {title}
-            </h3>
-            <ul>
-              {changes.map((change) => (
-                <li key={change} className="py-1.5 text-pretty first:sm:pt-0.5">
-                  {change}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <Sections sections={sections} />
+        <EarlierReleases />
       </div>
       <footer className="flex shrink-0 items-center justify-between gap-4 border-t px-6 py-3.5 sm:px-8">
         <a
@@ -68,3 +56,84 @@ export function ReleaseNotes({ release }: { release: Release }) {
     </>
   );
 }
+
+function Sections({ sections }: { sections: ReleaseSection[] }) {
+  return sections.map(({ title, changes }) => (
+    <section
+      key={title}
+      className="grid gap-x-5 border-b py-5 sm:grid-cols-[4rem_1fr] sm:py-6"
+    >
+      <h3 className="font-title text-xl font-light max-sm:mb-1.5">{title}</h3>
+      <ul>
+        {changes.map((change, index) => (
+          // Two parts of the app can have the same change.
+          <li key={index} className="py-1.5 text-pretty first:sm:pt-0.5">
+            {change}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ));
+}
+
+/** What the versions before changed, which is only loaded when the user wants to see it. */
+function EarlierReleases() {
+  const [releases, setReleases] = useState<Release[]>();
+  const [state, setState] = useState<"loading" | "failed">();
+
+  async function load() {
+    setState("loading");
+    try {
+      const response = await fetch("/api/release/earlier");
+      if (!response.ok) {
+        throw new Error(`Answered with ${response.status}.`);
+      }
+      setReleases(await response.json());
+    } catch {
+      setState("failed");
+    }
+  }
+
+  if (!releases) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 py-4">
+        <Button
+          variant="ghost"
+          className="-ml-3 text-muted-foreground"
+          // It keeps the focus while it loads.
+          aria-disabled={state === "loading"}
+          onClick={() => state !== "loading" && load()}
+        >
+          {state === "loading" ? "Loading…" : "Earlier versions"}
+        </Button>
+        <p role="status" className="text-sm text-muted-foreground">
+          {state === "failed" && "They could not be loaded. Try again."}
+        </p>
+      </div>
+    );
+  }
+  return releases.map(({ version, date, sections }, index) => (
+    <article key={version} aria-labelledby={`version-${version}`}>
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 pt-9 pb-1">
+        <h3
+          id={`version-${version}`}
+          tabIndex={-1}
+          // The button that was here had the focus.
+          ref={index === 0 ? focusFirst : undefined}
+          className="font-title text-3xl font-light tracking-tight outline-none"
+        >
+          {version}
+        </h3>
+        {date && (
+          <p className="text-sm text-muted-foreground">
+            {formatFullDate(date)}
+          </p>
+        )}
+      </header>
+      <Sections sections={sections} />
+    </article>
+  ));
+}
+
+const focusFirst = (heading: HTMLElement | null) =>
+  heading?.focus({ preventScroll: true });

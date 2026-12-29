@@ -53,7 +53,8 @@ keyboard and on a phone.
   images and files take no more room than before.
 - **Copy link** copies the address of a page.
 - **Trash:** deleted pages and tasks stay there, at the bottom of the sidebar, until they are restored or deleted for good, one by
-  one or all at once with "Empty trash".
+  one or all at once with "Empty trash". With "Delete after 30 days", that happens on its own to what has been
+  there for so long.
 
 ## Writing
 
@@ -291,7 +292,8 @@ This view lists what got done, day by day: the last 100 tasks, and with "Show mo
 ## Search and commands
 
 `Cmd+K` opens the search from anywhere, and so does `/`. It finds pages by their title and text,
-tasks by their title, notes and steps, and lists and projects by their name, and jumps to them.
+tasks by their title, notes and steps, and lists and projects by their name, and jumps to them. What has
+the words in its title comes first, then what was edited last. Tasks that are done come after the open ones.
 
 Whatever you type can also become a new page or a task. `→` shows what can be done with a task or
 page that was found: change its status, date or priority, or move the page into another one. What you used
@@ -353,7 +355,7 @@ register. The view also opens or closes the registration for everyone, and shows
 its database are doing.
 
 After an update, a small card says so once, on whichever device comes first, and opens the list of
-what is new. A tab that was open during the update offers to reload.
+what is new, with those of earlier versions below. A tab that was open during the update offers to reload.
 
 ## Your data
 
@@ -368,6 +370,8 @@ what is new. A tab that was open during the update offers to reload.
 - **Import** next to it makes pages of Markdown files, folders and archives, such as those of other
   apps. They can also be dropped into the profile. Images and files that the pages link to come
   along if they are in the same folder or archive. If one cannot be added, its name stays in the page.
+  If anything is lost, such as an icon that Stratum does not have or a file that no page links to, a list
+  says what it is and where it was.
 - An import of such an archive also brings back the projects with their dates and notes, the lists, the
   columns of the board, and the tasks with everything that belongs to them. A task written in a page
   is there again. Everything is added to what is there, so importing twice makes two of each. Only

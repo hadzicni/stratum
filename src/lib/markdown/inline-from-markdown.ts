@@ -99,22 +99,28 @@ export function toInline(
     }
   }
 
-  function addLink(url: string, children: PhrasingContent[], marks: Mark[]) {
+  function addLink(
+    url: string,
+    children: PhrasingContent[],
+    marks: Mark[],
+    what: "link" | "file" = "link",
+  ) {
     const id = state.getPageId?.(url);
     if (id) {
       const title = truncate(children.map(getPlainText).join(""));
       result.push({ type: "pageMention", attrs: { id, title } });
     } else {
       const text = children.map(getPlainText).join("");
+      const isSafe: boolean = isSafeLink(url);
       const file = state.getFile?.(url, { text, isImage: false });
       if (file) {
         state.files.push(file);
+      } else if (state.getFile && url && !isSafe) {
+        state.onLost?.(url.startsWith("#") ? "heading" : what, url);
       }
       visit(
         children,
-        isSafeLink(url)
-          ? [...marks, { type: "link", attrs: { href: url } }]
-          : marks,
+        isSafe ? [...marks, { type: "link", attrs: { href: url } }] : marks,
       );
     }
   }
@@ -131,7 +137,7 @@ export function toInline(
       state.files.push(file);
     } else {
       // Those of other sites stay there, so what is left is a link to them.
-      addLink(url, [{ type: "text", value: alt || "Image" }], marks);
+      addLink(url, [{ type: "text", value: alt || "Image" }], marks, "file");
     }
   }
 

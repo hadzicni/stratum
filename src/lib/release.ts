@@ -14,37 +14,28 @@ const TITLES: Record<string, string> = {
   "Performance Improvements": "Faster",
 };
 
-/** Reads what a version changed from the changelog that release-please writes. */
-export function parseChangelog(
-  changelog: string,
-  version: string,
-): ReleaseSection[] {
-  const sections: ReleaseSection[] = [];
-  let found = false;
+/** Reads what each version changed from the changelog that release-please writes. */
+export function parseChangelog(changelog: string): Release[] {
+  const releases: Release[] = [];
   for (const line of changelog.split("\n")) {
-    const release = /^## \[?([^\]\s]+)/.exec(line);
+    const version = /^## \[?([^\]\s]+)/.exec(line)?.[1];
     const title = /^### (.+)/.exec(line)?.[1].trim();
     const change = /^\* (.+)/.exec(line)?.[1];
-    if (release) {
-      found = release[1] === version;
-    } else if (found && title) {
-      sections.push({ title: TITLES[title] ?? title, changes: [] });
-    } else if (found && change) {
-      sections.at(-1)?.changes.push(toSentence(change));
+    const sections = releases.at(-1)?.sections;
+    if (version) {
+      const date = /\((\d{4}-\d{2}-\d{2})\)\s*$/.exec(line)?.[1];
+      releases.push({ version, date, sections: [] });
+    } else if (title) {
+      sections?.push({ title: TITLES[title] ?? title, changes: [] });
+    } else if (change) {
+      sections?.at(-1)?.changes.push(toSentence(change));
     }
   }
-  return sections.filter(({ changes }) => changes.length > 0);
+  return releases.map((release) => ({
+    ...release,
+    sections: release.sections.filter(({ changes }) => changes.length > 0),
+  }));
 }
-
-/** Finds the day on which a version was released. */
-export const findReleaseDate = (
-  changelog: string,
-  version: string,
-): string | undefined =>
-  changelog
-    .split("\n")
-    .find((line) => /^## \[?([^\]\s]+)/.exec(line)?.[1] === version)
-    ?.match(/\((\d{4}-\d{2}-\d{2})\)\s*$/)?.[1];
 
 /** Leaves out the scope and the links to the pull request and the commit. */
 function toSentence(change: string): string {

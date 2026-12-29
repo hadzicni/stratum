@@ -280,6 +280,7 @@ month shows the same strips with all of their days, and the year each day as a t
 - A task has at most one project (`tasks.projectId`), whatever its list is. One in the notes of a
   project always belongs to that: write it with `toOwnProject()`, which sees to it.
 - Deleting a project remembers its tasks for `restoreProject()`, for a day.
+- `emptyTrash()` deletes what is in the trash, also for those who let it expire (`user.trashExpires`).
 - What is only kept for a while is deleted by `cleanUpAll()`, every hour, never by the next action of a
   user. Insert rows without a limit with `inParts()`.
 - Images and files of pages and tasks are in `files`, in the database, so that a backup has them. A block only
@@ -313,6 +314,8 @@ month shows the same strips with all of their days, and the year each day as a t
   user has into files; what is new in the schema belongs there too. `planImport()` makes a
   page tree of files in the browser, never on the server, which some Markdown would keep
   busy for minutes. `parseNewImport()` checks it there.
+- Whatever an import cannot take over is `Lost`, one of the kinds in `LOST`, and the user gets a list of it
+  (`ImportReportProvider`). Never leave something out without saying so.
 - An export can be imported again: `planData()` reads its JSON files, whose entries refer to each
   other by ID or by the path of a page. Whatever is new in a task or project belongs into both, and
   the test "brings back everything that an export has" (`src/db/files/import.test.ts`) must fill it in.

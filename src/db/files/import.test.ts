@@ -107,7 +107,8 @@ async function bring(
       .filter(([path]) => path.endsWith(".md"))
       .map(([path, text]) => ({ path, text, attachments })),
   );
-  expect(plan.problems).toEqual([]);
+  // What the archive has, but no import reads.
+  expect(plan.lost.filter(({ what }) => what !== "profile")).toEqual([]);
   const { pages, tasks } = await addPlannedFiles(plan, plan.files, () => {}, {
     upload: async (name, file) =>
       (await addFile(to, {

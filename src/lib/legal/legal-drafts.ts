@@ -1,6 +1,7 @@
 import { SESSION_DAYS } from "@/lib/auth/session-days";
 import type { LegalKind } from "@/lib/legal/legal";
 import { KEEP_DAYS } from "@/lib/pages/page-versions";
+import { TRASH_DAYS } from "@/lib/pages/trash-days";
 
 /**
  * Something to start from, in Markdown. It has what Stratum does itself, so change it
@@ -36,7 +37,7 @@ If you show a link as a card, the server asks that site for the title and the de
 
 ## How long it is kept
 
-- What you write stays until you delete it for good, and everything in your account until you delete the account.
+- What you write stays until you delete it for good, or for ${TRASH_DAYS} days in the trash if you choose that, and everything in your account until you delete the account.
 - How the text of a page was before is kept for up to ${KEEP_DAYS} days, to bring it back.
 - An image or file is deleted about a week after no page, task or earlier version has it anymore.
 - You are signed out on a device that you have not used for ${SESSION_DAYS} days. What is stored about a device is deleted when you sign out on it, or within an hour after you were signed out.

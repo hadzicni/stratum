@@ -414,3 +414,14 @@ userTest("writes dates in the way that was chosen", async ({ page }) => {
   await dialog.getByRole("button", { name: "Add task" }).click();
   await expect(page.getByRole("main").getByText("2:00 PM")).toBeVisible();
 });
+
+userTest("shows what earlier versions changed", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "What’s new" }).click();
+  const news = page.getByRole("dialog", { name: /^What’s new in/ });
+  await news.getByRole("button", { name: "Earlier versions" }).click();
+  await expect(news.getByRole("article", { name: "0.14.0" })).toBeVisible();
+  await expect(
+    news.getByRole("heading", { name: "0.14.0", exact: true }),
+  ).toBeFocused();
+});

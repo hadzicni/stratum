@@ -3,9 +3,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { GlideArea } from "@/components/shared/glide";
 import { EmptyTrash } from "@/components/trash/empty-trash";
 import { TrashItem } from "@/components/trash/trash-item";
+import { TrashSetting } from "@/components/trash/trash-setting";
 import { TrashedTasks } from "@/components/trash/trashed-tasks";
 import { listTrash } from "@/db/pages/page-trash";
-import { listTrashedTasks } from "@/db/trash";
+import { doesTrashExpire, listTrashedTasks } from "@/db/trash";
 import { requireUser } from "@/lib/auth/session";
 import { formatDueDate } from "@/lib/dates/due-date";
 import { getToday } from "@/lib/dates/request-date";
@@ -13,9 +14,10 @@ import { getToday } from "@/lib/dates/request-date";
 export async function TrashView() {
   const user = await requireUser();
   const { today, timeZone, storedTimeZone } = await getToday();
-  const [pages, tasks] = await Promise.all([
+  const [pages, tasks, expires] = await Promise.all([
     listTrash(user.id, timeZone),
     listTrashedTasks(user.id, timeZone),
+    doesTrashExpire(user.id),
   ]);
   const getDay = (date: string) =>
     date === today ? "today" : formatDueDate(date, today);
@@ -24,6 +26,7 @@ export async function TrashView() {
     return (
       <GlideArea>
         <DateSync today={today} timeZone={storedTimeZone} />
+        <TrashSetting expires={expires} />
         <EmptyState drawing="trash" title="The trash is empty">
           A page you delete waits here, together with its tasks and the pages
           inside it. So does a task.
@@ -41,6 +44,7 @@ export async function TrashView() {
   return (
     <GlideArea>
       <DateSync today={today} timeZone={storedTimeZone} />
+      <TrashSetting expires={expires} />
       <EmptyTrash
         summary={summary.join(", ").replace(/, (?=[^,]*$)/, " and ")}
       />

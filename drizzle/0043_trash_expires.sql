@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "trash_expires" boolean DEFAULT false NOT NULL;
