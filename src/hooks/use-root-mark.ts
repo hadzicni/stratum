@@ -6,7 +6,10 @@ const counts = new Map<string, number>();
  * Marks `<html>` with an attribute while something is true, for the styles of what is
  * elsewhere in the page. Unlike with `:has()`, the browser does not have to look for it.
  */
-export function useRootMark(name: "selecting" | "shaded", active: boolean) {
+export function useRootMark(
+  name: "selecting" | "shaded" | "entering",
+  active: boolean,
+) {
   useLayoutEffect(() => {
     if (!active) {
       return;

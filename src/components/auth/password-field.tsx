@@ -52,7 +52,7 @@ export function PasswordField({
           size="icon-sm"
           aria-label={shown ? "Hide password" : "Show password"}
           title={shown ? "Hide password" : "Show password"}
-          className="absolute top-1 right-1 text-muted-foreground"
+          className="absolute inset-y-0 right-1 my-auto text-muted-foreground"
           // Keeps the cursor in the field.
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setShown(!shown)}

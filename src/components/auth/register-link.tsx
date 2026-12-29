@@ -15,7 +15,7 @@ export async function RegisterLink() {
   }
 
   return (
-    <p className="text-muted-foreground">
+    <p className="mt-7 text-center text-muted-foreground">
       {isNew ? "Nobody has an account here yet." : "No account yet?"}{" "}
       <Link
         href="/register"

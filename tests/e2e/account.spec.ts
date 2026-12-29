@@ -41,17 +41,12 @@ test("registers, signs out and signs in again", async ({ page }) => {
   await page.goto("/register");
   await page.getByLabel("First name").fill(user.name);
   await page.getByLabel("Last name").fill(user.lastName);
-  await pickBirthDate(page, "1990", "May", "17 May 1990");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill(user.password);
-  await page.getByLabel("Repeat password").fill(user.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL("/board");
 
   await page.getByRole("link", { name: "Ada Lovelace , profile" }).click();
-  await expect(
-    page.getByRole("button", { name: "Date of birth: 17 May 1990" }),
-  ).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("/login");
 

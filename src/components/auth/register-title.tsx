@@ -1,18 +1,12 @@
 import { connection } from "next/server";
 
+import { AuthTitle } from "@/components/auth/auth-title";
 import { hasAccounts } from "@/db/admin/server-settings";
 
-const Title = ({ children, text }: { children: string; text: string }) => (
-  <div className="space-y-2">
-    <h1 className="font-title text-title">{children}</h1>
-    <p className="text-muted-foreground">{text}</p>
-  </div>
-);
-
 export const DefaultRegisterTitle = () => (
-  <Title text="A calm place for your pages and tasks, only for you.">
-    Create account
-  </Title>
+  <AuthTitle text="Stratum is a calm place for your pages and tasks, only for you.">
+    Make some room
+  </AuthTitle>
 );
 
 /** Whoever comes first to a new server is told so, and that they will be its admin. */
@@ -21,8 +15,8 @@ export async function RegisterTitle() {
   return (await hasAccounts()) ? (
     <DefaultRegisterTitle />
   ) : (
-    <Title text="Stratum is ready. Whoever creates this account becomes the admin, who decides whether others can register.">
+    <AuthTitle text="Stratum is ready. Whoever creates this account becomes the admin, who decides whether others can register.">
       Create the first account
-    </Title>
+    </AuthTitle>
   );
 }

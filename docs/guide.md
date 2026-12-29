@@ -322,7 +322,7 @@ instead.
 
 ## Profile and settings
 
-You create an account with email and password and only see your own pages and tasks. Signing in lasts
+You create an account with your name, email and password and only see your own pages and tasks. Signing in lasts
 30 days, or without "Stay signed in" until the browser is closed.
 
 The **profile**, behind the name in the sidebar, is about you: a picture, the first and last name, the

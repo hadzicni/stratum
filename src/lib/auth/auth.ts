@@ -18,7 +18,6 @@ import { isSignUpOpen } from "@/db/admin/server-settings";
 import { countActive, countRegistered } from "@/db/admin/weekly-numbers";
 import * as authSchema from "@/db/auth-schema";
 import { createFirstStatus } from "@/db/tasks/statuses";
-import { birthDateSchema } from "@/lib/account/birth-date";
 import { adminRoutes } from "@/lib/auth/auth-admin";
 import {
   checkNames,
@@ -66,9 +65,9 @@ function createAuth() {
         birthDate: {
           type: "string",
           required: false,
-          // Not needed with every request.
+          // Not needed with every request, and only changed in the profile.
           returned: false,
-          validator: { input: birthDateSchema },
+          input: false,
         },
         // Nobody can send it along, neither when registering nor later.
         isAdmin: {

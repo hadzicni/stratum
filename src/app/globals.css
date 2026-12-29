@@ -126,6 +126,7 @@
   --shadow-card: var(--card-shadow);
   --color-layer: var(--layer);
   --color-gap: var(--gap);
+  --color-half: var(--half);
   /* Over everything behind a dialog. */
   --color-shade: rgb(13 20 27 / 0.45);
 }
@@ -277,6 +278,7 @@
   --layer: oklch(0.965 0.003 260);
   /* The room in a column where a card will land. */
   --gap: rgb(20 22 28 / 0.06);
+  --half: oklch(0.972 0.002 260);
   --card-shadow: 0 1px 2px rgb(20 22 28 / 0.09);
   /* How light and how colorful the day colors are. */
   --day-shade: 0.45 0.13;
@@ -315,6 +317,7 @@
   --resting: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
   --layer: oklch(0.262 0.007 260);
   --gap: rgb(0 0 0 / 0.3);
+  --half: oklch(0.235 0.005 260);
   --card-shadow: none;
   --day-shade: 0.8 0.1;
   --day-solid-shade: 0.5 0.13;
@@ -506,6 +509,21 @@
 }
 
 @layer components {
+  /*
+   * One of the halves of the app icon where someone signs in. They come from the middle, where
+   * they are a circle, and are one again while the user waits for the first view.
+   */
+  .half {
+    translate: var(--apart);
+    transition: translate var(--transition-duration-travel) var(--ease-travel);
+    @starting-style {
+      translate: 0 0;
+    }
+    [data-entering] & {
+      translate: 0 0;
+    }
+  }
+
   /*
    * The color of a weekday, for everything inside. Sunday is 0. The hues stay
    * away from the rust of overdue tasks, which is around 38, and leave out violet.
